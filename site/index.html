@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="fr" data-age="adulte">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Apprendre à dessiner</title>
+  <meta name="description" content="Transforme ta photo en leçon de dessin sur papier, pas à pas. Gratuit, sans pub, hors connexion.">
+  <meta name="theme-color" content="#FBF6F1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"> Apprendre à dessiner</h1>
+    <div class="top-b">
+      <button class="btn sm ghost" id="b-profil" hidden>Niveau</button>
+      <button class="btn sm" id="b-install" hidden>Installer</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Niveau -->
+    <section id="s-profil" class="screen">
+      <h2>Qui dessine aujourd’hui ?</h2>
+      <p class="mute">L’âge règle le ton, la taille des textes et la durée des étapes.</p>
+      <div class="choices" id="c-age" role="radiogroup" aria-label="Âge"></div>
+      <h2>Tu as déjà dessiné ?</h2>
+      <p class="mute">L’expérience règle le nombre d’aides affichées.</p>
+      <div class="choices" id="c-exp" role="radiogroup" aria-label="Expérience"></div>
+      <button class="btn big" id="b-go">Continuer</button>
+      <p class="note">Tout reste sur ton appareil : aucune photo n’est envoyée. Gratuit, sans publicité, sans compte.</p>
+    </section>
+
+    <!-- 2. Photo -->
+    <section id="s-photo" class="screen" hidden>
+      <h2 data-t="photoTitle"></h2>
+      <p data-t="photoTip"></p>
+      <label class="btn big file">
+        <input type="file" accept="image/*" id="f-photo">
+        <span>Choisir une photo</span>
+      </label>
+      <button class="btn ghost" id="b-sample">Essayer avec l’image d’exemple</button>
+      <p class="note" data-t="photoNote"></p>
+    </section>
+
+    <!-- 3. Leçon -->
+    <section id="s-lecon" class="screen" hidden>
+      <ol class="dots" id="dots" aria-label="Étapes"></ol>
+      <h2 id="st-title"></h2>
+      <p class="dur" id="st-dur"></p>
+      <figure class="view">
+        <canvas id="cv" aria-label="Ta photo, transformée pour cette étape"></canvas>
+      </figure>
+      <div class="tools">
+        <button class="chip" id="t-grid" aria-pressed="true">Grille</button>
+        <button class="chip" id="t-flip" aria-pressed="false">À l’envers</button>
+        <button class="chip" id="t-orig" aria-pressed="false">Photo</button>
+        <label class="detail" id="t-detail-w">Détails
+          <input type="range" id="t-detail" min="1" max="5" step="1" value="3">
+        </label>
+      </div>
+      <p class="paper" id="st-paper"></p>
+      <div class="card tip">
+        <div class="ex" id="st-ex"></div>
+        <div>
+          <p id="st-tip"></p>
+          <p class="why" id="st-why"></p>
+          <p class="extra" id="st-extra"></p>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn ghost" id="b-prev">Retour</button>
+        <button class="btn" id="b-next">Étape suivante</button>
+      </div>
+    </section>
+
+    <!-- 4. Fin -->
+    <section id="s-fin" class="screen" hidden>
+      <h2 data-t="endTitle"></h2>
+      <p data-t="endText"></p>
+      <div class="nav">
+        <button class="btn ghost" id="b-again">Revoir les étapes</button>
+        <button class="btn" id="b-new">Nouvelle photo</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="d-install">
+    <h2>Installer l’application</h2>
+    <p>Une icône sur ton écran d’accueil, qui marche même sans connexion.</p>
+    <ol id="d-steps"></ol>
+    <form method="dialog"><button class="btn">J’ai compris</button></form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,74 @@
+# Architecture
+
+[Spécifications](specifications.md) › Architecture
+
+Comment l'application est construite. Ce qu'elle doit faire est dans les
+[spécifications](specifications.md).
+
+## Fichiers
+
+| Chemin                         | Rôle                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `site/index.html`              | La page unique : quatre écrans (niveau, photo, leçon, fin) et la fenêtre d'installation. |
+| `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
+| `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
+| `site/js/texts.js`             | Tous les textes, par âge, et les réglages des âges et de l'expérience.                   |
+| `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
+| `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
+| `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
+| `site/js/install.js`           | Le service worker et le bouton « Installer ».                                           |
+| `site/sw.js`                   | Le service worker : cache hors ligne.                                                    |
+| `site/manifest.webmanifest`    | Le manifeste de l'application installable.                                               |
+| `site/_headers`                | Les en-têtes HTTP servis par Cloudflare (le fichier lui-même n'est pas publié).          |
+| `test/app/`                    | Les tests de l'application (`npm test`). `test/privacy`, `test/docs` et `test/github` sont ceux du modèle. |
+| `tools/make_icons.mjs`         | Les icônes PNG, tirées de `site/icons/icon.svg`.                                        |
+
+Pas de bibliothèque ni d'étape de construction (NF-01) : des modules JavaScript standards,
+servis tels quels.
+
+## Le niveau
+
+`AGES` et `EXPS` (`texts.js`) portent tous les réglages du § 3 des spécifications. L'âge est
+posé en `data-age` sur `<html>` : la CSS en tire la taille du texte et des cibles. Les textes
+existent par âge, ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ; `pick()` choisit.
+Le niveau est gardé dans `localStorage` (clé `dessin-profil`). C'est la seule donnée gardée.
+
+## Le parcours d'une photo
+
+1. `createImageBitmap` lit le fichier, orientation comprise. Rien n'est envoyé ni enregistré
+   (PHO-04).
+2. `prepare()` recadre au centre au rapport colonnes / lignes, pour des cases carrées
+   (PHO-03), et réduit à 900 pixels au plus grand côté.
+3. Chaque vue est calculée à la première demande puis gardée en mémoire (IMG-06). Mesure
+   sur ordinateur, image de 900 × 675 : formes 54 ms, contours 87 ms, valeurs 33 ms.
+4. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
+   la grille. « À l'envers » est une classe CSS qui tourne tout le canvas.
+
+## Le traitement d'image (`image.js`)
+
+Sans IA (PRI-02), sur des tableaux de niveaux de gris (`Float32Array`, 0 à 255) :
+
+| Vue             | Traitement                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| Grille          | La photo en gris pâle.                                                                                          |
+| Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons ; frontières soulignées. |
+| Contours        | Flou selon le détail, gradient de Sobel, affinage des traits (suppression des non-maxima), double seuil, retrait des petits traits, épaississement pour l'écran. C'est la méthode de Canny, simplifiée. |
+| Valeurs         | Léger flou, puis 3 tons.                                                                                       |
+
+Les tons sont choisis par **k-moyennes sur l'histogramme**, et non à surfaces égales : un
+sujet de ton moyen ne se fond pas dans un grand fond clair (IMG-01).
+
+## Hors connexion
+
+`sw.js` met en cache tous les fichiers du site à l'installation (un test vérifie que la
+liste est complète). Il répond **réseau d'abord**, cache en secours :
+en ligne, on a toujours la dernière version (HL-02). La page est gardée sous `./` seulement :
+Cloudflare redirige `/index.html` vers `/`, et une réponse redirigée ne peut pas servir une
+page. Le cache s'appelle `dessin-<VERSION>`
+et l'activation supprime les autres caches `dessin-…`.
+
+## Installation
+
+`install.js` garde l'évènement `beforeinstallprompt` : le bouton « Installer » ouvre alors la
+fenêtre du navigateur. Sinon (Safari, Firefox), il montre les étapes de l'appareil. Le bouton
+est caché quand l'application tourne depuis son icône (`display-mode: standalone`).

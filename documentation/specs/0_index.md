@@ -27,6 +27,12 @@ ajoutée ici (voir [les règles de rédaction](1_introduction.md)).
 | [18_incidents.md](18_incidents.md) | Réagir à un incident, notifier une violation, traiter une vulnérabilité signalée | `INC` |
 | [19_droits_et_information.md](19_droits_et_information.md) | Information des personnes, sous-traitants, demandes de droits, cookies | `DRO` |
 
+## Spécifications de l'application
+
+Ce que fait l'application (exigences fonctionnelles, architecture, publication) est dans
+[documentation/application](../application/specifications.md). Les règles de travail et de
+confidentialité de ce dossier s'y appliquent.
+
 ## Profils techniques
 
 Les règles propres à une technologie (langage, hébergeur) sont dans

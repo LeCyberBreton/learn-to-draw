@@ -1,0 +1,151 @@
+# Spécifications
+
+Version des spécifications : 0.1.1 (application 0.1.1). Ce document dit **ce que fait
+l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
+
+Chaque exigence a un code (`NIV-02`), un critère d'acceptation vérifiable et un état :
+**Fait** (dans la version indiquée) ou **Prévu**. Un code n'est jamais réutilisé : une
+exigence abandonnée reste listée, marquée **Abandonnée**. Les demandes de fusion, les
+tickets et les notes de version citent ces codes.
+
+Les choix s'appuient sur l'étude de l'existant (applis du marché, difficultés des débutants,
+conseils des enseignants) menée avant le projet.
+
+## 1. Objet
+
+À partir d'une photo choisie par la personne, l'application construit une leçon de dessin
+**sur papier**, en quelques étapes courtes, avec à chaque étape une image transformée, une
+consigne, la raison de la consigne et un exemple dessiné. Elle s'adapte à l'âge et à
+l'expérience.
+
+## 2. Principes
+
+| Code   | Principe                                                                                                                                                       |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PRI-01 | **Papier uniquement.** Le téléphone ou la tablette sert de modèle, de guide et, plus tard, d'appareil photo pour comparer. On ne dessine pas sur l'écran.        |
+| PRI-02 | **Sans IA.** Tout traitement d'image est un traitement classique (flou, gradients, seuils), fait dans le navigateur.                                            |
+| PRI-03 | **Gratuit, pour le plaisir.** Ni abonnement, ni publicité, ni achat intégré, ni compte. Toutes les aides et tous les niveaux sont accessibles dès le départ.     |
+| PRI-04 | **Respect de la vie privée.** Les photos ne quittent jamais l'appareil ; aucun traceur, aucune mesure d'audience.                                                 |
+| PRI-05 | **Apprendre, pas décalquer.** Chaque aide arrive avec son explication ; on dessine ce qu'on voit, case par case, du grand au petit.                              |
+
+## 3. Publics et niveaux
+
+Le niveau combine **l'âge**, qui règle le ton, la taille de l'interface et la durée des
+étapes, et **l'expérience**, qui règle le nombre d'aides.
+
+| Âge     | Repère         | Ton                                | Interface                                   | Grille     | Étapes                                  | Durée d'une étape  |
+| ------- | -------------- | ---------------------------------- | ------------------------------------------- | ---------- | --------------------------------------- | ------------------ |
+| Enfant  | 6 à 10 ans     | tutoiement, phrases courtes, bravo | texte 18 px, cibles 52 px                   | 3 colonnes | formes, contours, couleurs              | environ 3 minutes  |
+| Ado     | 11 à 17 ans    | tutoiement, direct, défi           | texte 16 px, cibles 44 px                   | 4 colonnes | grille, formes, contours, ombres        | environ 5 minutes  |
+| Adulte  | 18 ans et plus | vouvoiement, le pourquoi           | texte 16 px, cibles 44 px                   | 5 colonnes | grille, formes, contours, valeurs       | environ 10 minutes |
+| Senior  | —              | vouvoiement, calme, droit à l'erreur | texte 21 px, cibles 58 px, contraste renforcé | 4 colonnes | grille, formes, contours, ombres        | sans chronomètre   |
+
+| Expérience        | Grille affichée d'office                   | Astuce en plus | Détail des contours (1 à 5) |
+| ----------------- | ------------------------------------------ | -------------- | --------------------------- |
+| Jamais ou presque | à toutes les étapes                        | oui            | 2                           |
+| Un peu            | grille, formes, contours                   | non            | 3                           |
+| À l'aise          | à la première étape seulement              | non            | 4                           |
+
+Dans tous les cas, la personne peut afficher ou masquer la grille et régler le détail.
+
+## 4. Exigences fonctionnelles
+
+### 4.1 Niveau (NIV)
+
+| Code   | Exigence                                                                 | Critère d'acceptation                                                                                       | État       |
+| ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------- |
+| NIV-01 | Choisir son âge parmi quatre tranches.                                   | Au premier lancement, l'écran de niveau s'ouvre ; un seul âge est sélectionné à la fois.                    | Fait 0.1.0 |
+| NIV-02 | Choisir son expérience parmi trois niveaux.                              | Un seul niveau d'expérience est sélectionné à la fois.                                                      | Fait 0.1.0 |
+| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'écran photo s'ouvre directement ; le bouton « Niveau » de l'en-tête rouvre le choix. | Fait 0.1.0 |
+| NIV-04 | L'âge règle le ton, la taille de l'interface, la grille et la durée.     | Les valeurs du tableau du § 3 sont appliquées dès que l'âge est choisi.                                      | Fait 0.1.0 |
+| NIV-05 | L'expérience règle les aides.                                            | Grille d'office, astuce et détail suivent le tableau du § 3.                                                | Fait 0.1.0 |
+
+### 4.2 Photo (PHO)
+
+| Code   | Exigence                                                              | Critère d'acceptation                                                                                   | État       |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
+| PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG et PNG sont lus, l'orientation de la photo est respectée. | Fait 0.1.0 |
+| PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
+| PHO-03 | Cases carrées.                                                        | La photo est recadrée au centre pour que les cases de la grille soient carrées.                          | Fait 0.1.0 |
+| PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
+| PHO-05 | Une image illisible est signalée.                                     | Un message propose d'essayer une autre photo ; l'application reste utilisable.                           | Fait 0.1.0 |
+| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la zone gardée avant la leçon.                                               | Prévu      |
+
+### 4.3 Grille (GRI)
+
+| Code   | Exigence                                         | Critère d'acceptation                                                                                    | État       |
+| ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------- |
+| GRI-01 | Grille numérotée sur l'image.                    | Colonnes repérées par des lettres (A, B…), lignes par des numéros (1, 2…), dans une marge hors de l'image. | Fait 0.1.0 |
+| GRI-02 | La grille à tracer sur papier est indiquée.      | À la première étape : orientation de la feuille A4, nombre de colonnes et de lignes, taille d'une case au demi-centimètre, avec 1 cm de marge. | Fait 0.1.0 |
+| GRI-03 | Afficher ou masquer la grille.                   | Le bouton « Grille » bascule l'affichage ; la valeur d'office revient à chaque étape (NIV-05).           | Fait 0.1.0 |
+| GRI-04 | Grille lisible sur toute image.                  | Traits de couleur d'accent, épaisseur proportionnelle à l'image.                                          | Fait 0.1.0 |
+| GRI-05 | Imprimer la grille et l'image à l'échelle A4.    | Une page imprimable reprend l'image de l'étape et sa grille aux dimensions de GRI-02.                    | Prévu      |
+
+### 4.4 Étapes guidées (ETA)
+
+| Code   | Exigence                                                 | Critère d'acceptation                                                                                                     | État       |
+| ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| ETA-01 | Trois ou quatre étapes, du grand au petit.               | Ordre et nombre selon le § 3 ; l'étape en cours est repérée dans la barre d'étapes.                                       | Fait 0.1.0 |
+| ETA-02 | Chaque étape explique.                                   | Titre, durée conseillée, consigne, « Pourquoi ? » (pour les enfants, une phrase d'encouragement), exemple dessiné ; l'astuce pour les débutants. | Fait 0.1.0 |
+| ETA-03 | Naviguer librement.                                      | « Étape suivante » et « Retour » ; à la première étape, « Autre photo » ramène au choix de photo.                          | Fait 0.1.0 |
+| ETA-04 | Terminer sur un encouragement.                           | L'écran de fin, au ton de l'âge, propose de revoir les étapes ou de choisir une nouvelle photo.                           | Fait 0.1.0 |
+| ETA-05 | Retirer les aides progressivement.                       | Au fil des leçons terminées, la grille d'office et les astuces diminuent, sans jamais être inaccessibles.                 | Prévu      |
+| ETA-06 | Échauffement avant la leçon.                             | Un exercice facultatif d'une minute (lignes, ellipses) est proposé avant la première étape.                               | Prévu      |
+
+### 4.5 Traitement d'image (IMG)
+
+| Code   | Exigence                                     | Critère d'acceptation                                                                                                        | État       |
+| ------ | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| IMG-01 | Grandes formes.                              | Image très floutée réduite à trois tons, frontières soulignées : un sujet de ton moyen reste séparé d'un fond clair et d'une table foncée. | Fait 0.1.0 |
+| IMG-02 | Contours simplifiés, réglables.              | Traits fins et continus, petits traits isolés retirés ; le curseur « Détails » (1 à 5) en ajoute ou en retire.                 | Fait 0.1.0 |
+| IMG-03 | Trois valeurs.                               | Lumière (blanc), demi-teinte (gris), ombre (foncé).                                                                         | Fait 0.1.0 |
+| IMG-04 | Image à l'envers.                            | Le bouton « À l'envers » tourne l'image et sa grille d'un demi-tour (exercice de Betty Edwards).                             | Fait 0.1.0 |
+| IMG-05 | Revoir la photo.                             | Le bouton « Photo » montre la photo d'origine à la place de la vue de l'étape, grille comprise.                              | Fait 0.1.0 |
+| IMG-06 | Traitement rapide sur l'appareil.            | Moins d'une seconde par vue sur un téléphone récent pour une image de 900 pixels de côté ; chaque vue n'est calculée qu'une fois. | Fait 0.1.0 |
+| IMG-07 | Miroir.                                      | Un bouton retourne l'image gauche-droite.                                                                                   | Prévu      |
+| IMG-08 | Espaces négatifs.                            | Une vue inverse sujet et fond.                                                                                              | Prévu      |
+| IMG-09 | Mesure et aplomb.                            | Lignes verticales et horizontales déplaçables sur l'image, angle affiché (ados et plus).                                    | Prévu      |
+| IMG-10 | Comparer mon dessin.                         | Photo du dessin, recalage simple, superposition avec la référence et curseur d'opacité.                                     | Prévu      |
+
+### 4.6 Hors connexion et installation (HL, INS)
+
+| Code   | Exigence                                       | Critère d'acceptation                                                                                                   | État       |
+| ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- |
+| HL-01  | Fonctionner sans connexion.                    | Après une première ouverture en ligne, l'application se recharge et fonctionne entièrement hors ligne.                  | Fait 0.1.0 |
+| HL-02  | Toujours la dernière version en ligne.         | En ligne, les fichiers viennent du réseau ; le cache ne sert qu'en secours. Une nouvelle version vide l'ancien cache.    | Fait 0.1.0 |
+| HL-03  | Prévenir d'une nouvelle version.               | Un bandeau « Nouvelle version disponible » propose de recharger.                                                                  | Prévu      |
+| INS-01 | Bouton « Installer » visible.                  | Dans l'en-tête tant que l'application n'est pas ouverte depuis son icône ; caché après l'installation.                  | Fait 0.1.0 |
+| INS-02 | Installer sur tout appareil.                   | Si le navigateur a sa propre fenêtre d'installation, le bouton l'ouvre ; sinon, il montre les étapes pour iPhone, Android ou ordinateur. | Fait 0.1.0 |
+
+## 5. Exigences non fonctionnelles
+
+| Code   | Exigence                    | Critère d'acceptation                                                                                                          | État       |
+| ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| ACC-01 | Cibles tactiles.            | Au moins 44 px, plus pour les enfants et les seniors (§ 3).                                                                    | Fait 0.1.0 |
+| ACC-02 | Contraste.                  | Texte et boutons à 4,5:1 au moins (WCAG AA).                                                                                   | Fait 0.1.0 |
+| ACC-03 | Mouvement réduit.           | Avec « réduire les animations », l'image se retourne sans animation.                                                           | Fait 0.1.0 |
+| ACC-04 | Alternatives textuelles.    | Exemples dessinés et image de l'étape décrits pour les lecteurs d'écran ; choix annoncés comme boutons radio.                  | Fait 0.1.0 |
+| NF-01  | Aucune dépendance.          | Pas de bibliothèque ni d'étape de construction : HTML, CSS et JavaScript standards (modules).                                 | Fait 0.1.0 |
+| NF-02  | Premier chargement léger.   | Moins de 300 Ko pour tout le site ; un test le vérifie.                                                                       | Fait 0.1.0 |
+| NF-03  | Français.                   | Toute l'interface est en français ; l'anglais n'est pas prévu avant la version 1.                                               | Fait 0.1.0 |
+| NF-04  | Sécurité.                   | Politique de sécurité du contenu stricte (scripts et styles du site seulement, aucun style en ligne) ; un test le vérifie.       | Fait 0.1.0 |
+| ARC-01 | Code sous licence libre.    | GNU AGPL 3.0.                                                                                                                 | Fait 0.1.0 |
+| ARC-02 | Versions.                   | MAJEUR.MINEUR.CORRECTIF, identiques dans `package.json`, `site/sw.js` et les notes de version ; un test le vérifie.            | Fait 0.1.0 |
+| ARC-03 | Publication.                | Cloudflare publie le dossier `site/` seul, en fichiers statiques, par `npx wrangler deploy` ; voir [Publication](publication.md). | Fait 0.1.1 |
+
+## 6. Hors périmètre
+
+- Dessiner sur l'écran, au doigt ou au stylet (PRI-01).
+- Toute IA, en local ou en ligne : détection de sujet, génération d'images, correction automatique (PRI-02).
+- Comptes, synchronisation, partage en ligne, classement entre utilisateurs (PRI-03, PRI-04).
+- Leçons sur des sujets imposés : la matière de la leçon est toujours la photo de la personne.
+
+## 7. Feuille de route
+
+| Version | Contenu                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------- |
+| 0.1     | Prototype : niveau, photo, grille, formes, contours, valeurs, étapes, hors ligne, installation. |
+| 0.2     | Recadrage manuel (PHO-06), impression A4 (GRI-05), bandeau de mise à jour (HL-03), miroir (IMG-07). |
+| 0.3     | Comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08).          |
+| 0.4     | Retrait progressif des aides (ETA-05), échauffements (ETA-06), galerie avant/après sur l'appareil. |
+| 1.0     | Tests sur téléphone avec chaque public, guide d'utilisation, version stable.                 |

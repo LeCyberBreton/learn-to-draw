@@ -1,0 +1,19 @@
+// Cloudflare : site statique servi par un Worker (fichiers seulement, aucun code serveur).
+// `npx wrangler deploy` envoie le dossier site/ ; il n'y a pas d'étape
+// de construction. test/, tools/ et la documentation ne sont pas en ligne.
+{
+  // Doit être le nom du projet dans le tableau de bord Cloudflare.
+  "name": "learn-to-draw",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./site",
+    // Une adresse inconnue renvoie la page de l'application.
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  // Requis par `npx wrangler preview`, qui publie un aperçu des autres branches ; vide : rien ne
+  // diffère de la production.
+  "previews": {},
+  // Wrangler n'envoie pas de statistiques d'usage.
+  "send_metrics": false
+}
