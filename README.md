@@ -29,7 +29,7 @@ Ici, le téléphone sert de modèle et de coach ; on dessine sur une vraie feuil
 ## Technologies
 
 HTML, CSS et JavaScript standards, sans dépendance ni étape de construction. Publication sur
-Cloudflare Workers (fichiers statiques). Profils du modèle activés :
+Cloudflare Workers (fichiers statiques), par GitHub Actions avec Wrangler, qui sert à publier seulement. Profils du modèle activés :
 [Node.js](documentation/profils/node.md) et
 [Cloudflare Workers](documentation/profils/cloudflare_workers.md).
 
@@ -40,7 +40,7 @@ Cloudflare Workers (fichiers statiques). Profils du modèle activés :
 - [Architecture](documentation/application/architecture.md) : les fichiers, le traitement
   d'image, le mode hors ligne.
 - [Conventions de l'application](documentation/application/conventions.md) : code, textes, versions.
-- [Publication](documentation/application/publication.md) : Cloudflare.
+- [Publication](documentation/application/publication.md) : Cloudflare et GitHub Actions.
 - [Index des spécifications du modèle](documentation/specs/0_index.md) : confidentialité,
   commits, pull requests, contrôles.
 - [Notes de version](CHANGELOG.md).

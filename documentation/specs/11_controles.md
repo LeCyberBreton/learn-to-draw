@@ -116,6 +116,9 @@ Les contrôles marqués facultatifs ne sont pas dans la liste de
 [GH-044](3_reglages_github.md#ajouter-les-contrôles-obligatoires-gh-044) :
 ils ne bloquent pas la fusion.
 
+Le workflow `deploy` n'est pas un contrôle : il publie le site après la fusion dans `main`
+([DEP-020](8_deploiement.md#déploiement-automatique)) et n'est pas dans la liste de GH-044.
+
 Le contrôle de la description se relance dès qu'elle est modifiée : il
 suffit de corriger le texte pour débloquer la PR.
 

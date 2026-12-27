@@ -33,3 +33,11 @@ Ce profil suppose aussi le [profil Node.js](node.md).
 - **CFW-022** L'adresse `*.workers.dev` utilise le pseudonyme
   `LeCyberBreton` comme sous-domaine de compte (CONF-032).
 - **CFW-023** L'option `upload_source_maps` reste désactivée (DEP-030).
+- **CFW-024** Le workflow `deploy.yml` publie depuis `main` seulement, dans
+  l'environnement `production` (DEP-020). Il installe Wrangler avec
+  `npm ci` à partir de `package-lock.json` (CHA-002, CHA-003) et n'utilise
+  aucune action tierce de déploiement : `cloudflare/wrangler-action` n'est
+  pas dans la liste de GH-030 (CHA-022).
+- **CFW-025** L'intégration Git de Cloudflare reste déconnectée : elle
+  publierait deux fois et commenterait chaque PR avec l'identifiant du
+  compte (CONF-012).

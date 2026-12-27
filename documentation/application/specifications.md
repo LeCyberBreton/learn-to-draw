@@ -125,13 +125,13 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ACC-02 | Contraste.                  | Texte et boutons à 4,5:1 au moins (WCAG AA).                                                                                   | Fait 0.1.0 |
 | ACC-03 | Mouvement réduit.           | Avec « réduire les animations », l'image se retourne sans animation.                                                           | Fait 0.1.0 |
 | ACC-04 | Alternatives textuelles.    | Exemples dessinés et image de l'étape décrits pour les lecteurs d'écran ; choix annoncés comme boutons radio.                  | Fait 0.1.0 |
-| NF-01  | Aucune dépendance.          | Pas de bibliothèque ni d'étape de construction : HTML, CSS et JavaScript standards (modules).                                 | Fait 0.1.0 |
+| NF-01  | Aucune dépendance dans le site. | Pas de bibliothèque ni d'étape de construction dans `site/` : HTML, CSS et JavaScript standards (modules). Wrangler, l'outil de publication, n'est pas dans le site.                                 | Fait 0.1.0 |
 | NF-02  | Premier chargement léger.   | Moins de 300 Ko pour tout le site ; un test le vérifie.                                                                       | Fait 0.1.0 |
 | NF-03  | Français.                   | Toute l'interface est en français ; l'anglais n'est pas prévu avant la version 1.                                               | Fait 0.1.0 |
 | NF-04  | Sécurité.                   | Politique de sécurité du contenu stricte (scripts et styles du site seulement, aucun style en ligne) ; un test le vérifie.       | Fait 0.1.0 |
 | ARC-01 | Code sous licence libre.    | GNU AGPL 3.0.                                                                                                                 | Fait 0.1.0 |
 | ARC-02 | Versions.                   | MAJEUR.MINEUR.CORRECTIF, identiques dans `package.json`, `site/sw.js` et les notes de version ; un test le vérifie.            | Fait 0.1.0 |
-| ARC-03 | Publication.                | Cloudflare publie le dossier `site/` seul, en fichiers statiques, par `npx wrangler deploy` ; voir [Publication](publication.md). | Fait 0.1.1 |
+| ARC-03 | Publication.                | Cloudflare publie le dossier `site/` seul, en fichiers statiques ; le workflow `deploy` de GitHub Actions l'envoie après chaque fusion dans `main` ; voir [Publication](publication.md). | Fait 0.1.1 |
 
 ## 6. Hors périmètre
 
