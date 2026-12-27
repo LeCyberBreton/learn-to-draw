@@ -31,6 +31,8 @@ Ce fichier reste court : les règles détaillées sont dans les specs.
 ```sh
 npm run hooks:install  # once per clone
 npm run check          # all checks: must pass before a task is done
+npm start              # serves site/ on http://localhost:8000
+npm test               # application tests (test/app/), part of npm run check
 ```
 
 Une tâche est terminée quand ces contrôles passent

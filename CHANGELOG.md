@@ -1,0 +1,46 @@
+# Notes de version
+
+Tous les changements notables sont listés ici, du plus récent au plus ancien. Les versions
+suivent MAJEUR.MINEUR.CORRECTIF, et chacune correspond à une étiquette `vMAJEUR.MINEUR.CORRECTIF`.
+Les codes entre parenthèses renvoient aux [spécifications](documentation/application/specifications.md).
+
+## [Non publié]
+
+### Modifié
+
+- Le dépôt suit désormais le modèle de projet : contrôles de confidentialité et de
+  documentation dans `test/`, règles de travail dans `documentation/specs/`, spécifications de
+  l'application dans `documentation/application/`, tests de l'application dans `test/app/`.
+  Aucun changement de comportement de l'application.
+
+## [0.1.1] - 2026-12-11
+
+### Corrigé
+
+- Publication sur Cloudflare : `npx wrangler deploy` envoie maintenant le dossier `site/`
+  comme fichiers statiques d'un Worker ; il échouait faute de dossier
+  déclaré (ARC-03). Le bloc `previews` permet aussi les aperçus des autres branches
+  (`npx wrangler preview`).
+- Hors connexion : la page est gardée sous `./` seulement, car Cloudflare redirige
+  `/index.html` vers `/` et une réponse redirigée ne peut pas servir une page (HL-01).
+
+## [0.1.0] - 2026-12-11
+
+Premier prototype.
+
+### Ajouté
+
+- Choix du niveau au premier lancement, gardé sur l'appareil et modifiable : l'âge (enfant,
+  ado, adulte, senior) et l'expérience (jamais ou presque, un peu, à l'aise) (NIV-01 à NIV-05).
+- Photo choisie ou prise sur l'appareil, ou image d'exemple dessinée par le code, recadrée
+  pour que les cases de la grille soient carrées (PHO-01 à PHO-04).
+- Grille numérotée (lettres et numéros), avec la taille des cases à tracer sur une feuille
+  A4 (GRI-01 à GRI-04).
+- Étapes guidées : grille, grandes formes, contours, ombres en trois tons ; pour les enfants,
+  grandes formes, contours, couleurs. Chaque étape a une consigne, le « pourquoi », une astuce
+  pour les débutants et un exemple dessiné (ETA-01 à ETA-04).
+- Traitement d'image sans IA dans le navigateur : formes, contours avec curseur de détails,
+  trois valeurs, image à l'envers (IMG-01 à IMG-05).
+- Fonctionne hors connexion après la première ouverture, bouton « Installer » dans
+  l'en-tête (HL-01, HL-02, INS-01, INS-02).
+- Publication sur Cloudflare, sans étape de construction (ARC-03).

@@ -22,7 +22,7 @@ commit, et dans GitHub Actions, avant chaque fusion.
 | `test/github/settings.mjs` | Réglages GitHub attendus ; listes lues dans [la spec](3_reglages_github.md) |
 | `test/github/check-settings.mjs` | Compare un dépôt réel à ces réglages, en lecture seule |
 | `test/github/settings.test.mjs` | Teste ces règles avec un dépôt fictif |
-| `examples/*/*.test.mjs` | Teste les exemples de code que les projets peuvent reprendre ([JOU-014](17_journalisation.md#journaux-de-sécurité)) |
+| `test/app/*.test.mjs` | Teste le traitement d'image, les textes et le site de l'application (version, service worker, politique de sécurité) |
 
 Les contrôles n'utilisent que Node.js (version 22 ou plus), sans
 dépendance externe. Node.js sert uniquement d'outil de vérification : le
@@ -128,7 +128,7 @@ npm run privacy:scan   # analyse tous les fichiers suivis
 npm run test:docs      # teste les règles de la documentation
 npm run docs:check     # vérifie liens, ancres et identifiants
 npm run test:github    # teste les règles de réglages GitHub
-npm run test:examples  # teste les exemples de code (examples/)
+npm run test:app       # teste l'application (test/app/)
 npm run github:check   # compare les réglages du dépôt réel (réseau, `gh`)
 ```
 

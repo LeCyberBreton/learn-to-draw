@@ -1,34 +1,74 @@
-# project-template
+# ✏️ Apprendre à dessiner
 
-Modèle de dépôt pour démarrer des applications sur une base standardisée,
-conçue selon les bonnes pratiques de cybersécurité, de confidentialité et de
-protection des données personnelles.
+Ta photo devient une leçon de dessin sur papier, pas à pas. Une application web installable,
+pour les enfants, les ados, les adultes et les seniors.
 
-## Utilisation
+Gratuit · Sans publicité · Sans compte · Sans IA · Fonctionne hors connexion · Les photos
+restent sur l'appareil
 
-1. Cliquer sur **Use this template** pour créer un nouveau dépôt.
-2. Suivre [la liste de démarrage](documentation/specs/12_nouveau_projet.md).
-3. Consulter [l'index des spécifications](documentation/specs/0_index.md)
-   et activer [les profils techniques](documentation/profils/0_index.md)
-   utiles.
+### État : prototype (version 0.1.1)
 
-Le modèle n'impose aucun langage ni hébergeur. Seul Node.js est nécessaire,
-pour faire tourner les contrôles de confidentialité.
+L'application permet déjà :
 
-## Principes
+- de choisir son niveau : l'âge règle le ton, la taille des textes et la durée des étapes ;
+  l'expérience règle le nombre d'aides ;
+- de choisir une photo, ou d'essayer avec l'image d'exemple ;
+- de suivre trois ou quatre étapes guidées sur papier : la grille, les grandes formes, les
+  contours, les ombres (ou les couleurs pour les enfants), avec à chaque fois une consigne,
+  le « pourquoi » et un petit exemple dessiné ;
+- de mettre l'image à l'envers, de masquer la grille, de régler le détail des contours ;
+- de l'installer sur l'écran d'accueil et de s'en servir sans connexion.
 
-- **Confidentialité d'abord** : aucune donnée personnelle, aucun secret,
-  aucune trace du poste de travail dans le dépôt
-  ([critères](documentation/specs/2_confidentialite.md)).
-- **Spécifications comme source de vérité** : chaque règle est écrite une
-  seule fois dans `documentation/specs` et vérifiée automatiquement
-  dans `test/privacy`, `test/docs` et `test/github`.
-- **Gratuité** : uniquement des services utilisables dans leur offre gratuite.
+### Pourquoi cette application
+
+Aucune application trouvée ne transforme *ta* photo en vraie leçon de dessin pas à pas,
+adaptée à ton âge, hors ligne et sans abonnement. Les applis de leçons imposent leurs sujets,
+les applis de calque ne guident pas, les outils d'atelier sont faits pour les initiés.
+Ici, le téléphone sert de modèle et de coach ; on dessine sur une vraie feuille.
+
+## Technologies
+
+HTML, CSS et JavaScript standards, sans dépendance ni étape de construction. Publication sur
+Cloudflare Workers (fichiers statiques). Profils du modèle activés :
+[Node.js](documentation/profils/node.md) et
+[Cloudflare Workers](documentation/profils/cloudflare_workers.md).
+
+## Documentation
+
+- [Spécifications de l'application](documentation/application/specifications.md) : ce que fait
+  l'application, exigence par exigence.
+- [Architecture](documentation/application/architecture.md) : les fichiers, le traitement
+  d'image, le mode hors ligne.
+- [Conventions de l'application](documentation/application/conventions.md) : code, textes, versions.
+- [Publication](documentation/application/publication.md) : Cloudflare.
+- [Index des spécifications du modèle](documentation/specs/0_index.md) : confidentialité,
+  commits, pull requests, contrôles.
+- [Notes de version](CHANGELOG.md).
+
+## Installation pour le développement
+
+Prérequis : Git, Node.js 22 ou plus récent, Python 3 (pour le serveur local). Aucune
+dépendance à installer, aucune étape de construction.
+
+1. `git clone https://github.com/LeCyberBreton/learn-to-draw.git`
+2. `cd learn-to-draw`
+3. `npm run hooks:install` (une fois par clone), puis `npm start` et ouvrir <http://localhost:8000>
+
+| Commande               | Rôle                                                           |
+| ---------------------- | -------------------------------------------------------------- |
+| `npm start`            | Sert le dossier `site/` en local                               |
+| `npm test`             | Tests de l'application (traitement d'image, textes, site)      |
+| `npm run check`        | Tous les contrôles : confidentialité, documentation, réglages, application |
+| `npm run icons`        | Régénère les icônes PNG depuis `site/icons/icon.svg`           |
 
 ## Contribuer et signaler une faille
 
 - [Guide de contribution](CONTRIBUTING.md)
 - [Politique de sécurité](SECURITY.md)
+
+Tout ce qui est publié ici est visible de tous : **n'envoyez aucune photo d'une personne
+réelle** ni aucune donnée personnelle, y compris dans un ticket. Pour illustrer un problème,
+utilisez l'image d'exemple de l'application.
 
 ## Licence
 
