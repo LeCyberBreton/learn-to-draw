@@ -135,3 +135,18 @@ l'exigence concernée.
   ([CONF-003](2_confidentialite.md#identité-et-historique-git)).
 - **Correction** : `export TZ=UTC` avant de committer
   ([COM-030](6_commits.md#date)).
+
+## Déploiement
+
+### `Authentication error [code: 10000]` dans le workflow `deploy`
+
+- **Cause** : le jeton d'API est absent, expiré ou trop limité, ou bien un
+  secret a été créé hors de l'environnement `production`
+  ([GH-051](3_reglages_github.md#dépôt--environments-et-secrets)). Le message
+  d'erreur complet contient une adresse de l'API avec l'identifiant du
+  compte : GitHub le masque dans le journal, mais ne le collez jamais dans une
+  PR ou un ticket ([DEP-022](8_deploiement.md#déploiement-automatique)).
+- **Correction** : recréer le jeton à partir du modèle *Edit Cloudflare
+  Workers*, limité au compte ([CFW-021](../profils/cloudflare_workers.md#déploiement)),
+  remplacer le secret `CLOUDFLARE_API_TOKEN` de l'environnement, puis relancer
+  le workflow depuis l'onglet *Actions*.

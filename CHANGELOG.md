@@ -12,6 +12,8 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   documentation dans `test/`, règles de travail dans `documentation/specs/`, spécifications de
   l'application dans `documentation/application/`, tests de l'application dans `test/app/`.
   Aucun changement de comportement de l'application.
+- La publication sur Cloudflare passe par GitHub Actions : chaque fusion dans `main` envoie
+  `site/` avec Wrangler, sans l'intégration Git de Cloudflare (ARC-03).
 
 ## [0.1.1] - 2026-12-11
 
