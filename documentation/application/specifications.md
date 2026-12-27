@@ -149,3 +149,26 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | 0.3     | Comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08).          |
 | 0.4     | Retrait progressif des aides (ETA-05), échauffements (ETA-06), galerie avant/après sur l'appareil. |
 | 1.0     | Tests sur téléphone avec chaque public, guide d'utilisation, version stable.                 |
+
+## 8. Données personnelles
+
+Le projet n'a ni compte, ni serveur applicatif, ni mesure d'audience. Registre des
+traitements (FON-009, RGPD-010) :
+
+| Donnée | Finalité | Base légale | Conservation | Lieu |
+| ------ | -------- | ----------- | ------------ | ---- |
+| Photo choisie par la personne | Construire la leçon | Aucune collecte : la photo ne quitte pas l'appareil | Le temps de la leçon, jamais enregistrée (PHO-04) | Mémoire du navigateur |
+| Tranche d'âge et expérience | Adapter la leçon (NIV-03) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Adresse IP | Livrer les pages du site | Intérêt légitime : faire fonctionner et protéger le site | Aucune par le projet ; durée fixée par l'hébergeur | Cloudflare, hébergeur (États-Unis, réseau mondial) |
+
+## 9. Cas d'abus
+
+- SI le fichier choisi n'est pas une image lisible, ALORS LE système DOIT afficher un message
+  et rester utilisable (PHO-05).
+- SI une image est très grande, ALORS LE système DOIT la réduire à 900 pixels de côté avant
+  tout calcul ; un échec de lecture ne touche que la page de la personne.
+- SI le niveau enregistré est illisible, ALORS LE système DOIT l'ignorer et redemander le niveau.
+- SI un script ou un style étranger au site est injecté dans la page, ALORS LE navigateur DOIT
+  le refuser, grâce à la politique de sécurité du contenu (NF-04).
+- SI un autre site tente d'afficher l'application dans un cadre, ALORS LE navigateur DOIT le
+  refuser (`frame-ancestors 'none'`).
