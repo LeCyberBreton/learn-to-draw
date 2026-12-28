@@ -19,8 +19,8 @@ cette note, puis passe `npm run check`.
 | Lot | Sujet | Branche | Exigences | État |
 | --- | ----- | ------- | --------- | ---- |
 | 1 | Spécifier le jalon | `docs/milestone-0-2` | FON-001, FON-009, FON-010, TAC-001 | Fait |
-| 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | En relecture |
-| 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | À faire |
+| 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | Fait |
+| 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | En relecture |
 | 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | À faire |
 | 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | À faire |
 | 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | À faire |

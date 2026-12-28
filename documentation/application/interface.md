@@ -93,9 +93,9 @@ Le niveau visé est WCAG 2.2 AA.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| PRV-01 | Rien ne sort de l'appareil. | La politique de sécurité contient `connect-src 'self'` ; un test refuse tout appel réseau hors du service worker. | Prévu 0.2 |
-| PRV-02 | Aucun traceur. | Un test refuse toute adresse externe dans `site/`, sauf les espaces de noms XML et la licence. | Prévu 0.2 |
-| PRV-03 | Permissions minimales. | La caméra est réservée au site et au geste de la personne ; position et micro sont interdits ; un test lit l'en-tête. | Prévu 0.2 |
+| PRV-01 | Rien ne sort de l'appareil. | La politique de sécurité contient `connect-src 'self'` ; un test refuse tout appel réseau hors du service worker. | Fait 0.1.3 |
+| PRV-02 | Aucun traceur. | Un test refuse toute adresse externe dans `site/`, sauf les espaces de noms XML et la licence. | Fait 0.1.3 |
+| PRV-03 | Permissions minimales. | La caméra est réservée au site et au geste de la personne ; position et micro sont interdits ; un test lit l'en-tête. | Fait 0.1.3 |
 | PRV-05 | Expliquer la vie privée. | Un écran, ouvert depuis les réglages et l'écran de niveau, dit aux quatre tons ce qui est gardé, où, et comment l'effacer avec les réglages du navigateur. Il se lit hors connexion. | Prévu 0.2 |
 | OFF-01 | Tout fonctionne hors connexion (étend HL-01). | Réseau coupé, le parcours complet marche, du niveau à l'écran de fin. | Prévu 0.2 |
 | OFF-02 | Montrer l'état hors connexion. | Les réglages affichent « Prêt hors connexion : oui », ou « non » avec le nombre de fichiers gardés. | Prévu 0.2 |
@@ -116,7 +116,7 @@ Le niveau visé est WCAG 2.2 AA.
 | PERF-08 | Accepter les grandes images. | 24 mégapixels sont lus en réduction ; si le navigateur refuse, un message propose une image plus petite. | Prévu 0.2 |
 | PLT-01 | Appareil et navigateurs de référence. | Les durées se mesurent sur un Samsung Galaxy A42 5G. Navigateurs : les deux dernières versions majeures de Safari, Chrome, Edge et Firefox. | Prévu 0.2 |
 | PLT-02 | S'adapter au navigateur. | Sans calcul hors du fil principal, l'analyse se fait par tranches et donne le même résultat ; un test simule ce cas. | Prévu 0.2 |
-| TST-01 | Des tests rapides. | `npm test` dure moins de 30 secondes, sans réseau ni dépendance. | Prévu 0.2 |
+| TST-01 | Des tests rapides. | `npm test` dure moins de 30 secondes, sans réseau ni dépendance. | Fait 0.1.3 |
 | TST-04 | Un test par défaut corrigé. | Chaque correction ajoute un test, ou la pull request dit pourquoi c'est impossible. | Prévu 0.2 |
 
 L'affichage se vérifie à la main : aucun outil de test dans un navigateur n'est ajouté au dépôt.

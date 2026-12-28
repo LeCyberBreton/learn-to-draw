@@ -6,6 +6,16 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.3] - 2026-12-28
+
+### Sécurité
+
+- La politique de sécurité dit explicitement que l'application ne se connecte qu'à son propre site
+  (`connect-src 'self'`). C'était déjà le cas par défaut : rien ne change à l'écran (PRV-01).
+- Des tests refusent désormais, avant chaque publication, tout appel réseau hors du service worker,
+  toute adresse externe, toute bibliothèque et toute permission de plus (PRV-01 à PRV-03, NF-01,
+  NF-04).
+
 ## [0.1.2] - 2026-12-28
 
 ### Ajouté
