@@ -174,7 +174,7 @@ const FORMAL = /(?<!\p{L})(?:vous|votre|vos)(?!\p{L})|(?<!\p{L})\p{L}{2,}ez(?!\p
 const familiar = s => FAMILIAR.test(s.replace(/(?:d’un|le) ton(?!\p{L})/giu, ''));
 const formal = s => FORMAL.test(s.replace(/(?<!\p{L})(?:assez|chez)(?!\p{L})/giu, ''));
 
-const sentences = s => s.replace(/<[^>]*>/g, '').split(/[.!?…]+(?:\s|$)/u).filter(x => /\p{L}/u.test(x));
+const sentences = s => s.replace(/<\/?b>/g, '').split(/[.!?…]+(?:\s|$)/u).filter(x => /\p{L}/u.test(x));
 /** Les mots d'une phrase ; « l’image » compte pour deux, « 4,5 » pour un. */
 const wordCount = s => (s.match(/\p{L}+|\d+(?:,\d+)?/gu) ?? []).length;
 const tooLong = s => sentences(s).length > 2 || sentences(s).some(x => wordCount(x) > 12);
