@@ -12,7 +12,9 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/index.html`              | La page unique : quatre écrans (niveau, photo, leçon, fin) et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
-| `site/js/texts.js`             | Tous les textes, par âge, et les réglages des âges et de l'expérience.                   |
+| `site/js/levels.js`            | Les réglages des âges et de l'expérience, sans texte.                                    |
+| `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
+| `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
 | `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
@@ -29,10 +31,23 @@ servis tels quels.
 
 ## Le niveau
 
-`AGES` et `EXPS` (`texts.js`) portent tous les réglages du § 3 des spécifications. L'âge est
+`AGES` et `EXPS` (`levels.js`) portent tous les réglages du § 3 des spécifications. L'âge est
 posé en `data-age` sur `<html>` : la CSS en tire la taille du texte et des cibles. Les textes
-existent par âge, ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ; `pick()` choisit.
+sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
+`pick()` choisit.
 Le niveau est gardé dans `localStorage` (clé `dessin-profil`). C'est la seule donnée gardée.
+
+## Les textes
+
+`site/js/texts/fr.js` contient tous les textes, et rien d'autre (I18N-01). `index.html` n'en a aucun :
+`data-t` donne la clé du contenu d'un élément, `data-t-label` celle de son nom pour les lecteurs
+d'écran, et `fillTexts()` les remplit au démarrage et quand le niveau change. Le titre, la
+description et le manifeste sont lus sans JavaScript : ils répètent le fichier de langue.
+
+`createTexts()` (`texts.js`) reçoit une langue et rend les fonctions qui choisissent le ton,
+remplissent les emplacements `{nom}`, accordent les quantités (`Intl.PluralRules`) et écrivent les
+nombres (`Intl.NumberFormat`). Un test lui donne une pseudo-langue, tirée du français par
+`test/app/pseudo.mjs` : accents ajoutés, textes allongés de 30 % (I18N-05).
 
 ## Le parcours d'une photo
 

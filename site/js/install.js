@@ -3,6 +3,7 @@
 /**
  * @file Installation : le bouton « Installer », toujours visible tant que l'appli n'est pas ouverte depuis son icône.
  */
+import { installSteps } from './texts.js';
 
 /** La demande d'installation du navigateur (Chrome, Edge, Android), gardée jusqu'au clic ; null sinon. */
 let prompt = null;
@@ -20,12 +21,6 @@ export function platform(ua) {
   return /Android/.test(ua) ? 'android' : 'desktop';
 }
 
-const STEPS = {
-  ios: ['Dans Safari, touche le bouton <b>Partager</b> (un carré avec une flèche vers le haut).', 'Fais défiler et touche <b>Sur l’écran d’accueil</b>.', 'Touche <b>Ajouter</b>, en haut à droite.'],
-  android: ['Touche le menu <b>⋮</b>, en haut à droite.', 'Touche <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.', 'Confirme avec <b>Installer</b>.'],
-  desktop: ['Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse.', 'Ou ouvre cette page sur ton téléphone, puis utilise le bouton <b>Installer</b>.']
-};
-
 export function setupInstall() {
   const btn = document.getElementById('b-install');
   const dlg = document.getElementById('d-install');
@@ -39,7 +34,7 @@ export function setupInstall() {
       try { await e.prompt(); } catch (err) { /* déjà utilisée */ }
       return;
     }
-    document.getElementById('d-steps').innerHTML = STEPS[platform(navigator.userAgent)].map(s => `<li>${s}</li>`).join('');
+    document.getElementById('d-steps').innerHTML = installSteps[platform(navigator.userAgent)].map(s => `<li>${s}</li>`).join('');
     dlg.showModal();
   });
   sync();

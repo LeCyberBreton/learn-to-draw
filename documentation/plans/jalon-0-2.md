@@ -20,8 +20,8 @@ cette note, puis passe `npm run check`.
 | --- | ----- | ------- | --------- | ---- |
 | 1 | Spécifier le jalon | `docs/milestone-0-2` | FON-001, FON-009, FON-010, TAC-001 | Fait |
 | 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | Fait |
-| 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | En relecture |
-| 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | À faire |
+| 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | Fait |
+| 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | En relecture |
 | 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | À faire |
 | 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | À faire |
 | 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | À faire |
@@ -102,6 +102,9 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   relatif : elle ne voit aucun contour sur un damier de 4 pixels, et en trouve sur un dégradé
   lisse de 300 pixels. Le score a sa propre mesure (CPX-01, lot 18).
 - Les petits boutons (`.btn.sm`) font 36 px de haut, sous les 44 px d'ACC-01 (lot 6).
-- Des textes sont encore en dur dans `index.html`, `app.js` et `install.js` (lot 4).
+- L'écran de niveau, la note de vie privée et l'aide d'installation tutoient tout le monde : le
+  lot 4 a déplacé ces textes sans les changer (lot 5).
+- L'en-tête dépasse de l'écran à 320 px (enfants) et jusqu'à 360 px (seniors). Avec des textes 30 % plus
+  longs, il dépasse à 320 px pour tous et à 360 px pour les enfants (UX-12, lot 6).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : pour ANA-01, garder le fichier
   choisi plutôt que l'image décodée (lot 9).
