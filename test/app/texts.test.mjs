@@ -103,7 +103,8 @@ test('les emplacements sont nommés et tous remplis (I18N-03)', () => {
   assert.equal(fill('Étape {n} sur {total}', { n: 2, total: 4 }), 'Étape 2 sur 4');
   assert.equal(fill('{why}', { why: 'a {b} $& c' }), 'a {b} $& c', 'une valeur est reprise telle quelle');
   assert.throws(() => fill('Étape {n}', {}), /\{n\}/);
-  assert.equal(stepTexts('formes', 1, 'ado').heading, '2. Les grandes masses');
+  assert.equal(stepTexts('formes', 1, 'ado').count, 'Étape 2 sur 4');
+  assert.equal(stepTexts('couleurs', 2, 'enfant').count, 'Étape 3 sur 3');
   assert.match(stepTexts('formes', 0, 'enfant').why, /^Les artistes/);
   assert.match(stepTexts('formes', 1, 'ado').why, /^Pourquoi \? Si les/);
   assert.match(stepTexts('formes', 1, 'ado').extra, /^Astuce : Plisse/);

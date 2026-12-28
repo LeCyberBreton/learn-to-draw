@@ -6,6 +6,33 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.7] - 2026-12-28
+
+### Ajouté
+
+- La leçon affiche « Étape 2 sur 4 » au-dessus du titre. Les lecteurs d'écran lisent ce titre à chaque
+  changement d'étape ou d'écran (ACC-08).
+- Les choix du niveau ont un vrai bouton radio : les flèches du clavier passent de l'un à l'autre
+  (ACC-11).
+- Des tests calculent les contrastes et les tailles depuis la CSS (ACC-06, ACC-07).
+
+### Modifié
+
+- Pour les seniors, les couleurs sont plus foncées (contraste de 7:1), aucun texte ne descend sous la
+  taille normale et les exemples dessinés sont plus grands (ACC-07, SEN-01).
+- Les bords des choix et des boutons de la leçon sont plus visibles à tout âge (ACC-07).
+- Les lettres et les numéros de la grille ont la taille du texte, et ses traits restent visibles sur
+  une image foncée (SEN-01, ACC-07).
+- Une taille de texte plus grande, réglée dans le navigateur, est respectée (SEN-01).
+- Sur un petit écran, l'en-tête défile avec la page au lieu de la couvrir (UX-12).
+
+### Corrigé
+
+- L'en-tête ne dépasse plus de l'écran sur les petits téléphones, ni avec un zoom de 200 % (UX-12).
+- Les boutons « Niveau » et « Installer » ont la taille des autres boutons, et deux boutons voisins
+  sont à 8 px au moins (ACC-06).
+- Le bouton « Choisir une photo » montre le contour de focus au clavier (ACC-11).
+
 ## [0.1.6] - 2026-12-28
 
 ### Ajouté

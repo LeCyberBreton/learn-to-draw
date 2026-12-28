@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.6 (application 0.1.6). Ce document dit **ce que fait
+Version des spécifications : 0.1.7 (application 0.1.7). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -84,7 +84,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | GRI-01 | Grille numérotée sur l'image.                    | Colonnes repérées par des lettres (A, B…), lignes par des numéros (1, 2…), dans une marge hors de l'image. | Fait 0.1.0 |
 | GRI-02 | La grille à tracer sur papier est indiquée.      | À la première étape : orientation de la feuille A4, nombre de colonnes et de lignes, taille d'une case au demi-centimètre, avec 1 cm de marge. | Fait 0.1.0 |
 | GRI-03 | Afficher ou masquer la grille.                   | Le bouton « Grille » bascule l'affichage ; la valeur d'office revient à chaque étape (NIV-05).           | Fait 0.1.0 |
-| GRI-04 | Grille lisible sur toute image.                  | Traits de couleur d'accent, épaisseur proportionnelle à l'image.                                          | Fait 0.1.0 |
+| GRI-04 | Grille lisible sur toute image.                  | Traits de couleur d'accent bordés de blanc, d'au moins 1,5 px à l'écran ; lettres et numéros à la taille du texte (SEN-01).                                          | Fait 0.1.0 |
 | GRI-05 | Imprimer la grille et l'image à l'échelle A4.    | Une page imprimable reprend l'image de l'étape et sa grille aux dimensions de GRI-02.                    | Prévu      |
 
 ### 4.4 Étapes guidées (ETA)
