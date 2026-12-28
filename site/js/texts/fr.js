@@ -121,6 +121,7 @@ export const FR = {
     photoNote: { t: 'Ta photo reste sur cet appareil. Prépare une feuille, un crayon et une gomme.', v: 'Votre photo reste sur cet appareil. Préparez une feuille, un crayon et une gomme.' },
     photoChoose: 'Choisir une photo',
     photoSample: 'Essayer avec l’image d’exemple',
+    photoOpening: { t: 'Ta photo s’ouvre…', v: 'Ouverture de la photo…' },
 
     // Leçon
     stepsLabel: 'Étapes',
@@ -186,6 +187,42 @@ export const FR = {
       senior: {
         what: 'Cette photo ne s’ouvre pas.',
         why: 'Vous n’y êtes pour rien : le fichier est peut-être abîmé, ou d’un type que l’appli ne connaît pas.',
+        fix: 'Choisissez une autre photo, ou essayez avec l’image d’exemple.'
+      }
+    },
+    large: {
+      enfant: { what: 'Cette image est peut-être trop grande.', why: 'Ou bien elle est abîmée.', fix: 'Choisis une autre photo.' },
+      ado: {
+        what: 'Impossible d’ouvrir cette grande image.',
+        why: 'Ton appareil n’a pas assez de mémoire, ou le fichier est abîmé.',
+        fix: 'Essaie une image plus petite, par exemple une capture d’écran de ta photo.'
+      },
+      adulte: {
+        what: 'Cette grande image n’a pas pu être ouverte.',
+        why: 'L’appareil n’a pas assez de mémoire pour la lire, ou le fichier est abîmé.',
+        fix: 'Choisissez une image plus petite, par exemple une capture d’écran de la photo.'
+      },
+      senior: {
+        what: 'Cette grande photo ne s’ouvre pas.',
+        why: 'Vous n’y êtes pour rien : elle est trop lourde pour l’appareil, ou le fichier est abîmé.',
+        fix: 'Choisissez une photo plus petite, ou essayez avec l’image d’exemple.'
+      }
+    },
+    shape: {
+      enfant: { what: 'Cette image ne va pas.', why: 'Elle est trop petite, ou trop longue.', fix: 'Choisis une autre photo.' },
+      ado: {
+        what: 'Impossible de dessiner à partir de cette image.',
+        why: 'Elle est trop petite, ou trop longue et étroite pour la grille.',
+        fix: 'Essaie une autre photo.'
+      },
+      adulte: {
+        what: 'Cette image ne convient pas pour une leçon.',
+        why: 'Elle est trop petite, ou trop longue et étroite pour y placer la grille.',
+        fix: 'Choisissez une autre photo.'
+      },
+      senior: {
+        what: 'Cette image ne convient pas.',
+        why: 'Vous n’y êtes pour rien : elle est trop petite, ou trop longue et étroite.',
         fix: 'Choisissez une autre photo, ou essayez avec l’image d’exemple.'
       }
     }

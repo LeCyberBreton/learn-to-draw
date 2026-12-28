@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.10] - 2026-12-28
+
+### Ajouté
+
+- Un message prévient pendant l'ouverture d'une grande photo (PRJ-01).
+- Une photo trop grande pour l'appareil, trop petite, ou trop longue et étroite pour la grille est refusée
+  avec un message au ton de l'âge, qui dit quoi faire (PERF-08).
+
+### Modifié
+
+- Les photos JPEG, PNG et WebP de 24 mégapixels sont réduites dès l'ouverture. La leçon est plus nette :
+  1 200 pixels au plus grand côté sur téléphone, 1 600 sur tablette et ordinateur, au lieu de 900 (ANA-01).
+
 ## [0.1.9] - 2026-12-28
 
 ### Ajouté

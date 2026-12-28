@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
+/**
+ * @file L'ouverture d'une photo : ses dimensions d'abord, puis une image de travail réduite (PRJ-01, ANA-01).
+ * Une photo refusée donne la raison, qui choisit le message (PERF-08). Rien n'est envoyé ni enregistré.
+ */
+
+/** Le plus grand côté de l'image de travail, en pixels : sur téléphone, puis sur tablette et ordinateur (ANA-01). */
+const PHONE_SIDE = 1200;
+const TABLET_SIDE = 1600;
+/** La largeur d'écran, dans son petit sens, à partir de laquelle ce n'est plus un téléphone (UX-09). */
+const TABLET_WIDTH = 600;
+/** Au-delà, l'image n'est pas ouverte : décodée, elle prendrait plus de 280 Mo et pourrait fermer la page. */
+const MAX_PIXELS = 70e6;
+/** Un échec au-dessus de cette taille peut venir de la mémoire ; en dessous, il vient du fichier. */
+const HEAVY_PIXELS = 10e6;
+/** En dessous de ce côté, ou au-delà de ce rapport entre les côtés, il n'y a rien à mettre dans les cases. */
+const MIN_SIDE = 100;
+const MAX_RATIO = 10;
+
+/**
+ * Le plus grand côté de l'image de travail sur cet écran.
+ * @param {number} width largeur de l'écran, en pixels CSS
+ * @param {number} height
+ * @returns {number}
+ */
+export const maxSide = (width, height) => Math.min(width, height) < TABLET_WIDTH ? PHONE_SIDE : TABLET_SIDE;
+
+/**
+ * Les dimensions réduites, aux mêmes proportions ; une petite image n'est pas agrandie.
+ * @param {number} w
+ * @param {number} h
+ * @param {number} side le plus grand côté permis
+ * @returns {{ w: number, h: number }} au moins 1 pixel de chaque côté
+ */
+export function workSize(w, h, side) {
+  const k = Math.min(1, side / Math.max(w, h));
+  return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+}
+
+/**
+ * Pourquoi une image de cette taille ne peut pas servir.
+ * @param {number} w
+ * @param {number} h
+ * @returns {''|'large'|'shape'} une clé des messages d'erreur ; vide si l'image convient
+ */
+export function refusal(w, h) {
+  if (w * h > MAX_PIXELS) return 'large';
+  if (Math.min(w, h) < MIN_SIDE || Math.max(w, h) > MAX_RATIO * Math.min(w, h)) return 'shape';
+  return '';
+}
+
+/** Une photo qui ne s'ouvre pas ; `reason` est la clé du message : `photo`, `large` ou `shape`. */
+export class PhotoError extends Error {
+  /** @param {'photo'|'large'|'shape'} reason */
+  constructor(reason) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
+/** Ce que fait le navigateur ; les tests donnent autre chose. */
+const browser = {
+  /** Les dimensions du fichier, orientation comprise, avant de le décoder en entier. */
+  async measure(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+      return { width: img.naturalWidth, height: img.naturalHeight };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  },
+  decode: file => createImageBitmap(file, { imageOrientation: 'from-image' }),
+  /** Dessine l'image décodée en réduction, sur du blanc. */
+  draw(bitmap, w, h) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = 'high'; // sans cela, une forte réduction crée de faux traits
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return canvas;
+  }
+};
+
+/**
+ * Ouvre une photo et rend son image de travail. L'image décodée en entier est libérée aussitôt.
+ * @param {Blob} file le fichier choisi
+ * @param {number} side le plus grand côté de l'image de travail
+ * @param {typeof browser} [tools]
+ * @returns {Promise<{ canvas: HTMLCanvasElement, width: number, height: number }>} l'image de travail, et les dimensions d'origine
+ * @throws {PhotoError}
+ */
+export async function openPhoto(file, side, { measure, decode, draw } = browser) {
+  let size;
+  try { size = await measure(file); } catch (e) { throw new PhotoError('photo'); }
+  const refused = refusal(size.width, size.height);
+  if (refused) throw new PhotoError(refused);
+  let bitmap;
+  try {
+    bitmap = await decode(file);
+    const { w, h } = workSize(bitmap.width, bitmap.height, side);
+    return { canvas: draw(bitmap, w, h), width: bitmap.width, height: bitmap.height };
+  } catch (e) {
+    throw new PhotoError(size.width * size.height > HEAVY_PIXELS ? 'large' : 'photo');
+  } finally {
+    bitmap?.close();
+  }
+}

@@ -6,6 +6,7 @@
 import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
 import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
+import { maxSide, openPhoto } from './photo.js';
 import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
@@ -15,14 +16,14 @@ import { afterLevel, afterSettings, firstScreen, showsSettingsButton } from './s
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
-const MAX_SIDE = 900;
 const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 
 /** L'état de l'appli. */
 const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
-  img: null,        // { canvas, rgba, gray, w, h, cols, rows }
+  img: null,        // { file, rgba, gray, w, h, cols, rows } ; file : la photo d'origine, en mémoire vive seulement (ANA-01)
+  opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
   cache: {},        // les vues déjà calculées
   screen: '',       // l'écran affiché
@@ -42,6 +43,7 @@ function show(id) {
   $('b-settings').hidden = !showsSettingsButton(id);
   st.screen = id;
   photoError('');
+  setOpening(null); // changer d'écran abandonne la photo en cours d'ouverture
   syncUpdate();
   window.scrollTo(0, 0);
 }
@@ -158,15 +160,18 @@ function choices(box, texts, key, onChange = () => { }) {
 
 // ---------- Photo ----------
 
-/** Prépare l'image : réduite, recadrée au centre pour que les cases de la grille soient carrées. */
-function prepare(source, sw, sh) {
+/**
+ * Prépare l'image de travail : recadrée au centre pour que les cases de la grille soient carrées.
+ * Les lignes se comptent sur les dimensions d'origine : le même nombre sur téléphone et sur tablette.
+ */
+function prepare(source, { width, height } = source, file = null) {
+  const { width: sw, height: sh } = source;
   const cols = AGES[st.age].cols;
-  const rows = gridRows(sw, sh, cols);
+  const rows = gridRows(width, height, cols);
   // Recadrage au rapport cols / rows
   let cw = sw, ch = sw * rows / cols;
   if (ch > sh) { ch = sh; cw = sh * cols / rows; }
-  const k = Math.min(1, MAX_SIDE / Math.max(cw, ch));
-  const w = Math.round(cw * k), h = Math.round(ch * k);
+  const w = Math.round(cw), h = Math.round(ch);
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -174,7 +179,7 @@ function prepare(source, sw, sh) {
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h);
   const rgba = ctx.getImageData(0, 0, w, h).data;
-  st.img = { canvas, rgba, gray: toGray(rgba), w, h, cols, rows };
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows };
   st.cache = {};
 }
 
@@ -182,14 +187,25 @@ function prepare(source, sw, sh) {
 async function openFile(file) {
   if (!file) return;
   photoError('');
+  setOpening(file);
+  st.img = null; // la photo précédente est libérée avant d'ouvrir la suivante (ANA-01)
+  st.cache = {};
   try {
-    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    prepare(bmp, bmp.width, bmp.height);
-    bmp.close && bmp.close();
+    const photo = await openPhoto(file, maxSide(screen.width, screen.height));
+    if (st.opening !== file) return; // une autre photo ou un autre écran a été choisi entre-temps
+    prepare(photo.canvas, photo, file);
     startLesson();
   } catch (e) {
-    photoError(errorText('photo', st.age));
+    if (st.opening !== file) return;
+    setOpening(null);
+    photoError(errorText(e.reason ?? 'photo', st.age));
   }
+}
+
+/** Retient la photo en cours d'ouverture et l'annonce : une grande photo peut prendre quelques secondes. */
+function setOpening(file) {
+  st.opening = file;
+  $('photo-wait').textContent = file ? text('photoOpening', st.age) : '';
 }
 
 /** Affiche une erreur sous les boutons de l'écran photo ; un message vide l'efface. */
@@ -363,7 +379,7 @@ function boot() {
   $('b-privacy-back').addEventListener('click', () => go(st.privacyFrom));
   $('b-home').addEventListener('click', () => go('s-accueil'));
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
-  $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c, c.width, c.height); startLesson(); });
+  $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c); startLesson(); });
 
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });

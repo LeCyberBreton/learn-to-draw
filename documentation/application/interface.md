@@ -113,7 +113,7 @@ Le niveau visé est WCAG 2.2 AA.
 | PERF-04 | Un zoom fluide. | Au moins 30 images par seconde pendant le zoom et le déplacement, sans recalculer l'image. | À confirmer 0.2 |
 | PERF-05 | Ne pas figer l'interface. | Aucune tâche de plus de 50 ms sur le fil principal pendant une interaction. | Prévu 0.2 |
 | PERF-06 | Maîtriser la mémoire. | Moins de 250 Mo pour une image de 24 mégapixels, image d'origine comprise (ANA-01). | À confirmer 0.2 |
-| PERF-08 | Accepter les grandes images. | 24 mégapixels sont lus en réduction ; si le navigateur refuse, un message propose une image plus petite. | Prévu 0.2 |
+| PERF-08 | Accepter les grandes images. | 24 mégapixels sont lus en réduction ; si le navigateur refuse, ou au-delà de 70 mégapixels, un message propose une image plus petite. Une image de moins de 100 pixels de côté, ou plus de 10 fois plus longue que large, est refusée avec un message. | Fait 0.1.10 |
 | PLT-01 | Appareil et navigateurs de référence. | Les durées se mesurent sur un Samsung Galaxy A42 5G. Navigateurs : les deux dernières versions majeures de Safari, Chrome, Edge et Firefox. | Prévu 0.2 |
 | PLT-02 | S'adapter au navigateur. | Sans calcul hors du fil principal, l'analyse se fait par tranches et donne le même résultat ; un test simule ce cas. | Prévu 0.2 |
 | TST-01 | Des tests rapides. | `npm test` dure moins de 30 secondes, sans réseau ni dépendance. | Fait 0.1.3 |

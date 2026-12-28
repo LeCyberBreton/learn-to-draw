@@ -25,8 +25,8 @@ cette note, puis passe `npm run check`.
 | 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | Fait |
 | 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | Fait |
 | 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | Fait |
-| 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | En relecture |
-| 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | À faire |
+| 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | Fait |
+| 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | En relecture |
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | À faire |
 | 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | À faire |
 | 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | À faire |
@@ -105,5 +105,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   sur iPhone et Android, reste à essayer sur de vrais appareils, avec les lecteurs d'écran (ACC-14, lot 24).
 - Les données d'une application installée sur iPhone sont peut-être séparées de celles de Safari : l'effacement
   décrit par l'écran « Vie privée » reste à essayer sur un vrai appareil (PRV-05, lot 24).
-- Une photo de 24 mégapixels décodée occupe environ 96 Mo : pour ANA-01, garder le fichier
-  choisi plutôt que l'image décodée (lot 9).
+- Une photo de 24 mégapixels décodée occupe environ 96 Mo : le lot 9 garde le fichier choisi, dans
+  `st.img.file`, plutôt que l'image décodée. Le recadrage (lot 10) et la case agrandie (lot D) le relisent.
+- À 1 600 pixels, sur un ordinateur ralenti quatre fois, la vue « Contours » prend 1,2 seconde, contre
+  0,7 à 1 200 pixels. À mesurer sur l'appareil de référence et à optimiser (lots 13 et 14).
