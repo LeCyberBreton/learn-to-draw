@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : choix du niveau, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, ageTexts, expTexts } from './texts.js';
@@ -10,6 +10,7 @@ import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
+import { afterLevel, afterSettings, firstScreen, showsSettingsButton } from './screens.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -23,6 +24,8 @@ const st = {
   grid: true, flip: false, orig: false, detail: 3,
   cache: {},        // les vues déjà calculées
   screen: '',       // l'écran affiché
+  from: '',         // l'écran d'où les réglages ont été ouverts
+  known: false,     // le niveau a déjà été choisi
   update: false     // une nouvelle version attend l'accord
 };
 
@@ -31,7 +34,7 @@ const st = {
 /** Affiche un seul écran. */
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
-  $('b-profil').hidden = id === 's-profil';
+  $('b-settings').hidden = !showsSettingsButton(id);
   st.screen = id;
   photoError('');
   syncUpdate();
@@ -54,6 +57,21 @@ function focusTitle() {
 function fillTexts() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = text(el.dataset.t, st.age);
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', text(el.dataset.tLabel, st.age));
+  $('level-now').textContent = text('levelNow', st.age, { age: ageTexts[st.age].label, exp: expTexts[st.exp].label });
+}
+
+// ---------- Réglages ----------
+
+function openSettings() {
+  st.from = st.screen;
+  go('s-reglages');
+}
+
+/** Revient là où la personne était, à la même étape si une leçon est ouverte. */
+function closeSettings() {
+  const id = afterSettings(st.from, st.img !== null);
+  go(id);
+  if (id === 's-lecon') renderStep();
 }
 
 // ---------- Niveau ----------
@@ -128,10 +146,15 @@ function photoError(msg) {
 
 const steps = () => AGES[st.age].steps;
 
-function startLesson() {
-  st.step = 0;
+/** Remet le détail des contours à la valeur de l'expérience (NIV-05). */
+function resetDetail() {
   st.detail = EXPS[st.exp].detail;
   $('t-detail').value = String(st.detail);
+}
+
+function startLesson() {
+  st.step = 0;
+  resetDetail();
   show('s-lecon');
   renderStep();
 }
@@ -157,8 +180,8 @@ function renderStep() {
   $('st-paper').textContent = paperText(st.img.cols, st.img.rows, st.age);
   $('st-paper').hidden = !(st.step === 0);
   $('t-detail-w').hidden = id !== 'contours';
-  $('b-prev').textContent = st.step === 0 ? text('otherPhoto', st.age) : text('back', st.age);
-  $('b-next').textContent = st.step === steps().length - 1 ? text('finish', st.age) : text('nextStep', st.age);
+  $('prev-name').textContent = st.step === 0 ? text('otherPhoto', st.age) : text('back', st.age);
+  $('next-name').textContent = st.step === steps().length - 1 ? text('finish', st.age) : text('nextStep', st.age);
   draw();
   focusTitle();
 }
@@ -262,19 +285,25 @@ async function setupUpdate() {
 // ---------- Démarrage ----------
 
 function boot() {
-  const known = loadProfile();
+  st.known = loadProfile();
   document.documentElement.dataset.age = st.age;
   choices($('c-age'), ageTexts, 'age', fillTexts); // le ton change dès que l'âge est choisi (NIV-04)
-  choices($('c-exp'), expTexts, 'exp');
+  choices($('c-exp'), expTexts, 'exp', resetDetail);
   fillTexts();
 
   $('b-go').addEventListener('click', () => {
     saveProfile();
     fillTexts();
     if (st.img && st.img.cols !== AGES[st.age].cols) st.img = null; // la grille change avec l'âge : recharger la photo
-    if (st.img) startLesson(); else go('s-photo');
+    const next = afterLevel(st.known);
+    st.known = true;
+    go(next);
   });
-  $('b-profil').addEventListener('click', () => go('s-profil'));
+  $('b-project').addEventListener('click', () => go('s-photo'));
+  for (const b of ['b-settings', 'b-home-settings']) $(b).addEventListener('click', openSettings);
+  $('b-level').addEventListener('click', () => go('s-profil'));
+  $('b-settings-back').addEventListener('click', closeSettings);
+  $('b-home').addEventListener('click', () => go('s-accueil'));
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
   $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c, c.width, c.height); startLesson(); });
 
@@ -292,7 +321,7 @@ function boot() {
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres sont redessinées.
   addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); });
 
-  show(known ? 's-photo' : 's-profil');
+  show(firstScreen(st.known));
   setupInstall(() => st.age);
   setupUpdate();
 }

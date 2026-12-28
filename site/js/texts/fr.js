@@ -20,12 +20,26 @@ export const FR = {
     pageDescription: 'Transformer une photo en leçon de dessin sur papier, pas à pas. Gratuit, sans pub, hors connexion.',
 
     // En-tête et mise à jour
-    levelButton: 'Niveau',
+    settings: 'Réglages',
     installButton: 'Installer',
     updateTitle: 'Nouvelle version disponible',
     updateText: { t: 'Recharge pour l’utiliser. Ton niveau est gardé, mais pas la photo ouverte.', v: 'Rechargez pour l’utiliser. Votre niveau est gardé, mais pas la photo ouverte.' },
     updateNow: 'Recharger',
     updateLater: 'Plus tard',
+
+    // Accueil
+    homeTitle: { t: 'On dessine ?', v: 'Que souhaitez-vous faire ?' },
+    homeText: {
+      enfant: 'Choisis une photo. Elle devient une leçon de dessin !',
+      t: 'Choisis une photo : elle devient une leçon de dessin sur papier, pas à pas.',
+      v: 'Choisissez une photo : elle devient une leçon de dessin sur papier, pas à pas.'
+    },
+    newProject: 'Nouveau projet',
+
+    // Réglages
+    levelTitle: 'Niveau',
+    levelNow: 'Âge : {age}. Expérience : {exp}.',
+    levelChange: 'Changer de niveau',
 
     // Niveau
     ageTitle: 'Qui dessine aujourd’hui ?',

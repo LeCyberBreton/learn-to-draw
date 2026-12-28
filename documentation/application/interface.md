@@ -28,7 +28,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| UX-01 | Un écran d'accueil. | Il propose « Nouveau projet » et « Réglages », sans bouton inactif. Au premier lancement, l'écran de niveau s'ouvre d'abord, puis l'accueil. | Prévu 0.2 |
+| UX-01 | Un écran d'accueil. | Il propose « Nouveau projet » et « Réglages », sans bouton inactif. Au premier lancement, l'écran de niveau s'ouvre d'abord, puis l'accueil. | Fait 0.1.8 |
 | UX-05 | Des messages d'erreur utiles. | Chaque message dit ce qui s'est passé, pourquoi si c'est utile, et quoi faire, au ton de l'âge et sans code technique. | Fait 0.1.6 |
 | UX-09 | Téléphone et tablette. | Moins de 600 px : une colonne. De 600 à 767 px : image à gauche, consigne à droite. À partir de 768 px : image sur 60 % de la largeur, consigne et outils sur 40 %. Vérifié à 360, 600, 768 et 1 024 px, dans les deux sens. | Prévu 0.2 |
 | UX-11 | Agrandir le modèle. | Dans chaque sous-étape et sur le rendu final, l'image s'agrandit avec deux doigts, un double appui, les boutons « + », « − » et « Recentrer », ou le clavier. Elle se déplace aussi avec des boutons fléchés (ACC-05). Au maximum, une case remplit l'écran ; l'image ne sort jamais de la vue. | Prévu 0.2 |
@@ -40,7 +40,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | ENF-01 | Phrases courtes pour les enfants. | Une consigne a au plus deux phrases, de 12 mots au plus ; un test les mesure. Un message d'erreur a trois phrases, une par partie (UX-05). | Fait 0.1.6 |
-| ENF-02 | Une icône et un mot. | Chaque bouton principal a les deux. | Prévu 0.2 |
+| ENF-02 | Une icône et un mot. | Chaque bouton principal a les deux, en-tête et fenêtre d'installation compris ; un test le vérifie. | Fait 0.1.8 |
 | ENF-03 | Encourager sans comparer. | Ni point, ni classement, ni comparaison entre personnes. | Fait 0.1.6 |
 | ENF-04 | Aider à choisir une image. | Un message encourage les enfants à prendre une image simple ; il rappelle que le choix revient à l'adulte qui accompagne. | Prévu 0.2 |
 | ENF-05 | Aucun lien sortant. | Au niveau Enfant, aucun lien ne mène hors de l'application. | Prévu 0.2 |
@@ -48,7 +48,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans, sans texte plus petit ; dans les dessins, 21 px dès que la largeur le permet. Une taille de texte plus grande, réglée dans le navigateur, est respectée à tout âge. | Fait 0.1.7 |
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |
 | SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. | Prévu 0.2 |
-| SEN-06 | Peu de choix. | Au plus quatre actions principales visibles à la fois. | Prévu 0.2 |
+| SEN-06 | Peu de choix. | Au plus quatre boutons principaux par écran, bandeau de mise à jour compris ; un test les compte. L'en-tête, les choix du niveau et les outils de la leçon sont à part. | Fait 0.1.8 |
 
 ## Lecture à voix haute (VOI)
 
@@ -100,7 +100,7 @@ Le niveau visé est WCAG 2.2 AA.
 | OFF-01 | Tout fonctionne hors connexion (étend HL-01). | Réseau coupé, le parcours complet marche, du niveau à l'écran de fin. | Prévu 0.2 |
 | OFF-02 | Montrer l'état hors connexion. | Les réglages affichent « Prêt hors connexion : oui », ou « non » avec le nombre de fichiers gardés. | Prévu 0.2 |
 | OFF-03 | Garder la liste complète. | Le test de HL-01 couvre aussi les nouveaux fichiers et dossiers du site. | Fait 0.1.2 |
-| OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil (l'écran de la photo jusqu'à UX-01) et à l'écran de fin, jamais pendant la leçon ni sur l'écran de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
+| OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil et à l'écran de fin, jamais pendant la leçon ni sur les écrans de réglages et de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
 | OFF-05 | Rassurer sans connexion. | « Hors connexion : tout fonctionne » s'affiche une fois par ouverture, sans bloquer. | À confirmer 0.2 |
 | OFF-06 | Garder un cache léger. | Moins de 1 Mo pour les fichiers du site ; un test le mesure. | À confirmer 0.2 |
 

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
+/**
+ * @file Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur (UX-01).
+ */
+
+/**
+ * L'écran d'ouverture : le niveau la première fois, puis l'accueil.
+ * @param {boolean} known le niveau a déjà été choisi
+ * @returns {string}
+ */
+export const firstScreen = known => known ? 's-accueil' : 's-profil';
+
+/**
+ * L'écran qui suit le choix du niveau : l'accueil la première fois, sinon les réglages, d'où il s'ouvre.
+ * @param {boolean} known le niveau avait déjà été choisi
+ * @returns {string}
+ */
+export const afterLevel = known => known ? 's-reglages' : 's-accueil';
+
+/**
+ * L'écran où ramènent les réglages : celui d'où ils ont été ouverts. Si un nouvel âge a changé la grille,
+ * la photo est à choisir de nouveau.
+ * @param {string} from l'écran d'où les réglages ont été ouverts
+ * @param {boolean} hasPhoto une photo est ouverte
+ * @returns {string}
+ */
+export const afterSettings = (from, hasPhoto) => ['s-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
+
+/**
+ * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton, et le niveau fait partie des réglages.
+ * @param {string} screen l'identifiant de l'écran affiché
+ * @returns {boolean}
+ */
+export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil'].includes(screen);

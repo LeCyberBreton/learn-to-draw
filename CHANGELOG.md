@@ -6,6 +6,22 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.8] - 2026-12-28
+
+### Ajouté
+
+- Un écran d'accueil propose « Nouveau projet » et « Réglages ». Il s'ouvre au lancement, et juste après
+  le choix du niveau la première fois (UX-01).
+- Un écran de réglages montre le niveau choisi et permet d'en changer. « Retour » ramène à l'écran
+  d'où il a été ouvert, et à la même étape pendant une leçon (NIV-03).
+- Chaque bouton principal a une icône à côté de son mot (ENF-02).
+
+### Modifié
+
+- Le bouton « Réglages » remplace « Niveau » dans l'en-tête (NIV-03).
+- Le bandeau de mise à jour s'affiche à l'accueil au lieu de l'écran de la photo (OFF-04).
+- Un écran a au plus quatre boutons principaux ; un test les compte (SEN-06).
+
 ## [0.1.7] - 2026-12-28
 
 ### Ajouté

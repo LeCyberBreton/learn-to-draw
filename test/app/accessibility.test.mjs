@@ -119,10 +119,11 @@ test('le contour de focus fait 3 px et n’est retiré à aucune commande (ACC-1
 
 test('chaque commande a un nom et chaque écran un titre qui reçoit le focus (ACC-08)', () => {
   const app = read('site/js/app.js');
-  for (const [tag] of page.matchAll(/<button\b[^>]*>/g)) {
-    const id = tag.match(/\sid="([^"]*)"/)?.[1];
+  for (const [button] of page.matchAll(/<button\b[\s\S]*?<\/button>/g)) {
+    // Le nom est sur le bouton, ou dans le mot qui suit son icône (ENF-02).
+    const id = button.match(/<span id="([^"]*)"/)?.[1];
     const filled = id && app.includes(`$('${id}').textContent = `);
-    assert.ok(/\sdata-t(?:-label)?="/.test(tag) || filled, tag);
+    assert.ok(/\sdata-t(?:-label)?="/.test(button) || filled, button);
   }
   // Un champ prend le nom du <label> qui l'entoure.
   const labelled = [...page.matchAll(/<label\b[\s\S]*?<\/label>/g)].map(m => m[0]).filter(s => /data-t="/.test(s)).join('');

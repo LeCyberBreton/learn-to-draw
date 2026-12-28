@@ -1,0 +1,61 @@
+// Accueil et réglages : le passage d'un écran à l'autre, les boutons principaux (UX-01, ENF-02, SEN-06).
+// SPDX-License-Identifier: AGPL-3.0-only
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { afterLevel, afterSettings, firstScreen, showsSettingsButton } from '../../site/js/screens.js';
+import { canOffer } from '../../site/js/update.js';
+import { read } from './site_files.mjs';
+
+const page = read('site/index.html');
+const screens = Object.fromEntries([...page.matchAll(/<section id="([^"]+)"[\s\S]*?<\/section>/g)].map(m => [m[1], m[0]]));
+/** Les boutons principaux : tous ceux de la classe « btn », bouton de fichier compris. */
+const buttons = html => [...html.matchAll(/<(button|label) class="btn[^>]*>[\s\S]*?<\/\1>/g)].map(m => m[0]);
+
+test('le premier lancement ouvre le niveau, puis l’accueil ; les suivants, l’accueil (UX-01)', () => {
+  assert.equal(firstScreen(false), 's-profil');
+  assert.equal(afterLevel(false), 's-accueil');
+  assert.equal(firstScreen(true), 's-accueil');
+});
+
+test('l’accueil propose « Nouveau projet » et « Réglages », sans bouton inactif (UX-01)', () => {
+  const keys = buttons(screens['s-accueil']).map(b => b.match(/data-t="([^"]+)"/)[1]);
+  assert.deepEqual(keys, ['newProject', 'settings']);
+  assert.doesNotMatch(page, /<button[^>]*\sdisabled/);
+});
+
+test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-03)', () => {
+  assert.equal(afterLevel(true), 's-reglages');
+  for (const from of ['s-accueil', 's-photo', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
+  // Un nouvel âge a changé la grille : la photo est à choisir de nouveau.
+  for (const from of ['s-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
+  for (const from of ['s-accueil', 's-photo']) assert.equal(afterSettings(from, false), from);
+});
+
+test('« Réglages » est accessible depuis chaque écran, sans doublon', () => {
+  const shown = Object.keys(screens).filter(showsSettingsButton);
+  assert.deepEqual(shown, ['s-photo', 's-lecon', 's-fin']);
+});
+
+test('chaque écran cité par le code existe', () => {
+  const code = ['app', 'screens', 'update'].map(f => read(`site/js/${f}.js`)).join('');
+  for (const [, id] of code.matchAll(/'(s-[a-z]+)'/g)) assert.ok(screens[id], id);
+});
+
+test('chaque bouton principal a une icône et un mot (ENF-02)', () => {
+  const all = buttons(page);
+  assert.equal(all.length, (page.match(/class="btn/g) ?? []).length);
+  for (const b of all) {
+    const icon = b.match(/<svg class="ico" aria-hidden="true"><use href="#(i-[a-z]+)"\/><\/svg>/)?.[1];
+    assert.ok(icon && page.includes(`<symbol id="${icon}"`), b);
+    assert.match(b, /<span (?:data-t|id)="[^"]+"><\/span>/, b);
+  }
+});
+
+test('un écran a au plus quatre boutons principaux, bandeau de mise à jour compris (SEN-06)', () => {
+  const banner = buttons(page.match(/<div class="card update"[\s\S]*?<\/section>/)[0].split('<section')[0]).length;
+  assert.equal(banner, 2);
+  for (const [id, html] of Object.entries(screens)) {
+    const n = buttons(html).length + (canOffer(id) ? banner : 0);
+    assert.ok(n >= 1 && n <= 4, `${id} : ${n}`);
+  }
+});
