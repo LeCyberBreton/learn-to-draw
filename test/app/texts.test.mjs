@@ -51,8 +51,8 @@ function hardcodedInScript(js) {
 
 /** Les textes en dur d'une page : tout mot hors des balises et de <title>, et les attributs lus. */
 function hardcodedInPage(html) {
-  const body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<title>[^<]*<\/title>/, '');
-  return [...spoken(body), ...body.split(/<[^>]*>/).map(s => s.trim()).filter(s => /\p{L}/u.test(s))];
+  const words = html.split(/<!--[\s\S]*?-->|<title>[^<]*<\/title>|<[^>]*>/);
+  return [...spoken(html), ...words.map(s => s.trim()).filter(s => /\p{L}/u.test(s))];
 }
 
 /** Les fautes de typographie française d'un texte. */
