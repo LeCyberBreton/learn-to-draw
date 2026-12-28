@@ -6,7 +6,7 @@ import { AGES } from '../../site/js/levels.js';
 import { read } from './site_files.mjs';
 
 const css = read('site/css/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
-const page = read('site/index.html').replace(/<!--[\s\S]*?-->/g, '');
+const page = read('site/index.html');
 
 /** Les règles de la CSS, blocs @media compris : [sélecteur, déclarations]. */
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
