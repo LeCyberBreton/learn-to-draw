@@ -3,7 +3,7 @@
 [Spécifications](specifications.md) › Interface et qualité
 
 Ce fichier décrit les écrans, les textes, l'accessibilité et les exigences techniques que la
-version 0.2 ajoute. Le recadrage, l'analyse et le score sont dans
+version 0.2 ajoute, dont le zoom et la lecture à voix haute. Le recadrage, l'analyse et le score sont dans
 [Préparation et analyse de l'image](analyse_image.md), avec le sens des états. Les étapes de la
 leçon sont dans [Méthode de dessin](methode_dessin.md).
 
@@ -17,6 +17,8 @@ pour un senior, se commander sans geste précis et fonctionner sans connexion.
 - En tant que senior, je veux de grands textes et des boutons à la place des gestes afin
   d'utiliser l'application sans aide.
 - En tant qu'enfant, je veux des phrases courtes afin de comprendre seul quoi faire.
+- En tant que personne qui lit avec peine, je veux écouter les consignes afin de garder les yeux
+  sur mon dessin.
 - En tant que parent, je veux savoir ce qui est gardé et où afin de laisser mon enfant utiliser
   l'application.
 
@@ -29,6 +31,8 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | UX-01 | Un écran d'accueil. | Il propose « Nouveau projet » et « Réglages », sans bouton inactif. Au premier lancement, l'écran de niveau s'ouvre d'abord, puis l'accueil. | Prévu 0.2 |
 | UX-05 | Des messages d'erreur utiles. | Chaque message dit ce qui s'est passé, pourquoi si c'est utile, et quoi faire, au ton de l'âge et sans code technique. | Prévu 0.2 |
 | UX-09 | Téléphone et tablette. | Moins de 600 px : une colonne. De 600 à 767 px : image à gauche, consigne à droite. À partir de 768 px : image sur 60 % de la largeur, consigne et outils sur 40 %. Vérifié à 360, 600, 768 et 1 024 px, dans les deux sens. | Prévu 0.2 |
+| UX-11 | Agrandir le modèle. | Dans chaque sous-étape et sur le rendu final, l'image s'agrandit avec deux doigts, un double appui, les boutons « + », « − » et « Recentrer », ou le clavier. Elle se déplace aussi avec des boutons fléchés (ACC-05). Au maximum, une case remplit l'écran ; l'image ne sort jamais de la vue. | Prévu 0.2 |
+| UX-13 | Comparer le même endroit. | Le zoom et la position sont gardés d'une sous-étape à l'autre et vers le rendu final. Le nom de la case au centre, comme « C3 », reste affiché. | Prévu 0.2 |
 | UX-12 | Rien hors de l'écran. | Aucun défilement horizontal à 320 px de large ni avec un zoom de 200 %. | Prévu 0.2 |
 
 ## Textes par âge (ENF, SEN, NIV)
@@ -45,6 +49,21 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. | Prévu 0.2 |
 | SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. | Prévu 0.2 |
 | SEN-06 | Peu de choix. | Au plus quatre actions principales visibles à la fois. | Prévu 0.2 |
+
+## Lecture à voix haute (VOI)
+
+La voix est celle de l'appareil : aucun fichier audio ni bibliothèque n'est ajouté. Certains
+navigateurs proposent aussi des voix distantes, qui envoient le texte à un serveur. Elles sont
+exclues.
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| VOI-01 | Écouter les explications. | « Écouter » lit le geste, puis les autres textes ouverts. Le texte lu est le texte affiché, qui reste toujours complet. | Prévu 0.2 |
+| VOI-02 | Une voix locale seulement. | Seule une voix française dont `localService` est vrai est utilisée ; un test vérifie qu'une voix distante n'est jamais choisie, même si elle est la seule. | Prévu 0.2 |
+| VOI-03 | Commander la lecture. | « Pause », « Réécouter » et « Plus lentement » apparaissent pendant la lecture. Elle s'arrête quand on change de sous-étape ou d'écran. | Prévu 0.2 |
+| VOI-04 | Suivre en lisant. | La phrase lue est surlignée, et pas seulement par la couleur. | Prévu 0.2 |
+| VOI-05 | Lire sans toucher l'écran. | Une option lit chaque nouvelle sous-étape. Elle est éteinte d'office, et proposée au premier lancement aux enfants et aux seniors, avec un rappel pour qui utilise déjà un lecteur d'écran (ACC-08). | Prévu 0.2 |
+| VOI-06 | Aider si la voix manque. | Sans voix française locale, une aide pour en installer une remplace « Écouter » ; la leçon fonctionne sans. | Prévu 0.2 |
 
 ## Accessibilité (ACC)
 
@@ -91,6 +110,7 @@ Le niveau visé est WCAG 2.2 AA.
 | ---- | -------- | --------------------- | ---- |
 | PERF-01 | Rester léger. | La limite de 300 Ko pour tout le site (NF-02) est maintenue. | Prévu 0.2 |
 | PERF-02 | Démarrer vite. | Depuis le cache, premier affichage en moins de 1 seconde et application utilisable en moins de 2 secondes. | À confirmer 0.2 |
+| PERF-04 | Un zoom fluide. | Au moins 30 images par seconde pendant le zoom et le déplacement, sans recalculer l'image. | À confirmer 0.2 |
 | PERF-05 | Ne pas figer l'interface. | Aucune tâche de plus de 50 ms sur le fil principal pendant une interaction. | Prévu 0.2 |
 | PERF-06 | Maîtriser la mémoire. | Moins de 250 Mo pour une image de 24 mégapixels, image d'origine comprise (ANA-01). | À confirmer 0.2 |
 | PERF-08 | Accepter les grandes images. | 24 mégapixels sont lus en réduction ; si le navigateur refuse, un message propose une image plus petite. | Prévu 0.2 |
@@ -106,5 +126,5 @@ d'affichage se répètent.
 ## Codes regroupés
 
 Ces codes sont réservés et couverts par une autre exigence, pour ne pas écrire deux fois la même
-règle (DOC-006) : PRJ-02 par CAD-01, PRJ-03 par ANA-03, PRJ-04 par CPX-03, PERF-03 par ANA-15,
-PLT-04 par UX-09, PRV-07 par [les critères de confidentialité](../specs/2_confidentialite.md).
+règle (DOC-006) : PRJ-02 par CAD-01, PRJ-03 par ANA-03, PRJ-04 par CPX-03, PRJ-12 par ERR-01,
+PERF-03 par ANA-15, PLT-04 par UX-09, PRV-07 par [les critères de confidentialité](../specs/2_confidentialite.md).

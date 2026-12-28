@@ -6,8 +6,8 @@ Cette note garde le fil du jalon 0.2 d'une session à l'autre
 ## Objectif
 
 Préparer une image chargée avant la leçon (recadrage, analyse, score de complexité), et obtenir un
-dessin où la photo se reconnaît (tons, traits, rendu final, étapes détaillées). Les exigences
-sont dans [Préparation et analyse de l'image](../application/analyse_image.md),
+dessin où la photo se reconnaît (tons, traits, rendu final, étapes expliquées, zoom, voix). Les
+exigences sont dans [Préparation et analyse de l'image](../application/analyse_image.md),
 [Méthode de dessin](../application/methode_dessin.md) et
 [Interface et qualité](../application/interface.md).
 
@@ -34,10 +34,12 @@ cette note, puis passe `npm run check`.
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PERF-05, PLT-02 | À faire |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
-| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18 | À faire |
+| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
 | B | Rendu final | `feat/target-drawing` | IMG-11, IMG-12 | À faire |
-| C | Étapes et sous-étapes | `feat/layered-steps` | ETA-07 à ETA-11 | À faire |
+| C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17, ETA-18, ERR-01 à ERR-04 | À faire |
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
+| F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04 | À faire |
+| G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
@@ -49,7 +51,7 @@ cette note, puis passe `npm run check`.
 | 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
-comme les lots 18, 20, 21 et D. CPX-06 est reporté avec le lot 22.
+comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C. CPX-06 est reporté avec le lot 22.
 
 ## Décisions
 
@@ -67,6 +69,10 @@ comme les lots 18, 20, 21 et D. CPX-06 est reporté avec le lot 22.
 12. Toute la méthode de fidélité à la photo entre dans la 0.2 (lots A à D) ; CAD-05 et CPX-06 sont
     reportés.
 13. Un réglage « Dessin » s'ajoute au réglage « Photo » (lot E) ; la personne choisit à l'import.
+14. Les traits sont triés et des repères de construction s'ajoutent ; chaque sous-étape a quatre
+    explications, de 7 à 80 ans (ANA-21, ANA-22, ETA-17).
+15. À confirmer à la relecture : le zoom (lot F) et la lecture à voix haute (lot G) sont placés
+    dans la 0.2.
 
 ## Problèmes rencontrés
 
@@ -75,6 +81,11 @@ comme les lots 18, 20, 21 et D. CPX-06 est reporté avec le lot 22.
   Un essai sur papier reste à faire.
 - Sur dix dessins d'essai, le réglage « Dessin » garde 96 % des contours dans les tons à tracer,
   contre 79 % avec le réglage « Photo ». Le gain porte sur les traits, pas sur la justesse des tons.
+- Le tri des traits retire 45 % de leur longueur sur les photos et 39 % sur les dessins. La part des
+  contours conservés, mesurée à l'étape 4, passe de 69 % à 63 % et de 96 % à 90 % : c'est le prix
+  d'un dessin plus simple à construire. Les foules et les feuillages en fleurs restent chargés.
+- La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
+  référence, réseau coupé (lot G).
 - Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).
 - Le prototype calcule en 5 à 10 secondes par photo sur un ordinateur, au-dessus des budgets
   d'ANA-15. Les budgets ne changent pas : le calcul est à optimiser (lots 13, 15, A et B).

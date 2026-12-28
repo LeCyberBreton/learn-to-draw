@@ -34,7 +34,7 @@ initiales, regroupées selon ANA-08.
 | ---- | -------- | --------------------- | ---- |
 | PRJ-01 | Importer une image de l'appareil. | JPEG, PNG et WebP sont lus, orientation respectée ; une image de 24 mégapixels est acceptée et réduite (ANA-01). Étend PHO-01. | Prévu 0.2 |
 | PRJ-06 | Choisir la feuille. | A5, A4 et A3 sont proposés, A4 d'office. Orientation, colonnes, lignes et taille de case en centimètres sont calculées pour la feuille choisie, avec 1 cm de marge et des cases carrées (PHO-03, GRI-02). | Prévu 0.2 |
-| PRJ-19 | Dire si l'image est une photo ou un dessin. | À l'import, la personne choisit « Photo » (d'office) ou « Dessin », et le choix vaut pour tout le projet. L'application ne le devine pas : certains dessins ressemblent trop à des photos. « Dessin » change l'étape 2 (ANA-19) et les tons (ANA-20), rien d'autre. | Prévu 0.2 |
+| PRJ-19 | Dire si l'image est une photo ou un dessin. | À l'import, la personne choisit « Photo » (d'office) ou « Dessin », et le choix vaut pour tout le projet. L'application ne le devine pas : certains dessins ressemblent trop à des photos. « Dessin » change les traits des étapes 2 et 4 (ANA-19, ANA-21) et les tons (ANA-20), rien d'autre. | Prévu 0.2 |
 
 ## Recadrage (CAD)
 
@@ -154,7 +154,8 @@ La version 0.2 n'envoie rien. Elle complète
 | ------ | -------- | ----------- | ------------ | ---- |
 | Photo d'origine | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
 | Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
-| Choix « J'ai un seul crayon » | Adapter les consignes (NIV-14) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Choix « J'ai un seul crayon », « Tout afficher », parcours court, lecture automatique | Adapter les consignes (NIV-14, ETA-17, ETA-18, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Texte des consignes lues | Lire à voix haute (VOI-01) | Aucune collecte : la voix est locale (VOI-02) | Le temps de la lecture | Synthèse vocale de l'appareil |
 
 ## Cas d'abus
 
@@ -169,6 +170,8 @@ Ces cas complètent [ceux de l'application](specifications.md#9-cas-dabus) :
   traiter comme une image ou le refuser, sans rien en insérer dans la page.
 - SI un script tente d'envoyer une donnée vers un autre site, ALORS LE navigateur DOIT le refuser
   (PRV-01).
+- SI le navigateur ne propose qu'une voix distante, ALORS LE système NE DOIT PAS lire le texte
+  (VOI-02).
 - SI un réglage enregistré est illisible, ALORS LE système DOIT l'ignorer et reprendre la valeur
   d'office.
 

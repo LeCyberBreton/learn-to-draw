@@ -14,7 +14,8 @@ reconnaît plus. Le flou efface les petits éléments, les couleurs de même cla
 n'y a pas de vrai noir, et la leçon s'arrête aux premières ombres sans montrer le résultat visé.
 
 La version 0.2 montre dès le début un rendu final proche de la photo, puis y mène par des
-sous-étapes courtes. Chacune dit quoi ajouter, où, et comment vérifier.
+sous-étapes courtes. Chacune montre peu de traits, dit quoi ajouter, pourquoi, quoi faire si ça
+coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 
 ## Récits
 
@@ -23,6 +24,9 @@ sous-étapes courtes. Chacune dit quoi ajouter, où, et comment vérifier.
 - En tant que personne vite perdue dans les détails, je veux une seule case à l'écran afin de
   savoir quoi dessiner maintenant.
 
+- En tant que senior débutant, je veux un parcours court qui me vouvoie afin de commencer sans
+  me sentir dépassé.
+
 ## Traits (ANA)
 
 | Code | Exigence | Critère d'acceptation | État |
@@ -30,7 +34,9 @@ sous-étapes courtes. Chacune dit quoi ajouter, où, et comment vérifier.
 | ANA-12 | Trouver les limites des surfaces (révise IMG-02). | Les limites viennent de la couleur et de la texture : deux couleurs de même clarté sont séparées, et un feuillage dense donne quelques surfaces, pas une nuée de petits traits. | Prévu 0.2 |
 | ANA-13 | Classer les limites sur deux niveaux. | Les grandes masses d'abord, puis les surfaces voisines à l'intérieur. Le second niveau garde toutes les limites du premier ; augmenter « Détails » n'en retire jamais. | Prévu 0.2 |
 | ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. | Prévu 0.2 |
-| ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. | Prévu 0.2 |
+| ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. Les petits traits d'encrage attendent l'étape 4. | Prévu 0.2 |
+| ANA-21 | Retirer les traits inutiles. | Avant le réglage « Détails » : une limite sans contraste visible est retirée, deux traits à moins de 3 mm sur la feuille n'en font qu'un, les petites dentelures sont lissées. Avec « Photo », les traits courts et isolés sont retirés aussi ; la case agrandie les retrouve (ETA-16). | Prévu 0.2 |
+| ANA-22 | Ajouter des repères de construction. | Des points marquent les endroits où l'enveloppe des grandes masses coupe la grille ; des lignes droites les relient. Une carte des ombres entoure en pointillé les parties sombres. Ces repères ont leur propre couleur et ne font pas partie du dessin final. | Prévu 0.2 |
 
 ## Rendu final (IMG)
 
@@ -46,39 +52,59 @@ tons, elles comptent douze sous-étapes :
 
 | Sous-étape | La personne | Contrôle avant de continuer |
 | ---------- | ----------- | --------------------------- |
-| 1a. Grille | Trace la grille, très léger | Le nombre de cases est juste. |
-| 1b. Grandes masses | Trace les limites des plus grandes surfaces | Chaque ligne coupe la grille au bon endroit. |
-| 1c. Surfaces voisines | Sépare les éléments qui se touchent | Chaque élément a sa propre forme. |
-| 2. Bords droits | Ajoute toits, murs, poteaux, case par case | Les objets construits se reconnaissent. |
-| 3a. Gris clair | Couvre tout, sauf les parties blanches | Les blancs du papier sont préservés. |
-| 3b. Gris moyen | Repasse sur tout ce qui est moyen ou foncé | Trois tons se distinguent. |
-| 3c. Gris foncé | Repasse sur les parties foncées | Les éléments voisins se détachent. |
-| 3d. Noirs | Appuie dans les creux les plus sombres | Le point le plus noir est au bon endroit. |
-| 4a. Ombres | Découpe les ombres en petites touches | Yeux plissés, le dessin ressemble au modèle. |
-| 4b. Lumières | Ouvre les reflets à la gomme | Les points clairs sont au bon endroit. |
+| 1a. Grille | Trace la grille, très léger | Les cases ont toutes la même taille. |
+| 1b. Repères et enveloppe | Pose les points sur la grille, puis les relie par des lignes droites | Chaque point est sur la bonne ligne de la grille. |
+| 1c. Formes | Arrondit l'enveloppe et sépare les éléments qui se touchent | Chaque élément a sa propre forme. |
+| 2. Traits importants | Ajoute les bords droits utiles, du plus long au plus court | On devine déjà le sujet. |
+| 3a. Carte des ombres | Entoure en pointillé les parties sombres | Yeux plissés, les mêmes parties ressortent. |
+| 3b. Gris clair | Couvre tout, sauf les parties blanches | Les blancs du papier sont préservés. |
+| 3c. Gris moyen | Repasse sur tout ce qui est moyen ou foncé | Trois tons se distinguent. |
+| 3d. Gris foncé | Repasse à l'intérieur de la carte des ombres | Les éléments voisins se détachent. |
+| 3e. Noirs | Appuie dans les creux les plus sombres | Le noir reste rare. |
+| 4. Affiner | Découpe les ombres, ouvre les lumières à la gomme, ajoute les petits traits | De loin, le dessin ressemble au modèle. |
 | 5a. Textures | Suggère feuilles, herbe ou poils par de petits traits | La texture suit la forme, sans tout copier. |
 | 5b. Nuances | Adoucit les passages entre les tons | Le dessin se compare au rendu final. |
 
-L'étape 3 a une sous-étape par ton, sauf le blanc du papier : quatre pour 5 tons, trois pour
-4 tons, deux pour 3 tons (NIV-06, NIV-13).
+L'étape 3 a la carte des ombres, puis une sous-étape par ton, sauf le blanc du papier : cinq
+sous-étapes pour 5 tons, quatre pour 4 tons, trois pour 3 tons (NIV-06, NIV-13).
 
-Avec « Dessin » (PRJ-19), l'étape 2 devient « Traits du dessin » : la personne suit les lignes
-d'origine, puis les limites entre les couleurs, et vérifie que les lignes se rejoignent comme sur
-le modèle. Les autres étapes ne changent pas.
+Avec « Dessin » (PRJ-19), l'étape 2 suit l'encrage principal, puis les limites entre les couleurs,
+et l'étape 4 ajoute les petits traits d'encrage (ANA-19). Les autres étapes ne changent pas.
 
-Les enfants gardent trois étapes, avec moins de sous-étapes : les grandes formes (grille, grandes
-masses), les traits (surfaces voisines, bords droits), puis les couleurs.
+Les enfants gardent trois étapes, avec moins de sous-étapes : les grandes formes (la grille, les
+points numérotés à relier, le tour), les traits, puis les couleurs (les claires, les foncées).
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. | Prévu 0.2 |
-| ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, une consigne et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Prévu 0.2 |
+| ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, ses explications (ETA-17) et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Prévu 0.2 |
 | ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur. | Prévu 0.2 |
-| ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 4 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Prévu 0.2 |
+| ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 5 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Prévu 0.2 |
 | ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 3, où le dessin se tient seul, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Prévu 0.2 |
+| ETA-18 | Laisser un senior choisir le parcours court. | Un senior peut suivre les trois étapes des enfants, avec des textes écrits pour lui, qui le vouvoient. Le choix se fait sur l'écran de niveau et dans les réglages. | Prévu 0.2 |
 
 L'affichage d'office de la grille (NIV-05) devient : à toutes les étapes pour « Jamais ou
 presque », aux étapes 1 et 2 pour « Un peu », à la première seulement pour « À l'aise ».
+
+## Explications (ETA, ERR)
+
+Chaque sous-étape affiche quatre textes, toujours dans le même ordre. Exemple pour la carte des
+ombres, au ton de l'adulte :
+
+| Texte | Rôle | Exemple |
+| ----- | ---- | ------- |
+| Le geste | Une seule action, avec un petit schéma | Entourez en pointillé les parties sombres. |
+| « Pourquoi ? » | Une phrase, pour comprendre et pas seulement recopier | Vous saurez où foncer avant de prendre un risque. |
+| « Si ça coince » | Le problème le plus fréquent et sa réparation | Vous hésitez ? Plissez les yeux : les détails disparaissent, les ombres restent. |
+| Le contrôle | Une question avant de continuer | Les mêmes parties ressortent-elles, yeux plissés ? |
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| ETA-17 | Expliquer sans charger l'écran. | Seul le geste est ouvert d'office ; chaque autre texte s'ouvre d'un appui. Un réglage « Tout afficher » les ouvre tous et reste gardé sur l'appareil. Pour les enfants, un mot difficile est remplacé, pas expliqué. | Prévu 0.2 |
+| ERR-01 | Prévoir les erreurs courantes. | « Si ça coince » donne de un à trois conseils par sous-étape ; un test parcourt toutes les sous-étapes de tous les parcours. | Prévu 0.2 |
+| ERR-02 | Des conseils courts. | Un conseil décrit le problème, puis la réparation, en 160 caractères au plus ; un test les compte. | Prévu 0.2 |
+| ERR-03 | Un conseil à la fois. | « Si ça coince » ouvre le premier conseil ; un bouton montre les autres, avec leur nombre. | Prévu 0.2 |
+| ERR-04 | Des conseils aux quatre tons. | Enfants et ados sont tutoyés, adultes et seniors vouvoyés ; pour les seniors, le texte rappelle qu'on peut se tromper et recommencer. | Prévu 0.2 |
 
 ## Case par case (ETA)
 
@@ -94,7 +120,7 @@ presque », aux étapes 1 et 2 pour « Un peu », à la première seulement pour
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les tons à tracer (fin de l'étape 3), pour « Photo » et pour « Dessin », avec un détecteur indépendant du code de l'application. Cette part ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
+| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les traits et les tons à tracer (fin de l'étape 4), pour « Photo » et pour « Dessin », avec un détecteur indépendant du code de l'application, et la longueur totale des traits à tracer. La part conservée ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
 
 Le rendu final n'est pas mesuré : il reprend en partie les gris de la photo, donc son résultat
 serait toujours bon. La mesure suppose aussi une copie parfaite : seul un essai sur papier dit ce
