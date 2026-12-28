@@ -3,9 +3,10 @@
 /**
  * @file L'appli : choix du niveau, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, EXPS, UI, STEPS, pick, durationText, paperText } from './texts.js';
+import { AGES, EXPS } from './levels.js';
+import { text, stepTexts, durationText, paperText, ageTexts, expTexts } from './texts.js';
 import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
-import { EXAMPLES } from './examples.js';
+import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
@@ -36,9 +37,10 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
-/** Remplit les textes qui dépendent du ton. */
+/** Remplit les textes de la page, au ton de l'âge : `data-t` pour le contenu, `data-t-label` pour les lecteurs d'écran. */
 function fillTexts() {
-  for (const el of document.querySelectorAll('[data-t]')) el.textContent = pick(UI[el.dataset.t], st.age);
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = text(el.dataset.t, st.age);
+  for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', text(el.dataset.tLabel, st.age));
 }
 
 // ---------- Niveau ----------
@@ -56,8 +58,8 @@ function saveProfile() {
 }
 
 /** Une liste de choix à une seule réponse. */
-function choices(box, items, key) {
-  box.innerHTML = Object.entries(items).map(([k, v]) =>
+function choices(box, texts, key) {
+  box.innerHTML = Object.entries(texts).map(([k, v]) =>
     `<button class="choice" role="radio" data-k="${k}"><b>${v.label}</b><small>${v.sub}</small></button>`).join('');
   const sync = () => {
     for (const b of box.children) b.setAttribute('aria-checked', String(b.dataset.k === st[key]));
@@ -103,7 +105,7 @@ async function openFile(file) {
     bmp.close && bmp.close();
     startLesson();
   } catch (e) {
-    alertBox(AGES[st.age].tu ? 'Impossible de lire cette image. Essaie une autre photo (JPEG ou PNG).' : 'Impossible de lire cette image. Essayez une autre photo (JPEG ou PNG).');
+    alertBox(text('photoError', st.age));
   }
 }
 
@@ -128,23 +130,23 @@ function startLesson() {
 /** Affiche l'étape en cours : textes, exemple, image. */
 function renderStep() {
   const id = steps()[st.step];
-  const txt = STEPS[id][st.age];
+  const txt = stepTexts(id, st.step, st.age);
   st.grid = EXPS[st.exp].gridOn.includes(id);
   st.orig = false;
   $('dots').innerHTML = steps().map((s, i) =>
-    `<li class="${i < st.step ? 'done' : i === st.step ? 'now' : ''}"><span>${i + 1}</span><b>${STEPS[s][st.age].title}</b></li>`).join('');
-  $('st-title').textContent = `${st.step + 1}. ${txt.title}`;
+    `<li class="${i < st.step ? 'done' : i === st.step ? 'now' : ''}"><span>${i + 1}</span><b>${stepTexts(s, i, st.age).title}</b></li>`).join('');
+  $('st-title').textContent = txt.heading;
   $('st-dur').textContent = durationText(st.age);
   $('st-tip').textContent = txt.tip;
-  $('st-why').textContent = st.age === 'enfant' ? txt.why : `Pourquoi ? ${txt.why}`;
-  $('st-extra').textContent = EXPS[st.exp].extra ? `Astuce : ${txt.extra}` : '';
+  $('st-why').textContent = txt.why;
+  $('st-extra').textContent = EXPS[st.exp].extra ? txt.extra : '';
   $('st-extra').hidden = !EXPS[st.exp].extra;
-  $('st-ex').innerHTML = EXAMPLES[id];
+  $('st-ex').innerHTML = example(id);
   $('st-paper').textContent = paperText(st.img.cols, st.img.rows, st.age);
   $('st-paper').hidden = !(st.step === 0);
   $('t-detail-w').hidden = id !== 'contours';
-  $('b-prev').textContent = st.step === 0 ? 'Autre photo' : 'Retour';
-  $('b-next').textContent = st.step === steps().length - 1 ? 'Terminer' : 'Étape suivante';
+  $('b-prev').textContent = st.step === 0 ? text('otherPhoto', st.age) : text('back', st.age);
+  $('b-next').textContent = st.step === steps().length - 1 ? text('finish', st.age) : text('nextStep', st.age);
   draw();
 }
 
@@ -241,8 +243,8 @@ async function setupUpdate() {
 function boot() {
   const known = loadProfile();
   document.documentElement.dataset.age = st.age;
-  choices($('c-age'), AGES, 'age');
-  choices($('c-exp'), EXPS, 'exp');
+  choices($('c-age'), ageTexts, 'age');
+  choices($('c-exp'), expTexts, 'exp');
   fillTexts();
 
   $('b-go').addEventListener('click', () => {

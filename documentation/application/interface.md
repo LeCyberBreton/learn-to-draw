@@ -83,11 +83,11 @@ Le niveau visé est WCAG 2.2 AA.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| I18N-01 | Aucun texte en dur. | Tout texte visible ou lu par un lecteur d'écran vient du fichier de langue ; un test le vérifie dans `site/`. | Prévu 0.2 |
-| I18N-02 | Un fichier par langue. | Le français est dans `site/js/texts/fr.js`, qui sert de référence pour les clés. | Prévu 0.2 |
-| I18N-03 | Des phrases entières. | Les valeurs variables ont un emplacement nommé (« Étape {n} sur {total} ») ; les pluriels passent par `Intl.PluralRules`. | Prévu 0.2 |
-| I18N-05 | Préparer des textes plus longs. | Un test produit une pseudo-langue (accents, textes allongés de 30 %) et vérifie qu'elle a les mêmes clés et emplacements que le français. Les débordements se vérifient à la main, dans chaque pull request qui change l'affichage. | Prévu 0.2 |
-| I18N-07 | Typographie par langue. | Les règles françaises sont dans les textes français, pas dans le code. | Prévu 0.2 |
+| I18N-01 | Aucun texte en dur. | Tout texte visible ou lu par un lecteur d'écran vient du fichier de langue ; un test le vérifie dans `site/`. Le titre, la description de la page et le manifeste, lus sans JavaScript, répètent ce fichier à l'identique ; un test les compare. | Fait 0.1.5 |
+| I18N-02 | Un fichier par langue. | Le français est dans `site/js/texts/fr.js`, qui sert de référence pour les clés. | Fait 0.1.5 |
+| I18N-03 | Des phrases entières. | Les valeurs variables ont un emplacement nommé (« Étape {n} sur {total} ») ; les pluriels passent par `Intl.PluralRules`. | Fait 0.1.5 |
+| I18N-05 | Préparer des textes plus longs. | Un test produit une pseudo-langue (accents, textes allongés de 30 %) et vérifie qu'elle a les mêmes clés et emplacements que le français. Les débordements se vérifient à la main, dans chaque pull request qui change l'affichage. | Fait 0.1.5 |
+| I18N-07 | Typographie par langue. | Les règles françaises sont dans les textes français, pas dans le code. | Fait 0.1.5 |
 
 ## Vie privée et hors connexion (PRV, OFF)
 

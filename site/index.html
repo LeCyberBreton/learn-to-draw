@@ -15,10 +15,10 @@
 </head>
 <body>
   <header class="top">
-    <h1 class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"> Apprendre à dessiner</h1>
+    <h1 class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"> <span data-t="appName"></span></h1>
     <div class="top-b">
-      <button class="btn sm ghost" id="b-profil" hidden>Niveau</button>
-      <button class="btn sm" id="b-install" hidden>Installer</button>
+      <button class="btn sm ghost" id="b-profil" hidden data-t="levelButton"></button>
+      <button class="btn sm" id="b-install" hidden data-t="installButton"></button>
     </div>
   </header>
 
@@ -37,14 +37,14 @@
 
     <!-- 1. Niveau -->
     <section id="s-profil" class="screen">
-      <h2>Qui dessine aujourd’hui ?</h2>
-      <p class="mute">L’âge règle le ton, la taille des textes et la durée des étapes.</p>
-      <div class="choices" id="c-age" role="radiogroup" aria-label="Âge"></div>
-      <h2>Tu as déjà dessiné ?</h2>
-      <p class="mute">L’expérience règle le nombre d’aides affichées.</p>
-      <div class="choices" id="c-exp" role="radiogroup" aria-label="Expérience"></div>
-      <button class="btn big" id="b-go">Continuer</button>
-      <p class="note">Tout reste sur ton appareil : aucune photo n’est envoyée. Gratuit, sans publicité, sans compte.</p>
+      <h2 data-t="ageTitle"></h2>
+      <p class="mute" data-t="ageHelp"></p>
+      <div class="choices" id="c-age" role="radiogroup" data-t-label="ageLabel"></div>
+      <h2 data-t="expTitle"></h2>
+      <p class="mute" data-t="expHelp"></p>
+      <div class="choices" id="c-exp" role="radiogroup" data-t-label="expLabel"></div>
+      <button class="btn big" id="b-go" data-t="levelDone"></button>
+      <p class="note" data-t="privacyNote"></p>
     </section>
 
     <!-- 2. Photo -->
@@ -53,25 +53,25 @@
       <p data-t="photoTip"></p>
       <label class="btn big file">
         <input type="file" accept="image/*" id="f-photo">
-        <span>Choisir une photo</span>
+        <span data-t="photoChoose"></span>
       </label>
-      <button class="btn ghost" id="b-sample">Essayer avec l’image d’exemple</button>
+      <button class="btn ghost" id="b-sample" data-t="photoSample"></button>
       <p class="note" data-t="photoNote"></p>
     </section>
 
     <!-- 3. Leçon -->
     <section id="s-lecon" class="screen" hidden>
-      <ol class="dots" id="dots" aria-label="Étapes"></ol>
+      <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 id="st-title"></h2>
       <p class="dur" id="st-dur"></p>
       <figure class="view">
-        <canvas id="cv" aria-label="Ta photo, transformée pour cette étape"></canvas>
+        <canvas id="cv" data-t-label="viewLabel"></canvas>
       </figure>
       <div class="tools">
-        <button class="chip" id="t-grid" aria-pressed="true">Grille</button>
-        <button class="chip" id="t-flip" aria-pressed="false">À l’envers</button>
-        <button class="chip" id="t-orig" aria-pressed="false">Photo</button>
-        <label class="detail" id="t-detail-w">Détails
+        <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
+        <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
+        <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>
+        <label class="detail" id="t-detail-w"><span data-t="detailLabel"></span>
           <input type="range" id="t-detail" min="1" max="5" step="1" value="3">
         </label>
       </div>
@@ -85,8 +85,8 @@
         </div>
       </div>
       <div class="nav">
-        <button class="btn ghost" id="b-prev">Retour</button>
-        <button class="btn" id="b-next">Étape suivante</button>
+        <button class="btn ghost" id="b-prev"></button>
+        <button class="btn" id="b-next"></button>
       </div>
     </section>
 
@@ -95,17 +95,17 @@
       <h2 data-t="endTitle"></h2>
       <p data-t="endText"></p>
       <div class="nav">
-        <button class="btn ghost" id="b-again">Revoir les étapes</button>
-        <button class="btn" id="b-new">Nouvelle photo</button>
+        <button class="btn ghost" id="b-again" data-t="reviewSteps"></button>
+        <button class="btn" id="b-new" data-t="newPhoto"></button>
       </div>
     </section>
   </main>
 
   <dialog id="d-install">
-    <h2>Installer l’application</h2>
-    <p>Une icône sur ton écran d’accueil, qui marche même sans connexion.</p>
+    <h2 data-t="installTitle"></h2>
+    <p data-t="installText"></p>
     <ol id="d-steps"></ol>
-    <form method="dialog"><button class="btn">J’ai compris</button></form>
+    <form method="dialog"><button class="btn" data-t="installDone"></button></form>
   </dialog>
 </body>
 </html>

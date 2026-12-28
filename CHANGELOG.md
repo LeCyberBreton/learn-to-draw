@@ -6,6 +6,15 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.5] - 2026-12-28
+
+### Modifié
+
+- Tous les textes de l'application sont maintenant dans un seul fichier, `site/js/texts/fr.js`, pour
+  pouvoir la traduire un jour. Rien ne change à l'écran (I18N-01 à I18N-03, I18N-07).
+- Des tests refusent un texte écrit ailleurs que dans ce fichier, un emplacement oublié ou une faute
+  de typographie, et préparent des textes 30 % plus longs (I18N-01, I18N-03, I18N-05, I18N-07).
+
 ## [0.1.4] - 2026-12-28
 
 ### Sécurité
