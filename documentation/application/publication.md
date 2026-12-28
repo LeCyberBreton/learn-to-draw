@@ -100,10 +100,13 @@ l'ancien sur les appareils (HL-02).
 
 `site/_headers` est lu par Cloudflare et n'est pas publié lui-même :
 
-- une politique de sécurité du contenu stricte (NF-04) : scripts et styles du site seulement,
-  images `blob:` et `data:` pour les photos et les icônes ;
+- une politique de sécurité du contenu stricte (NF-04) : scripts, styles et connexions du site
+  seulement (PRV-01), images `blob:` et `data:` pour les photos et les icônes ;
+- des permissions minimales (PRV-03) : caméra réservée au site, position et micro interdits ;
 - `Cache-Control: no-cache` sur `sw.js`, pour qu'une nouvelle version soit vue dès la visite
   suivante.
+
+Un test compare ces en-têtes à la liste attendue : les changer demande de changer aussi le test.
 
 Cloudflare redirige `/index.html` vers `/`. Le service worker garde donc la page sous `./`
 seulement : une réponse redirigée ne peut pas servir une page hors connexion (un test le vérifie).
