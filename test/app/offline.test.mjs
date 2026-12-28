@@ -112,13 +112,14 @@ test('la vie privée s’ouvre depuis le niveau et les réglages, et dit quoi, o
   const screen = id => page.split(`<section id="${id}"`)[1].split('</section>')[0];
   assert.ok(screen('s-profil').includes('id="b-level-privacy"'));
   assert.ok(screen('s-reglages').includes('id="b-privacy"'));
-  for (const key of ['privacyKept', 'privacyWhere', 'privacyPhoto', 'privacyNet', 'privacyErased']) {
+  for (const key of ['privacyKept', 'privacyWhere', 'privacyPhoto', 'privacyNet', 'privacyReports', 'privacyErased']) {
     assert.ok(screen('s-vieprivee').includes(`data-t="${key}"`), key);
   }
   assert.ok(screen('s-vieprivee').includes('id="privacy-erase"'));
   for (const age of Object.keys(AGES)) {
     const erase = text('privacyErase', age, { site: 'app.test' });
     assert.ok(erase.includes('app.test') && erase.includes('navigateur'), age);
+    assert.ok(text('privacyReports', age).includes('Cloudflare'), age);
   }
   assert.equal(showsSettingsButton('s-vieprivee'), false);
   assert.equal(canOffer('s-vieprivee'), false, 'une photo peut être ouverte');

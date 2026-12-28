@@ -110,5 +110,13 @@ l'ancien sur les appareils (HL-02).
 
 Un test compare ces en-têtes à la liste attendue : les changer demande de changer aussi le test.
 
+Cloudflare ajoute lui-même deux en-têtes, `NEL` et `Report-To`, absents de `site/_headers` (constaté sur le
+site en ligne le 28 décembre 2026). Ils demandent au navigateur de signaler à Cloudflare les chargements
+ratés, et eux seuls (`success_fraction` à 0). La consigne vaut 7 jours après chaque visite. Seuls les
+navigateurs issus de Chromium, comme Chrome et Edge, la suivent. `connect-src` ne bloque pas ces envois :
+ils viennent du navigateur, pas de la page. La documentation de Cloudflare permet de les couper par zone,
+c'est-à-dire pour un domaine géré dans le compte ; aucun réglage n'a été trouvé pour une adresse
+`workers.dev`. L'écran « Vie privée » les annonce donc (PRV-05).
+
 Cloudflare redirige `/index.html` vers `/`. Le service worker garde donc la page sous `./`
 seulement : une réponse redirigée ne peut pas servir une page hors connexion (un test le vérifie).

@@ -105,6 +105,8 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   sur iPhone et Android, reste à essayer sur de vrais appareils, avec les lecteurs d'écran (ACC-14, lot 24).
 - Les données d'une application installée sur iPhone sont peut-être séparées de celles de Safari : l'effacement
   décrit par l'écran « Vie privée » reste à essayer sur un vrai appareil (PRV-05, lot 24).
+- Les rapports d'erreur réseau de Cloudflare ne semblent pas pouvoir être coupés sur une adresse `workers.dev`. Un
+  domaine propre au site le permettrait : piste pour plus tard, sans lot (PRV-05).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : le lot 9 garde le fichier choisi, dans
   `st.img.file`, plutôt que l'image décodée. Le recadrage le relit (`cropPhoto`), et la case agrandie (lot D) le relira.
 - Pour CAD-06 (lot 20), il faudra garder aussi le cadre validé : le lot 10 l'oublie une fois la leçon ouverte.
