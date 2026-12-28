@@ -1,0 +1,188 @@
+# Préparation et analyse de l'image
+
+[Spécifications](specifications.md) › Préparation et analyse de l'image
+
+Ce fichier décrit ce que la version 0.2 ajoute entre le choix de la photo et la leçon : le
+recadrage, l'analyse, les tons de gris et le score de complexité. Les écrans, l'accessibilité et
+les exigences techniques de la même version sont dans [Interface et qualité](interface.md) ; les
+traits et les étapes sont dans [Méthode de dessin](methode_dessin.md).
+
+## Pourquoi
+
+La version 0.1 réussit sur un sujet net et un fond calme. Sur une image chargée, les contours se
+mélangent, trois tons écrasent tout, et la personne ne sait pas par où commencer. La version 0.2
+laisse choisir la partie à dessiner, mesure si l'image est trop chargée, et le dit avec un conseil.
+
+## Récits
+
+- En tant que personne qui dessine, je veux garder seulement une partie de ma photo afin de
+  dessiner un sujet à ma portée.
+- En tant que débutant, je veux savoir avant de commencer si mon image est trop chargée afin de
+  ne pas me décourager.
+- En tant que personne qui dessine au crayon, je veux savoir quel gris poser et avec quel crayon
+  afin de rendre les ombres.
+
+## Lecture des tableaux
+
+**Prévu 0.2** : à livrer avec la version 0.2. **À confirmer 0.2** : à livrer aussi, mais le
+chiffre est un objectif de départ, réglé après mesure. **Reporté** : après la 0.2. Les seuils et durées sont des valeurs
+initiales, regroupées selon ANA-08.
+
+## Import et feuille (PRJ)
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| PRJ-01 | Importer une image de l'appareil. | JPEG, PNG et WebP sont lus, orientation respectée ; une image de 24 mégapixels est acceptée et réduite (ANA-01). Étend PHO-01. | Prévu 0.2 |
+| PRJ-06 | Choisir la feuille. | A5, A4 et A3 sont proposés, A4 d'office. Orientation, colonnes, lignes et taille de case en centimètres sont calculées pour la feuille choisie, avec 1 cm de marge et des cases carrées (PHO-03, GRI-02). | Prévu 0.2 |
+| PRJ-19 | Dire si l'image est une photo ou un dessin. | À l'import, la personne choisit « Photo » (d'office) ou « Dessin », et le choix vaut pour tout le projet. L'application ne le devine pas : certains dessins ressemblent trop à des photos. « Dessin » change les traits des étapes 2 et 4 (ANA-19, ANA-21), les tons (ANA-20) et les paliers de l'étape 5 (ETA-07), rien d'autre. | Prévu 0.2 |
+
+## Recadrage (CAD)
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| CAD-01 | Un écran de recadrage s'ouvre après chaque import (précise PHO-06). | L'analyse ne démarre qu'après « Valider le cadre » ou « Garder toute l'image ». | Prévu 0.2 |
+| CAD-02 | Le cadre se déplace et se redimensionne. | Il reste toujours dans l'image et au-dessus d'une taille minimale ; ses poignées suivent ACC-06 ; deux doigts ou des boutons agrandissent l'image sous le cadre ; « Réinitialiser » rétablit le cadre plein. | Prévu 0.2 |
+| CAD-03 | Des rapports sont proposés. | Libre, feuille, carré, 3:2 et 2:1, dans les deux sens. « Feuille » convient aux trois formats de PRJ-06, qui ont le même rapport. | Prévu 0.2 |
+| CAD-04 | Tourner par quarts de tour. | Deux boutons tournent l'image de 90° dans chaque sens et le cadre suit ; quatre rotations rendent le cadre de départ. | Prévu 0.2 |
+| CAD-05 | Score approché pendant le recadrage. | Un score calculé sur une miniature s'affiche en moins de 300 ms, marqué « approximatif », à 10 points au plus du score complet sur le banc d'images. L'analyse complète le remplace. | Reporté |
+| CAD-06 | Revenir au recadrage. | Depuis le résultat, « Recadrer sur une partie » rouvre l'image d'origine avec le cadre précédent, puis relance l'analyse. | Prévu 0.2 |
+
+## Analyse (ANA)
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels (1 600 sur tablette). L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Prévu 0.2 |
+| ANA-02 | Garder l'interface disponible. | Le calcul se fait hors du fil principal ; défilement et boutons répondent pendant toute l'analyse. | Prévu 0.2 |
+| ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
+| ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Prévu 0.2 |
+| ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Prévu 0.2 |
+| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. | Prévu 0.2 |
+| ANA-07 | Ne jamais bloquer sur un échec. | Si l'analyse échoue, un message propose de recadrer, de changer d'image ou de suivre la leçon sans score ni conseil. | Prévu 0.2 |
+| ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Prévu 0.2 |
+| ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Prévu 0.2 |
+| ANA-10 | Réduire l'image à quelques tons. | Les ombres sont éclaircies et le contraste local renforcé, puis chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté ainsi préparée, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
+| ANA-11 | Retirer la poussière. | Une tache qui mesurerait moins de 3 mm sur la feuille choisie prend le ton de sa voisine : tout ce qui reste peut se tracer au crayon. Les tons sont recalculés si la feuille change (PRJ-06). | Prévu 0.2 |
+| ANA-20 | Garder les tons d'un dessin. | Avec « Dessin » (PRJ-19), chaque surface prend le ton le plus proche de sa clarté réelle, sans éclaircir les ombres ni renforcer le contraste (ANA-10), et un aplat de couleur n'est jamais coupé en deux tons. La limite de 3 mm (ANA-11) reste. | Prévu 0.2 |
+| ANA-15 | Être rapide sur l'appareil de référence (PLT-01). | Pour 1 200 pixels : score en moins de 3 secondes, puis chaque vue en moins d'une seconde. | À confirmer 0.2 |
+| ANA-16 | Ménager la mémoire. | Au plus 8 tableaux de la taille de l'image de travail à la fois ; ils sont libérés après usage. | À confirmer 0.2 |
+| ANA-17 | Ne pas recalculer. | Une vue déjà calculée est gardée tant que l'image et les réglages ne changent pas (IMG-06). | Prévu 0.2 |
+
+## Tons, grille et crayons (NIV)
+
+| Réglage | Enfant | Ado | Adulte | Senior |
+| ------- | ------ | --- | ------ | ------ |
+| Tons de gris d'office (NIV-06) | 3 | 4 | 5 | 4 |
+| Colonnes d'office (NIV-04) | 3 | 4 | 5 | 4 |
+| Taille de case minimale (NIV-10) | 5 cm | 3 cm | 2,5 cm | 3 cm |
+| Crayons conseillés (NIV-08) | HB | HB, 2B, 4B | H, HB, 2B, 4B, 6B | HB, 2B, 4B |
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| NIV-06 | Le nombre de tons dépend de l'âge. | La vue a au plus le nombre de tons du tableau, et exactement ce nombre quand l'image en contient assez. Pour les enfants, les tons servent dans « Les grandes formes » : leur parcours garde trois étapes. | Prévu 0.2 |
+| NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées et nommées en texte ; chaque ton de l'image a le gris et le numéro de sa pastille. | Prévu 0.2 |
+| NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes 3 à 5 de la [leçon](methode_dessin.md#étapes-et-sous-étapes-eta). | Prévu 0.2 |
+| NIV-10 | La grille s'adapte. | Les colonnes partent de la valeur d'office et augmentent avec la complexité (CPX-05). La taille de case minimale l'emporte toujours, même s'il faut moins de colonnes que d'office : 2 colonnes pour un enfant sur une feuille A5 en hauteur. | Prévu 0.2 |
+| NIV-13 | Le nombre de tons est réglable. | Un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours. | Prévu 0.2 |
+| NIV-14 | Dessiner avec un seul crayon. | « J'ai un seul crayon » reformule les consignes en pression et en couches, pour 3, 4 et 5 tons ; le choix est gardé sur l'appareil. | Prévu 0.2 |
+| NIV-15 | Ne citer aucune marque. | Seules les duretés sont nommées ; aucun lien commercial. | Prévu 0.2 |
+
+Les pastilles sont espacées également en clarté perçue (L\* de CIE Lab, de 0 pour le noir à 100
+pour le blanc) :
+
+| Tons | Noms | Clarté |
+| ---- | ---- | ------ |
+| 3 | lumière, demi-teinte, ombre (enfant : clair, gris, foncé) | 95, 55, 15 |
+| 4 | lumière, demi-teinte claire, demi-teinte foncée, ombre | 95, 68, 42, 15 |
+| 5 | lumière, gris clair, gris moyen, gris foncé, noir | 95, 75, 55, 35, 15 |
+
+## Complexité (CPX)
+
+Le score répond à une question : cette image est-elle trop chargée pour être dessinée telle
+quelle ? Il combine cinq mesures : quantité de contours, variété des gris, nombre de surfaces
+distinctes, finesse des textures et répartition des détails.
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| CPX-01 | Calculer un score de 0 à 100. | Le score est un entier. La même image à 600 et à 2 400 pixels donne le même score à 3 points près. Les contours sont mesurés à taille fixe avec un seuil absolu, à part de la vue « Contours », dont le flou et les seuils varient avec l'image. | Prévu 0.2 |
+| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. | Prévu 0.2 |
+| CPX-03 | Donner un conseil avant la leçon. | Le conseil suit le tableau ci-dessous, au ton de l'âge ; la personne peut toujours continuer. | Prévu 0.2 |
+| CPX-05 | Affiner la grille. | Colonnes d'office + 0 (Simple), + 1 (Moyen), + 2 (Chargé et Très chargé), dans la limite de NIV-10. | Prévu 0.2 |
+| CPX-06 | Montrer où l'image est chargée. | Une vue teinte en gris les cases selon leur quantité de détails, avec une description en texte. | Reporté |
+| CPX-07 | Ne jamais noter la personne. | Les textes parlent de l'image, jamais de la personne ; le score n'est pas présenté comme un résultat à battre. | Prévu 0.2 |
+
+| Niveau | Conseil | Action par défaut | Autres actions |
+| ------ | ------- | ----------------- | -------------- |
+| Simple | Aucun | Continuer | Recadrer |
+| Moyen | L'image se dessine bien, avec une grille un peu plus fine. | Continuer | Recadrer |
+| Chargé | L'image a beaucoup de détails : une partie sera plus facile. | Recadrer sur une partie | Continuer |
+| Très chargé | La dessiner en entier serait décourageant : mieux vaut une partie. | Recadrer sur une partie | Continuer quand même |
+
+Pour les enfants, les deux derniers niveaux proposent aussi de choisir une image plus simple.
+
+## Banc d'images de test
+
+Les images sont dessinées par le code à partir d'une graine fixe : aucun fichier image n'est
+versionné. Les résultats attendus se règlent avec le score (CPX-01), avant toute empreinte.
+
+| Image | Contenu | Résultat attendu |
+| ----- | ------- | ---------------- |
+| S01 | Dégradé horizontal lisse | « Simple », aucun contour mesuré par le score |
+| S02 | Damier de cases de 4 pixels | « Chargé » au moins : peu de tons et des cases trop petites pour compter comme surfaces |
+| S03 | Trois disques de tons différents sur fond uni | « Simple », disques séparés du fond |
+| S04 | Bruit | « Très chargé » |
+| S05 | Affiche chargée : formes superposées, blocs de traits, dégradés | « Très chargé », conseil de recadrage |
+| S11 | Images limites : blanche, noire, 1 × 1, 20:1 | Pas d'erreur, message utile |
+| S12 | 24 mégapixels, dessinée au moment du test | Lue, réduite et analysée |
+| S13 | Un quart de S05 | Score de S05 + 3 points au plus |
+| S14 | Deux couleurs de même clarté, côte à côte | Deux gris différents (ANA-09) et un contour entre elles (ANA-12) |
+| S15 | Dessin : aplats bordés de lignes noires fines, et deux aplats voisins sans ligne | Avec « Dessin », les lignes et la limite sans ligne sont suivies (ANA-19), un seul ton par aplat (ANA-20) |
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| TST-03 | Versionner les résultats de référence. | Leurs empreintes sont dans `test/app/` et portent sur des résultats entiers (tons, score), pour être les mêmes sous Windows et en CI ; tout changement est expliqué dans la pull request. | Prévu 0.2 |
+
+Le calibrage du score sur de vraies photos se fait avec une page locale de `tools/`, jamais
+publiée : les images restent sur le poste, et le tableau exporté ne contient ni image ni nom de
+fichier.
+
+## Données personnelles
+
+La version 0.2 n'envoie rien. Elle complète
+[le registre des traitements](specifications.md#8-données-personnelles) ainsi :
+
+| Donnée | Finalité | Base légale | Conservation | Lieu |
+| ------ | -------- | ----------- | ------------ | ---- |
+| Photo d'origine | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
+| Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
+| Choix « J'ai un seul crayon », « Tout afficher », parcours court, lecture automatique | Adapter les consignes (NIV-14, ETA-17, ETA-18, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Texte des consignes lues | Lire à voix haute (VOI-01) | Aucune collecte : la voix est locale (VOI-02) | Le temps de la lecture | Synthèse vocale de l'appareil |
+
+## Cas d'abus
+
+Ces cas complètent [ceux de l'application](specifications.md#9-cas-dabus) :
+
+- SI une image est très grande, ALORS LE système DOIT la réduire à 1 200 pixels de côté, 1 600 sur
+  tablette, avant l'analyse (ANA-01, qui remplace la limite de 900 pixels).
+- SI une image épuise la mémoire ou a des dimensions extrêmes (1 × 1, 20:1), ALORS LE système DOIT
+  afficher un message et rester utilisable (ANA-07, PERF-08).
+- SI une analyse dure trop longtemps, ALORS LE système DOIT permettre de l'annuler (ANA-03).
+- SI le fichier choisi contient du code, dans son contenu ou dans son nom, ALORS LE système DOIT le
+  traiter comme une image ou le refuser, sans rien en insérer dans la page.
+- SI un script tente d'envoyer une donnée vers un autre site, ALORS LE navigateur DOIT le refuser
+  (PRV-01).
+- SI le navigateur ne propose qu'une voix distante, ALORS LE système NE DOIT PAS lire le texte
+  (VOI-02).
+- SI un réglage enregistré est illisible, ALORS LE système DOIT l'ignorer et reprendre la valeur
+  d'office.
+
+## Hors périmètre
+
+- Enregistrer un projet pour le reprendre plus tard.
+- Imprimer (GRI-05), retourner l'image en miroir (IMG-07), comparer son dessin (IMG-10).
+- Afficher le score pendant le recadrage (CAD-05) et la carte des endroits chargés (CPX-06).
+- Tester l'affichage automatiquement dans un navigateur ([Interface et qualité](interface.md)).
+
+## Questions ouvertes
+
+Aucune. Les chiffres « À confirmer » se règlent par la mesure, dans le lot concerné de la
+[note de suivi](../plans/jalon-0-2.md).

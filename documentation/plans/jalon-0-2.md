@@ -1,0 +1,108 @@
+# Suivi du jalon 0.2
+
+Cette note garde le fil du jalon 0.2 d'une session à l'autre
+([TAC-001 à TAC-005](../specs/14_taches_longues.md)). Elle est supprimée avec le lot 24.
+
+## Objectif
+
+Préparer une image chargée avant la leçon (recadrage, analyse, score de complexité), et obtenir un
+dessin où la photo se reconnaît (tons, traits, rendu final, étapes expliquées, zoom, voix). Les
+exigences sont dans [Préparation et analyse de l'image](../application/analyse_image.md),
+[Méthode de dessin](../application/methode_dessin.md) et
+[Interface et qualité](../application/interface.md).
+
+## Étapes
+
+Un lot est une pull request. Chaque lot met à jour les spécifications, les notes de version et
+cette note, puis passe `npm run check`.
+
+| Lot | Sujet | Branche | Exigences | État |
+| --- | ----- | ------- | --------- | ---- |
+| 1 | Spécifier le jalon | `docs/milestone-0-2` | FON-001, FON-009, FON-010, TAC-001 | En relecture |
+| 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | À faire |
+| 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | À faire |
+| 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | À faire |
+| 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | À faire |
+| 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | À faire |
+| 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | À faire |
+| 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | À faire |
+| 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | À faire |
+| 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | À faire |
+| 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | À faire |
+| 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | À faire |
+| 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | À faire |
+| 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PERF-05, PLT-02 | À faire |
+| 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
+| 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
+| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
+| B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
+| C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | À faire |
+| E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
+| F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04 | À faire |
+| G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
+| 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
+| 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
+| 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
+| 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | À faire |
+| 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | À faire |
+| D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | À faire |
+| 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
+| 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
+| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
+
+TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
+comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C.
+Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est reporté avec le lot 22.
+
+## Décisions
+
+1. Le dépôt décrit seulement le jalon en cours.
+2. Le site est publié au fil de l'eau en 0.1.x, sans rien d'inachevé à l'écran, puis en 0.2.0.
+3. L'impression (GRI-05) et le miroir (IMG-07) sortent du jalon.
+4. L'affichage se vérifie à la main, sans outil de test dans un navigateur (I18N-05).
+5. L'accueil montre seulement les actions disponibles (UX-01).
+6. Le retour au recadrage est possible, avec l'image d'origine en mémoire vive (ANA-01, CAD-06).
+7. Les ados et les seniors ont 4 tons d'office, réglables de 3 à 5 (NIV-06, NIV-13).
+8. Les enfants gardent trois étapes ; leurs tons sont dans « Les grandes formes » (NIV-06).
+9. Les feuilles proposées sont A5, A4 et A3 (PRJ-06).
+10. Les durées se mesurent sur un seul appareil de référence (PLT-01).
+11. Les schémas et l'image d'exemple dessinés par le code sont acceptés (PRI-06).
+12. Toute la méthode de fidélité à la photo entre dans la 0.2 (lots A à D) ; CAD-05 et CPX-06 sont
+    reportés.
+13. Un réglage « Dessin » s'ajoute au réglage « Photo » (lot E) ; la personne choisit à l'import.
+14. Les traits sont triés et des repères de construction s'ajoutent ; chaque sous-étape a quatre
+    explications, de 7 à 80 ans (ANA-21, ANA-22, ETA-17).
+15. Le zoom (lot F) et la lecture à voix haute (lot G) entrent dans la 0.2.
+16. À confirmer à la relecture : pour une photo, l'ancienne sous-étape « Nuances » devient quatre
+    paliers, donc quinze sous-étapes ; un dessin en garde douze (ETA-07, ETA-19).
+
+## Problèmes rencontrés
+
+- Sur six photos d'essai et sans réglage par photo, la leçon 0.1 recopiée parfaitement garde
+  43 % des contours en moyenne ; les cinq tons à tracer de la nouvelle méthode en gardent 69 %.
+  Un essai sur papier reste à faire.
+- Sur dix dessins d'essai, le réglage « Dessin » garde 96 % des contours dans les tons à tracer,
+  contre 79 % avec le réglage « Photo ». Le gain porte sur les traits, pas sur la justesse des tons.
+- Le tri des traits retire 45 % de leur longueur sur les photos et 39 % sur les dessins. La part des
+  contours conservés, mesurée à l'étape 4, passe de 69 % à 63 % et de 96 % à 90 % : c'est le prix
+  d'un dessin plus simple à construire. Les foules et les feuillages en fleurs restent chargés.
+- Sur les photos d'essai, passer de 5a au rendu final demandait d'éclaircir 55 % de la page, ce
+  qu'un crayon ne sait pas faire. Avec des gris de départ plus clairs, il en reste environ 2 %
+  (IMG-13).
+- La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
+  référence, réseau coupé (lot G).
+- Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).
+- Le prototype calcule en 5 à 10 secondes par photo sur un ordinateur, au-dessus des budgets
+  d'ANA-15. Les budgets ne changent pas : le calcul est à optimiser (lots 13, 15, A et B).
+- Les petits éléments lointains, les yeux et la bouche se perdent à l'échelle de la page. La case
+  agrandie les retrouve (ETA-16, lot D).
+- Analyser chaque case à part peut décaler les traits d'une case à l'autre : les points de passage
+  doivent rester communs (ETA-13, lot D).
+- La fonction `edges` ne peut pas servir au score. Son flou grandit avec l'image et son seuil est
+  relatif : elle ne voit aucun contour sur un damier de 4 pixels, et en trouve sur un dégradé
+  lisse de 300 pixels. Le score a sa propre mesure (CPX-01, lot 18).
+- Les petits boutons (`.btn.sm`) font 36 px de haut, sous les 44 px d'ACC-01 (lot 6).
+- Des textes sont encore en dur dans `index.html`, `app.js` et `install.js` (lot 4).
+- Le service worker prend la main dès son installation, sans accord (lot 2).
+- Une photo de 24 mégapixels décodée occupe environ 96 Mo : pour ANA-01, garder le fichier
+  choisi plutôt que l'image décodée (lot 9).

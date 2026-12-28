@@ -14,6 +14,10 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   Aucun changement de comportement de l'application.
 - La publication sur Cloudflare passe par GitHub Actions : chaque fusion dans `main` envoie
   `site/` avec Wrangler, sans l'intégration Git de Cloudflare (ARC-03).
+- La version 0.2 est spécifiée : recadrage, analyse d'une photo ou d'un dessin, tons de gris, score
+  de complexité, rendu final, étapes expliquées, zoom, lecture à voix haute, accueil et réglages.
+  L'impression (GRI-05) et le miroir (IMG-07) sont reportés. Aucun changement de comportement de
+  l'application.
 
 ## [0.1.1] - 2026-12-11
 
