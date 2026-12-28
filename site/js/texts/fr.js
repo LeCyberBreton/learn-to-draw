@@ -40,6 +40,57 @@ export const FR = {
     levelTitle: 'Niveau',
     levelNow: 'Âge : {age}. Expérience : {exp}.',
     levelChange: 'Changer de niveau',
+    offlineTitle: 'Hors connexion',
+    offlineYes: 'Prêt hors connexion : oui.',
+    offlineNo: 'Prêt hors connexion : non ({files} sur {total}).',
+    offlineNone: 'Prêt hors connexion : non.',
+    offlineHelp: {
+      enfant: 'Garde Internet allumé, puis rouvre les réglages.',
+      t: 'Reste connecté un instant, puis rouvre les réglages. En navigation privée, l’application peut ne pas être gardée.',
+      v: 'Restez connecté un instant, puis rouvrez les réglages. En navigation privée, l’application peut ne pas être gardée.'
+    },
+    offlineNotice: 'Hors connexion : tout fonctionne.',
+    offlineClose: 'Fermer',
+
+    // Vie privée
+    privacyTitle: 'Vie privée',
+    privacyIntro: 'Ce qui est gardé, où, et comment l’effacer.',
+    privacyOpen: 'En savoir plus',
+    privacyKeptTitle: 'Ce qui est gardé',
+    privacyKept: {
+      enfant: 'L’appli retient ton âge et si tu as déjà dessiné. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
+      t: 'Deux choses : ton niveau (tranche d’âge et expérience), et les fichiers de l’application, pour marcher sans connexion.',
+      v: 'Deux choses : votre niveau (tranche d’âge et expérience), et les fichiers de l’application, pour fonctionner sans connexion.'
+    },
+    privacyWhereTitle: 'Où',
+    privacyWhere: {
+      enfant: 'Tout est sur cet appareil. Personne d’autre ne le reçoit.',
+      t: 'Dans ce navigateur, sur cet appareil. Une personne qui utilise le même navigateur voit donc ton niveau.',
+      v: 'Dans ce navigateur, sur cet appareil. Une personne qui utilise le même navigateur voit donc votre niveau.'
+    },
+    privacyPhotoTitle: { t: 'Tes photos', v: 'Vos photos' },
+    privacyPhoto: {
+      enfant: 'L’appli ne garde pas tes photos. Quand tu la fermes, elle les oublie.',
+      t: 'Elles ne sont ni envoyées ni enregistrées par l’application. Elle oublie la photo ouverte quand tu la fermes ; l’original reste dans ta galerie.',
+      v: 'Elles ne sont ni envoyées ni enregistrées par l’application. Elle oublie la photo ouverte quand vous la fermez ; l’original reste dans votre galerie.'
+    },
+    privacyNetTitle: 'Ce qui passe par Internet',
+    privacyNet: {
+      enfant: 'Internet sert seulement à charger l’appli. Tes photos n’y passent jamais.',
+      t: 'Seulement les fichiers de l’application. Pour les livrer, l’hébergeur du site, Cloudflare, reçoit l’adresse IP de ta connexion, comme pour tout site. Il n’y a ni compte, ni traceur, ni mesure d’audience.',
+      v: 'Seulement les fichiers de l’application. Pour les livrer, l’hébergeur du site, Cloudflare, reçoit l’adresse IP de votre connexion, comme pour tout site. Il n’y a ni compte, ni traceur, ni mesure d’audience.'
+    },
+    privacyEraseTitle: 'Tout effacer',
+    privacyErase: {
+      enfant: 'Demande à un adulte. Il efface les données de {site} dans les réglages du navigateur.',
+      t: 'Ouvre les réglages de ton navigateur, puis cherche les données des sites, souvent dans « Confidentialité ». Supprime celles de {site}. Enlever l’icône de l’application ne suffit pas toujours.',
+      v: 'Ouvrez les réglages de votre navigateur, puis cherchez les données des sites, souvent dans « Confidentialité ». Supprimez celles de {site}. Enlever l’icône de l’application ne suffit pas toujours.'
+    },
+    privacyErased: {
+      enfant: 'Après, l’appli te redemande ton âge. Il faut Internet pour la rouvrir.',
+      t: 'Ensuite, l’application te redemande ton niveau, et il faut une connexion pour la rouvrir la première fois.',
+      v: 'Ensuite, l’application vous redemande votre niveau, et il faut une connexion pour la rouvrir la première fois.'
+    },
 
     // Niveau
     ageTitle: 'Qui dessine aujourd’hui ?',
@@ -179,7 +230,8 @@ export const FR = {
   plurals: {
     minutes: { one: '{n} minute', other: '{n} minutes' },
     columns: { one: '{n} colonne', other: '{n} colonnes' },
-    rows: { one: '{n} ligne', other: '{n} lignes' }
+    rows: { one: '{n} ligne', other: '{n} lignes' },
+    kept: { one: '{n} fichier gardé', other: '{n} fichiers gardés' }
   },
 
   /** Les tranches d'âge. */

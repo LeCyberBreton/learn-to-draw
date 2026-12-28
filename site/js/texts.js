@@ -101,11 +101,18 @@ export function createTexts(lang) {
     return land ? text('paperLandscape', age, values) : text('paperPortrait', age, values);
   };
 
+  /** L'état hors connexion : oui, ou non avec le nombre de fichiers gardés, s'il est connu (OFF-02). */
+  const offlineText = (status, age) => {
+    if (!status) return text('offlineNone', age);
+    if (status.ready) return text('offlineYes', age);
+    return text('offlineNo', age, { files: count('kept', status.kept), total: numbers.format(status.total) });
+  };
+
   return {
-    text, count, stepTexts, errorText, installSteps, durationText, paperText,
+    text, count, stepTexts, errorText, installSteps, durationText, paperText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { text, stepTexts, errorText, installSteps, durationText, paperText, ageTexts, expTexts, exampleTexts } = createTexts(FR);
+export const { text, stepTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, exampleTexts } = createTexts(FR);

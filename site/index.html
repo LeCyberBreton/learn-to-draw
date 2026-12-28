@@ -28,6 +28,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
     <symbol id="i-steps" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6h1M4 12h1M4 18h1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   </svg>
 
   <header class="top">
@@ -61,6 +62,7 @@
       <div class="choices" id="c-exp" role="radiogroup" data-t-label="expLabel"></div>
       <button class="btn big" id="b-go"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="levelDone"></span></button>
       <p class="note" data-t="privacyNote"></p>
+      <button class="btn ghost" id="b-level-privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="privacyTitle"></span></button>
     </section>
 
     <!-- 2. Accueil -->
@@ -79,12 +81,42 @@
         <p id="level-now"></p>
         <button class="btn" id="b-level"><svg class="ico" aria-hidden="true"><use href="#i-person"/></svg><span data-t="levelChange"></span></button>
       </div>
+      <div class="card">
+        <h3 data-t="offlineTitle"></h3>
+        <p id="offline-now"></p>
+        <p class="mute" id="offline-help" data-t="offlineHelp" hidden></p>
+      </div>
+      <div class="card">
+        <h3 data-t="privacyTitle"></h3>
+        <p data-t="privacyIntro"></p>
+        <button class="btn" id="b-privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="privacyOpen"></span></button>
+      </div>
       <div class="nav">
         <button class="btn ghost" id="b-settings-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
       </div>
     </section>
 
-    <!-- 4. Photo -->
+    <!-- 4. Vie privée -->
+    <section id="s-vieprivee" class="screen" hidden>
+      <h2 tabindex="-1" data-t="privacyTitle"></h2>
+      <p data-t="privacyNote"></p>
+      <h3 data-t="privacyKeptTitle"></h3>
+      <p data-t="privacyKept"></p>
+      <h3 data-t="privacyWhereTitle"></h3>
+      <p data-t="privacyWhere"></p>
+      <h3 data-t="privacyPhotoTitle"></h3>
+      <p data-t="privacyPhoto"></p>
+      <h3 data-t="privacyNetTitle"></h3>
+      <p data-t="privacyNet"></p>
+      <h3 data-t="privacyEraseTitle"></h3>
+      <p id="privacy-erase"></p>
+      <p data-t="privacyErased"></p>
+      <div class="nav">
+        <button class="btn ghost" id="b-privacy-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      </div>
+    </section>
+
+    <!-- 5. Photo -->
     <section id="s-photo" class="screen" hidden>
       <h2 tabindex="-1" data-t="photoTitle"></h2>
       <p data-t="photoTip"></p>
@@ -100,7 +132,7 @@
       </div>
     </section>
 
-    <!-- 5. Leçon -->
+    <!-- 6. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
@@ -132,7 +164,7 @@
       </div>
     </section>
 
-    <!-- 6. Fin -->
+    <!-- 7. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>
@@ -141,6 +173,14 @@
         <button class="btn" id="b-new"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="newPhoto"></span></button>
       </div>
     </section>
+
+    <!-- Hors connexion : une fois par ouverture, en bas de l'écran -->
+    <div class="toast" role="status">
+      <div class="card" id="offline" hidden>
+        <p data-t="offlineNotice"></p>
+        <button class="btn" id="b-offline"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="offlineClose"></span></button>
+      </div>
+    </div>
   </main>
 
   <dialog id="d-install" aria-labelledby="d-title">

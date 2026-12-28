@@ -43,12 +43,12 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | ENF-02 | Une icône et un mot. | Chaque bouton principal a les deux, en-tête et fenêtre d'installation compris ; un test le vérifie. | Fait 0.1.8 |
 | ENF-03 | Encourager sans comparer. | Ni point, ni classement, ni comparaison entre personnes. | Fait 0.1.6 |
 | ENF-04 | Aider à choisir une image. | Un message encourage les enfants à prendre une image simple ; il rappelle que le choix revient à l'adulte qui accompagne. | Prévu 0.2 |
-| ENF-05 | Aucun lien sortant. | Au niveau Enfant, aucun lien ne mène hors de l'application. | Prévu 0.2 |
+| ENF-05 | Aucun lien sortant. | Aucun lien ne mène hors de l'application, au niveau Enfant comme aux autres ; un test le vérifie. | Fait 0.1.9 |
 | NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Fait 0.1.6 |
 | SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans, sans texte plus petit ; dans les dessins, 21 px dès que la largeur le permet. Une taille de texte plus grande, réglée dans le navigateur, est respectée à tout âge. | Fait 0.1.7 |
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |
 | SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. | Prévu 0.2 |
-| SEN-06 | Peu de choix. | Au plus quatre boutons principaux par écran, bandeau de mise à jour compris ; un test les compte. L'en-tête, les choix du niveau et les outils de la leçon sont à part. | Fait 0.1.8 |
+| SEN-06 | Peu de choix. | Au plus quatre boutons principaux par écran, bandeau de mise à jour ou message hors connexion compris ; un test les compte. L'en-tête, les choix du niveau et les outils de la leçon sont à part. | Fait 0.1.8 |
 
 ## Lecture à voix haute (VOI)
 
@@ -96,12 +96,12 @@ Le niveau visé est WCAG 2.2 AA.
 | PRV-01 | Rien ne sort de l'appareil. | La politique de sécurité contient `connect-src 'self'` ; un test refuse tout appel réseau hors du service worker. | Fait 0.1.3 |
 | PRV-02 | Aucun traceur. | Un test refuse toute adresse externe dans `site/`, sauf les espaces de noms XML et la licence. | Fait 0.1.3 |
 | PRV-03 | Permissions minimales. | La caméra est réservée au site et au geste de la personne ; position et micro sont interdits ; un test lit l'en-tête. | Fait 0.1.3 |
-| PRV-05 | Expliquer la vie privée. | Un écran, ouvert depuis les réglages et l'écran de niveau, dit aux quatre tons ce qui est gardé, où, et comment l'effacer avec les réglages du navigateur. Il se lit hors connexion. | Prévu 0.2 |
-| OFF-01 | Tout fonctionne hors connexion (étend HL-01). | Réseau coupé, le parcours complet marche, du niveau à l'écran de fin. | Prévu 0.2 |
-| OFF-02 | Montrer l'état hors connexion. | Les réglages affichent « Prêt hors connexion : oui », ou « non » avec le nombre de fichiers gardés. | Prévu 0.2 |
+| PRV-05 | Expliquer la vie privée. | Un écran, ouvert depuis les réglages et l'écran de niveau, dit aux quatre tons ce qui est gardé, où, et comment l'effacer avec les réglages du navigateur. Il dit aussi ce que reçoit l'hébergeur. Il se lit hors connexion. | Fait 0.1.9 |
+| OFF-01 | Tout fonctionne hors connexion (étend HL-01). | Réseau coupé, le parcours complet marche, du niveau à l'écran de fin ; un test vérifie que chaque fichier du site vient du cache. | Fait 0.1.9 |
+| OFF-02 | Montrer l'état hors connexion. | Les réglages affichent « Prêt hors connexion : oui », ou « non » avec le nombre de fichiers gardés quand il est connu. Les fichiers qui manquent sont alors téléchargés. | Fait 0.1.9 |
 | OFF-03 | Garder la liste complète. | Le test de HL-01 couvre aussi les nouveaux fichiers et dossiers du site. | Fait 0.1.2 |
 | OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil et à l'écran de fin, jamais pendant la leçon ni sur les écrans de réglages et de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
-| OFF-05 | Rassurer sans connexion. | « Hors connexion : tout fonctionne » s'affiche une fois par ouverture, sans bloquer. | À confirmer 0.2 |
+| OFF-05 | Rassurer sans connexion. | « Hors connexion : tout fonctionne » s'affiche une fois par ouverture, sans bloquer, quand la connexion manque et que tous les fichiers sont gardés. Le message suit ACC-10 et ne s'affiche jamais avec le bandeau de mise à jour (SEN-06). | Fait 0.1.9 |
 | OFF-06 | Garder un cache léger. | Moins de 1 Mo pour les fichiers du site ; un test le mesure. | À confirmer 0.2 |
 
 ## Performance, plateformes et tests (PERF, PLT, TST)

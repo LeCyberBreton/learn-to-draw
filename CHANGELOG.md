@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.9] - 2026-12-28
+
+### Ajouté
+
+- Un écran « Vie privée », ouvert depuis le choix du niveau et les réglages, dit ce qui est gardé, où, et
+  comment tout effacer, au ton de l'âge. Il se lit hors connexion (PRV-05).
+- Les réglages disent si l'application est prête hors connexion ; sinon, ils donnent le nombre de fichiers
+  gardés. Ceux qui manquent sont alors téléchargés (OFF-02).
+- Quand la connexion manque et que tout est gardé, le message « Hors connexion : tout fonctionne »
+  s'affiche une fois par ouverture. Il reste jusqu'à sa fermeture pour les seniors (OFF-05).
+- Des tests vérifient que chaque fichier du site s'ouvre réseau coupé, et qu'aucun lien ne mène hors de
+  l'application (OFF-01, ENF-05).
+
 ## [0.1.8] - 2026-12-28
 
 ### Ajouté

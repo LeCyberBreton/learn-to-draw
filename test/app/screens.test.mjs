@@ -51,11 +51,15 @@ test('chaque bouton principal a une icône et un mot (ENF-02)', () => {
   }
 });
 
-test('un écran a au plus quatre boutons principaux, bandeau de mise à jour compris (SEN-06)', () => {
+test('un écran a au plus quatre boutons principaux, messages compris (SEN-06)', () => {
   const banner = buttons(page.match(/<div class="card update"[\s\S]*?<\/section>/)[0].split('<section')[0]).length;
   assert.equal(banner, 2);
+  // Le message hors connexion s'affiche sur tous les écrans, mais jamais en même temps que le bandeau.
+  const notice = buttons(page.split('<div class="toast"')[1]).filter(b => b.includes('id="b-offline"')).length;
+  assert.equal(notice, 1);
+  assert.match(read('site/js/app.js'), /canOffer\(st\.screen\) && \$\('offline'\)\.hidden/);
   for (const [id, html] of Object.entries(screens)) {
-    const n = buttons(html).length + (canOffer(id) ? banner : 0);
+    const n = buttons(html).length + Math.max(notice, canOffer(id) ? banner : 0);
     assert.ok(n >= 1 && n <= 4, `${id} : ${n}`);
   }
 });
