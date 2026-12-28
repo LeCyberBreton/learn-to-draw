@@ -4,7 +4,8 @@
 
 Ce fichier décrit ce que la version 0.2 ajoute entre le choix de la photo et la leçon : le
 recadrage, l'analyse, les tons de gris et le score de complexité. Les écrans, l'accessibilité et
-les exigences techniques de la même version sont dans [Interface et qualité](interface.md).
+les exigences techniques de la même version sont dans [Interface et qualité](interface.md) ; les
+traits et les étapes sont dans [Méthode de dessin](methode_dessin.md).
 
 ## Pourquoi
 
@@ -24,7 +25,7 @@ laisse choisir la partie à dessiner, mesure si l'image est trop chargée, et le
 ## Lecture des tableaux
 
 **Prévu 0.2** : à livrer avec la version 0.2. **À confirmer 0.2** : à livrer aussi, mais le
-chiffre est un objectif de départ, réglé après mesure. Les seuils et durées sont des valeurs
+chiffre est un objectif de départ, réglé après mesure. **Reporté** : après la 0.2. Les seuils et durées sont des valeurs
 initiales, regroupées selon ANA-08.
 
 ## Import et feuille (PRJ)
@@ -42,7 +43,7 @@ initiales, regroupées selon ANA-08.
 | CAD-02 | Le cadre se déplace et se redimensionne. | Il reste toujours dans l'image et au-dessus d'une taille minimale ; ses poignées suivent ACC-06 ; deux doigts ou des boutons agrandissent l'image sous le cadre ; « Réinitialiser » rétablit le cadre plein. | Prévu 0.2 |
 | CAD-03 | Des rapports sont proposés. | Libre, feuille, carré, 3:2 et 2:1, dans les deux sens. « Feuille » convient aux trois formats de PRJ-06, qui ont le même rapport. | Prévu 0.2 |
 | CAD-04 | Tourner par quarts de tour. | Deux boutons tournent l'image de 90° dans chaque sens et le cadre suit ; quatre rotations rendent le cadre de départ. | Prévu 0.2 |
-| CAD-05 | Score approché pendant le recadrage. | Un score calculé sur une miniature s'affiche en moins de 300 ms, marqué « approximatif », à 10 points au plus du score complet sur le banc d'images. L'analyse complète le remplace. | À confirmer 0.2 |
+| CAD-05 | Score approché pendant le recadrage. | Un score calculé sur une miniature s'affiche en moins de 300 ms, marqué « approximatif », à 10 points au plus du score complet sur le banc d'images. L'analyse complète le remplace. | Reporté |
 | CAD-06 | Revenir au recadrage. | Depuis le résultat, « Recadrer sur une partie » rouvre l'image d'origine avec le cadre précédent, puis relance l'analyse. | Prévu 0.2 |
 
 ## Analyse (ANA)
@@ -54,12 +55,12 @@ initiales, regroupées selon ANA-08.
 | ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
 | ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Prévu 0.2 |
 | ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Prévu 0.2 |
-| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score et les tons. | Prévu 0.2 |
+| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. | Prévu 0.2 |
 | ANA-07 | Ne jamais bloquer sur un échec. | Si l'analyse échoue, un message propose de recadrer, de changer d'image ou de suivre la leçon sans score ni conseil. | Prévu 0.2 |
 | ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Prévu 0.2 |
-| ANA-09 | Étirer les gris. | Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Prévu 0.2 |
-| ANA-10 | Réduire l'image à quelques tons. | Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
-| ANA-11 | Retirer la poussière. | Une tache isolée de moins de 0,2 % de l'image prend le ton de sa voisine. | Prévu 0.2 |
+| ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Prévu 0.2 |
+| ANA-10 | Réduire l'image à quelques tons. | Chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté après ANA-09, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
+| ANA-11 | Retirer la poussière. | Une tache isolée de moins de 0,03 % de l'image prend le ton de sa voisine. | Prévu 0.2 |
 | ANA-15 | Être rapide sur l'appareil de référence (PLT-01). | Pour 1 200 pixels : score en moins de 3 secondes, puis chaque vue en moins d'une seconde. | À confirmer 0.2 |
 | ANA-16 | Ménager la mémoire. | Au plus 8 tableaux de la taille de l'image de travail à la fois ; ils sont libérés après usage. | À confirmer 0.2 |
 | ANA-17 | Ne pas recalculer. | Une vue déjà calculée est gardée tant que l'image et les réglages ne changent pas (IMG-06). | Prévu 0.2 |
@@ -77,7 +78,7 @@ initiales, regroupées selon ANA-08.
 | ---- | -------- | --------------------- | ---- |
 | NIV-06 | Le nombre de tons dépend de l'âge. | La vue a au plus le nombre de tons du tableau, et exactement ce nombre quand l'image en contient assez. Pour les enfants, les tons servent dans « Les grandes formes » : leur parcours garde trois étapes. | Prévu 0.2 |
 | NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées et nommées en texte ; chaque ton de l'image a le gris et le numéro de sa pastille. | Prévu 0.2 |
-| NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes qui montrent des tons. | Prévu 0.2 |
+| NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes « Valeurs » et « Accents ». | Prévu 0.2 |
 | NIV-10 | La grille s'adapte. | Les colonnes partent de la valeur d'office et augmentent avec la complexité (CPX-05). La taille de case minimale l'emporte toujours, même s'il faut moins de colonnes que d'office : 2 colonnes pour un enfant sur une feuille A5 en hauteur. | Prévu 0.2 |
 | NIV-13 | Le nombre de tons est réglable. | Un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours. | Prévu 0.2 |
 | NIV-14 | Dessiner avec un seul crayon. | « J'ai un seul crayon » reformule les consignes en pression et en couches, pour 3, 4 et 5 tons ; le choix est gardé sur l'appareil. | Prévu 0.2 |
@@ -104,7 +105,7 @@ distinctes, finesse des textures et répartition des détails.
 | CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. | Prévu 0.2 |
 | CPX-03 | Donner un conseil avant la leçon. | Le conseil suit le tableau ci-dessous, au ton de l'âge ; la personne peut toujours continuer. | Prévu 0.2 |
 | CPX-05 | Affiner la grille. | Colonnes d'office + 0 (Simple), + 1 (Moyen), + 2 (Chargé et Très chargé), dans la limite de NIV-10. | Prévu 0.2 |
-| CPX-06 | Montrer où l'image est chargée. | Une vue teinte en gris les cases selon leur quantité de détails, avec une description en texte. | À confirmer 0.2 |
+| CPX-06 | Montrer où l'image est chargée. | Une vue teinte en gris les cases selon leur quantité de détails, avec une description en texte. | Reporté |
 | CPX-07 | Ne jamais noter la personne. | Les textes parlent de l'image, jamais de la personne ; le score n'est pas présenté comme un résultat à battre. | Prévu 0.2 |
 
 | Niveau | Conseil | Action par défaut | Autres actions |
@@ -131,6 +132,7 @@ versionné. Les résultats attendus se règlent avec le score (CPX-01), avant to
 | S11 | Images limites : blanche, noire, 1 × 1, 20:1 | Pas d'erreur, message utile |
 | S12 | 24 mégapixels, dessinée au moment du test | Lue, réduite et analysée |
 | S13 | Un quart de S05 | Score de S05 + 3 points au plus |
+| S14 | Deux couleurs de même clarté, côte à côte | Deux gris différents (ANA-09) et un contour entre elles (ANA-12) |
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
@@ -148,7 +150,7 @@ La version 0.2 n'envoie rien. Elle complète
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
 | Photo d'origine | Revenir au recadrage (CAD-06) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
-| Image de travail, score et tons | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
+| Image de travail, score, tons, traits et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
 | Choix « J'ai un seul crayon » | Adapter les consignes (NIV-14) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 
 ## Cas d'abus
@@ -171,6 +173,7 @@ Ces cas complètent [ceux de l'application](specifications.md#9-cas-dabus) :
 
 - Enregistrer un projet pour le reprendre plus tard.
 - Imprimer (GRI-05), retourner l'image en miroir (IMG-07), comparer son dessin (IMG-10).
+- Afficher le score pendant le recadrage (CAD-05) et la carte des endroits chargés (CPX-06).
 - Tester l'affichage automatiquement dans un navigateur ([Interface et qualité](interface.md)).
 
 ## Questions ouvertes

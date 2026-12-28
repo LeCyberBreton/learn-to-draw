@@ -5,9 +5,10 @@ Cette note garde le fil du jalon 0.2 d'une session à l'autre
 
 ## Objectif
 
-Préparer une image chargée avant la leçon : recadrage, analyse, score de complexité, tons de gris
-et guide de crayons. Les exigences sont dans
-[Préparation et analyse de l'image](../application/analyse_image.md) et
+Préparer une image chargée avant la leçon (recadrage, analyse, score de complexité), et obtenir un
+dessin où la photo se reconnaît (tons, traits, dessin cible, étapes par couches). Les exigences
+sont dans [Préparation et analyse de l'image](../application/analyse_image.md),
+[Méthode de dessin](../application/methode_dessin.md) et
 [Interface et qualité](../application/interface.md).
 
 ## Étapes
@@ -28,22 +29,26 @@ cette note, puis passe `npm run check`.
 | 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | À faire |
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | À faire |
 | 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | À faire |
-| 12 | Banc d'images | `test/synthetic-bench` | TST-03, ANA-04 | À faire |
+| 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | À faire |
 | 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | À faire |
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PERF-05, PLT-02 | À faire |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
+| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13 | À faire |
+| B | Dessin cible | `feat/target-drawing` | IMG-11 | À faire |
+| C | Étapes par couches | `feat/layered-steps` | ETA-07 à ETA-11 | À faire |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
-| 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CPX-06, CAD-06, ENF-04 | À faire |
+| 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | À faire |
 | 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | À faire |
-| 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | À faire |
+| D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-15 | À faire |
+| 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
 | 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
-TST-04 vaut pour tous les lots. Les lots 13 à 16, puis 18, 20 et 21, se suivent strictement.
-CAD-05 et CPX-06 sont les premiers à reporter si le jalon est trop long.
+TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B et C se suivent strictement,
+comme les lots 18, 20, 21 et D. CPX-06 est reporté avec le lot 22.
 
 ## Décisions
 
@@ -58,9 +63,15 @@ CAD-05 et CPX-06 sont les premiers à reporter si le jalon est trop long.
 9. Les feuilles proposées sont A5, A4 et A3 (PRJ-06).
 10. Les durées se mesurent sur un seul appareil de référence (PLT-01).
 11. Les schémas et l'image d'exemple dessinés par le code sont acceptés (PRI-06).
+12. Toute la méthode de fidélité à la photo entre dans la 0.2 (lots A à D) ; CAD-05 et CPX-06 sont
+    reportés.
 
 ## Problèmes rencontrés
 
+- Sur six photos d'essai, la leçon 0.1 recopiée parfaitement garde environ 41 % des contours, et un
+  prototype de la nouvelle méthode environ 63 %. Il demande aussi plus de traits, environ 175 au
+  lieu de 28 : d'où le travail case par case. Un essai sur papier reste à faire.
+- Le feuillage et le pelage donnent encore trop de petits traits (lot A).
 - La fonction `edges` ne peut pas servir au score. Son flou grandit avec l'image et son seuil est
   relatif : elle ne voit aucun contour sur un damier de 4 pixels, et en trouve sur un dégradé
   lisse de 300 pixels. Le score a sa propre mesure (CPX-01, lot 18).

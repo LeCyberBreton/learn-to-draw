@@ -4,7 +4,8 @@
 
 Ce fichier décrit les écrans, les textes, l'accessibilité et les exigences techniques que la
 version 0.2 ajoute. Le recadrage, l'analyse et le score sont dans
-[Préparation et analyse de l'image](analyse_image.md), avec le sens des états.
+[Préparation et analyse de l'image](analyse_image.md), avec le sens des états. Les étapes de la
+leçon sont dans [Méthode de dessin](methode_dessin.md).
 
 ## Pourquoi
 
@@ -21,7 +22,7 @@ pour un senior, se commander sans geste précis et fonctionner sans connexion.
 
 ## Écrans (UX)
 
-Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, étapes, fin.
+Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, dessin cible, étapes, fin.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
