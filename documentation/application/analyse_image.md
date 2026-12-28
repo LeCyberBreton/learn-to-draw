@@ -34,6 +34,7 @@ initiales, regroupées selon ANA-08.
 | ---- | -------- | --------------------- | ---- |
 | PRJ-01 | Importer une image de l'appareil. | JPEG, PNG et WebP sont lus, orientation respectée ; une image de 24 mégapixels est acceptée et réduite (ANA-01). Étend PHO-01. | Prévu 0.2 |
 | PRJ-06 | Choisir la feuille. | A5, A4 et A3 sont proposés, A4 d'office. Orientation, colonnes, lignes et taille de case en centimètres sont calculées pour la feuille choisie, avec 1 cm de marge et des cases carrées (PHO-03, GRI-02). | Prévu 0.2 |
+| PRJ-19 | Dire si l'image est une photo ou un dessin. | À l'import, la personne choisit « Photo » (d'office) ou « Dessin », et le choix vaut pour tout le projet. L'application ne le devine pas : certains dessins ressemblent trop à des photos. « Dessin » change l'étape 2 (ANA-19) et les tons (ANA-20), rien d'autre. | Prévu 0.2 |
 
 ## Recadrage (CAD)
 
@@ -61,6 +62,7 @@ initiales, regroupées selon ANA-08.
 | ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Prévu 0.2 |
 | ANA-10 | Réduire l'image à quelques tons. | Les ombres sont éclaircies et le contraste local renforcé, puis chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté ainsi préparée, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
 | ANA-11 | Retirer la poussière. | Une tache qui mesurerait moins de 3 mm sur la feuille choisie prend le ton de sa voisine : tout ce qui reste peut se tracer au crayon. Les tons sont recalculés si la feuille change (PRJ-06). | Prévu 0.2 |
+| ANA-20 | Garder les tons d'un dessin. | Avec « Dessin » (PRJ-19), chaque surface prend le ton le plus proche de sa clarté réelle, sans éclaircir les ombres ni renforcer le contraste (ANA-10), et un aplat de couleur n'est jamais coupé en deux tons. La limite de 3 mm (ANA-11) reste. | Prévu 0.2 |
 | ANA-15 | Être rapide sur l'appareil de référence (PLT-01). | Pour 1 200 pixels : score en moins de 3 secondes, puis chaque vue en moins d'une seconde. | À confirmer 0.2 |
 | ANA-16 | Ménager la mémoire. | Au plus 8 tableaux de la taille de l'image de travail à la fois ; ils sont libérés après usage. | À confirmer 0.2 |
 | ANA-17 | Ne pas recalculer. | Une vue déjà calculée est gardée tant que l'image et les réglages ne changent pas (IMG-06). | Prévu 0.2 |
@@ -133,6 +135,7 @@ versionné. Les résultats attendus se règlent avec le score (CPX-01), avant to
 | S12 | 24 mégapixels, dessinée au moment du test | Lue, réduite et analysée |
 | S13 | Un quart de S05 | Score de S05 + 3 points au plus |
 | S14 | Deux couleurs de même clarté, côte à côte | Deux gris différents (ANA-09) et un contour entre elles (ANA-12) |
+| S15 | Dessin : aplats bordés de lignes noires fines, et deux aplats voisins sans ligne | Avec « Dessin », les lignes et la limite sans ligne sont suivies (ANA-19), un seul ton par aplat (ANA-20) |
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |

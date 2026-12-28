@@ -151,7 +151,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | Version | Contenu                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------- |
 | 0.1     | Prototype : niveau, photo, grille, formes, contours, valeurs, étapes, hors ligne, installation. |
-| 0.2     | Recadrage manuel (PHO-06), analyse et score de complexité, rendu final, étapes détaillées et case par case, 3 à 5 tons de gris, guide de crayons, accueil et réglages, bandeau de mise à jour (HL-03). |
+| 0.2     | Recadrage manuel (PHO-06), analyse et score de complexité, réglages « Photo » et « Dessin », rendu final, étapes détaillées et case par case, 3 à 5 tons de gris, guide de crayons, accueil et réglages, bandeau de mise à jour (HL-03). |
 | 0.3     | Miroir (IMG-07), comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08).          |
 | 0.4     | Retrait progressif des aides (ETA-05), échauffements (ETA-06), galerie avant/après sur l'appareil. |
 | 1.0     | Tests sur téléphone avec chaque public, guide d'utilisation, version stable.                 |
@@ -164,7 +164,7 @@ vraies jusqu'au lot concerné :
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
 | NIV-03 | Le lancement ouvre l'accueil, et le niveau se change dans les réglages (UX-01). |
-| PHO-01 | WebP et les images de 24 mégapixels sont acceptés (PRJ-01). |
+| PHO-01 | WebP et les images de 24 mégapixels sont acceptés (PRJ-01), et la personne dit si c'est une photo ou un dessin (PRJ-19). |
 | PHO-03 | La personne choisit le cadre ; seul l'ajustement aux cases carrées reste automatique (CAD-01, PRJ-06). |
 | GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
 | ETA-01, ETA-02, NIV-05 | Cinq étapes détaillées en sous-étapes, trois pour les enfants, avec un contrôle (ETA-07, ETA-08). |

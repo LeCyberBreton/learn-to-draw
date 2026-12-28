@@ -37,6 +37,7 @@ cette note, puis passe `npm run check`.
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18 | À faire |
 | B | Rendu final | `feat/target-drawing` | IMG-11, IMG-12 | À faire |
 | C | Étapes et sous-étapes | `feat/layered-steps` | ETA-07 à ETA-11 | À faire |
+| E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
@@ -47,7 +48,7 @@ cette note, puis passe `npm run check`.
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
 | 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
-TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B et C se suivent strictement,
+TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
 comme les lots 18, 20, 21 et D. CPX-06 est reporté avec le lot 22.
 
 ## Décisions
@@ -65,12 +66,16 @@ comme les lots 18, 20, 21 et D. CPX-06 est reporté avec le lot 22.
 11. Les schémas et l'image d'exemple dessinés par le code sont acceptés (PRI-06).
 12. Toute la méthode de fidélité à la photo entre dans la 0.2 (lots A à D) ; CAD-05 et CPX-06 sont
     reportés.
+13. Un réglage « Dessin » s'ajoute au réglage « Photo » (lot E) ; la personne choisit à l'import.
 
 ## Problèmes rencontrés
 
 - Sur six photos d'essai et sans réglage par photo, la leçon 0.1 recopiée parfaitement garde
   43 % des contours en moyenne ; les cinq tons à tracer de la nouvelle méthode en gardent 69 %.
   Un essai sur papier reste à faire.
+- Sur dix dessins d'essai, le réglage « Dessin » garde 96 % des contours dans les tons à tracer,
+  contre 79 % avec le réglage « Photo ». Le gain porte sur les traits, pas sur la justesse des tons.
+- Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).
 - Le prototype calcule en 5 à 10 secondes par photo sur un ordinateur, au-dessus des budgets
   d'ANA-15. Les budgets ne changent pas : le calcul est à optimiser (lots 13, 15, A et B).
 - Les petits éléments lointains, les yeux et la bouche se perdent à l'échelle de la page. La case

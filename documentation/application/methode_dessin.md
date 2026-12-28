@@ -30,6 +30,7 @@ sous-étapes courtes. Chacune dit quoi ajouter, où, et comment vérifier.
 | ANA-12 | Trouver les limites des surfaces (révise IMG-02). | Les limites viennent de la couleur et de la texture : deux couleurs de même clarté sont séparées, et un feuillage dense donne quelques surfaces, pas une nuée de petits traits. | Prévu 0.2 |
 | ANA-13 | Classer les limites sur deux niveaux. | Les grandes masses d'abord, puis les surfaces voisines à l'intérieur. Le second niveau garde toutes les limites du premier ; augmenter « Détails » n'en retire jamais. | Prévu 0.2 |
 | ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. | Prévu 0.2 |
+| ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. | Prévu 0.2 |
 
 ## Rendu final (IMG)
 
@@ -61,6 +62,10 @@ tons, elles comptent douze sous-étapes :
 L'étape 3 a une sous-étape par ton, sauf le blanc du papier : quatre pour 5 tons, trois pour
 4 tons, deux pour 3 tons (NIV-06, NIV-13).
 
+Avec « Dessin » (PRJ-19), l'étape 2 devient « Traits du dessin » : la personne suit les lignes
+d'origine, puis les limites entre les couleurs, et vérifie que les lignes se rejoignent comme sur
+le modèle. Les autres étapes ne changent pas.
+
 Les enfants gardent trois étapes, avec moins de sous-étapes : les grandes formes (grille, grandes
 masses), les traits (surfaces voisines, bords droits), puis les couleurs.
 
@@ -89,14 +94,21 @@ presque », aux étapes 1 et 2 pour « Un peu », à la première seulement pour
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les tons à tracer (fin de l'étape 3), avec un détecteur indépendant du code de l'application. Cette part ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
+| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les tons à tracer (fin de l'étape 3), pour « Photo » et pour « Dessin », avec un détecteur indépendant du code de l'application. Cette part ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
 
 Le rendu final n'est pas mesuré : il reprend en partie les gris de la photo, donc son résultat
 serait toujours bon. La mesure suppose aussi une copie parfaite : seul un essai sur papier dit ce
 qu'obtient un débutant.
 
+## Limites connues
+
+- Une foule ou un fond très chargé donne trop de traits, surtout avec « Dessin » : le conseil est
+  de recadrer sur une partie (CPX-03).
+- Une petite image, d'environ 320 pixels de large, garde des traits parasites.
+
 ## Hors périmètre
 
+- Reconnaître automatiquement une photo ou un dessin (PRJ-19).
 - Entourer son sujet à l'écran pour simplifier le fond.
 - Traiter les visages à part : les yeux et la bouche passent par la case agrandie (ETA-16).
 - Photographier son dessin pour le comparer (IMG-10).
