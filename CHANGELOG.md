@@ -6,6 +6,14 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.13] - 2026-12-29
+
+### Ajouté
+
+- Le cadre de recadrage peut garder un format : feuille, carré, 3:2 ou 2:1, en largeur ou en hauteur. « Libre »
+  permet toujours n'importe quel cadre (CAD-03).
+- Deux boutons tournent la photo d'un quart de tour, à gauche ou à droite, et le cadre suit (CAD-04).
+
 ## [0.1.12] - 2026-12-29
 
 ### Modifié

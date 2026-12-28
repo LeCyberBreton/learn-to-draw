@@ -4,7 +4,8 @@
  * @file Le cadre à l'écran : la photo sur un canvas, le cadre et ses poignées en SVG par-dessus, et les gestes
  * (doigt, souris, deux doigts, clavier). Les calculs sont dans `crop.js`.
  */
-import { arrowStep, follow, fullFrame, handlePair, moveFrame, viewScale, zoomTo } from './crop.js';
+import { arrowStep, follow, fullFrame, handlePair, moveFrame, ratios, shapeFrame, turnFrame, turnSize, viewScale, zoomTo } from './crop.js';
+import { drawTurned } from './photo.js';
 
 const ZOOM_STEP = 1.4;
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -15,8 +16,8 @@ const set = (el, values) => { for (const [k, v] of Object.entries(values)) el.se
 /**
  * Prépare le cadre dans sa zone.
  * @param {HTMLElement} stage la zone, qui contient le canvas et le SVG
- * @param {(state: { frame: { x: number, y: number, w: number, h: number }, size: { w: number, h: number }, part: SVGElement }) => void} onChange
- *   appelée quand un déplacement est terminé ou que la partie choisie change
+ * @param {(state: { frame: { x: number, y: number, w: number, h: number }, size: { w: number, h: number }, part: SVGElement, format: string, ratio: number, turns: number }) => void} onChange
+ *   appelée quand un déplacement est terminé, ou que la partie, le format ou le sens de la photo change
  */
 export function createCropper(stage, onChange) {
   const canvas = stage.querySelector('canvas');
@@ -28,12 +29,15 @@ export function createCropper(stage, onChange) {
 
   let photo = null; // l'aperçu : un canvas aux proportions de la photo
   let size = null, frame = null, view = null;
+  let turns = 0; // les quarts de tour vers la droite ; `size` et `frame` sont ceux de la photo tournée
+  let format = 'free', ratio = 0;
+  let base = null; // le cadre placé à la main : changer de format en repart, pour ne pas le réduire à chaque essai
   let part = 'all';
   let box = null, tap = 0;
   const pointers = new Map();
   let gesture = null; // l'état au début du geste : { kind, frame, view, … }
 
-  const report = () => onChange({ frame, size, part: parts[part] });
+  const report = () => onChange({ frame, size, part: parts[part], format, ratio, turns });
 
   /** Mesure la zone ; une marge d'une demi-cible garde les poignées à l'intérieur. */
   function measure() {
@@ -54,9 +58,9 @@ export function createCropper(stage, onChange) {
     const dots = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dots); canvas.height = Math.round(H * dots);
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(dots, 0, 0, dots, 0, 0);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(photo, left, top, size.w * scale, size.h * scale);
+    const place = { x: left * dots, y: top * dots, w: size.w * scale * dots, h: size.h * scale * dots };
+    drawTurned(ctx, photo, { x: 0, y: 0, w: photo.width, h: photo.height }, place, turns);
 
     const x0 = left + frame.x * scale, x1 = x0 + frame.w * scale;
     const y0 = top + frame.y * scale, y1 = y0 + frame.h * scale;
@@ -76,7 +80,7 @@ export function createCropper(stage, onChange) {
   }
 
   function move(from, name, dx, dy) {
-    frame = moveFrame(from, name, dx, dy, size);
+    base = frame = moveFrame(from, name, dx, dy, size, ratio);
     view = follow(view, frame, size, box);
     draw();
   }
@@ -89,7 +93,9 @@ export function createCropper(stage, onChange) {
   }
 
   function zoom(value, from = frame) {
-    ({ frame, view } = zoomTo(value, from, size, box));
+    const before = frame;
+    ({ frame, view } = zoomTo(value, from, size, box, ratio));
+    if (frame.w !== before.w || frame.h !== before.h) base = frame;
     draw();
   }
 
@@ -149,16 +155,48 @@ export function createCropper(stage, onChange) {
     open(preview, { width, height }) {
       photo = preview;
       size = { w: width, h: height };
+      turns = 0;
       pointers.clear();
-      gesture = null;
       this.reset();
     },
-    /** Rétablit le cadre plein. */
+    /** Rétablit le cadre plein et libre ; la photo reste tournée. */
     reset() {
+      gesture = null;
       select('all');
-      frame = fullFrame(size);
+      format = 'free'; ratio = 0;
+      base = frame = fullFrame(size);
       measure();
       zoom(1);
+      report();
+    },
+    /**
+     * Choisit le format du cadre (CAD-03).
+     * @param {string} name `free`, ou une clé de `FORMATS`
+     * @param {boolean} [wide] en largeur ; sinon, dans le sens du cadre, ou de la photo si le cadre est carré
+     */
+    setFormat(name, wide = base.w === base.h ? size.w > size.h : base.w > base.h) {
+      const options = name === 'free' ? [0] : ratios(name, size);
+      gesture = null;
+      format = name;
+      ratio = options.find(r => r > 1 === wide) ?? options[0];
+      if (ratio) frame = shapeFrame(base, ratio, size);
+      else base = frame; // le cadre redevient libre là où il est
+      view = follow(view, frame, size, box);
+      draw();
+      report();
+    },
+    /** Met le même format en largeur, ou en hauteur. */
+    setWide(wide) { this.setFormat(format, wide); },
+    /** Tourne la photo d'un quart de tour, 1 vers la droite ou -1 vers la gauche ; le cadre suit (CAD-04). */
+    turn(way) {
+      gesture = null;
+      [frame, base] = [frame, base].map(f => turnFrame(f, size, way));
+      size = turnSize(size, way);
+      turns = (turns + way + 4) % 4;
+      if (ratio) ratio = 1 / ratio;
+      const scale = viewScale(view, size, box);
+      view = follow({ zoom: view.zoom, x: frame.x + frame.w / 2 - box.w / scale / 2, y: frame.y + frame.h / 2 - box.h / scale / 2 }, frame, size, box);
+      draw();
       report();
     },
     /** Redessine quand la zone a changé de taille ; le cadre reste le même. */
@@ -175,6 +213,8 @@ export function createCropper(stage, onChange) {
     /** Libère l'aperçu. */
     close() { photo = null; },
     get frame() { return frame; },
-    get size() { return size; }
+    /** La taille de la photo tournée. */
+    get size() { return size; },
+    get turns() { return turns; }
   };
 }

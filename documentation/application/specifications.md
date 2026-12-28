@@ -75,7 +75,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | PHO-03 | Cases carrées.                                                        | La partie gardée (PHO-06) est ajustée au centre pour que les cases de la grille soient carrées.          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
 | PHO-05 | Une image illisible est signalée.                                     | Un message dit ce qui s'est passé, pourquoi, et propose une autre photo, au ton de l'âge (UX-05) ; l'application reste utilisable.                           | Fait 0.1.0 |
-| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01, CAD-02). Les rapports, la rotation et le retour au recadrage suivront (CAD-03, CAD-04, CAD-06). | Fait 0.1.11 |
+| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01, CAD-02), avec un rapport au choix et des quarts de tour (CAD-03, CAD-04). Le retour au recadrage suivra (CAD-06). | Fait 0.1.11 |
 
 ### 4.3 Grille (GRI)
 

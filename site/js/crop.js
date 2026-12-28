@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file Le cadre de recadrage : fonctions pures, testées sans navigateur (CAD-02).
- * Le cadre `{ x, y, w, h }` est en pixels entiers de la photo d'origine, dont `size` donne `{ w, h }`.
+ * @file Le cadre de recadrage : fonctions pures, testées sans navigateur (CAD-02 à CAD-04).
+ * Le cadre `{ x, y, w, h }` est en pixels entiers de la photo d'origine, dont `size` donne `{ w, h }`. Si la
+ * personne a tourné la photo, le cadre et `size` sont ceux de la photo tournée ; `turnFrame` ramène à l'origine.
+ * `ratio` est la largeur du cadre divisée par sa hauteur ; 0 laisse le cadre libre.
  * Le doigt, la souris, le clavier et les boutons passent tous par `moveFrame` et `zoomTo` (ACC-05).
  *
  * La vue `{ zoom, x, y }` dit quelle partie de la photo est à l'écran : `zoom` vaut 1 quand la photo entière
@@ -14,6 +16,11 @@ import { MAX_RATIO, MIN_SIDE } from './photo.js';
 const MAX_ZOOM = 8;
 /** L'espace entre deux cibles, en pixels CSS (ACC-06). */
 const GAP = 8;
+/** De quoi ignorer une erreur d'arrondi avant de garder la partie entière. */
+const TINY = 1e-6;
+
+/** Les formats du cadre, en largeur (CAD-03). « sheet » vaut pour A5, A4 et A3, qui ont le même (PRJ-06). */
+export const FORMATS = { sheet: Math.SQRT2, square: 1, photo: 3 / 2, wide: 2 };
 
 const clamp = (v, low, high) => Math.min(Math.max(v, low), high);
 
@@ -28,6 +35,68 @@ export const isFull = (frame, size) => frame.w === size.w && frame.h === size.h;
  * ni trop petite, ni trop étirée.
  */
 export const minSide = ({ w, h }) => Math.max(MIN_SIDE, Math.ceil(Math.max(w, h) / MAX_RATIO));
+
+/** Le plus petit cadre permis à ce rapport. */
+const minFrame = (size, ratio) => {
+  const least = minSide(size);
+  return ratio ? { w: Math.ceil(least * Math.max(1, ratio)), h: Math.ceil(least * Math.max(1, 1 / ratio)) } : { w: least, h: least };
+};
+
+/**
+ * Les rapports d'un format qui tiennent dans la photo : en largeur, puis en hauteur. Une photo petite ou très
+ * allongée peut n'en permettre qu'un, ou aucun.
+ * @param {keyof typeof FORMATS} format
+ * @param {{ w: number, h: number }} size
+ * @returns {number[]}
+ */
+export function ratios(format, size) {
+  const r = FORMATS[format], least = minSide(size);
+  return (r === 1 ? [1] : [r, 1 / r]).filter(v => Math.min(size.w, size.h * v, size.h, size.w / v) >= least - TINY);
+}
+
+/** La taille à ce rapport la plus proche de la largeur `w`, dans la place `room`. */
+function sized(w, ratio, room, size) {
+  const least = minSide(size);
+  const most = Math.floor(Math.min(room.w, room.h * ratio) + TINY);
+  const width = Math.max(least, clamp(Math.round(w), minFrame(size, ratio).w, most));
+  return { w: width, h: clamp(Math.round(width / ratio), least, room.h) };
+}
+
+/**
+ * Donne un rapport au cadre : même centre et même surface, tant que la photo le permet.
+ * @param {{ x: number, y: number, w: number, h: number }} frame
+ * @param {number} ratio 0 rend le cadre tel quel
+ * @param {{ w: number, h: number }} size
+ * @returns {{ x: number, y: number, w: number, h: number }}
+ */
+export function shapeFrame(frame, ratio, size) {
+  if (!ratio) return frame;
+  const { w, h } = sized(Math.sqrt(frame.w * frame.h * ratio), ratio, size, size);
+  return {
+    x: clamp(Math.round(frame.x + (frame.w - w) / 2), 0, size.w - w),
+    y: clamp(Math.round(frame.y + (frame.h - h) / 2), 0, size.h - h),
+    w, h
+  };
+}
+
+/** Les dimensions de la photo après des quarts de tour. */
+export const turnSize = ({ w, h }, turns) => turns % 2 ? { w: h, h: w } : { w, h };
+
+/**
+ * Le même cadre, une fois la photo tournée (CAD-04).
+ * @param {{ x: number, y: number, w: number, h: number }} frame
+ * @param {{ w: number, h: number }} size la photo avant de tourner
+ * @param {number} turns en quarts de tour vers la droite ; négatif, vers la gauche
+ * @returns {{ x: number, y: number, w: number, h: number }}
+ */
+export function turnFrame(frame, size, turns) {
+  let { x, y, w, h } = frame, { w: across, h: down } = size;
+  for (let i = ((turns % 4) + 4) % 4; i > 0; i--) {
+    [x, y, w, h] = [down - y - h, x, h, w];
+    [across, down] = [down, across];
+  }
+  return { x, y, w, h };
+}
 
 /** Déplace le début ou la fin d'un côté du cadre, sans sortir de la photo ni passer sous la taille minimale. */
 function moveEdge(start, length, d, first, total, least) {
@@ -44,9 +113,10 @@ function moveEdge(start, length, d, first, total, least) {
  * @param {number} dx en pixels de la photo
  * @param {number} dy
  * @param {{ w: number, h: number }} size
+ * @param {number} [ratio] le rapport à garder ; le coin suit alors la diagonale du cadre
  * @returns {{ x: number, y: number, w: number, h: number }}
  */
-export function moveFrame(frame, part, dx, dy, size) {
+export function moveFrame(frame, part, dx, dy, size, ratio = 0) {
   if (part === 'all') {
     return {
       ...frame,
@@ -54,9 +124,18 @@ export function moveFrame(frame, part, dx, dy, size) {
       y: clamp(Math.round(frame.y + dy), 0, size.h - frame.h)
     };
   }
+  const west = part.endsWith('w'), north = part.startsWith('n');
+  if (ratio) {
+    const grown = ((west ? -dx : dx) * ratio + (north ? -dy : dy)) * ratio / (ratio * ratio + 1);
+    if (!Math.round(grown)) return frame;
+    const right = frame.x + frame.w, bottom = frame.y + frame.h;
+    const room = { w: west ? right : size.w - frame.x, h: north ? bottom : size.h - frame.y };
+    const { w, h } = sized(frame.w + grown, ratio, room, size);
+    return { x: west ? right - w : frame.x, y: north ? bottom - h : frame.y, w, h };
+  }
   const least = minSide(size);
-  const [x, w] = moveEdge(frame.x, frame.w, dx, part.endsWith('w'), size.w, least);
-  const [y, h] = moveEdge(frame.y, frame.h, dy, part.startsWith('n'), size.h, least);
+  const [x, w] = moveEdge(frame.x, frame.w, dx, west, size.w, least);
+  const [y, h] = moveEdge(frame.y, frame.h, dy, north, size.h, least);
   return { x, y, w, h };
 }
 
@@ -98,16 +177,18 @@ export function follow(view, frame, size, box) {
  * @param {{ x: number, y: number, w: number, h: number }} frame
  * @param {{ w: number, h: number }} size
  * @param {{ w: number, h: number }} box
+ * @param {number} [ratio] le rapport à garder
  * @returns {{ frame: { x: number, y: number, w: number, h: number }, view: { zoom: number, x: number, y: number } }}
  */
-export function zoomTo(zoom, frame, size, box) {
+export function zoomTo(zoom, frame, size, box, ratio = 0) {
   const fit = fitScale(size, box);
-  const least = minSide(size);
-  const most = Math.max(1, Math.min(MAX_ZOOM, Math.min(box.w, box.h) / fit / least));
+  const least = minFrame(size, ratio);
+  const most = Math.max(1, Math.min(MAX_ZOOM, box.w / fit / least.w, box.h / fit / least.h));
   const z = clamp(zoom, 1, most);
   const seenW = box.w / fit / z, seenH = box.h / fit / z;
-  const w = Math.min(frame.w, Math.max(least, Math.floor(seenW + 1e-6)));
-  const h = Math.min(frame.h, Math.max(least, Math.floor(seenH + 1e-6)));
+  let w = Math.min(frame.w, Math.max(least.w, Math.floor(seenW + TINY)));
+  let h = Math.min(frame.h, Math.max(least.h, Math.floor(seenH + TINY)));
+  if (ratio && (w < frame.w || h < frame.h)) ({ w, h } = sized(w, ratio, { w, h }, size));
   const next = { x: Math.round(frame.x + (frame.w - w) / 2), y: Math.round(frame.y + (frame.h - h) / 2), w, h };
   const view = { zoom: z, x: next.x + (w - seenW) / 2, y: next.y + (h - seenH) / 2 };
   return { frame: next, view: follow(view, next, size, box) };

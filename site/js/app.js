@@ -7,7 +7,7 @@ import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
 import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
-import { fullFrame, isFull } from './crop.js';
+import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
 import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
@@ -226,12 +226,24 @@ function photoError(msg) {
 let cropper;
 
 /** Dit ce que les flèches déplacent et ce que le cadre garde, pour les lecteurs d'écran aussi. */
-function showCrop({ frame, size, part }) {
+function showCrop({ frame, size, part, format, ratio, turns }) {
   $('crop-part').textContent = text('cropPart', st.age, { part: text(part.dataset.tLabel, st.age) });
   const percent = (n, total) => Math.round(100 * n / total);
-  $('crop-now').textContent = isFull(frame, size) ? text('cropFull', st.age) : text('cropNow', st.age, {
+  const kept = isFull(frame, size) ? text('cropFull', st.age) : text('cropNow', st.age, {
     w: percent(frame.w, size.w), h: percent(frame.h, size.h), x: percent(frame.x, size.w), y: percent(frame.y, size.h)
   });
+  const turned = ['', text('cropTurned1', st.age), text('cropTurned2', st.age), text('cropTurned3', st.age)][turns];
+  $('crop-now').textContent = [kept, turned].join(' ').trim();
+  // Un format qui ne tient pas dans la photo n'est pas proposé (UX-01) ; le sens ne se choisit que s'il y en a deux.
+  const options = name => name === 'free' ? [0] : ratios(name, size);
+  for (const b of document.querySelectorAll('[data-format]')) {
+    b.hidden = !options(b.dataset.format).length;
+    b.setAttribute('aria-pressed', String(b.dataset.format === format));
+  }
+  for (const [id, wide] of [['t-wide', true], ['t-tall', false]]) {
+    $(id).hidden = options(format).length < 2;
+    $(id).setAttribute('aria-pressed', String(ratio > 1 === wide));
+  }
 }
 
 /** Libère la photo en cours de recadrage. */
@@ -244,14 +256,18 @@ function closePhoto() {
 async function keepFrame(frame) {
   if (st.opening) return; // déjà demandé
   const { file, canvas } = st.photo;
-  const size = cropper.size;
+  const { size, turns } = cropper;
+  const part = turnFrame(frame, size, -turns); // le même cadre, sur la photo d'origine
+  const preview = () => cropPreview(canvas, part, turnSize(size, turns), turns);
   let source = canvas;
-  if (!isFull(frame, size)) {
+  if (isFull(frame, size)) {
+    if (turns) source = preview();
+  } else {
     setOpening(file);
     try {
-      source = await cropPhoto(file, maxSide(screen.width, screen.height), frame);
+      source = await cropPhoto(file, maxSide(screen.width, screen.height), part, turns);
     } catch (e) { // fichier devenu illisible ou mémoire pleine : l'aperçu suffit pour continuer
-      source = cropPreview(canvas, frame, size);
+      source = preview();
     }
     if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
   }
@@ -267,7 +283,12 @@ function setupCrop() {
   }
   $('t-in').addEventListener('click', () => cropper.zoomIn());
   $('t-out').addEventListener('click', () => cropper.zoomOut());
+  $('t-turn-left').addEventListener('click', () => cropper.turn(-1));
+  $('t-turn-right').addEventListener('click', () => cropper.turn(1));
   $('t-reset').addEventListener('click', () => cropper.reset());
+  for (const b of document.querySelectorAll('[data-format]')) b.addEventListener('click', () => cropper.setFormat(b.dataset.format));
+  $('t-wide').addEventListener('click', () => cropper.setWide(true));
+  $('t-tall').addEventListener('click', () => cropper.setWide(false));
   $('b-crop').addEventListener('click', () => keepFrame(cropper.frame));
   $('b-whole').addEventListener('click', () => keepFrame(fullFrame(cropper.size)));
   $('b-crop-back').addEventListener('click', () => { closePhoto(); go('s-photo'); });
