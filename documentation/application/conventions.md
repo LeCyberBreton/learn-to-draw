@@ -22,18 +22,25 @@ MAJEUR.MINEUR.CORRECTIF, étiquette `vMAJEUR.MINEUR.CORRECTIF`. La même version
 Les notes de version se rédigent au fil de l'eau sous « Non publié », pour la personne qui
 utilise l'application, avec les codes d'exigence.
 
+Un jalon (0.2, par exemple) est livré par petites pull requests. Chaque fusion publie le site :
+rien d'inachevé n'est visible à l'écran. Une pull request qui change `site/` prend la version
+0.1.x suivante ; la dernière du jalon passe à 0.2.0.
+
 ## Spécifications de l'application
 
 Tout changement de comportement met à jour [les spécifications](specifications.md) dans la même
 pull request : nouvelle exigence avec un nouveau code, ou critère modifié. Un code n'est
-jamais réutilisé.
+jamais réutilisé. Le dépôt décrit ce qui est livré et le jalon en cours, pas le détail de la suite.
+
+Une pull request qui change l'affichage dit quelles largeurs et quels âges ont été vérifiés à la
+main (I18N-05, UX-09).
 
 ## Code
 
 - Chaque fichier commence par la licence (`SPDX-License-Identifier: AGPL-3.0-only`) et une
   ligne `@file` qui dit son rôle ; chaque fonction exportée a un commentaire JSDoc.
 - Commentaires et noms de fichiers en français ou en anglais simple ; textes de l'interface
-  dans `texts.js` seulement.
+  dans `texts.js` seulement, puis dans `site/js/texts/fr.js` dès que I18N-02 est livrée.
 - Aucun style en ligne : pas d'attribut `style`, pas de `element.style`. Un aspect qui change
   se fait par une classe ou un attribut (`data-age`, `aria-pressed`). Un test le vérifie, et la
   politique de sécurité les refuse.

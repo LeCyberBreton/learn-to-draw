@@ -3,10 +3,14 @@
 Version des spécifications : 0.1.1 (application 0.1.1). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
+La version 0.2, en préparation, est décrite dans deux fichiers :
+[Préparation et analyse de l'image](analyse_image.md) et [Interface et qualité](interface.md).
+Ce qu'elle change dans les exigences ci-dessous est résumé au [§ 7](#7-feuille-de-route).
+
 Chaque exigence a un code (`NIV-02`), un critère d'acceptation vérifiable et un état :
-**Fait** (dans la version indiquée) ou **Prévu**. Un code n'est jamais réutilisé : une
-exigence abandonnée reste listée, marquée **Abandonnée**. Les demandes de fusion, les
-tickets et les notes de version citent ces codes.
+**Fait** (dans la version indiquée) ou **Prévu** (avec la version visée quand elle est fixée).
+Un code n'est jamais réutilisé : une exigence abandonnée reste listée, marquée **Abandonnée**.
+Les demandes de fusion, les tickets et les notes de version citent ces codes.
 
 Les choix s'appuient sur l'étude de l'existant (applis du marché, difficultés des débutants,
 conseils des enseignants) menée avant le projet.
@@ -27,6 +31,7 @@ l'expérience.
 | PRI-03 | **Gratuit, pour le plaisir.** Ni abonnement, ni publicité, ni achat intégré, ni compte. Toutes les aides et tous les niveaux sont accessibles dès le départ.     |
 | PRI-04 | **Respect de la vie privée.** Les photos ne quittent jamais l'appareil ; aucun traceur, aucune mesure d'audience.                                                 |
 | PRI-05 | **Apprendre, pas décalquer.** Chaque aide arrive avec son explication ; on dessine ce qu'on voit, case par case, du grand au petit.                              |
+| PRI-06 | **Aucune image de sujet fournie.** On dessine à partir de ses propres images. Le site ne contient que des schémas simples et une image d'exemple pour essayer, tous dessinés par le code ; ni photo, ni œuvre d'un tiers. |
 
 ## 3. Publics et niveaux
 
@@ -69,7 +74,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | PHO-03 | Cases carrées.                                                        | La photo est recadrée au centre pour que les cases de la grille soient carrées.                          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
 | PHO-05 | Une image illisible est signalée.                                     | Un message propose d'essayer une autre photo ; l'application reste utilisable.                           | Fait 0.1.0 |
-| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la zone gardée avant la leçon.                                               | Prévu      |
+| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01 à CAD-06).                                               | Prévu 0.2 |
 
 ### 4.3 Grille (GRI)
 
@@ -113,7 +118,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- |
 | HL-01  | Fonctionner sans connexion.                    | Après une première ouverture en ligne, l'application se recharge et fonctionne entièrement hors ligne.                  | Fait 0.1.0 |
 | HL-02  | Toujours la dernière version en ligne.         | En ligne, les fichiers viennent du réseau ; le cache ne sert qu'en secours. Une nouvelle version vide l'ancien cache.    | Fait 0.1.0 |
-| HL-03  | Prévenir d'une nouvelle version.               | Un bandeau « Nouvelle version disponible » propose de recharger.                                                                  | Prévu      |
+| HL-03  | Prévenir d'une nouvelle version.               | Un bandeau « Nouvelle version disponible » propose de recharger, sans interrompre une étape (OFF-04).                                                                  | Prévu 0.2 |
 | INS-01 | Bouton « Installer » visible.                  | Dans l'en-tête tant que l'application n'est pas ouverte depuis son icône ; caché après l'installation.                  | Fait 0.1.0 |
 | INS-02 | Installer sur tout appareil.                   | Si le navigateur a sa propre fenêtre d'installation, le bouton l'ouvre ; sinon, il montre les étapes pour iPhone, Android ou ordinateur. | Fait 0.1.0 |
 
@@ -145,10 +150,24 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | Version | Contenu                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------- |
 | 0.1     | Prototype : niveau, photo, grille, formes, contours, valeurs, étapes, hors ligne, installation. |
-| 0.2     | Recadrage manuel (PHO-06), impression A4 (GRI-05), bandeau de mise à jour (HL-03), miroir (IMG-07). |
-| 0.3     | Comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08).          |
+| 0.2     | Recadrage manuel (PHO-06), analyse et score de complexité, 3 à 5 tons de gris, guide de crayons, accueil et réglages, bandeau de mise à jour (HL-03). |
+| 0.3     | Miroir (IMG-07), comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08).          |
 | 0.4     | Retrait progressif des aides (ETA-05), échauffements (ETA-06), galerie avant/après sur l'appareil. |
 | 1.0     | Tests sur téléphone avec chaque public, guide d'utilisation, version stable.                 |
+| Après 1.0 | Impression à l'échelle (GRI-05), si le besoin se confirme.                                |
+
+La version 0.2 est livrée par petites versions 0.1.x ; l'avancement est dans la
+[note de suivi](../plans/jalon-0-2.md). Elle modifie ces exigences déjà livrées, qui restent
+vraies jusqu'au lot concerné :
+
+| Exigence | Ce qui change en 0.2 |
+| -------- | -------------------- |
+| NIV-03 | Le lancement ouvre l'accueil, et le niveau se change dans les réglages (UX-01). |
+| PHO-01 | WebP et les images de 24 mégapixels sont acceptés (PRJ-01). |
+| PHO-03 | La personne choisit le cadre ; seul l'ajustement aux cases carrées reste automatique (CAD-01, PRJ-06). |
+| GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
+| IMG-03 | Le nombre de tons va de 3 à 5 selon l'âge (NIV-06). |
+| IMG-06 | L'image de travail passe de 900 à 1 200 pixels, 1 600 sur tablette (ANA-01, ANA-15). |
 
 ## 8. Données personnelles
 
@@ -160,6 +179,10 @@ traitements (FON-009, RGPD-010) :
 | Photo choisie par la personne | Construire la leçon | Aucune collecte : la photo ne quitte pas l'appareil | Le temps de la leçon, jamais enregistrée (PHO-04) | Mémoire du navigateur |
 | Tranche d'âge et expérience | Adapter la leçon (NIV-03) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 | Adresse IP | Livrer les pages du site | Intérêt légitime : faire fonctionner et protéger le site | Aucune par le projet ; durée fixée par l'hébergeur | Cloudflare, hébergeur (États-Unis, réseau mondial) |
+
+La version 0.2 change ce registre et ajoute des cas d'abus :
+[données personnelles](analyse_image.md#données-personnelles) et
+[cas d'abus](analyse_image.md#cas-dabus).
 
 ## 9. Cas d'abus
 
