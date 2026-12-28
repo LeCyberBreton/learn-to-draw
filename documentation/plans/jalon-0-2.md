@@ -72,8 +72,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 13. Un réglage « Dessin » s'ajoute au réglage « Photo » (lot E) ; la personne choisit à l'import.
 14. Les traits sont triés et des repères de construction s'ajoutent ; chaque sous-étape a quatre
     explications, de 7 à 80 ans (ANA-21, ANA-22, ETA-17).
-15. À confirmer à la relecture : le zoom (lot F) et la lecture à voix haute (lot G) sont placés
-    dans la 0.2.
+15. Le zoom (lot F) et la lecture à voix haute (lot G) entrent dans la 0.2.
 16. À confirmer à la relecture : pour une photo, l'ancienne sous-étape « Nuances » devient quatre
     paliers, donc quinze sous-étapes ; un dessin en garde douze (ETA-07, ETA-19).
 
