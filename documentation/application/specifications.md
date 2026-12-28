@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.3 (application 0.1.3). Ce document dit **ce que fait
+Version des spécifications : 0.1.4 (application 0.1.4). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -134,7 +134,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | NF-01  | Aucune dépendance dans le site. | Pas de bibliothèque ni d'étape de construction dans `site/` : HTML, CSS et JavaScript standards (modules). Wrangler, l'outil de publication, n'est pas dans le site ; un test le vérifie.                                 | Fait 0.1.0 |
 | NF-02  | Premier chargement léger.   | Moins de 300 Ko pour tout le site ; un test le vérifie.                                                                       | Fait 0.1.0 |
 | NF-03  | Français.                   | Toute l'interface est en français ; l'anglais n'est pas prévu avant la version 1.                                               | Fait 0.1.0 |
-| NF-04  | Sécurité.                   | Politique de sécurité du contenu stricte (scripts, styles et connexions du site seulement, aucun script ni style en ligne) ; un test le vérifie.       | Fait 0.1.0 |
+| NF-04  | Sécurité.                   | Politique de sécurité du contenu stricte (scripts, styles et connexions du site seulement, aucun script ni style en ligne) et HTTPS imposé (SEC-031) ; un test le vérifie.       | Fait 0.1.0 |
 | ARC-01 | Code sous licence libre.    | GNU AGPL 3.0.                                                                                                                 | Fait 0.1.0 |
 | ARC-02 | Versions.                   | MAJEUR.MINEUR.CORRECTIF, identiques dans `package.json`, `site/sw.js` et les notes de version ; un test le vérifie.            | Fait 0.1.0 |
 | ARC-03 | Publication.                | Cloudflare publie le dossier `site/` seul, en fichiers statiques ; le workflow `deploy` de GitHub Actions l'envoie après chaque fusion dans `main` ; voir [Publication](publication.md). | Fait 0.1.1 |

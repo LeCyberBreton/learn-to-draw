@@ -102,6 +102,8 @@ l'ancien sur les appareils (HL-02).
 
 - une politique de sécurité du contenu stricte (NF-04) : scripts, styles et connexions du site
   seulement (PRV-01), images `blob:` et `data:` pour les photos et les icônes ;
+- le HTTPS imposé pendant un an, `Strict-Transport-Security: max-age=31536000`
+  ([SEC-031](../specs/4_securite.md#en-têtes-http)) ;
 - des permissions minimales (PRV-03) : caméra réservée au site, position et micro interdits ;
 - `Cache-Control: no-cache` sur `sw.js`, pour qu'une nouvelle version soit vue dès la visite
   suivante.
