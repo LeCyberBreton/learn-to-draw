@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.2] - 2026-12-28
+
+### Ajouté
+
+- Un bandeau « Nouvelle version disponible » propose de recharger l'application, ou de le faire
+  plus tard. Il s'affiche sur l'écran de choix de la photo et à la fin, jamais pendant la leçon, et
+  reste affiché sans limite de temps (HL-03, ACC-10).
+
+### Corrigé
+
+- Une nouvelle version ne prend plus la main dès son installation : elle attend l'accord de la
+  personne, et l'ancien cache est supprimé ensuite (OFF-04).
+
 ### Modifié
 
 - Le dépôt suit désormais le modèle de projet : contrôles de confidentialité et de

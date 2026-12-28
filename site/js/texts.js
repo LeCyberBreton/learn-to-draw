@@ -25,6 +25,10 @@ export const EXPS = {
 
 /** Les textes des écrans, en deux tons : t (tutoiement) et v (vouvoiement), ou par âge. */
 export const UI = {
+  updateTitle: { t: 'Nouvelle version disponible', v: 'Nouvelle version disponible' },
+  updateText: { t: 'Recharge pour l’utiliser. Ton niveau est gardé, mais pas la photo ouverte.', v: 'Rechargez pour l’utiliser. Votre niveau est gardé, mais pas la photo ouverte.' },
+  updateNow: { t: 'Recharger', v: 'Recharger' },
+  updateLater: { t: 'Plus tard', v: 'Plus tard' },
   photoTitle: { t: 'Choisis ta photo', v: 'Choisissez une photo' },
   photoTip: {
     enfant: 'Un animal, un fruit, un jouet : un seul objet, bien visible, c’est le mieux !',

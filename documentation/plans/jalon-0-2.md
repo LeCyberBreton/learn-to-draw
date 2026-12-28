@@ -18,8 +18,8 @@ cette note, puis passe `npm run check`.
 
 | Lot | Sujet | Branche | Exigences | État |
 | --- | ----- | ------- | --------- | ---- |
-| 1 | Spécifier le jalon | `docs/milestone-0-2` | FON-001, FON-009, FON-010, TAC-001 | En relecture |
-| 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | À faire |
+| 1 | Spécifier le jalon | `docs/milestone-0-2` | FON-001, FON-009, FON-010, TAC-001 | Fait |
+| 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | En relecture |
 | 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | À faire |
 | 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | À faire |
 | 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | À faire |
@@ -103,6 +103,5 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   lisse de 300 pixels. Le score a sa propre mesure (CPX-01, lot 18).
 - Les petits boutons (`.btn.sm`) font 36 px de haut, sous les 44 px d'ACC-01 (lot 6).
 - Des textes sont encore en dur dans `index.html`, `app.js` et `install.js` (lot 4).
-- Le service worker prend la main dès son installation, sans accord (lot 2).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : pour ANA-01, garder le fichier
   choisi plutôt que l'image décodée (lot 9).

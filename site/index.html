@@ -22,7 +22,19 @@
     </div>
   </header>
 
-  <main>
+  <main tabindex="-1">
+    <!-- Nouvelle version : hors de la leçon seulement -->
+    <div role="status">
+      <div class="card update" id="update" hidden>
+        <p><b data-t="updateTitle"></b></p>
+        <p data-t="updateText"></p>
+        <div class="nav">
+          <button class="btn ghost" id="b-later" data-t="updateLater"></button>
+          <button class="btn" id="b-update" data-t="updateNow"></button>
+        </div>
+      </div>
+    </div>
+
     <!-- 1. Niveau -->
     <section id="s-profil" class="screen">
       <h2>Qui dessine aujourd’hui ?</h2>
