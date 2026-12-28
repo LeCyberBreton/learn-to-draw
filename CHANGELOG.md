@@ -6,6 +6,14 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.12] - 2026-12-29
+
+### Modifié
+
+- L'écran « Vie privée » dit que certains navigateurs peuvent envoyer un rapport d'erreur à Cloudflare,
+  l'hébergeur, quand un fichier se charge mal. Ces rapports existaient déjà : Cloudflare les demande
+  lui-même. Ils ne contiennent ni photo ni niveau (PRV-05).
+
 ## [0.1.11] - 2026-12-28
 
 ### Ajouté

@@ -76,9 +76,14 @@ export const FR = {
     },
     privacyNetTitle: 'Ce qui passe par Internet',
     privacyNet: {
-      enfant: 'Internet sert seulement à charger l’appli. Tes photos n’y passent jamais.',
-      t: 'Seulement les fichiers de l’application. Pour les livrer, l’hébergeur du site, Cloudflare, reçoit l’adresse IP de ta connexion, comme pour tout site. Il n’y a ni compte, ni traceur, ni mesure d’audience.',
-      v: 'Seulement les fichiers de l’application. Pour les livrer, l’hébergeur du site, Cloudflare, reçoit l’adresse IP de votre connexion, comme pour tout site. Il n’y a ni compte, ni traceur, ni mesure d’audience.'
+      enfant: 'Internet sert à charger l’appli. Tes photos n’y passent jamais.',
+      t: 'Les fichiers de l’application. Pour les livrer, l’hébergeur du site, Cloudflare, reçoit l’adresse IP de ta connexion, comme pour tout site. Il n’y a ni compte, ni traceur, ni mesure d’audience.',
+      v: 'Les fichiers de l’application. Pour les livrer, l’hébergeur du site, Cloudflare, reçoit l’adresse IP de votre connexion, comme pour tout site. Il n’y a ni compte, ni traceur, ni mesure d’audience.'
+    },
+    privacyReports: {
+      enfant: 'Si le chargement rate, ton navigateur peut le signaler. Le message va à Cloudflare, qui met l’appli en ligne.',
+      t: 'Si un fichier se charge mal, certains navigateurs, comme Chrome et Edge, peuvent aussi envoyer un rapport d’erreur à Cloudflare, qui le demande lui-même. Il contient notamment l’adresse du fichier et le type d’erreur, jamais ta photo ni ton niveau. Cloudflare indique en tirer la région et le fournisseur d’accès, puis oublier l’adresse IP.',
+      v: 'Si un fichier se charge mal, certains navigateurs, comme Chrome et Edge, peuvent aussi envoyer un rapport d’erreur à Cloudflare, qui le demande lui-même. Il contient notamment l’adresse du fichier et le type d’erreur, jamais votre photo ni votre niveau. Cloudflare indique en tirer la région et le fournisseur d’accès, puis oublier l’adresse IP.'
     },
     privacyEraseTitle: 'Tout effacer',
     privacyErase: {
