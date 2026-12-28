@@ -32,7 +32,7 @@ initiales, regroupées selon ANA-08.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| PRJ-01 | Importer une image de l'appareil. | JPEG, PNG et WebP sont lus, orientation respectée ; une image de 24 mégapixels est acceptée et réduite (ANA-01). Étend PHO-01. | Prévu 0.2 |
+| PRJ-01 | Importer une image de l'appareil. | JPEG, PNG et WebP sont lus, orientation respectée ; une image de 24 mégapixels est acceptée et réduite (ANA-01). Étend PHO-01. | Fait 0.1.10 |
 | PRJ-06 | Choisir la feuille. | A5, A4 et A3 sont proposés, A4 d'office. Orientation, colonnes, lignes et taille de case en centimètres sont calculées pour la feuille choisie, avec 1 cm de marge et des cases carrées (PHO-03, GRI-02). | Prévu 0.2 |
 | PRJ-19 | Dire si l'image est une photo ou un dessin. | À l'import, la personne choisit « Photo » (d'office) ou « Dessin », et le choix vaut pour tout le projet. L'application ne le devine pas : certains dessins ressemblent trop à des photos. « Dessin » change les traits des étapes 2 et 4 (ANA-19, ANA-21), les tons (ANA-20) et les paliers de l'étape 5 (ETA-07), rien d'autre. | Prévu 0.2 |
 
@@ -51,7 +51,7 @@ initiales, regroupées selon ANA-08.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels (1 600 sur tablette). L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Prévu 0.2 |
+| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels, ou 1 600 si le petit côté de l'écran fait au moins 600 px (tablette, ordinateur). Une petite image n'est pas agrandie. L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Fait 0.1.10 |
 | ANA-02 | Garder l'interface disponible. | Le calcul se fait hors du fil principal ; défilement et boutons répondent pendant toute l'analyse. | Prévu 0.2 |
 | ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; les lecteurs d'écran l'annoncent (ACC-08) ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
 | ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Prévu 0.2 |
@@ -162,7 +162,7 @@ La version 0.2 n'envoie rien. Elle complète
 Ces cas complètent [ceux de l'application](specifications.md#9-cas-dabus) :
 
 - SI une image est très grande, ALORS LE système DOIT la réduire à 1 200 pixels de côté, 1 600 sur
-  tablette, avant l'analyse (ANA-01, qui remplace la limite de 900 pixels).
+  tablette et ordinateur, avant l'analyse (ANA-01, qui remplace la limite de 900 pixels).
 - SI une image épuise la mémoire ou a des dimensions extrêmes (1 × 1, 20:1), ALORS LE système DOIT
   afficher un message et rester utilisable (ANA-07, PERF-08).
 - SI une analyse dure trop longtemps, ALORS LE système DOIT permettre de l'annuler (ANA-03).

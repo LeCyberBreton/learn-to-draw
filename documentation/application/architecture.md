@@ -17,6 +17,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
+| `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite.                   |
 | `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
 | `site/js/install.js`           | Le bouton « Installer ».                                                                 |
@@ -69,12 +70,16 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
 
 ## Le parcours d'une photo
 
-1. `createImageBitmap` lit le fichier, orientation comprise. Rien n'est envoyé ni enregistré
-   (PHO-04).
+1. `openPhoto()` (`photo.js`) lit d'abord les dimensions, sans décoder l'image, et refuse celles qui ne
+   conviennent pas (PERF-08). `createImageBitmap` décode ensuite le fichier, orientation comprise, et
+   l'image de travail en est tirée : 1 200 pixels au plus grand côté, 1 600 à partir d'un écran de
+   600 px (ANA-01). L'image décodée est libérée aussitôt : à 24 mégapixels, elle occupe 96 Mo. Seul le
+   fichier choisi reste en mémoire vive, avec la leçon. Rien n'est envoyé ni enregistré (PHO-04).
 2. `prepare()` recadre au centre au rapport colonnes / lignes, pour des cases carrées
-   (PHO-03), et réduit à 900 pixels au plus grand côté.
+   (PHO-03).
 3. Chaque vue est calculée à la première demande puis gardée en mémoire (IMG-06). Mesure
-   sur ordinateur, image de 900 × 675 : formes 54 ms, contours 87 ms, valeurs 33 ms.
+   sur ordinateur : formes 90 ms, contours 162 ms, valeurs 75 ms à 1 200 × 900 pixels ; formes 149 ms,
+   contours 266 ms, valeurs 137 ms à 1 600 × 1 200.
 4. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
    quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.

@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.9 (application 0.1.9). Ce document dit **ce que fait
+Version des spécifications : 0.1.10 (application 0.1.10). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -70,7 +70,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 
 | Code   | Exigence                                                              | Critère d'acceptation                                                                                   | État       |
 | ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
-| PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG et PNG sont lus, l'orientation de la photo est respectée. | Fait 0.1.0 |
+| PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG, PNG et WebP sont lus, jusqu'à 24 mégapixels au moins (PRJ-01), l'orientation de la photo est respectée. | Fait 0.1.0 |
 | PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
 | PHO-03 | Cases carrées.                                                        | La photo est recadrée au centre pour que les cases de la grille soient carrées.                          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
@@ -107,7 +107,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | IMG-03 | Trois valeurs.                               | Lumière (blanc), demi-teinte (gris), ombre (foncé).                                                                         | Fait 0.1.0 |
 | IMG-04 | Image à l'envers.                            | Le bouton « À l'envers » tourne l'image et sa grille d'un demi-tour (exercice de Betty Edwards).                             | Fait 0.1.0 |
 | IMG-05 | Revoir la photo.                             | Le bouton « Photo » montre la photo d'origine à la place de la vue de l'étape, grille comprise.                              | Fait 0.1.0 |
-| IMG-06 | Traitement rapide sur l'appareil.            | Moins d'une seconde par vue sur un téléphone récent pour une image de 900 pixels de côté ; chaque vue n'est calculée qu'une fois. | Fait 0.1.0 |
+| IMG-06 | Traitement rapide sur l'appareil.            | Moins d'une seconde par vue sur un téléphone récent pour une image de travail de 1 200 pixels (ANA-01) ; chaque vue n'est calculée qu'une fois. | Fait 0.1.0 |
 | IMG-07 | Miroir.                                      | Un bouton retourne l'image gauche-droite.                                                                                   | Prévu      |
 | IMG-08 | Espaces négatifs.                            | Une vue inverse sujet et fond.                                                                                              | Prévu      |
 | IMG-09 | Mesure et aplomb.                            | Lignes verticales et horizontales déplaçables sur l'image, angle affiché (ados et plus).                                    | Prévu      |
@@ -163,13 +163,12 @@ vraies jusqu'au lot concerné :
 
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
-| PHO-01 | WebP et les images de 24 mégapixels sont acceptés (PRJ-01), et la personne dit si c'est une photo ou un dessin (PRJ-19). |
+| PHO-01 | La personne dit si c'est une photo ou un dessin (PRJ-19). |
 | PHO-03 | La personne choisit le cadre ; seul l'ajustement aux cases carrées reste automatique (CAD-01, PRJ-06). |
 | GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
 | ETA-01, ETA-02, NIV-05 | Cinq étapes détaillées en sous-étapes, trois pour les enfants, avec des explications et un contrôle (ETA-07, ETA-08, ETA-17). |
 | IMG-02 | Les contours suivent la couleur et la texture, sur deux niveaux, avec les bords droits (ANA-12, ANA-13, ANA-18), et les traits inutiles sont retirés (ANA-21). |
 | IMG-03 | Le nombre de tons va de 3 à 5 selon l'âge (NIV-06). |
-| IMG-06 | L'image de travail passe de 900 à 1 200 pixels, 1 600 sur tablette (ANA-01, ANA-15). |
 
 ## 8. Données personnelles
 
@@ -190,8 +189,8 @@ La version 0.2 change ce registre et ajoute des cas d'abus :
 
 - SI le fichier choisi n'est pas une image lisible, ALORS LE système DOIT afficher un message
   et rester utilisable (PHO-05).
-- SI une image est très grande, ALORS LE système DOIT la réduire à 900 pixels de côté avant
-  tout calcul ; un échec de lecture ne touche que la page de la personne.
+- SI une image est très grande, ALORS LE système DOIT la réduire à 1 200 pixels de côté, 1 600
+  sur tablette et ordinateur, avant tout calcul (ANA-01), ou la refuser avec un message (PERF-08) ; un échec de lecture ne touche que la page de la personne.
 - SI le niveau enregistré est illisible, ALORS LE système DOIT l'ignorer et redemander le niveau.
 - SI un script ou un style étranger au site est injecté dans la page, ALORS LE navigateur DOIT
   le refuser, grâce à la politique de sécurité du contenu (NF-04).
