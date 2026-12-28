@@ -107,7 +107,8 @@ pas lui-même les mots qu'il interdit.
 | `privacy / files` | PR et `main` | Tests des règles et analyse de tous les fichiers |
 | `privacy / commits` | PR | Chaque commit de la PR |
 | `privacy / pull request text` | PR ouverte ou modifiée | Titre et description de la PR ([PR-013](7_pull_requests.md#contenu-dune-pr)) |
-| `docs / check` | PR et `main` | Tests des règles de documentation, de réglages et des exemples, analyse de la documentation |
+| `docs / check` | PR et `main` | Tests des règles de documentation et de réglages, analyse de la documentation |
+| `app / test` | PR et `main` | Tests de l'application (`test/app/`) |
 | `workflows / lint` | PR et `main` | Syntaxe (`actionlint`) et sécurité (`zizmor`) des workflows ([CHA-023](9_dependances.md#actions-github)) |
 | `dependency review` | PR | Dépendances vulnérables ajoutées ([CHA-011](9_dependances.md#mises-à-jour)) |
 | `scorecard analysis` (facultatif) | Chaque semaine, `main`, changement de règle de branche | Note OpenSSF Scorecard des pratiques de sécurité ([CHA-030](9_dependances.md#évaluation)) |
