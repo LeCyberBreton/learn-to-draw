@@ -48,12 +48,14 @@ function parseHeaders(s) {
 
 // ---------- Le site ----------
 
-test('les en-têtes sont exactement ceux attendus (PRV-01, PRV-03, NF-04)', () => {
+test('les en-têtes sont exactement ceux attendus (PRV-01, PRV-03, NF-04, SEC-031)', () => {
   const rules = parseHeaders(read('site/_headers'));
   assert.deepEqual(Object.keys(rules), ['/*', '/sw.js']);
   assert.deepEqual(rules['/sw.js'], { 'Cache-Control': 'no-cache' });
   const { 'Content-Security-Policy': csp, 'Permissions-Policy': permissions, ...others } = rules['/*'];
-  assert.deepEqual(others, { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
+  assert.deepEqual(others, {
+    'Strict-Transport-Security': 'max-age=31536000', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'
+  });
   assert.deepEqual(csp.split(';').map(d => d.trim()).sort(), [
     "base-uri 'none'", "connect-src 'self'", "default-src 'self'", "form-action 'self'", "frame-ancestors 'none'",
     "img-src 'self' blob: data:", "manifest-src 'self'", "script-src 'self'", "style-src 'self'", "worker-src 'self'"

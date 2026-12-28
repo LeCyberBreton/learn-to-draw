@@ -6,6 +6,13 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.4] - 2026-12-28
+
+### Sécurité
+
+- Le site demande au navigateur de ne l'ouvrir qu'en HTTPS pendant un an
+  (`Strict-Transport-Security`). Rien ne change à l'écran (SEC-031).
+
 ## [0.1.3] - 2026-12-28
 
 ### Sécurité
