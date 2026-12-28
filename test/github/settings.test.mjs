@@ -106,5 +106,6 @@ test('a missing ruleset fails the ruleset checks', () => {
 test('the expected lists can be read from the spec', () => {
   const e = parseSpec(readFileSync(SPEC, 'utf8').replace(/\r\n/g, '\n'));
   assert.ok(e.checks.includes('docs / check'));
+  assert.ok(e.checks.includes('app / test'));
   assert.throws(() => parseSpec('# nothing here'), /cannot read/);
 });
