@@ -9,9 +9,10 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : quatre écrans (niveau, photo, leçon, fin) et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : six écrans (niveau, accueil, réglages, photo, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
+| `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, sans texte.                                    |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -38,6 +39,15 @@ variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-0
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
 Le niveau est gardé dans `localStorage` (clé `dessin-profil`). C'est la seule donnée gardée.
+
+## Les écrans
+
+`screens.js` dit quel écran s'ouvre au lancement, après le choix du niveau et en quittant les réglages ;
+`app.js` l'affiche et place le focus sur son titre. Les réglages s'ouvrent depuis l'accueil ou l'en-tête,
+et ramènent à l'écran de départ (NIV-03).
+
+Les icônes sont des `<symbol>` SVG en tête de `index.html`, repris par `<use>` dans chaque bouton. Elles
+prennent la couleur du texte et sont cachées aux lecteurs d'écran : le mot suffit (ENF-02).
 
 ## Les textes
 

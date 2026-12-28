@@ -124,5 +124,6 @@ test('l’accord donné dans un autre onglet ne recharge pas celui-ci', async ()
 test('le bandeau ne s’affiche jamais pendant la leçon', () => {
   assert.equal(canOffer('s-lecon'), false);
   assert.equal(canOffer('s-profil'), false, 'le niveau s’ouvre aussi depuis la leçon, photo ouverte');
-  assert.ok(canOffer('s-photo') && canOffer('s-fin'));
+  assert.equal(canOffer('s-reglages'), false, 'les réglages aussi');
+  assert.ok(canOffer('s-accueil') && canOffer('s-fin'));
 });

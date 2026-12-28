@@ -23,8 +23,8 @@ cette note, puis passe `npm run check`.
 | 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | Fait |
 | 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | Fait |
 | 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | Fait |
-| 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | En relecture |
-| 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | À faire |
+| 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | Fait |
+| 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | En relecture |
 | 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | À faire |
 | 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | À faire |
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | À faire |

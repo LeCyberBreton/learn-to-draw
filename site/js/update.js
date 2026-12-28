@@ -6,7 +6,7 @@
  */
 
 /** Les écrans où recharger n'interrompt rien ; pendant la leçon, la photo serait perdue. */
-const CALM_SCREENS = ['s-photo', 's-fin'];
+const CALM_SCREENS = ['s-accueil', 's-fin'];
 
 /**
  * Vrai si le bandeau peut s'afficher sur cet écran.

@@ -30,8 +30,9 @@ body {
 /* Un titre ou l'écran reçoit le focus du code, pour les lecteurs d'écran : ce n'est pas une commande. */
 [tabindex="-1"]:focus { outline: none; }
 [hidden] { display: none !important; }
-h1, h2 { line-height: 1.25; }
+h1, h2, h3 { line-height: 1.25; }
 h2 { font-size: 1.3rem; margin: 1.4rem 0 .3rem; }
+h3 { font-size: 1.1rem; margin: 0 0 .3rem; }
 
 .top {
   position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
@@ -52,7 +53,7 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
 .note.err { color: var(--err); }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); padding: .5rem 1.2rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: var(--tap); min-height: var(--tap); padding: .5rem 1.2rem;
   border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
   font: inherit; font-weight: 600; cursor: pointer;
 }
@@ -61,12 +62,14 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
 .btn.ghost:hover { background: var(--tint); }
 .btn.sm { padding: .3rem .9rem; font-size: var(--small); }
 .btn.big { width: 100%; margin: 1.2rem 0 .6rem; font-size: 1.1rem; }
+.btn.big + .btn.big { margin-top: 0; }
+/* L'icône suit la couleur et la taille du mot qu'elle accompagne (ENF-02). */
+.ico { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Le champ est caché ou petit : le contour se met sur tout le bouton. */
 .file:has(:focus-visible), .choice:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 .choice input:focus-visible { outline: none; }
 .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .file { position: relative; }
-#b-sample { width: 100%; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .6rem; }
 .choice {
@@ -119,7 +122,7 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
 .update { border: 2px solid var(--accent); }
 .update p { margin: 0 0 .3rem; }
 .nav { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
-.nav .btn { flex: 1; min-width: min-content; }
+.nav .btn { flex: 1; min-width: min-content; padding-inline: .8rem; }
 
 dialog { max-width: 420px; border: 0; border-radius: 16px; box-shadow: var(--shadow); padding: 1.2rem; color: var(--ink); }
 dialog::backdrop { background: var(--shade); }

@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.7 (application 0.1.7). Ce document dit **ce que fait
+Version des spécifications : 0.1.8 (application 0.1.8). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -62,7 +62,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------- |
 | NIV-01 | Choisir son âge parmi quatre tranches.                                   | Au premier lancement, l'écran de niveau s'ouvre ; un seul âge est sélectionné à la fois.                    | Fait 0.1.0 |
 | NIV-02 | Choisir son expérience parmi trois niveaux.                              | Un seul niveau d'expérience est sélectionné à la fois.                                                      | Fait 0.1.0 |
-| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'écran photo s'ouvre directement ; le bouton « Niveau » de l'en-tête rouvre le choix. | Fait 0.1.0 |
+| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouvel âge change la grille pendant une leçon, la photo est à choisir de nouveau. | Fait 0.1.0 |
 | NIV-04 | L'âge règle le ton, la taille de l'interface, la grille et la durée.     | Les valeurs du tableau du § 3 sont appliquées dès que l'âge est choisi.                                      | Fait 0.1.0 |
 | NIV-05 | L'expérience règle les aides.                                            | Grille d'office, astuce et détail suivent le tableau du § 3.                                                | Fait 0.1.0 |
 
@@ -163,7 +163,6 @@ vraies jusqu'au lot concerné :
 
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
-| NIV-03 | Le lancement ouvre l'accueil, et le niveau se change dans les réglages (UX-01). |
 | PHO-01 | WebP et les images de 24 mégapixels sont acceptés (PRJ-01), et la personne dit si c'est une photo ou un dessin (PRJ-19). |
 | PHO-03 | La personne choisit le cadre ; seul l'ajustement aux cases carrées reste automatique (CAD-01, PRJ-06). |
 | GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
