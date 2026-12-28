@@ -59,7 +59,7 @@ export const FR = {
 
     // Leçon
     stepsLabel: 'Étapes',
-    stepHeading: '{n}. {title}',
+    stepCount: 'Étape {n} sur {total}',
     stepWhy: { enfant: '{why}', t: 'Pourquoi ? {why}', v: 'Pourquoi ? {why}' },
     stepExtra: 'Astuce : {extra}',
     stepTerm: '{name} : {meaning}',

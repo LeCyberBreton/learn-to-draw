@@ -37,7 +37,7 @@
 
     <!-- 1. Niveau -->
     <section id="s-profil" class="screen">
-      <h2 data-t="ageTitle"></h2>
+      <h2 tabindex="-1" data-t="ageTitle"></h2>
       <p class="mute" data-t="ageHelp"></p>
       <div class="choices" id="c-age" role="radiogroup" data-t-label="ageLabel"></div>
       <h2 data-t="expTitle"></h2>
@@ -49,7 +49,7 @@
 
     <!-- 2. Photo -->
     <section id="s-photo" class="screen" hidden>
-      <h2 data-t="photoTitle"></h2>
+      <h2 tabindex="-1" data-t="photoTitle"></h2>
       <p data-t="photoTip"></p>
       <label class="btn big file">
         <input type="file" accept="image/*" id="f-photo">
@@ -63,10 +63,10 @@
     <!-- 3. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
-      <h2 id="st-title"></h2>
+      <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
       <p class="dur" id="st-dur"></p>
       <figure class="view">
-        <canvas id="cv" data-t-label="viewLabel"></canvas>
+        <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
       </figure>
       <div class="tools">
         <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
@@ -94,7 +94,7 @@
 
     <!-- 4. Fin -->
     <section id="s-fin" class="screen" hidden>
-      <h2 data-t="endTitle"></h2>
+      <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>
       <div class="nav">
         <button class="btn ghost" id="b-again" data-t="reviewSteps"></button>
@@ -103,8 +103,8 @@
     </section>
   </main>
 
-  <dialog id="d-install">
-    <h2 data-t="installTitle"></h2>
+  <dialog id="d-install" aria-labelledby="d-title">
+    <h2 id="d-title" data-t="installTitle"></h2>
     <p data-t="installText"></p>
     <ol id="d-steps"></ol>
     <form method="dialog"><button class="btn" data-t="installDone"></button></form>

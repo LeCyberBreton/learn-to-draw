@@ -38,6 +38,18 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
+/** Affiche un écran à la demande de la personne : le focus va à son titre, que les lecteurs d'écran lisent (ACC-08). */
+function go(id) {
+  show(id);
+  focusTitle();
+}
+
+/** Place le focus sur le titre de l'écran affiché, et la page en haut. */
+function focusTitle() {
+  document.querySelector(`#${st.screen} h2`).focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
 /** Remplit les textes de la page, au ton de l'âge : `data-t` pour le contenu, `data-t-label` pour les lecteurs d'écran. */
 function fillTexts() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = text(el.dataset.t, st.age);
@@ -58,22 +70,16 @@ function saveProfile() {
   try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp })); } catch (e) { /* stockage plein ou bloqué */ }
 }
 
-/** Une liste de choix à une seule réponse. */
+/** Une liste de choix à une seule réponse : des boutons radio du navigateur, avec leurs touches fléchées (ACC-11). */
 function choices(box, texts, key, onChange = () => { }) {
   box.innerHTML = Object.entries(texts).map(([k, v]) =>
-    `<button class="choice" role="radio" data-k="${k}"><b>${v.label}</b><small>${v.sub}</small></button>`).join('');
-  const sync = () => {
-    for (const b of box.children) b.setAttribute('aria-checked', String(b.dataset.k === st[key]));
+    `<label class="choice"><input type="radio" name="${key}" value="${k}"${k === st[key] ? ' checked' : ''}><b>${v.label}</b><small>${v.sub}</small></label>`).join('');
+  box.addEventListener('change', e => {
+    st[key] = e.target.value;
     document.documentElement.dataset.age = st.age;
-  };
-  box.addEventListener('click', e => {
-    const b = e.target.closest('.choice');
-    if (!b) return;
-    st[key] = b.dataset.k;
-    sync();
     onChange();
+    e.target.closest('.choice').scrollIntoView({ block: 'nearest' }); // la taille du texte a pu changer : le choix reste visible
   });
-  sync();
 }
 
 // ---------- Photo ----------
@@ -130,15 +136,16 @@ function startLesson() {
   renderStep();
 }
 
-/** Affiche l'étape en cours : textes, exemple, image. */
+/** Affiche l'étape en cours : textes, exemple, image ; le focus va à son titre. */
 function renderStep() {
   const id = steps()[st.step];
   const txt = stepTexts(id, st.step, st.age);
   st.grid = EXPS[st.exp].gridOn.includes(id);
   st.orig = false;
   $('dots').innerHTML = steps().map((s, i) =>
-    `<li class="${i < st.step ? 'done' : i === st.step ? 'now' : ''}"><span>${i + 1}</span><b>${stepTexts(s, i, st.age).title}</b></li>`).join('');
-  $('st-title').textContent = txt.heading;
+    `<li ${i === st.step ? 'class="now" aria-current="step"' : i < st.step ? 'class="done"' : ''}><span>${i + 1}</span><b>${stepTexts(s, i, st.age).title}</b></li>`).join('');
+  $('st-count').textContent = txt.count;
+  $('st-name').textContent = txt.title;
   $('st-dur').textContent = durationText(st.age);
   $('st-tip').textContent = txt.tip;
   $('st-terms').replaceChildren(...txt.terms.map(t => Object.assign(document.createElement('li'), { textContent: t })));
@@ -153,6 +160,7 @@ function renderStep() {
   $('b-prev').textContent = st.step === 0 ? text('otherPhoto', st.age) : text('back', st.age);
   $('b-next').textContent = st.step === steps().length - 1 ? text('finish', st.age) : text('nextStep', st.age);
   draw();
+  focusTitle();
 }
 
 /** Dessine la vue de l'étape, puis la grille. */
@@ -160,7 +168,11 @@ function draw() {
   const { w, h, cols, rows } = st.img;
   const id = st.orig ? 'photo' : steps()[st.step];
   const cv = $('cv');
-  const M = Math.round(Math.max(w, h) / 22); // marge des lettres et numéros
+  // Les lettres et les numéros ont à l'écran la taille du texte (SEN-01) : la marge en dépend.
+  const letter = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const shown = cv.clientWidth || cv.width; // la largeur de l'image à l'écran, marge comprise ; 0 dans une fenêtre réduite à rien
+  const margin = Math.min(letter * 1.4, shown / 5);
+  const M = Math.round(margin * w / (shown - margin));
   cv.width = w + M; cv.height = h + M;
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#fff';
@@ -168,20 +180,24 @@ function draw() {
   ctx.putImageData(view(id), M, M);
   for (const b of ['t-grid', 't-flip', 't-orig']) $(b).setAttribute('aria-pressed', String({ 't-grid': st.grid, 't-flip': st.flip, 't-orig': st.orig }[b]));
   cv.classList.toggle('flip', st.flip);
-  if (st.grid) drawGrid(ctx, M, w, h, cols, rows);
+  const line = Math.max(w / 350, 1.5 * M / margin); // au moins 1,5 px à l'écran
+  if (st.grid) drawGrid(ctx, M, line, w, h, cols, rows);
 }
 
 /** La grille numérotée : lettres pour les colonnes, numéros pour les lignes. */
-function drawGrid(ctx, M, w, h, cols, rows) {
+function drawGrid(ctx, M, line, w, h, cols, rows) {
   const cell = w / cols;
-  ctx.strokeStyle = 'rgba(173, 90, 77, .85)';
-  ctx.lineWidth = Math.max(1.5, w / 350);
   ctx.beginPath();
   for (let i = 0; i <= cols; i++) { ctx.moveTo(M + i * cell, M); ctx.lineTo(M + i * cell, M + h); }
   for (let j = 0; j <= rows; j++) { ctx.moveTo(M, M + j * h / rows); ctx.lineTo(M + w, M + j * h / rows); }
-  ctx.stroke();
+  // Un bord blanc sous le trait garde la grille visible sur une image foncée (ACC-07).
+  for (const [color, width] of [['#FFFFFF', line * 2], ['#AD5A4D', line]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
   ctx.fillStyle = '#6B3A31';
-  ctx.font = `600 ${Math.round(M * 0.6)}px system-ui, sans-serif`;
+  ctx.font = `600 ${Math.round(M / 1.4)}px system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let i = 0; i < cols; i++) ctx.fillText(String.fromCharCode(65 + i), M + (i + 0.5) * cell, M / 2);
   for (let j = 0; j < rows; j++) ctx.fillText(String(j + 1), M / 2, M + (j + 0.5) * h / rows);
@@ -256,9 +272,9 @@ function boot() {
     saveProfile();
     fillTexts();
     if (st.img && st.img.cols !== AGES[st.age].cols) st.img = null; // la grille change avec l'âge : recharger la photo
-    if (st.img) startLesson(); else show('s-photo');
+    if (st.img) startLesson(); else go('s-photo');
   });
-  $('b-profil').addEventListener('click', () => show('s-profil'));
+  $('b-profil').addEventListener('click', () => go('s-profil'));
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
   $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c, c.width, c.height); startLesson(); });
 
@@ -267,12 +283,14 @@ function boot() {
   $('t-orig').addEventListener('click', () => { st.orig = !st.orig; draw(); });
   $('t-detail').addEventListener('input', e => { st.detail = Number(e.target.value); draw(); });
 
-  $('b-prev').addEventListener('click', () => { if (st.step === 0) show('s-photo'); else { st.step--; renderStep(); window.scrollTo(0, 0); } });
+  $('b-prev').addEventListener('click', () => { if (st.step === 0) go('s-photo'); else { st.step--; renderStep(); } });
   $('b-next').addEventListener('click', () => {
-    if (st.step < steps().length - 1) { st.step++; renderStep(); window.scrollTo(0, 0); } else show('s-fin');
+    if (st.step < steps().length - 1) { st.step++; renderStep(); } else go('s-fin');
   });
   $('b-again').addEventListener('click', () => startLesson());
-  $('b-new').addEventListener('click', () => show('s-photo'));
+  $('b-new').addEventListener('click', () => go('s-photo'));
+  // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres sont redessinées.
+  addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); });
 
   show(known ? 's-photo' : 's-profil');
   setupInstall(() => st.age);

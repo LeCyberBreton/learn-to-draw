@@ -53,7 +53,7 @@ initiales, regroupées selon ANA-08.
 | ---- | -------- | --------------------- | ---- |
 | ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels (1 600 sur tablette). L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Prévu 0.2 |
 | ANA-02 | Garder l'interface disponible. | Le calcul se fait hors du fil principal ; défilement et boutons répondent pendant toute l'analyse. | Prévu 0.2 |
-| ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
+| ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; les lecteurs d'écran l'annoncent (ACC-08) ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
 | ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Prévu 0.2 |
 | ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Prévu 0.2 |
 | ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. | Prévu 0.2 |

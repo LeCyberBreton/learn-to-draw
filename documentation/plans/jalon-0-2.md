@@ -22,8 +22,8 @@ cette note, puis passe `npm run check`.
 | 2 | Bandeau de mise à jour | `feat/update-banner` | HL-03, OFF-03, OFF-04, ACC-10 | Fait |
 | 3 | Garde-fous de vie privée | `security/connect-src` | PRV-01 à PRV-03, NF-01, NF-04, TST-01 | Fait |
 | 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | Fait |
-| 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | En relecture |
-| 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | À faire |
+| 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | Fait |
+| 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | En relecture |
 | 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | À faire |
 | 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | À faire |
 | 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | À faire |
@@ -101,8 +101,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - La fonction `edges` ne peut pas servir au score. Son flou grandit avec l'image et son seuil est
   relatif : elle ne voit aucun contour sur un damier de 4 pixels, et en trouve sur un dégradé
   lisse de 300 pixels. Le score a sa propre mesure (CPX-01, lot 18).
-- Les petits boutons (`.btn.sm`) font 36 px de haut, sous les 44 px d'ACC-01 (lot 6).
-- L'en-tête dépasse de l'écran à 320 px (enfants) et jusqu'à 360 px (seniors). Avec des textes 30 % plus
-  longs, il dépasse à 320 px pour tous et à 360 px pour les enfants (UX-12, lot 6).
+- Seule la taille de texte réglée dans le navigateur est suivie (SEN-01). La taille de texte du système,
+  sur iPhone et Android, reste à essayer sur de vrais appareils, avec les lecteurs d'écran (ACC-14, lot 24).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : pour ANA-01, garder le fichier
   choisi plutôt que l'image décodée (lot 9).

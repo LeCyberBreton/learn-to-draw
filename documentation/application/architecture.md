@@ -32,7 +32,9 @@ servis tels quels.
 ## Le niveau
 
 `AGES` et `EXPS` (`levels.js`) portent tous les réglages du § 3 des spécifications. L'âge est
-posé en `data-age` sur `<html>` : la CSS en tire la taille du texte et des cibles. Les textes
+posé en `data-age` sur `<html>` : la CSS en tire la taille du texte et des cibles, et les couleurs plus
+contrastées des seniors. `test/app/accessibility.test.mjs` calcule contrastes et tailles depuis ces
+variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-06, ACC-07). Les textes
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
 Le niveau est gardé dans `localStorage` (clé `dessin-profil`). C'est la seule donnée gardée.
@@ -62,7 +64,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
 3. Chaque vue est calculée à la première demande puis gardée en mémoire (IMG-06). Mesure
    sur ordinateur, image de 900 × 675 : formes 54 ms, contours 87 ms, valeurs 33 ms.
 4. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
-   la grille. « À l'envers » est une classe CSS qui tourne tout le canvas.
+   la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
+   quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
 
 ## Le traitement d'image (`image.js`)
 

@@ -3,84 +3,102 @@
 :root {
   color-scheme: light;
   --bg: #FBF6F1; --card: #FFFFFF; --ink: #2A2522; --mute: #6B625C; --line: #EADFD6; --soft: #F1E8E0;
-  --accent: #AD5A4D; --accent-d: #9A4C40; --accent-ink: #FFFFFF; --tint: rgba(212, 133, 122, .18);
+  --edge: #857970; /* le bord des commandes : 3:1 au moins, contrairement à --line, qui décore */
+  --accent: #AD5A4D; --accent-d: #9A4C40; --accent-ink: #FFFFFF; --tint: rgba(212, 133, 122, .18); --err: #A8432F;
+  --veil: rgba(251, 246, 241, .92); --shade: rgba(24, 14, 8, .46);
   --shadow: 0 1px 2px rgba(70, 45, 30, .06), 0 8px 22px rgba(70, 45, 30, .08);
   --fs: 16px; --tap: 44px;
+  --small: .9rem; --tiny: .8rem;
 }
-/* L'âge règle la taille de l'interface. */
+/* L'âge règle la taille de l'interface ; pour les seniors, aussi le contraste (7:1), et aucun texte réduit. */
 :root[data-age="enfant"] { --fs: 18px; --tap: 52px; }
-:root[data-age="senior"] { --fs: 21px; --tap: 58px; --mute: #4A4340; --line: #C9BDB3; }
+:root[data-age="senior"] {
+  --fs: 21px; --tap: 58px; --small: 1rem; --tiny: 1rem;
+  --mute: #4A4340; --line: #C9BDB3; --edge: #6B625C;
+  --accent: #7A3327; --accent-d: #6A2A20; --err: #7A3327;
+}
 
 * { box-sizing: border-box; }
-html { font-size: var(--fs); }
+/* 100 % est la taille de texte réglée dans le navigateur : la plus grande des deux l'emporte. */
+html { font-size: max(var(--fs), 100%); scroll-padding-top: calc(var(--tap) + 1.5rem); }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom); overflow-wrap: break-word;
 }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Un titre ou l'écran reçoit le focus du code, pour les lecteurs d'écran : ce n'est pas une commande. */
+[tabindex="-1"]:focus { outline: none; }
 [hidden] { display: none !important; }
 h1, h2 { line-height: 1.25; }
 h2 { font-size: 1.3rem; margin: 1.4rem 0 .3rem; }
 
 .top {
-  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
   padding: .5rem 1rem; padding-top: max(.5rem, env(safe-area-inset-top));
-  background: rgba(251, 246, 241, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  background: var(--veil); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin: 0; }
-.top-b { display: flex; gap: .4rem; }
+.top-b { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Sur un petit écran ou avec un fort zoom, l'en-tête défile avec la page au lieu de la couvrir. */
+@media (max-width: 479px), (max-height: 479px) {
+  .top { position: static; }
+  html { scroll-padding-top: 0; }
+}
 
 main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
-main:focus { outline: none; }
 .mute, .note { color: var(--mute); }
-.note { font-size: .9rem; }
-.note.err { color: #B8503F; }
+.note { font-size: var(--small); }
+.note.err { color: var(--err); }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: .5rem 1.2rem;
+  display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); padding: .5rem 1.2rem;
   border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .btn:hover { background: var(--accent-d); }
 .btn.ghost { background: transparent; color: var(--accent-d); box-shadow: inset 0 0 0 2px var(--accent); }
 .btn.ghost:hover { background: var(--tint); }
-.btn.sm { min-height: 36px; padding: .3rem .9rem; font-size: .9rem; }
+.btn.sm { padding: .3rem .9rem; font-size: var(--small); }
 .btn.big { width: 100%; margin: 1.2rem 0 .6rem; font-size: 1.1rem; }
-.btn:focus-visible, .chip:focus-visible, .choice:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Le champ est caché ou petit : le contour se met sur tout le bouton. */
+.file:has(:focus-visible), .choice:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.choice input:focus-visible { outline: none; }
 .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .file { position: relative; }
 #b-sample { width: 100%; }
 
-.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .6rem; }
 .choice {
-  display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-height: var(--tap); padding: .8rem 1rem;
-  border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: .6rem; min-height: var(--tap); padding: .8rem 1rem;
+  border: 2px solid var(--edge); border-radius: 14px; background: var(--card); color: var(--ink); cursor: pointer; scroll-margin: .8rem;
 }
-.choice small { color: var(--mute); font-size: .85rem; }
-.choice[aria-checked="true"] { border-color: var(--accent); background: var(--tint); }
+.choice input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); }
+.choice small { grid-column: 2; color: var(--mute); font-size: var(--small); }
+.choice:has(:checked) { border-color: var(--accent); background: var(--tint); }
 
 /* Étapes */
-.dots { display: flex; gap: .4rem; padding: 0; margin: .8rem 0 0; list-style: none; overflow-x: auto; }
-.dots li { display: flex; align-items: center; gap: .35rem; flex: none; min-width: 0; font-size: .8rem; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dots { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .8rem 0 0; list-style: none; }
+.dots li { display: flex; align-items: center; gap: .35rem; position: relative; min-width: 0; font-size: var(--tiny); color: var(--mute); }
 .dots span { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--soft); font-weight: 700; }
-.dots .now { color: var(--ink); font-weight: 600; }
 .dots .now span { background: var(--accent); color: var(--accent-ink); }
 .dots .done span { background: var(--tint); color: var(--accent-d); }
-.dur { margin: 0; color: var(--mute); font-size: .9rem; }
+#st-title small { display: block; color: var(--mute); font-size: var(--small); font-weight: 600; }
+.dur { margin: 0; color: var(--mute); font-size: var(--small); }
 
 .view { margin: .8rem 0 .4rem; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: .4rem; }
 #cv { display: block; width: 100%; height: auto; transition: transform .4s; }
 #cv.flip { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { #cv { transition: none; } }
 
-.tools { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .chip {
-  min-height: var(--tap); padding: .3rem .9rem; border-radius: 999px; border: 2px solid var(--line);
-  background: var(--card); color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer;
+  min-width: var(--tap); min-height: var(--tap); padding: .3rem .9rem; border-radius: 999px; border: 2px solid var(--edge);
+  background: var(--card); color: var(--ink); font: inherit; font-size: var(--small); cursor: pointer;
 }
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); font-weight: 600; }
-.detail { display: flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--mute); }
-.detail input { accent-color: var(--accent); }
+.detail { display: flex; align-items: center; gap: .4rem; max-width: 100%; font-size: var(--small); color: var(--mute); }
+.detail input { min-width: 0; min-height: var(--tap); accent-color: var(--accent); }
 .paper { background: var(--soft); border-radius: 10px; padding: .6rem .8rem; font-weight: 600; }
 
 .card { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem; margin: .8rem 0; }
@@ -90,20 +108,22 @@ main:focus { outline: none; }
 .terms { margin: 0 0 .5rem; padding: .4rem .6rem; border-left: 3px solid var(--accent); list-style: none; }
 .why { color: var(--mute); }
 .extra { background: var(--tint); border-radius: 8px; padding: .4rem .6rem; }
+.ex { color: var(--mute); }
 .ex svg { width: 96px; height: 96px; }
 @media (max-width: 420px) { .tip { grid-template-columns: 1fr; } .ex { justify-self: center; } }
 :root[data-age="senior"] .tip { grid-template-columns: 1fr; }
-:root[data-age="senior"] .ex svg { width: 140px; height: 140px; }
+:root[data-age="senior"] .ex { justify-self: center; }
+/* Les mots des exemples font 1/12 du dessin : 21 px à cette taille. */
+:root[data-age="senior"] .ex svg { display: block; width: 252px; max-width: 100%; height: auto; }
 
 .update { border: 2px solid var(--accent); }
 .update p { margin: 0 0 .3rem; }
-.update .nav { flex-wrap: wrap; }
-.nav { display: flex; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
-.nav .btn { flex: 1; }
+.nav { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
+.nav .btn { flex: 1; min-width: min-content; }
 
 dialog { max-width: 420px; border: 0; border-radius: 16px; box-shadow: var(--shadow); padding: 1.2rem; color: var(--ink); }
-dialog::backdrop { background: rgba(24, 14, 8, .46); }
+dialog::backdrop { background: var(--shade); }
 dialog h2 { margin-top: 0; }
 dialog li { margin-bottom: .4rem; }
-.dots li:not(.now) b { display: none; }
-.dots .now { flex: 1 1 auto; }
+/* Le nom des étapes n'est lu que par les lecteurs d'écran : le titre, juste dessous, montre celui de l'étape en cours. */
+.dots b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

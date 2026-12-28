@@ -68,12 +68,12 @@ export function createTexts(lang) {
       .map(term => text('stepTerm', age, term));
   };
 
-  /** Une étape à cet âge : titre, titre numéroté, consigne, termes expliqués, pourquoi, astuce. */
+  /** Une étape à cet âge : titre, position dans la leçon, consigne, termes expliqués, pourquoi, astuce. */
   const stepTexts = (id, index, age) => {
     const { title, tip, why, extra } = lang.steps[id][age];
     return {
       title, tip,
-      heading: text('stepHeading', age, { n: index + 1, title }),
+      count: text('stepCount', age, { n: index + 1, total: AGES[age].steps.length }),
       terms: newTerms(id, age),
       why: text('stepWhy', age, { why }),
       extra: text('stepExtra', age, { extra })

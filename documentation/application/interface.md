@@ -33,7 +33,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | UX-09 | Téléphone et tablette. | Moins de 600 px : une colonne. De 600 à 767 px : image à gauche, consigne à droite. À partir de 768 px : image sur 60 % de la largeur, consigne et outils sur 40 %. Vérifié à 360, 600, 768 et 1 024 px, dans les deux sens. | Prévu 0.2 |
 | UX-11 | Agrandir le modèle. | Dans chaque sous-étape et sur le rendu final, l'image s'agrandit avec deux doigts, un double appui, les boutons « + », « − » et « Recentrer », ou le clavier. Elle se déplace aussi avec des boutons fléchés (ACC-05). Au maximum, une case remplit l'écran ; l'image ne sort jamais de la vue. | Prévu 0.2 |
 | UX-13 | Comparer le même endroit. | Le zoom et la position sont gardés d'une sous-étape à l'autre et vers le rendu final. Le nom de la case au centre, comme « C3 », reste affiché. | Prévu 0.2 |
-| UX-12 | Rien hors de l'écran. | Aucun défilement horizontal à 320 px de large ni avec un zoom de 200 %. | Prévu 0.2 |
+| UX-12 | Rien hors de l'écran. | Aucun défilement horizontal à 320 px de large ni avec un zoom de 200 %. Sur un petit écran, l'en-tête passe à la ligne et défile avec la page. | Fait 0.1.7 |
 
 ## Textes par âge (ENF, SEN, NIV)
 
@@ -45,7 +45,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | ENF-04 | Aider à choisir une image. | Un message encourage les enfants à prendre une image simple ; il rappelle que le choix revient à l'adulte qui accompagne. | Prévu 0.2 |
 | ENF-05 | Aucun lien sortant. | Au niveau Enfant, aucun lien ne mène hors de l'application. | Prévu 0.2 |
 | NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Fait 0.1.6 |
-| SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans ; un réglage de texte plus grand de l'appareil est respecté. | Prévu 0.2 |
+| SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans, sans texte plus petit ; dans les dessins, 21 px dès que la largeur le permet. Une taille de texte plus grande, réglée dans le navigateur, est respectée à tout âge. | Fait 0.1.7 |
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |
 | SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. | Prévu 0.2 |
 | SEN-06 | Peu de choix. | Au plus quatre actions principales visibles à la fois. | Prévu 0.2 |
@@ -72,11 +72,11 @@ Le niveau visé est WCAG 2.2 AA.
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | ACC-05 | Une alternative à chaque glissement. | Le cadre et ses poignées se déplacent aussi avec des boutons fléchés, pour le même résultat. | Prévu 0.2 |
-| ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons et poignées compris ; 8 px entre deux cibles. | Prévu 0.2 |
-| ACC-07 | Contraste (étend ACC-02). | 4,5:1 pour le texte, 7:1 pour les seniors, 3:1 pour les éléments graphiques ; un test les calcule depuis la CSS. | Prévu 0.2 |
-| ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape place le focus sur le titre et annonce « Étape n sur N » ; l'avancement de l'analyse est annoncé. | Prévu 0.2 |
+| ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons compris ; 8 px entre deux cibles ; un test lit la CSS. Les poignées du cadre suivront la même règle (CAD-02). | Fait 0.1.7 |
+| ACC-07 | Contraste (étend ACC-02). | 4,5:1 pour le texte, 7:1 pour les seniors, 3:1 pour les éléments graphiques ; un test les calcule depuis la CSS. | Fait 0.1.7 |
+| ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape ou d'écran place le focus sur le titre, qui contient « Étape n sur N » pendant la leçon. L'avancement de l'analyse sera annoncé avec elle (ANA-03). | Fait 0.1.7 |
 | ACC-10 | Pas de limite de temps. | Aucune action n'expire. Un message temporaire reste au moins 8 secondes, et jusqu'à sa fermeture pour les seniors. | Fait 0.1.2 |
-| ACC-11 | Clavier. | Tout se fait au clavier, dans l'ordre visuel, avec un contour de focus de 3 px au moins. | Prévu 0.2 |
+| ACC-11 | Clavier. | Tout se fait au clavier, dans l'ordre visuel, avec un contour de focus de 3 px au moins ; les flèches changent un choix. | Fait 0.1.7 |
 | ACC-14 | Vérifier à la main. | Avant la version 0.2.0, le parcours complet est fait avec TalkBack et VoiceOver. | Prévu 0.2 |
 
 ## Langue (I18N)
