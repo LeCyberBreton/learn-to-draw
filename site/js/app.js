@@ -4,7 +4,7 @@
  * @file L'appli : choix du niveau, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, EXPS } from './levels.js';
-import { text, stepTexts, durationText, paperText, ageTexts, expTexts } from './texts.js';
+import { text, stepTexts, errorText, durationText, paperText, ageTexts, expTexts } from './texts.js';
 import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
 import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
@@ -33,6 +33,7 @@ function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   $('b-profil').hidden = id === 's-profil';
   st.screen = id;
+  photoError('');
   syncUpdate();
   window.scrollTo(0, 0);
 }
@@ -58,7 +59,7 @@ function saveProfile() {
 }
 
 /** Une liste de choix à une seule réponse. */
-function choices(box, texts, key) {
+function choices(box, texts, key, onChange = () => { }) {
   box.innerHTML = Object.entries(texts).map(([k, v]) =>
     `<button class="choice" role="radio" data-k="${k}"><b>${v.label}</b><small>${v.sub}</small></button>`).join('');
   const sync = () => {
@@ -70,6 +71,7 @@ function choices(box, texts, key) {
     if (!b) return;
     st[key] = b.dataset.k;
     sync();
+    onChange();
   });
   sync();
 }
@@ -99,20 +101,21 @@ function prepare(source, sw, sh) {
 /** Ouvre une photo choisie par la personne. */
 async function openFile(file) {
   if (!file) return;
+  photoError('');
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
     prepare(bmp, bmp.width, bmp.height);
     bmp.close && bmp.close();
     startLesson();
   } catch (e) {
-    alertBox(text('photoError', st.age));
+    photoError(errorText('photo', st.age));
   }
 }
 
-function alertBox(msg) {
-  const p = document.querySelector('#s-photo .note');
-  p.textContent = msg;
-  p.classList.add('err');
+/** Affiche une erreur sous les boutons de l'écran photo ; un message vide l'efface. */
+function photoError(msg) {
+  $('photo-err').textContent = msg;
+  $('photo-err').hidden = !msg;
 }
 
 // ---------- Leçon ----------
@@ -138,6 +141,8 @@ function renderStep() {
   $('st-title').textContent = txt.heading;
   $('st-dur').textContent = durationText(st.age);
   $('st-tip').textContent = txt.tip;
+  $('st-terms').replaceChildren(...txt.terms.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  $('st-terms').hidden = !txt.terms.length;
   $('st-why').textContent = txt.why;
   $('st-extra').textContent = EXPS[st.exp].extra ? txt.extra : '';
   $('st-extra').hidden = !EXPS[st.exp].extra;
@@ -243,7 +248,7 @@ async function setupUpdate() {
 function boot() {
   const known = loadProfile();
   document.documentElement.dataset.age = st.age;
-  choices($('c-age'), ageTexts, 'age');
+  choices($('c-age'), ageTexts, 'age', fillTexts); // le ton change dès que l'âge est choisi (NIV-04)
   choices($('c-exp'), expTexts, 'exp');
   fillTexts();
 
@@ -270,7 +275,7 @@ function boot() {
   $('b-new').addEventListener('click', () => show('s-photo'));
 
   show(known ? 's-photo' : 's-profil');
-  setupInstall();
+  setupInstall(() => st.age);
   setupUpdate();
 }
 

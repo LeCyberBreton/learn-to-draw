@@ -21,7 +21,11 @@ export function platform(ua) {
   return /Android/.test(ua) ? 'android' : 'desktop';
 }
 
-export function setupInstall() {
+/**
+ * Prépare le bouton « Installer ».
+ * @param {() => string} getAge l'âge choisi, pour le ton des étapes
+ */
+export function setupInstall(getAge) {
   const btn = document.getElementById('b-install');
   const dlg = document.getElementById('d-install');
   const sync = () => { btn.hidden = running(); };
@@ -34,7 +38,7 @@ export function setupInstall() {
       try { await e.prompt(); } catch (err) { /* déjà utilisée */ }
       return;
     }
-    document.getElementById('d-steps').innerHTML = installSteps[platform(navigator.userAgent)].map(s => `<li>${s}</li>`).join('');
+    document.getElementById('d-steps').innerHTML = installSteps(platform(navigator.userAgent), getAge()).map(s => `<li>${s}</li>`).join('');
     dlg.showModal();
   });
   sync();

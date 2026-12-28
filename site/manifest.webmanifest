@@ -1,7 +1,7 @@
 {
   "name": "Apprendre à dessiner",
   "short_name": "Dessiner",
-  "description": "Ta photo devient une leçon de dessin sur papier, pas à pas. Gratuit, sans pub, hors connexion.",
+  "description": "Une photo devient une leçon de dessin sur papier, pas à pas. Gratuit, sans pub, hors connexion.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

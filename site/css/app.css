@@ -87,6 +87,7 @@ main:focus { outline: none; }
 .tip { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; align-items: start; }
 .tip p { margin: 0 0 .5rem; }
 .tip #st-tip { font-size: 1.05rem; }
+.terms { margin: 0 0 .5rem; padding: .4rem .6rem; border-left: 3px solid var(--accent); list-style: none; }
 .why { color: var(--mute); }
 .extra { background: var(--tint); border-radius: 8px; padding: .4rem .6rem; }
 .ex svg { width: 96px; height: 96px; }

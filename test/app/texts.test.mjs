@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AGES, EXPS } from '../../site/js/levels.js';
-import { createTexts, fill, paperText, durationText, pick, stepTexts } from '../../site/js/texts.js';
+import { createTexts, errorText, fill, installSteps, paperText, durationText, pick, stepTexts } from '../../site/js/texts.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { pseudoLanguage, pseudoText } from './pseudo.mjs';
 import { files, nameFrom, read, site } from './site_files.mjs';
@@ -138,7 +138,7 @@ test('la pseudo-langue a les mêmes clés et emplacements, en plus long (I18N-05
   // Le code affiche cette langue sans rien connaître du français.
   const { text, stepTexts: step, durationText: duration, paperText: paper } = createTexts(pseudo);
   for (const [age, a] of Object.entries(AGES)) {
-    const shown = [text('photoTitle', age), duration(age), paper(3, 4, age), paper(4, 3, age), ...a.steps.flatMap((s, i) => Object.values(step(s, i, age)))];
+    const shown = [text('photoTitle', age), duration(age), paper(3, 4, age), paper(4, 3, age), ...a.steps.flatMap((s, i) => Object.values(step(s, i, age)).flat())];
     for (const s of shown) assert.match(s, /^\[[^{}]*\]$/, s);
   }
 });
@@ -152,6 +152,115 @@ test('seules les étapes d’installation ont des balises', () => {
     if (path.startsWith('install.')) assert.doesNotMatch(s.replace(/<b>[^<>]*<\/b>/g, ''), /[<>&]/, path);
     else assert.doesNotMatch(s, /[<>&]/, path);
   }
+});
+
+// ---------- Le ton et le vocabulaire de chaque âge ----------
+
+/** Une langue réduite aux textes d'un âge : [chemin, texte]. Les choix du niveau, vus par tous, sont à part. */
+function shownAt(age) {
+  const at = (entry, path) => leaves(pick(entry, age), path);
+  return [
+    ...Object.entries(FR.ui).flatMap(([k, v]) => at(v, `ui.${k}`)),
+    ...AGES[age].steps.flatMap(s => leaves(FR.steps[s][age], `steps.${s}`)),
+    ...AGES[age].steps.flatMap(s => leaves(FR.examples[s], `examples.${s}`)),
+    ...Object.entries(FR.errors).flatMap(([k, v]) => leaves(v[age], `errors.${k}`)),
+    ...Object.entries(FR.install).flatMap(([k, v]) => at(v, `install.${k}`))
+  ];
+}
+
+const FAMILIAR = /(?<!\p{L})(?:tu|toi|ton|ta|tes|t’\p{L}+)(?!\p{L})/iu;
+const FORMAL = /(?<!\p{L})(?:vous|votre|vos)(?!\p{L})|(?<!\p{L})\p{L}{2,}ez(?!\p{L})/iu;
+/** « ton » est aussi un terme de dessin et le ton de la voix : ce n'est pas un tutoiement. */
+const familiar = s => FAMILIAR.test(s.replace(/(?:d’un|le) ton(?!\p{L})/giu, ''));
+const formal = s => FORMAL.test(s.replace(/(?<!\p{L})(?:assez|chez)(?!\p{L})/giu, ''));
+
+const sentences = s => s.replace(/<\/?b>/g, '').split(/[.!?…]+(?:\s|$)/u).filter(x => /\p{L}/u.test(x));
+/** Les mots d'une phrase ; « l’image » compte pour deux, « 4,5 » pour un. */
+const wordCount = s => (s.match(/\p{L}+|\d+(?:,\d+)?/gu) ?? []).length;
+const tooLong = s => sentences(s).length > 2 || sentences(s).some(x => wordCount(x) > 12);
+
+const COMPARES = /(?<!\p{L})(?:classement|podium|champions?|médailles?|badges?|(?:ton|votre) score|\d+ points?|meilleure?s? que|mieux que les?|plus (?:vite|fort|doué)e?s? que (?:les|tes|vos|ton|ta))(?!\p{L})/iu;
+
+test('le ton suit l’âge : tutoyer ou vouvoyer, jamais les deux (NIV-04)', () => {
+  for (const [age, { tu }] of Object.entries(AGES)) {
+    for (const [path, s] of shownAt(age)) assert.ok(!(tu ? formal(s) : familiar(s)), `${path}/${age} : ${s}`);
+  }
+});
+
+test('les phrases des enfants sont courtes (ENF-01)', () => {
+  const paper = [paperText(3, 2, 'enfant'), paperText(3, 4, 'enfant')].map(s => ['papier', s]);
+  // Un message d'erreur a trois parties (UX-05) : chacune est lue seule ici.
+  for (const [path, s] of [...shownAt('enfant'), ...paper]) assert.ok(!tooLong(s), `${path} : ${s}`);
+});
+
+test('les textes encouragent sans comparer les personnes (ENF-03)', () => {
+  for (const [path, s] of french) assert.doesNotMatch(s, COMPARES, path);
+});
+
+test('chaque terme de dessin a un mot pour chaque âge, et chaque âge emploie le sien (NIV-09)', () => {
+  const has = (s, name) => new RegExp(`(?<!\\p{L})${name.replace(/s$/, '')}s?(?!\\p{L})`, 'iu').test(s);
+  for (const [id, { name, meaning }] of Object.entries(FR.terms)) {
+    for (const age of Object.keys(AGES)) assert.ok(pick(name, age), `${id}/${age}`);
+    assert.equal(sentences(meaning).length, 1, id);
+    // Le mot des adultes est le terme technique : un âge qui a un mot plus simple ne le voit pas.
+    const technical = pick(name, 'adulte');
+    for (const age of Object.keys(AGES).filter(a => pick(name, a) !== technical)) {
+      for (const [path, s] of shownAt(age)) assert.ok(!has(s, technical), `${technical} : ${path}/${age} : ${s}`);
+    }
+  }
+});
+
+test('un terme est expliqué une fois, à sa première apparition, aux adultes et aux seniors (SEN-03)', () => {
+  const explained = age => AGES[age].steps.map((s, i) => stepTexts(s, i, age).terms.map(t => t.split(' : ')[0]));
+  assert.deepEqual(explained('adulte'), [['Grille', 'Proportions'], ['Enveloppe', 'Grandes formes'], ['Contours'], ['Valeurs']]);
+  assert.deepEqual(explained('senior'), [['Grille'], ['Grandes formes'], ['Contours'], ['Tons']]);
+  for (const age of ['enfant', 'ado']) assert.deepEqual(explained(age).flat(), [], age);
+  // Aucun terme ne se cache au singulier, dans une astuce ou avant la leçon, sans son explication.
+  for (const age of ['adulte', 'senior']) {
+    const seen = [];
+    const check = (s, where) => {
+      for (const { name } of Object.values(FR.terms)) {
+        const word = pick(name, age);
+        const used = new RegExp(`(?<!\\p{L})${word.replace(/s$/, '')}s?(?!\\p{L})`, 'iu').test(s.replace(/(?:d’un|le) ton(?!\p{L})/giu, ''));
+        assert.ok(!used || seen.includes(word), `${word} : ${where}/${age}`);
+      }
+    };
+    for (const k of ['photoTitle', 'photoTip', 'photoNote']) check(pick(FR.ui[k], age), k);
+    AGES[age].steps.forEach((s, i) => {
+      seen.push(...explained(age)[i]);
+      check(leaves(FR.steps[s][age]).map(([, t]) => t).join(' '), s);
+    });
+  }
+});
+
+test('un message d’erreur dit ce qui s’est passé, pourquoi et quoi faire, sans code (UX-05)', () => {
+  for (const [id, byAge] of Object.entries(FR.errors)) {
+    assert.deepEqual(Object.keys(byAge), Object.keys(AGES), id);
+    for (const [age, parts] of Object.entries(byAge)) {
+      assert.deepEqual(Object.keys(parts), ['what', 'why', 'fix'], `${id}/${age}`);
+      for (const s of Object.values(parts)) assert.equal(sentences(s).length, 1, `${id}/${age} : ${s}`);
+      const shown = errorText(id, age);
+      assert.equal(shown, Object.values(parts).join(' '));
+      assert.doesNotMatch(shown, /\d|error|exception|undefined|null/i, `${id}/${age}`);
+    }
+  }
+});
+
+test('les étapes d’installation suivent le ton', () => {
+  assert.match(installSteps('ios', 'ado')[0], /touche /);
+  assert.match(installSteps('ios', 'senior')[0], /touchez /);
+  for (const p of Object.keys(FR.install)) for (const age of Object.keys(AGES)) assert.ok(installSteps(p, age).length >= 2, `${p}/${age}`);
+});
+
+test('les règles de ton refusent de faux exemples et acceptent les autres', () => {
+  for (const s of ['Range ta feuille.', 'Tu peux', 'Quel est ton niveau ?']) assert.ok(familiar(s), s);
+  for (const s of ['Tracez la grille', 'Votre photo']) assert.ok(formal(s), s);
+  for (const s of ['d’un ton uniforme', 'L’âge règle le ton', 'Tons']) assert.ok(!familiar(s), s);
+  assert.ok(!formal('pas assez de traits'));
+  for (const s of ['Un. Deux. Trois.', 'un deux trois quatre cinq six sept huit neuf dix onze douze treize']) assert.ok(tooLong(s), s);
+  assert.ok(!tooLong('Pose ta feuille. Trace 3 colonnes de 4,5 cm !'));
+  for (const s of ['Tu gagnes 10 points', 'Ton dessin est meilleur que le sien', 'Voici le classement']) assert.match(s, COMPARES);
+  assert.doesNotMatch('place ces points sur ta feuille', COMPARES);
 });
 
 // ---------- Les règles elles-mêmes ----------

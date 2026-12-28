@@ -6,6 +6,23 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.6] - 2026-12-28
+
+### Ajouté
+
+- Pour les adultes et les seniors, chaque terme de dessin (grille, proportions, enveloppe, grandes
+  formes, contours, valeurs ou tons) est expliqué en une phrase à l'étape où il apparaît (SEN-03).
+
+### Modifié
+
+- L'écran de niveau, la note de vie privée et l'aide d'installation vouvoient les adultes et les
+  seniors, dès que l'âge est choisi (NIV-04).
+- Pour les enfants, chaque consigne a au plus deux phrases, de 12 mots au plus (ENF-01).
+- Chaque âge a ses mots de dessin : les enfants lisent « cases » et « traits », les seniors « tons »
+  (NIV-09). Aucun texte ne compare la personne aux autres (ENF-03).
+- Quand une photo ne s'ouvre pas, le message dit ce qui s'est passé, pourquoi, et quoi faire, au ton
+  de l'âge. Il s'affiche à part et disparaît au choix suivant (PHO-05, UX-05).
+
 ## [0.1.5] - 2026-12-28
 
 ### Modifié
