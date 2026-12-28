@@ -31,6 +31,7 @@ h2 { font-size: 1.3rem; margin: 1.4rem 0 .3rem; }
 .top-b { display: flex; gap: .4rem; }
 
 main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
+main:focus { outline: none; }
 .mute, .note { color: var(--mute); }
 .note { font-size: .9rem; }
 .note.err { color: #B8503F; }
@@ -93,6 +94,9 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
 :root[data-age="senior"] .tip { grid-template-columns: 1fr; }
 :root[data-age="senior"] .ex svg { width: 140px; height: 140px; }
 
+.update { border: 2px solid var(--accent); }
+.update p { margin: 0 0 .3rem; }
+.update .nav { flex-wrap: wrap; }
 .nav { display: flex; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
 .nav .btn { flex: 1; }
 

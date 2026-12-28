@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file Hors connexion et installation : le service worker, et le bouton « Installer » toujours visible
- * tant que l'appli n'est pas ouverte depuis son icône.
+ * @file Installation : le bouton « Installer », toujours visible tant que l'appli n'est pas ouverte depuis son icône.
  */
 
 /** La demande d'installation du navigateur (Chrome, Edge, Android), gardée jusqu'au clic ; null sinon. */
@@ -28,9 +27,6 @@ const STEPS = {
 };
 
 export function setupInstall() {
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* sans service worker, l'appli marche quand même en ligne */ });
-  }
   const btn = document.getElementById('b-install');
   const dlg = document.getElementById('d-install');
   const sync = () => { btn.hidden = running(); };

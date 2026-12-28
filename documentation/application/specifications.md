@@ -118,8 +118,8 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | Code   | Exigence                                       | Critère d'acceptation                                                                                                   | État       |
 | ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- |
 | HL-01  | Fonctionner sans connexion.                    | Après une première ouverture en ligne, l'application se recharge et fonctionne entièrement hors ligne.                  | Fait 0.1.0 |
-| HL-02  | Toujours la dernière version en ligne.         | En ligne, les fichiers viennent du réseau ; le cache ne sert qu'en secours. Une nouvelle version vide l'ancien cache.    | Fait 0.1.0 |
-| HL-03  | Prévenir d'une nouvelle version.               | Un bandeau « Nouvelle version disponible » propose de recharger, sans interrompre une étape (OFF-04).                                                                  | Prévu 0.2 |
+| HL-02  | Toujours la dernière version en ligne.         | En ligne, les fichiers viennent du réseau ; le cache ne sert qu'en secours. Une nouvelle version vide l'ancien cache, après l'accord de la personne (OFF-04). | Fait 0.1.0 |
+| HL-03  | Prévenir d'une nouvelle version.               | Un bandeau « Nouvelle version disponible » propose de recharger, sans interrompre une étape (OFF-04). | Fait 0.1.2 |
 | INS-01 | Bouton « Installer » visible.                  | Dans l'en-tête tant que l'application n'est pas ouverte depuis son icône ; caché après l'installation.                  | Fait 0.1.0 |
 | INS-02 | Installer sur tout appareil.                   | Si le navigateur a sa propre fenêtre d'installation, le bouton l'ouvre ; sinon, il montre les étapes pour iPhone, Android ou ordinateur. | Fait 0.1.0 |
 

@@ -8,6 +8,7 @@ import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
 import { EXAMPLES } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
+import { canOffer, watchUpdates } from './update.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -19,7 +20,9 @@ const st = {
   step: 0,
   img: null,        // { canvas, rgba, gray, w, h, cols, rows }
   grid: true, flip: false, orig: false, detail: 3,
-  cache: {}         // les vues déjà calculées
+  cache: {},        // les vues déjà calculées
+  screen: '',       // l'écran affiché
+  update: false     // une nouvelle version attend l'accord
 };
 
 // ---------- Écrans ----------
@@ -28,6 +31,8 @@ const st = {
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   $('b-profil').hidden = id === 's-profil';
+  st.screen = id;
+  syncUpdate();
   window.scrollTo(0, 0);
 }
 
@@ -205,6 +210,32 @@ function view(id) {
   return (st.cache[key] = out);
 }
 
+// ---------- Mise à jour ----------
+
+/** Montre le bandeau si une nouvelle version attend, jamais pendant la leçon. */
+function syncUpdate() {
+  $('update').hidden = !(st.update && canOffer(st.screen));
+}
+
+/** Prévient d'une nouvelle version ; elle ne s'installe qu'avec « Recharger » (OFF-04). */
+async function setupUpdate() {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  try {
+    let later = false;
+    const updates = await watchUpdates(navigator.serviceWorker,
+      () => { st.update = !later; syncUpdate(); }, () => location.reload());
+    $('b-update').addEventListener('click', updates.accept);
+    $('b-later').addEventListener('click', () => {
+      later = true;
+      st.update = false;
+      syncUpdate();
+      document.querySelector('main').focus(); // le bouton disparaît : le clavier repart de l'écran
+    });
+    // Une appli installée peut rester ouverte des jours : on vérifie à chaque retour.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updates.check(); });
+  } catch (e) { /* sans service worker, l'appli marche quand même en ligne */ }
+}
+
 // ---------- Démarrage ----------
 
 function boot() {
@@ -238,6 +269,7 @@ function boot() {
 
   show(known ? 's-photo' : 's-profil');
   setupInstall();
+  setupUpdate();
 }
 
 boot();

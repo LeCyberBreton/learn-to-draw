@@ -16,7 +16,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
 | `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
-| `site/js/install.js`           | Le service worker et le bouton « Installer ».                                           |
+| `site/js/install.js`           | Le bouton « Installer ».                                                                 |
+| `site/js/update.js`            | L'enregistrement du service worker et l'annonce d'une nouvelle version.                  |
 | `site/sw.js`                   | Le service worker : cache hors ligne.                                                    |
 | `site/manifest.webmanifest`    | Le manifeste de l'application installable.                                               |
 | `site/_headers`                | Les en-têtes HTTP servis par Cloudflare (le fichier lui-même n'est pas publié).          |
@@ -66,6 +67,12 @@ en ligne, on a toujours la dernière version (HL-02). La page est gardée sous `
 Cloudflare redirige `/index.html` vers `/`, et une réponse redirigée ne peut pas servir une
 page. Le cache s'appelle `dessin-<VERSION>`
 et l'activation supprime les autres caches `dessin-…`.
+
+Une nouvelle version s'installe à côté de l'ancienne, puis attend (OFF-04). `update.js` prévient
+`app.js`, qui montre le bandeau hors de la leçon. « Recharger » envoie le message `activate` au
+service worker en attente ; la page se recharge quand il a pris la main. Les autres onglets ouverts
+ne sont pas rechargés. Une nouvelle version est cherchée à l'ouverture et à chaque retour sur
+l'application.
 
 ## Installation
 

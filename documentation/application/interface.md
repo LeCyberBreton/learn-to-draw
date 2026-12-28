@@ -75,7 +75,7 @@ Le niveau visé est WCAG 2.2 AA.
 | ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons et poignées compris ; 8 px entre deux cibles. | Prévu 0.2 |
 | ACC-07 | Contraste (étend ACC-02). | 4,5:1 pour le texte, 7:1 pour les seniors, 3:1 pour les éléments graphiques ; un test les calcule depuis la CSS. | Prévu 0.2 |
 | ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape place le focus sur le titre et annonce « Étape n sur N » ; l'avancement de l'analyse est annoncé. | Prévu 0.2 |
-| ACC-10 | Pas de limite de temps. | Aucune action n'expire. Un message temporaire reste au moins 8 secondes, et jusqu'à sa fermeture pour les seniors. | Prévu 0.2 |
+| ACC-10 | Pas de limite de temps. | Aucune action n'expire. Un message temporaire reste au moins 8 secondes, et jusqu'à sa fermeture pour les seniors. | Fait 0.1.2 |
 | ACC-11 | Clavier. | Tout se fait au clavier, dans l'ordre visuel, avec un contour de focus de 3 px au moins. | Prévu 0.2 |
 | ACC-14 | Vérifier à la main. | Avant la version 0.2.0, le parcours complet est fait avec TalkBack et VoiceOver. | Prévu 0.2 |
 
@@ -99,8 +99,8 @@ Le niveau visé est WCAG 2.2 AA.
 | PRV-05 | Expliquer la vie privée. | Un écran, ouvert depuis les réglages et l'écran de niveau, dit aux quatre tons ce qui est gardé, où, et comment l'effacer avec les réglages du navigateur. Il se lit hors connexion. | Prévu 0.2 |
 | OFF-01 | Tout fonctionne hors connexion (étend HL-01). | Réseau coupé, le parcours complet marche, du niveau à l'écran de fin. | Prévu 0.2 |
 | OFF-02 | Montrer l'état hors connexion. | Les réglages affichent « Prêt hors connexion : oui », ou « non » avec le nombre de fichiers gardés. | Prévu 0.2 |
-| OFF-03 | Garder la liste complète. | Le test de HL-01 couvre aussi les nouveaux fichiers et dossiers du site. | Prévu 0.2 |
-| OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil ou en fin d'étape, et l'ancien cache est supprimé après l'accord. | Prévu 0.2 |
+| OFF-03 | Garder la liste complète. | Le test de HL-01 couvre aussi les nouveaux fichiers et dossiers du site. | Fait 0.1.2 |
+| OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil (l'écran de la photo jusqu'à UX-01) et à l'écran de fin, jamais pendant la leçon ni sur l'écran de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
 | OFF-05 | Rassurer sans connexion. | « Hors connexion : tout fonctionne » s'affiche une fois par ouverture, sans bloquer. | À confirmer 0.2 |
 | OFF-06 | Garder un cache léger. | Moins de 1 Mo pour les fichiers du site ; un test le mesure. | À confirmer 0.2 |
 
