@@ -35,8 +35,8 @@ cette note, puis passe `npm run check`.
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
-| B | Rendu final | `feat/target-drawing` | IMG-11, IMG-12 | À faire |
-| C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17, ETA-18, ERR-01 à ERR-04 | À faire |
+| B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
+| C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | À faire |
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
 | F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04 | À faire |
 | G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
@@ -51,7 +51,8 @@ cette note, puis passe `npm run check`.
 | 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
-comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C. CPX-06 est reporté avec le lot 22.
+comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C.
+Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est reporté avec le lot 22.
 
 ## Décisions
 
@@ -73,6 +74,8 @@ comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C. CPX-06 est rep
     explications, de 7 à 80 ans (ANA-21, ANA-22, ETA-17).
 15. À confirmer à la relecture : le zoom (lot F) et la lecture à voix haute (lot G) sont placés
     dans la 0.2.
+16. À confirmer à la relecture : pour une photo, l'ancienne sous-étape « Nuances » devient quatre
+    paliers, donc quinze sous-étapes ; un dessin en garde douze (ETA-07, ETA-19).
 
 ## Problèmes rencontrés
 
@@ -84,6 +87,9 @@ comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C. CPX-06 est rep
 - Le tri des traits retire 45 % de leur longueur sur les photos et 39 % sur les dessins. La part des
   contours conservés, mesurée à l'étape 4, passe de 69 % à 63 % et de 96 % à 90 % : c'est le prix
   d'un dessin plus simple à construire. Les foules et les feuillages en fleurs restent chargés.
+- Sur les photos d'essai, passer de 5a au rendu final demandait d'éclaircir 55 % de la page, ce
+  qu'un crayon ne sait pas faire. Avec des gris de départ plus clairs, il en reste environ 2 %
+  (IMG-13).
 - La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
   référence, réseau coupé (lot G).
 - Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).
