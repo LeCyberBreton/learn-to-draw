@@ -123,6 +123,32 @@ export const FR = {
     photoSample: 'Essayer avec l’image d’exemple',
     photoOpening: { t: 'Ta photo s’ouvre…', v: 'Ouverture de la photo…' },
 
+    // Recadrage
+    cropTitle: { t: 'Choisis ce que tu dessines', v: 'Choisissez ce que vous dessinez' },
+    cropTip: {
+      enfant: 'Glisse les ronds pour garder juste ton sujet. Ou touche un rond, puis les flèches.',
+      t: 'Garde seulement ton sujet : déplace le cadre, ou tire un rond. Tu peux aussi toucher un rond, puis les flèches.',
+      v: 'Gardez seulement votre sujet : déplacez le cadre, ou tirez un rond. Vous pouvez aussi toucher un rond, puis les flèches.'
+    },
+    cropLabel: 'Cadre',
+    cropPartAll: 'tout le cadre',
+    cropPartNw: 'le coin en haut à gauche',
+    cropPartNe: 'le coin en haut à droite',
+    cropPartSw: 'le coin en bas à gauche',
+    cropPartSe: 'le coin en bas à droite',
+    cropPart: 'Les flèches déplacent {part}.',
+    cropLeft: 'Vers la gauche',
+    cropUp: 'Vers le haut',
+    cropDown: 'Vers le bas',
+    cropRight: 'Vers la droite',
+    cropOut: 'Réduire l’image',
+    cropIn: 'Agrandir l’image',
+    cropReset: { enfant: 'Recommencer', t: 'Réinitialiser', v: 'Réinitialiser' },
+    cropFull: 'Le cadre garde toute l’image.',
+    cropNow: 'Le cadre garde {w}\u00a0% de la largeur et {h}\u00a0% de la hauteur. Il commence à {x}\u00a0% de la gauche et {y}\u00a0% du haut.',
+    cropDone: 'Valider le cadre',
+    cropWhole: 'Garder toute l’image',
+
     // Leçon
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',

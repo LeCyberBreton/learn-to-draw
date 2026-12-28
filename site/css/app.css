@@ -80,6 +80,28 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
 .choice small { grid-column: 2; color: var(--mute); font-size: var(--small); }
 .choice:has(:checked) { border-color: var(--accent); background: var(--tint); }
 
+/* Recadrage : la photo sur un canvas, le cadre et ses poignées par-dessus */
+.stage { position: relative; height: clamp(15rem, 52vh, 34rem); margin: .8rem 0 .4rem; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+.stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Deux doigts agrandissent l'image, pas la page ; la page défile depuis le reste de l'écran. */
+.stage svg { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.shade { fill: var(--shade); }
+.hit { fill: transparent; }
+.edge { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
+.edge.under { stroke: var(--card); stroke-width: 6; }
+.part { cursor: pointer; }
+.part[data-part="all"] { cursor: move; }
+.part line { stroke: var(--card); stroke-width: 2; }
+.part circle { fill: var(--card); stroke: var(--accent); stroke-width: 3; }
+.part[aria-pressed="true"] circle { fill: var(--accent); stroke: var(--card); }
+.part[aria-pressed="true"] .edge:not(.under) { stroke-width: 4; }
+/* Tous les navigateurs n'entourent pas un groupe SVG : le contour est aussi dessiné sur la partie,
+   foncé et clair côte à côte pour se voir sur toute photo. */
+.part:focus-visible { outline-color: var(--card); }
+.part:focus-visible .hit { stroke: var(--ink); stroke-width: 3; }
+.stage + .note { margin: .4rem 0; }
+.tools + .tools { margin-top: .5rem; }
+
 /* Étapes */
 .dots { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .8rem 0 0; list-style: none; }
 .dots li { display: flex; align-items: center; gap: .35rem; position: relative; min-width: 0; font-size: var(--tiny); color: var(--mute); }
@@ -99,6 +121,7 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
   min-width: var(--tap); min-height: var(--tap); padding: .3rem .9rem; border-radius: 999px; border: 2px solid var(--edge);
   background: var(--card); color: var(--ink); font: inherit; font-size: var(--small); cursor: pointer;
 }
+.chip .ico { display: block; margin: auto; }
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); font-weight: 600; }
 .detail { display: flex; align-items: center; gap: .4rem; max-width: 100%; font-size: var(--small); color: var(--mute); }
 .detail input { min-width: 0; min-height: var(--tap); accent-color: var(--accent); }

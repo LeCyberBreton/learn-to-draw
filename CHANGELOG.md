@@ -6,6 +6,17 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.11] - 2026-12-28
+
+### Ajouté
+
+- Après le choix d'une photo, un cadre permet de garder seulement la partie à dessiner, ou toute l'image
+  (PHO-06, CAD-01). La partie gardée est relue dans la photo d'origine : elle reste nette.
+- Le cadre se déplace et se redimensionne au doigt, à la souris, au clavier ou avec des boutons fléchés, pour
+  le même résultat. Deux doigts, ou « + » et « − », agrandissent l'image sous le cadre ; « Réinitialiser »
+  rétablit le cadre plein (CAD-02, ACC-05).
+
+
 ## [0.1.10] - 2026-12-28
 
 ### Ajouté
