@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.5 (application 0.1.5). Ce document dit **ce que fait
+Version des spécifications : 0.1.6 (application 0.1.6). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -74,7 +74,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
 | PHO-03 | Cases carrées.                                                        | La photo est recadrée au centre pour que les cases de la grille soient carrées.                          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
-| PHO-05 | Une image illisible est signalée.                                     | Un message propose d'essayer une autre photo ; l'application reste utilisable.                           | Fait 0.1.0 |
+| PHO-05 | Une image illisible est signalée.                                     | Un message dit ce qui s'est passé, pourquoi, et propose une autre photo, au ton de l'âge (UX-05) ; l'application reste utilisable.                           | Fait 0.1.0 |
 | PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01 à CAD-06).                                               | Prévu 0.2 |
 
 ### 4.3 Grille (GRI)

@@ -49,6 +49,10 @@ remplissent les emplacements `{nom}`, accordent les quantités (`Intl.PluralRule
 nombres (`Intl.NumberFormat`). Un test lui donne une pseudo-langue, tirée du français par
 `test/app/pseudo.mjs` : accents ajoutés, textes allongés de 30 % (I18N-05).
 
+`terms` donne le mot de chaque âge pour un terme de dessin (NIV-09). `stepTexts()` cherche ce mot dans
+les étapes et rend son explication à la première qui l'emploie, pour les adultes et les seniors
+(SEN-03). `errors` sépare chaque message en trois parties, que `errorText()` réunit (UX-05).
+
 ## Le parcours d'une photo
 
 1. `createImageBitmap` lit le fichier, orientation comprise. Rien n'est envoyé ni enregistré

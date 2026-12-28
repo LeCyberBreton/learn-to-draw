@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Apprendre à dessiner</title>
-  <meta name="description" content="Transforme ta photo en leçon de dessin sur papier, pas à pas. Gratuit, sans pub, hors connexion.">
+  <meta name="description" content="Transformer une photo en leçon de dessin sur papier, pas à pas. Gratuit, sans pub, hors connexion.">
   <meta name="theme-color" content="#FBF6F1">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -56,6 +56,7 @@
         <span data-t="photoChoose"></span>
       </label>
       <button class="btn ghost" id="b-sample" data-t="photoSample"></button>
+      <div role="alert"><p class="note err" id="photo-err" hidden></p></div>
       <p class="note" data-t="photoNote"></p>
     </section>
 
@@ -80,6 +81,7 @@
         <div class="ex" id="st-ex"></div>
         <div>
           <p id="st-tip"></p>
+          <ul class="terms" id="st-terms" hidden></ul>
           <p class="why" id="st-why"></p>
           <p class="extra" id="st-extra"></p>
         </div>

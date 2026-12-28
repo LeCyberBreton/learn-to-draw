@@ -29,7 +29,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | UX-01 | Un écran d'accueil. | Il propose « Nouveau projet » et « Réglages », sans bouton inactif. Au premier lancement, l'écran de niveau s'ouvre d'abord, puis l'accueil. | Prévu 0.2 |
-| UX-05 | Des messages d'erreur utiles. | Chaque message dit ce qui s'est passé, pourquoi si c'est utile, et quoi faire, au ton de l'âge et sans code technique. | Prévu 0.2 |
+| UX-05 | Des messages d'erreur utiles. | Chaque message dit ce qui s'est passé, pourquoi si c'est utile, et quoi faire, au ton de l'âge et sans code technique. | Fait 0.1.6 |
 | UX-09 | Téléphone et tablette. | Moins de 600 px : une colonne. De 600 à 767 px : image à gauche, consigne à droite. À partir de 768 px : image sur 60 % de la largeur, consigne et outils sur 40 %. Vérifié à 360, 600, 768 et 1 024 px, dans les deux sens. | Prévu 0.2 |
 | UX-11 | Agrandir le modèle. | Dans chaque sous-étape et sur le rendu final, l'image s'agrandit avec deux doigts, un double appui, les boutons « + », « − » et « Recentrer », ou le clavier. Elle se déplace aussi avec des boutons fléchés (ACC-05). Au maximum, une case remplit l'écran ; l'image ne sort jamais de la vue. | Prévu 0.2 |
 | UX-13 | Comparer le même endroit. | Le zoom et la position sont gardés d'une sous-étape à l'autre et vers le rendu final. Le nom de la case au centre, comme « C3 », reste affiché. | Prévu 0.2 |
@@ -39,14 +39,14 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ENF-01 | Phrases courtes pour les enfants. | Une consigne a au plus deux phrases, de 12 mots au plus ; un test les mesure. | Prévu 0.2 |
+| ENF-01 | Phrases courtes pour les enfants. | Une consigne a au plus deux phrases, de 12 mots au plus ; un test les mesure. Un message d'erreur a trois phrases, une par partie (UX-05). | Fait 0.1.6 |
 | ENF-02 | Une icône et un mot. | Chaque bouton principal a les deux. | Prévu 0.2 |
-| ENF-03 | Encourager sans comparer. | Ni point, ni classement, ni comparaison entre personnes. | Prévu 0.2 |
+| ENF-03 | Encourager sans comparer. | Ni point, ni classement, ni comparaison entre personnes. | Fait 0.1.6 |
 | ENF-04 | Aider à choisir une image. | Un message encourage les enfants à prendre une image simple ; il rappelle que le choix revient à l'adulte qui accompagne. | Prévu 0.2 |
 | ENF-05 | Aucun lien sortant. | Au niveau Enfant, aucun lien ne mène hors de l'application. | Prévu 0.2 |
-| NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Prévu 0.2 |
+| NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Fait 0.1.6 |
 | SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans ; un réglage de texte plus grand de l'appareil est respecté. | Prévu 0.2 |
-| SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. | Prévu 0.2 |
+| SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |
 | SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. | Prévu 0.2 |
 | SEN-06 | Peu de choix. | Au plus quatre actions principales visibles à la fois. | Prévu 0.2 |
 

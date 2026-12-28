@@ -1,8 +1,8 @@
 {
   "name": "apprendre-a-dessiner",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
-  "description": "Ta photo devient une leçon de dessin sur papier, pas à pas.",
+  "description": "Une photo devient une leçon de dessin sur papier, pas à pas.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {

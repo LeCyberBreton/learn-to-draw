@@ -9,9 +9,10 @@ import { FR } from './texts/fr.js';
 
 /**
  * Le texte qui convient : unique, sinon par âge s'il existe, sinon tutoiement ou vouvoiement.
- * @param {string|{[k: string]: string}} entry
+ * @template T
+ * @param {string|{[k: string]: T}} entry
  * @param {string} age
- * @returns {string}
+ * @returns {string|T}
  */
 export function pick(entry, age) {
   if (typeof entry === 'string') return entry;
@@ -31,6 +32,9 @@ export function fill(template, values = {}) {
   });
 }
 
+/** Les mots d'un texte, en minuscules et entre espaces, pour y chercher un mot entier. */
+const words = s => ` ${(s.toLowerCase().match(/\p{L}+/gu) ?? []).join(' ')} `;
+
 /**
  * Les textes d'une langue, prêts à afficher.
  * @param {typeof FR} lang
@@ -48,16 +52,42 @@ export function createTexts(lang) {
     return fill(forms[plurals.select(n)] ?? forms.other, { n: numbers.format(n) });
   };
 
-  /** Une étape à cet âge : titre, titre numéroté, consigne, pourquoi, astuce. */
+  /**
+   * Les termes expliqués à cette étape : ceux qui y apparaissent pour la première fois dans la leçon (SEN-03).
+   * Pour les enfants et les ados, un mot difficile est remplacé, pas expliqué.
+   */
+  const newTerms = (id, age) => {
+    if (AGES[age].tu) return [];
+    const uses = (step, name) => {
+      const { title, tip, why } = lang.steps[step][age];
+      return words(`${title} ${tip} ${why}`).includes(words(name));
+    };
+    return Object.values(lang.terms)
+      .map(({ name, meaning }) => ({ name: pick(name, age), meaning }))
+      .filter(({ name }) => AGES[age].steps.find(step => uses(step, name)) === id)
+      .map(term => text('stepTerm', age, term));
+  };
+
+  /** Une étape à cet âge : titre, titre numéroté, consigne, termes expliqués, pourquoi, astuce. */
   const stepTexts = (id, index, age) => {
     const { title, tip, why, extra } = lang.steps[id][age];
     return {
       title, tip,
       heading: text('stepHeading', age, { n: index + 1, title }),
+      terms: newTerms(id, age),
       why: text('stepWhy', age, { why }),
       extra: text('stepExtra', age, { extra })
     };
   };
+
+  /** Un message d'erreur : ce qui s'est passé, pourquoi, et quoi faire (UX-05). */
+  const errorText = (id, age) => {
+    const { what, why, fix } = lang.errors[id][age];
+    return `${what} ${why} ${fix}`;
+  };
+
+  /** Les étapes d'installation sur un type d'appareil. */
+  const installSteps = (platform, age) => pick(lang.install[platform], age);
 
   /** La durée conseillée d'une étape. */
   const durationText = age => text('duration', age, { minutes: count('minutes', AGES[age].min ?? 0) });
@@ -72,10 +102,10 @@ export function createTexts(lang) {
   };
 
   return {
-    text, count, stepTexts, durationText, paperText,
-    ageTexts: lang.ages, expTexts: lang.exps, exampleTexts: lang.examples, installSteps: lang.install
+    text, count, stepTexts, errorText, installSteps, durationText, paperText,
+    ageTexts: lang.ages, expTexts: lang.exps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { text, stepTexts, durationText, paperText, ageTexts, expTexts, exampleTexts, installSteps } = createTexts(FR);
+export const { text, stepTexts, errorText, installSteps, durationText, paperText, ageTexts, expTexts, exampleTexts } = createTexts(FR);

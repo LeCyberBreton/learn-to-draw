@@ -50,9 +50,11 @@ main (I18N-05, UX-09).
 
 ## Textes
 
-- Enfants et ados : tutoiement, phrases courtes. Adultes et seniors : vouvoiement.
+- Enfants et ados : tutoiement, phrases courtes ; pour les enfants, deux phrases de 12 mots au plus
+  (ENF-01). Adultes et seniors : vouvoiement.
 - Chaque consigne dit quoi faire sur la feuille ; le « pourquoi » dit ce que la méthode
-  corrige. Pas de jargon sans explication.
+  corrige. Pas de jargon sans explication : un nouveau terme de dessin s'ajoute à `terms`, avec un
+  mot pour chaque âge (NIV-09).
 - Pour les seniors : aucune pression de temps, droit à l'erreur affiché.
 - Typographie française : apostrophe typographique (’), espace avant « : ; ! ? », guillemets
   « ».
