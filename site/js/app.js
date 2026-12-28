@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, EXPS } from './levels.js';
-import { text, stepTexts, errorText, durationText, paperText, ageTexts, expTexts } from './texts.js';
+import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
 import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
 import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
+import { offlineStatus } from './offline.js';
 import { afterLevel, afterSettings, firstScreen, showsSettingsButton } from './screens.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
 const MAX_SIDE = 900;
+const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 
 /** L'état de l'appli. */
 const st = {
@@ -25,6 +27,9 @@ const st = {
   cache: {},        // les vues déjà calculées
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
+  privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
+  offline: null,    // l'état des fichiers gardés, ou null s'il est inconnu
+  noticed: false,   // le message hors connexion a déjà été montré
   known: false,     // le niveau a déjà été choisi
   update: false     // une nouvelle version attend l'accord
 };
@@ -58,6 +63,8 @@ function fillTexts() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = text(el.dataset.t, st.age);
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', text(el.dataset.tLabel, st.age));
   $('level-now').textContent = text('levelNow', st.age, { age: ageTexts[st.age].label, exp: expTexts[st.exp].label });
+  $('privacy-erase').textContent = text('privacyErase', st.age, { site: location.host });
+  fillOffline();
 }
 
 // ---------- Réglages ----------
@@ -65,6 +72,7 @@ function fillTexts() {
 function openSettings() {
   st.from = st.screen;
   go('s-reglages');
+  checkOffline();
 }
 
 /** Revient là où la personne était, à la même étape si une leçon est ouverte. */
@@ -72,6 +80,54 @@ function closeSettings() {
   const id = afterSettings(st.from, st.img !== null);
   go(id);
   if (id === 's-lecon') renderStep();
+}
+
+// ---------- Vie privée ----------
+
+function openPrivacy() {
+  st.privacyFrom = st.screen;
+  go('s-vieprivee');
+}
+
+// ---------- Hors connexion ----------
+
+function fillOffline() {
+  $('offline-now').textContent = offlineText(st.offline, st.age);
+  $('offline-help').hidden = Boolean(st.offline?.ready);
+}
+
+/** Demande l'état des fichiers gardés et l'affiche dans les réglages (OFF-02). */
+async function checkOffline() {
+  st.offline = await offlineStatus(navigator.serviceWorker);
+  fillOffline();
+}
+
+/** Rassure une fois par ouverture quand la connexion manque, seulement si tout est gardé (OFF-05). */
+async function noticeOffline() {
+  if (navigator.onLine || st.noticed) return;
+  await checkOffline();
+  if (navigator.onLine || st.noticed || !st.offline?.ready) return;
+  st.noticed = true;
+  $('offline').hidden = false;
+  syncUpdate();
+  setTimeout(() => { // il reste jusqu'à sa fermeture pour les seniors, ou si le clavier est dessus
+    if (st.age !== 'senior' && !$('offline').contains(document.activeElement)) closeNotice();
+  }, NOTICE_MS);
+}
+
+function closeNotice() {
+  $('offline').hidden = true;
+  syncUpdate();
+}
+
+function setupOffline() {
+  $('b-offline').addEventListener('click', () => {
+    closeNotice();
+    document.querySelector('main').focus({ preventScroll: true }); // le bouton disparaît : le clavier repart de l'écran
+  });
+  addEventListener('offline', noticeOffline);
+  noticeOffline();
+  navigator.serviceWorker?.ready.then(checkOffline); // la première installation vient de finir
 }
 
 // ---------- Niveau ----------
@@ -258,9 +314,9 @@ function view(id) {
 
 // ---------- Mise à jour ----------
 
-/** Montre le bandeau si une nouvelle version attend, jamais pendant la leçon. */
+/** Montre le bandeau si une nouvelle version attend, jamais pendant la leçon, et un seul message à la fois (SEN-06). */
 function syncUpdate() {
-  $('update').hidden = !(st.update && canOffer(st.screen));
+  $('update').hidden = !(st.update && canOffer(st.screen) && $('offline').hidden);
 }
 
 /** Prévient d'une nouvelle version ; elle ne s'installe qu'avec « Recharger » (OFF-04). */
@@ -303,6 +359,8 @@ function boot() {
   for (const b of ['b-settings', 'b-home-settings']) $(b).addEventListener('click', openSettings);
   $('b-level').addEventListener('click', () => go('s-profil'));
   $('b-settings-back').addEventListener('click', closeSettings);
+  for (const b of ['b-privacy', 'b-level-privacy']) $(b).addEventListener('click', openPrivacy);
+  $('b-privacy-back').addEventListener('click', () => go(st.privacyFrom));
   $('b-home').addEventListener('click', () => go('s-accueil'));
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
   $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c, c.width, c.height); startLesson(); });
@@ -324,6 +382,7 @@ function boot() {
   show(firstScreen(st.known));
   setupInstall(() => st.age);
   setupUpdate();
+  setupOffline();
 }
 
 boot();

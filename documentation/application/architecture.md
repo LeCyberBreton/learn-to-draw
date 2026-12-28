@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : six écrans (niveau, accueil, réglages, photo, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : sept écrans (niveau, accueil, réglages, vie privée, photo, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -21,6 +21,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
 | `site/js/install.js`           | Le bouton « Installer ».                                                                 |
 | `site/js/update.js`            | L'enregistrement du service worker et l'annonce d'une nouvelle version.                  |
+| `site/js/offline.js`           | La question posée au service worker : combien de fichiers sont gardés.                   |
 | `site/sw.js`                   | Le service worker : cache hors ligne.                                                    |
 | `site/manifest.webmanifest`    | Le manifeste de l'application installable.                                               |
 | `site/_headers`                | Les en-têtes HTTP servis par Cloudflare (le fichier lui-même n'est pas publié).          |
@@ -44,7 +45,8 @@ Le niveau est gardé dans `localStorage` (clé `dessin-profil`). C'est la seule 
 
 `screens.js` dit quel écran s'ouvre au lancement, après le choix du niveau et en quittant les réglages ;
 `app.js` l'affiche et place le focus sur son titre. Les réglages s'ouvrent depuis l'accueil ou l'en-tête,
-et ramènent à l'écran de départ (NIV-03).
+et ramènent à l'écran de départ (NIV-03). La vie privée s'ouvre depuis le niveau ou les réglages, et y
+ramène aussi (PRV-05).
 
 Les icônes sont des `<symbol>` SVG en tête de `index.html`, repris par `<use>` dans chaque bouton. Elles
 prennent la couleur du texte et sont cachées aux lecteurs d'écran : le mot suffit (ENF-02).
@@ -105,6 +107,12 @@ Une nouvelle version s'installe à côté de l'ancienne, puis attend (OFF-04). `
 service worker en attente ; la page se recharge quand il a pris la main. Les autres onglets ouverts
 ne sont pas rechargés. Une nouvelle version est cherchée à l'ouverture et à chaque retour sur
 l'application.
+
+Les réglages demandent l'état des fichiers gardés (OFF-02) : `offline.js` envoie le message `files` au
+service worker, qui compte ceux de sa liste présents dans son cache, puis télécharge ceux qui manquent.
+Une version en attente répond à la place de l'ancienne. Sans réponse en 3 secondes, l'état est « non »,
+sans nombre. Le message « Hors connexion : tout fonctionne » suit l'évènement `offline` du navigateur et
+ne s'affiche que si tout est gardé (OFF-05).
 
 ## Installation
 

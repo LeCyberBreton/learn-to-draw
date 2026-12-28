@@ -28,8 +28,9 @@ export const afterLevel = known => known ? 's-reglages' : 's-accueil';
 export const afterSettings = (from, hasPhoto) => ['s-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
 
 /**
- * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton, et le niveau fait partie des réglages.
+ * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton, et le niveau
+ * et la vie privée font partie des réglages.
  * @param {string} screen l'identifiant de l'écran affiché
  * @returns {boolean}
  */
-export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil'].includes(screen);
+export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee'].includes(screen);

@@ -121,6 +121,11 @@ main { max-width: 760px; margin: 0 auto; padding: .5rem 1rem 2rem; }
 
 .update { border: 2px solid var(--accent); }
 .update p { margin: 0 0 .3rem; }
+/* Le message hors connexion reste en bas de l'écran, sans couvrir la fin de la page ni la commande qui a le focus. */
+.toast { position: sticky; bottom: max(.5rem, env(safe-area-inset-bottom)); z-index: 1; }
+.toast .card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem 1rem; border: 2px solid var(--accent); }
+.toast p { flex: 1 1 10rem; margin: 0; }
+html:has(#offline:not([hidden])) { scroll-padding-bottom: calc(var(--tap) + 6rem); }
 .nav { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
 .nav .btn { flex: 1; min-width: min-content; padding-inline: .8rem; }
 

@@ -24,8 +24,8 @@ cette note, puis passe `npm run check`.
 | 4 | Textes par langue | `refactor/french-texts` | I18N-01 à I18N-03, I18N-05, I18N-07 | Fait |
 | 5 | Ton et vocabulaire par âge | `feat/age-wording` | ENF-01, ENF-03, NIV-09, SEN-03, UX-05 | Fait |
 | 6 | Base accessible | `feat/accessible-base` | ACC-06 à ACC-08, ACC-11, SEN-01, UX-12 | Fait |
-| 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | En relecture |
-| 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | À faire |
+| 7 | Accueil et réglages | `feat/home-settings` | UX-01, ENF-02, SEN-06 | Fait |
+| 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | En relecture |
 | 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | À faire |
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | À faire |
 | 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | À faire |
@@ -103,5 +103,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   lisse de 300 pixels. Le score a sa propre mesure (CPX-01, lot 18).
 - Seule la taille de texte réglée dans le navigateur est suivie (SEN-01). La taille de texte du système,
   sur iPhone et Android, reste à essayer sur de vrais appareils, avec les lecteurs d'écran (ACC-14, lot 24).
+- Les données d'une application installée sur iPhone sont peut-être séparées de celles de Safari : l'effacement
+  décrit par l'écran « Vie privée » reste à essayer sur un vrai appareil (PRV-05, lot 24).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : pour ANA-01, garder le fichier
   choisi plutôt que l'image décodée (lot 9).
