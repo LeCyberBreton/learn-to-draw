@@ -28,12 +28,12 @@ test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-0
   for (const from of ['s-accueil', 's-photo', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
   // Un nouvel âge a changé la grille : la photo est à choisir de nouveau.
   for (const from of ['s-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
-  for (const from of ['s-accueil', 's-photo']) assert.equal(afterSettings(from, false), from);
+  for (const from of ['s-accueil', 's-photo', 's-cadre']) assert.equal(afterSettings(from, false), from);
 });
 
 test('« Réglages » est accessible depuis chaque écran, sans doublon', () => {
   const shown = Object.keys(screens).filter(showsSettingsButton);
-  assert.deepEqual(shown, ['s-photo', 's-lecon', 's-fin']);
+  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-lecon', 's-fin']);
 });
 
 test('chaque écran cité par le code existe', () => {

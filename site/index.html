@@ -23,6 +23,9 @@
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
     <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -125,7 +128,7 @@
         <svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="photoChoose"></span>
       </label>
       <button class="btn big ghost" id="b-sample"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="photoSample"></span></button>
-      <p class="note" id="photo-wait" role="status"></p>
+      <p class="note wait" role="status"></p>
       <div role="alert"><p class="note err" id="photo-err" hidden></p></div>
       <p class="note" data-t="photoNote"></p>
       <div class="nav">
@@ -133,7 +136,43 @@
       </div>
     </section>
 
-    <!-- 6. Leçon -->
+    <!-- 6. Recadrage -->
+    <section id="s-cadre" class="screen" hidden>
+      <h2 tabindex="-1" data-t="cropTitle"></h2>
+      <p data-t="cropTip"></p>
+      <div class="stage" id="crop">
+        <canvas aria-hidden="true"></canvas>
+        <svg role="group" data-t-label="cropLabel">
+          <path class="shade" fill-rule="evenodd"/>
+          <g class="part" data-part="all" role="button" tabindex="0" aria-pressed="true" data-t-label="cropPartAll"><rect class="hit"/><rect class="edge under"/><rect class="edge"/></g>
+          <g class="part" data-part="nw" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartNw"><line/><rect class="hit"/><circle/></g>
+          <g class="part" data-part="ne" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartNe"><line/><rect class="hit"/><circle/></g>
+          <g class="part" data-part="sw" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartSw"><line/><rect class="hit"/><circle/></g>
+          <g class="part" data-part="se" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartSe"><line/><rect class="hit"/><circle/></g>
+        </svg>
+      </div>
+      <p class="note" id="crop-part"></p>
+      <div class="tools">
+        <button class="chip" id="t-left" data-t-label="cropLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <button class="chip" id="t-up" data-t-label="cropUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+        <button class="chip" id="t-down" data-t-label="cropDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+        <button class="chip" id="t-right" data-t-label="cropRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="tools">
+        <button class="chip" id="t-out" data-t-label="cropOut"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button class="chip" id="t-in" data-t-label="cropIn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button class="chip" id="t-reset" data-t="cropReset"></button>
+      </div>
+      <p class="note" id="crop-now" role="status"></p>
+      <button class="btn big" id="b-crop"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="cropDone"></span></button>
+      <button class="btn big ghost" id="b-whole"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="cropWhole"></span></button>
+      <p class="note wait" role="status"></p>
+      <div class="nav">
+        <button class="btn ghost" id="b-crop-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      </div>
+    </section>
+
+    <!-- 7. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
@@ -165,7 +204,7 @@
       </div>
     </section>
 
-    <!-- 7. Fin -->
+    <!-- 8. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>

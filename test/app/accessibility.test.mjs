@@ -127,6 +127,7 @@ test('chaque commande a un nom et chaque écran un titre qui reçoit le focus (A
   }
   // Un champ prend le nom du <label> qui l'entoure.
   const labelled = [...page.matchAll(/<label\b[\s\S]*?<\/label>/g)].map(m => m[0]).filter(s => /data-t="/.test(s)).join('');
+  for (const [part] of page.matchAll(/<g [^>]*role="button"[^>]*>/g)) assert.match(part, /tabindex="0".*\sdata-t-label="/);
   for (const [tag] of page.matchAll(/<input\b[^>]*>/g)) assert.ok(labelled.includes(tag), tag);
   for (const [screen] of page.matchAll(/<section\b[\s\S]*?<\/section>/g)) assert.match(screen, /<h2 tabindex="-1"/);
 });

@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.10 (application 0.1.10). Ce document dit **ce que fait
+Version des spécifications : 0.1.11 (application 0.1.11). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -72,10 +72,10 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
 | PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG, PNG et WebP sont lus, jusqu'à 24 mégapixels au moins (PRJ-01), l'orientation de la photo est respectée. | Fait 0.1.0 |
 | PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
-| PHO-03 | Cases carrées.                                                        | La photo est recadrée au centre pour que les cases de la grille soient carrées.                          | Fait 0.1.0 |
+| PHO-03 | Cases carrées.                                                        | La partie gardée (PHO-06) est ajustée au centre pour que les cases de la grille soient carrées.          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
 | PHO-05 | Une image illisible est signalée.                                     | Un message dit ce qui s'est passé, pourquoi, et propose une autre photo, au ton de l'âge (UX-05) ; l'application reste utilisable.                           | Fait 0.1.0 |
-| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01 à CAD-06).                                               | Prévu 0.2 |
+| PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01, CAD-02). Les rapports, la rotation et le retour au recadrage suivront (CAD-03, CAD-04, CAD-06). | Fait 0.1.11 |
 
 ### 4.3 Grille (GRI)
 
@@ -164,7 +164,7 @@ vraies jusqu'au lot concerné :
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
 | PHO-01 | La personne dit si c'est une photo ou un dessin (PRJ-19). |
-| PHO-03 | La personne choisit le cadre ; seul l'ajustement aux cases carrées reste automatique (CAD-01, PRJ-06). |
+| PHO-03 | L'ajustement aux cases carrées suit la feuille choisie (PRJ-06). |
 | GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
 | ETA-01, ETA-02, NIV-05 | Cinq étapes détaillées en sous-étapes, trois pour les enfants, avec des explications et un contrôle (ETA-07, ETA-08, ETA-17). |
 | IMG-02 | Les contours suivent la couleur et la texture, sur deux niveaux, avec les bords droits (ANA-12, ANA-13, ANA-18), et les traits inutiles sont retirés (ANA-21). |

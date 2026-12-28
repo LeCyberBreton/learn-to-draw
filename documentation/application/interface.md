@@ -47,8 +47,8 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Fait 0.1.6 |
 | SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans, sans texte plus petit ; dans les dessins, 21 px dès que la largeur le permet. Une taille de texte plus grande, réglée dans le navigateur, est respectée à tout âge. | Fait 0.1.7 |
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |
-| SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. | Prévu 0.2 |
-| SEN-06 | Peu de choix. | Au plus quatre boutons principaux par écran, bandeau de mise à jour ou message hors connexion compris ; un test les compte. L'en-tête, les choix du niveau et les outils de la leçon sont à part. | Fait 0.1.8 |
+| SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. Le zoom de la leçon suivra la même règle (UX-11). | Fait 0.1.11 |
+| SEN-06 | Peu de choix. | Au plus quatre boutons principaux par écran, bandeau de mise à jour ou message hors connexion compris ; un test les compte. L'en-tête, les choix du niveau et les outils du recadrage et de la leçon sont à part. | Fait 0.1.8 |
 
 ## Lecture à voix haute (VOI)
 
@@ -71,8 +71,8 @@ Le niveau visé est WCAG 2.2 AA.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ACC-05 | Une alternative à chaque glissement. | Le cadre et ses poignées se déplacent aussi avec des boutons fléchés, pour le même résultat. | Prévu 0.2 |
-| ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons compris ; 8 px entre deux cibles ; un test lit la CSS. Les poignées du cadre suivront la même règle (CAD-02). | Fait 0.1.7 |
+| ACC-05 | Une alternative à chaque glissement. | Le cadre et ses poignées se déplacent aussi avec des boutons fléchés et les flèches du clavier, pour le même résultat ; un test compare. Toucher une poignée la choisit, et un texte dit ce que les flèches déplacent. Le zoom de la leçon suivra la même règle (UX-11). | Fait 0.1.11 |
+| ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons compris ; 8 px entre deux cibles ; un test lit la CSS. Les poignées du cadre suivent la même règle (CAD-02). | Fait 0.1.7 |
 | ACC-07 | Contraste (étend ACC-02). | 4,5:1 pour le texte, 7:1 pour les seniors, 3:1 pour les éléments graphiques ; un test les calcule depuis la CSS. | Fait 0.1.7 |
 | ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape ou d'écran place le focus sur le titre, qui contient « Étape n sur N » pendant la leçon. L'avancement de l'analyse sera annoncé avec elle (ANA-03). | Fait 0.1.7 |
 | ACC-10 | Pas de limite de temps. | Aucune action n'expire. Un message temporaire reste au moins 8 secondes, et jusqu'à sa fermeture pour les seniors. | Fait 0.1.2 |
@@ -100,7 +100,7 @@ Le niveau visé est WCAG 2.2 AA.
 | OFF-01 | Tout fonctionne hors connexion (étend HL-01). | Réseau coupé, le parcours complet marche, du niveau à l'écran de fin ; un test vérifie que chaque fichier du site vient du cache. | Fait 0.1.9 |
 | OFF-02 | Montrer l'état hors connexion. | Les réglages affichent « Prêt hors connexion : oui », ou « non » avec le nombre de fichiers gardés quand il est connu. Les fichiers qui manquent sont alors téléchargés. | Fait 0.1.9 |
 | OFF-03 | Garder la liste complète. | Le test de HL-01 couvre aussi les nouveaux fichiers et dossiers du site. | Fait 0.1.2 |
-| OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil et à l'écran de fin, jamais pendant la leçon ni sur les écrans de réglages et de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
+| OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil et à l'écran de fin, jamais pendant le recadrage ou la leçon, ni sur les écrans de réglages et de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
 | OFF-05 | Rassurer sans connexion. | « Hors connexion : tout fonctionne » s'affiche une fois par ouverture, sans bloquer, quand la connexion manque et que tous les fichiers sont gardés. Le message suit ACC-10 et ne s'affiche jamais avec le bandeau de mise à jour (SEN-06). | Fait 0.1.9 |
 | OFF-06 | Garder un cache léger. | Moins de 1 Mo pour les fichiers du site ; un test le mesure. | À confirmer 0.2 |
 

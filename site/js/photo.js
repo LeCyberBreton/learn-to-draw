@@ -15,8 +15,8 @@ const MAX_PIXELS = 70e6;
 /** Un échec au-dessus de cette taille peut venir de la mémoire ; en dessous, il vient du fichier. */
 const HEAVY_PIXELS = 10e6;
 /** En dessous de ce côté, ou au-delà de ce rapport entre les côtés, il n'y a rien à mettre dans les cases. */
-const MIN_SIDE = 100;
-const MAX_RATIO = 10;
+export const MIN_SIDE = 100;
+export const MAX_RATIO = 10;
 
 /**
  * Le plus grand côté de l'image de travail sur cet écran.
@@ -73,15 +73,15 @@ const browser = {
     }
   },
   decode: file => createImageBitmap(file, { imageOrientation: 'from-image' }),
-  /** Dessine l'image décodée en réduction, sur du blanc. */
-  draw(bitmap, w, h) {
+  /** Dessine une partie de l'image décodée, en réduction, sur du blanc. */
+  draw(bitmap, w, h, { x, y, w: sw, h: sh }) {
     const canvas = document.createElement('canvas');
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, w, h);
     ctx.imageSmoothingQuality = 'high'; // sans cela, une forte réduction crée de faux traits
-    ctx.drawImage(bitmap, 0, 0, w, h);
+    ctx.drawImage(bitmap, x, y, sw, sh, 0, 0, w, h);
     return canvas;
   }
 };
@@ -103,10 +103,42 @@ export async function openPhoto(file, side, { measure, decode, draw } = browser)
   try {
     bitmap = await decode(file);
     const { w, h } = workSize(bitmap.width, bitmap.height, side);
-    return { canvas: draw(bitmap, w, h), width: bitmap.width, height: bitmap.height };
+    return { canvas: draw(bitmap, w, h, { x: 0, y: 0, w: bitmap.width, h: bitmap.height }), width: bitmap.width, height: bitmap.height };
   } catch (e) {
     throw new PhotoError(size.width * size.height > HEAVY_PIXELS ? 'large' : 'photo');
   } finally {
     bitmap?.close();
   }
+}
+
+/**
+ * Relit la photo pour n'en garder que le cadre : l'image de travail est ainsi plus nette que l'aperçu agrandi.
+ * @param {Blob} file
+ * @param {number} side le plus grand côté de l'image de travail
+ * @param {{ x: number, y: number, w: number, h: number }} frame en pixels de la photo d'origine
+ * @param {typeof browser} [tools]
+ * @returns {Promise<HTMLCanvasElement>}
+ */
+export async function cropPhoto(file, side, frame, { decode, draw } = browser) {
+  const bitmap = await decode(file);
+  try {
+    const { w, h } = workSize(frame.w, frame.h, side);
+    return draw(bitmap, w, h, frame);
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Le même cadre, tiré de l'aperçu : moins net, mais sans relire le fichier.
+ * @param {HTMLCanvasElement} preview
+ * @param {{ x: number, y: number, w: number, h: number }} frame en pixels de la photo d'origine
+ * @param {{ w: number, h: number }} size la taille de la photo d'origine
+ * @param {typeof browser} [tools]
+ * @returns {HTMLCanvasElement}
+ */
+export function cropPreview(preview, frame, size, { draw } = browser) {
+  const k = preview.width / size.w;
+  const part = { x: frame.x * k, y: frame.y * k, w: frame.w * k, h: frame.h * k };
+  return draw(preview, Math.max(1, Math.round(part.w)), Math.max(1, Math.round(part.h)), part);
 }

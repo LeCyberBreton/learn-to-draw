@@ -40,8 +40,8 @@ initiales, regroupées selon ANA-08.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| CAD-01 | Un écran de recadrage s'ouvre après chaque import (précise PHO-06). | L'analyse ne démarre qu'après « Valider le cadre » ou « Garder toute l'image ». | Prévu 0.2 |
-| CAD-02 | Le cadre se déplace et se redimensionne. | Il reste toujours dans l'image et au-dessus d'une taille minimale ; ses poignées suivent ACC-06 ; deux doigts ou des boutons agrandissent l'image sous le cadre ; « Réinitialiser » rétablit le cadre plein. | Prévu 0.2 |
+| CAD-01 | Un écran de recadrage s'ouvre après chaque import (précise PHO-06). | L'analyse ne démarre qu'après « Valider le cadre » ou « Garder toute l'image ». Jusqu'à l'analyse, ces boutons ouvrent la leçon. L'image d'exemple n'est pas un import : elle ouvre la leçon directement (PHO-02). | Fait 0.1.11 |
+| CAD-02 | Le cadre se déplace et se redimensionne. | Il reste toujours dans l'image et au-dessus d'une taille minimale : un dixième du grand côté de la photo, et 100 pixels au moins (PERF-08). Ses quatre poignées suivent ACC-06, même autour d'un petit cadre. Deux doigts ou des boutons agrandissent l'image sous le cadre, qui reste visible en entier et se resserre s'il déborde ; « Réinitialiser » rétablit le cadre plein. | Fait 0.1.11 |
 | CAD-03 | Des rapports sont proposés. | Libre, feuille, carré, 3:2 et 2:1, dans les deux sens. « Feuille » convient aux trois formats de PRJ-06, qui ont le même rapport. | Prévu 0.2 |
 | CAD-04 | Tourner par quarts de tour. | Deux boutons tournent l'image de 90° dans chaque sens et le cadre suit ; quatre rotations rendent le cadre de départ. | Prévu 0.2 |
 | CAD-05 | Score approché pendant le recadrage. | Un score calculé sur une miniature s'affiche en moins de 300 ms, marqué « approximatif », à 10 points au plus du score complet sur le banc d'images. L'analyse complète le remplace. | Reporté |

@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : sept écrans (niveau, accueil, réglages, vie privée, photo, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : huit écrans (niveau, accueil, réglages, vie privée, photo, recadrage, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -17,7 +17,9 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
-| `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite.                   |
+| `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée.    |
+| `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
+| `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
 | `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
 | `site/js/install.js`           | Le bouton « Installer ».                                                                 |
@@ -75,14 +77,27 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    l'image de travail en est tirée : 1 200 pixels au plus grand côté, 1 600 à partir d'un écran de
    600 px (ANA-01). L'image décodée est libérée aussitôt : à 24 mégapixels, elle occupe 96 Mo. Seul le
    fichier choisi reste en mémoire vive, avec la leçon. Rien n'est envoyé ni enregistré (PHO-04).
-2. `prepare()` recadre au centre au rapport colonnes / lignes, pour des cases carrées
+2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
+   `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
+   Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
+3. `prepare()` ajuste au centre au rapport colonnes / lignes, pour des cases carrées
    (PHO-03).
-3. Chaque vue est calculée à la première demande puis gardée en mémoire (IMG-06). Mesure
+4. Chaque vue est calculée à la première demande puis gardée en mémoire (IMG-06). Mesure
    sur ordinateur : formes 90 ms, contours 162 ms, valeurs 75 ms à 1 200 × 900 pixels ; formes 149 ms,
    contours 266 ms, valeurs 137 ms à 1 600 × 1 200.
-4. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
+5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
    quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
+
+## Le cadre de recadrage
+
+Le cadre est en pixels entiers de la photo d'origine. Le doigt, le clavier et les boutons appellent les mêmes
+fonctions de `crop.js`, `moveFrame()` et `zoomTo()` : le résultat est donc le même (ACC-05). La vue (zoom et
+position) suit le cadre, qui reste toujours visible en entier.
+
+`cropper.js` dessine la photo sur un canvas, et le cadre en SVG par-dessus : ses positions sont des attributs,
+car les styles en ligne sont interdits. Le cadre et ses quatre poignées sont cinq boutons, nommés pour les
+lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées ; un trait les relie au coin.
 
 ## Le traitement d'image (`image.js`)
 

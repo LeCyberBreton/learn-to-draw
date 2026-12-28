@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
 import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
-import { maxSide, openPhoto } from './photo.js';
+import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
+import { fullFrame, isFull } from './crop.js';
+import { createCropper } from './cropper.js';
 import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
@@ -23,6 +25,7 @@ const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
   img: null,        // { file, rgba, gray, w, h, cols, rows } ; file : la photo d'origine, en mémoire vive seulement (ANA-01)
+  photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
   cache: {},        // les vues déjà calculées
@@ -82,6 +85,7 @@ function closeSettings() {
   const id = afterSettings(st.from, st.img !== null);
   go(id);
   if (id === 's-lecon') renderStep();
+  if (id === 's-cadre') cropper.resize(); // l'âge a pu changer la taille des poignées et le ton
 }
 
 // ---------- Vie privée ----------
@@ -161,7 +165,7 @@ function choices(box, texts, key, onChange = () => { }) {
 // ---------- Photo ----------
 
 /**
- * Prépare l'image de travail : recadrée au centre pour que les cases de la grille soient carrées.
+ * Prépare l'image de la leçon : recadrée au centre pour que les cases de la grille soient carrées.
  * Les lignes se comptent sur les dimensions d'origine : le même nombre sur téléphone et sur tablette.
  */
 function prepare(source, { width, height } = source, file = null) {
@@ -183,18 +187,20 @@ function prepare(source, { width, height } = source, file = null) {
   st.cache = {};
 }
 
-/** Ouvre une photo choisie par la personne. */
+/** Ouvre une photo choisie par la personne, puis l'écran de recadrage (CAD-01). */
 async function openFile(file) {
   if (!file) return;
   photoError('');
   setOpening(file);
   st.img = null; // la photo précédente est libérée avant d'ouvrir la suivante (ANA-01)
+  closePhoto();
   st.cache = {};
   try {
     const photo = await openPhoto(file, maxSide(screen.width, screen.height));
     if (st.opening !== file) return; // une autre photo ou un autre écran a été choisi entre-temps
-    prepare(photo.canvas, photo, file);
-    startLesson();
+    st.photo = { file, ...photo };
+    go('s-cadre');
+    cropper.open(photo.canvas, photo);
   } catch (e) {
     if (st.opening !== file) return;
     setOpening(null);
@@ -205,13 +211,66 @@ async function openFile(file) {
 /** Retient la photo en cours d'ouverture et l'annonce : une grande photo peut prendre quelques secondes. */
 function setOpening(file) {
   st.opening = file;
-  $('photo-wait').textContent = file ? text('photoOpening', st.age) : '';
+  for (const el of document.querySelectorAll('.wait')) el.textContent = file ? text('photoOpening', st.age) : '';
 }
 
 /** Affiche une erreur sous les boutons de l'écran photo ; un message vide l'efface. */
 function photoError(msg) {
   $('photo-err').textContent = msg;
   $('photo-err').hidden = !msg;
+}
+
+// ---------- Recadrage ----------
+
+/** Le cadre à l'écran, créé au démarrage. */
+let cropper;
+
+/** Dit ce que les flèches déplacent et ce que le cadre garde, pour les lecteurs d'écran aussi. */
+function showCrop({ frame, size, part }) {
+  $('crop-part').textContent = text('cropPart', st.age, { part: text(part.dataset.tLabel, st.age) });
+  const percent = (n, total) => Math.round(100 * n / total);
+  $('crop-now').textContent = isFull(frame, size) ? text('cropFull', st.age) : text('cropNow', st.age, {
+    w: percent(frame.w, size.w), h: percent(frame.h, size.h), x: percent(frame.x, size.w), y: percent(frame.y, size.h)
+  });
+}
+
+/** Libère la photo en cours de recadrage. */
+function closePhoto() {
+  st.photo = null;
+  cropper.close();
+}
+
+/** Ouvre la leçon sur la partie gardée. */
+async function keepFrame(frame) {
+  if (st.opening) return; // déjà demandé
+  const { file, canvas } = st.photo;
+  const size = cropper.size;
+  let source = canvas;
+  if (!isFull(frame, size)) {
+    setOpening(file);
+    try {
+      source = await cropPhoto(file, maxSide(screen.width, screen.height), frame);
+    } catch (e) { // fichier devenu illisible ou mémoire pleine : l'aperçu suffit pour continuer
+      source = cropPreview(canvas, frame, size);
+    }
+    if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
+  }
+  prepare(source, { width: frame.w, height: frame.h }, file);
+  closePhoto();
+  startLesson();
+}
+
+function setupCrop() {
+  cropper = createCropper($('crop'), showCrop);
+  for (const [id, dx, dy] of [['t-left', -1, 0], ['t-up', 0, -1], ['t-down', 0, 1], ['t-right', 1, 0]]) {
+    $(id).addEventListener('click', () => cropper.arrow(dx, dy));
+  }
+  $('t-in').addEventListener('click', () => cropper.zoomIn());
+  $('t-out').addEventListener('click', () => cropper.zoomOut());
+  $('t-reset').addEventListener('click', () => cropper.reset());
+  $('b-crop').addEventListener('click', () => keepFrame(cropper.frame));
+  $('b-whole').addEventListener('click', () => keepFrame(fullFrame(cropper.size)));
+  $('b-crop-back').addEventListener('click', () => { closePhoto(); go('s-photo'); });
 }
 
 // ---------- Leçon ----------
@@ -381,6 +440,8 @@ function boot() {
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
   $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c); startLesson(); });
 
+  setupCrop();
+
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });
   $('t-orig').addEventListener('click', () => { st.orig = !st.orig; draw(); });
@@ -392,8 +453,8 @@ function boot() {
   });
   $('b-again').addEventListener('click', () => startLesson());
   $('b-new').addEventListener('click', () => go('s-photo'));
-  // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres sont redessinées.
-  addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); });
+  // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
+  addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); if (st.screen === 's-cadre') cropper.resize(); });
 
   show(firstScreen(st.known));
   setupInstall(() => st.age);
