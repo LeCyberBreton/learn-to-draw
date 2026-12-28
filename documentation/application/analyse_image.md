@@ -50,7 +50,7 @@ initiales, regroupées selon ANA-08.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels (1 600 sur tablette). L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Prévu 0.2 |
+| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels (1 600 sur tablette). L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Prévu 0.2 |
 | ANA-02 | Garder l'interface disponible. | Le calcul se fait hors du fil principal ; défilement et boutons répondent pendant toute l'analyse. | Prévu 0.2 |
 | ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
 | ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Prévu 0.2 |
@@ -59,8 +59,8 @@ initiales, regroupées selon ANA-08.
 | ANA-07 | Ne jamais bloquer sur un échec. | Si l'analyse échoue, un message propose de recadrer, de changer d'image ou de suivre la leçon sans score ni conseil. | Prévu 0.2 |
 | ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Prévu 0.2 |
 | ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Prévu 0.2 |
-| ANA-10 | Réduire l'image à quelques tons. | Chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté après ANA-09, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
-| ANA-11 | Retirer la poussière. | Une tache isolée de moins de 0,03 % de l'image prend le ton de sa voisine. | Prévu 0.2 |
+| ANA-10 | Réduire l'image à quelques tons. | Les ombres sont éclaircies et le contraste local renforcé, puis chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté ainsi préparée, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
+| ANA-11 | Retirer la poussière. | Une tache qui mesurerait moins de 3 mm sur la feuille choisie prend le ton de sa voisine : tout ce qui reste peut se tracer au crayon. Les tons sont recalculés si la feuille change (PRJ-06). | Prévu 0.2 |
 | ANA-15 | Être rapide sur l'appareil de référence (PLT-01). | Pour 1 200 pixels : score en moins de 3 secondes, puis chaque vue en moins d'une seconde. | À confirmer 0.2 |
 | ANA-16 | Ménager la mémoire. | Au plus 8 tableaux de la taille de l'image de travail à la fois ; ils sont libérés après usage. | À confirmer 0.2 |
 | ANA-17 | Ne pas recalculer. | Une vue déjà calculée est gardée tant que l'image et les réglages ne changent pas (IMG-06). | Prévu 0.2 |
@@ -78,7 +78,7 @@ initiales, regroupées selon ANA-08.
 | ---- | -------- | --------------------- | ---- |
 | NIV-06 | Le nombre de tons dépend de l'âge. | La vue a au plus le nombre de tons du tableau, et exactement ce nombre quand l'image en contient assez. Pour les enfants, les tons servent dans « Les grandes formes » : leur parcours garde trois étapes. | Prévu 0.2 |
 | NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées et nommées en texte ; chaque ton de l'image a le gris et le numéro de sa pastille. | Prévu 0.2 |
-| NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes « Valeurs » et « Accents ». | Prévu 0.2 |
+| NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes 3 à 5 de la [leçon](methode_dessin.md#étapes-et-sous-étapes-eta). | Prévu 0.2 |
 | NIV-10 | La grille s'adapte. | Les colonnes partent de la valeur d'office et augmentent avec la complexité (CPX-05). La taille de case minimale l'emporte toujours, même s'il faut moins de colonnes que d'office : 2 colonnes pour un enfant sur une feuille A5 en hauteur. | Prévu 0.2 |
 | NIV-13 | Le nombre de tons est réglable. | Un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours. | Prévu 0.2 |
 | NIV-14 | Dessiner avec un seul crayon. | « J'ai un seul crayon » reformule les consignes en pression et en couches, pour 3, 4 et 5 tons ; le choix est gardé sur l'appareil. | Prévu 0.2 |
@@ -149,8 +149,8 @@ La version 0.2 n'envoie rien. Elle complète
 
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
-| Photo d'origine | Revenir au recadrage (CAD-06) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
-| Image de travail, score, tons, traits et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
+| Photo d'origine | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
+| Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
 | Choix « J'ai un seul crayon » | Adapter les consignes (NIV-14) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 
 ## Cas d'abus

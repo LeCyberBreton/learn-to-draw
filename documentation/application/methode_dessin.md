@@ -2,7 +2,7 @@
 
 [Spécifications](specifications.md) › Méthode de dessin
 
-Ce fichier décrit les traits, le dessin cible et les étapes de la leçon dans la version 0.2. Les
+Ce fichier décrit les traits, le rendu final et les étapes de la leçon dans la version 0.2. Les
 gris, les tons et le banc d'images sont dans
 [Préparation et analyse de l'image](analyse_image.md), avec le sens des états, les données
 personnelles et les cas d'abus.
@@ -13,14 +13,13 @@ En 0.1, même une personne qui recopie chaque étape sans erreur obtient un dess
 reconnaît plus. Le flou efface les petits éléments, les couleurs de même clarté se confondent, il
 n'y a pas de vrai noir, et la leçon s'arrête aux premières ombres sans montrer le résultat visé.
 
-La version 0.2 construit le dessin par couches, vers un résultat visible dès le début. Un dessin
-plus fidèle demande plus de traits : la personne peut donc travailler une case à la fois et
-s'arrêter plus tôt.
+La version 0.2 montre dès le début un rendu final proche de la photo, puis y mène par des
+sous-étapes courtes. Chacune dit quoi ajouter, où, et comment vérifier.
 
 ## Récits
 
-- En tant que personne qui dessine, je veux voir le dessin à atteindre afin de savoir où je vais.
-- En tant que débutant, je veux vérifier chaque étape afin de corriger avant d'ajouter des détails.
+- En tant que personne qui dessine, je veux voir le dessin à atteindre afin de rester motivée.
+- En tant que débutant, je veux des sous-étapes détaillées afin de savoir exactement quoi ajouter.
 - En tant que personne vite perdue dans les détails, je veux une seule case à l'écran afin de
   savoir quoi dessiner maintenant.
 
@@ -28,62 +27,76 @@ s'arrêter plus tôt.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ANA-12 | Trouver les contours utiles (révise IMG-02). | Deux couleurs de même clarté donnent un contour ; les textures fines sont atténuées sans effacer les bords nets. | Prévu 0.2 |
-| ANA-13 | Classer les traits. | Les silhouettes, longues et marquées, ont un trait appuyé ; les détails ont un trait léger. Augmenter « Détails » ne retire jamais de trait. | Prévu 0.2 |
+| ANA-12 | Trouver les limites des surfaces (révise IMG-02). | Les limites viennent de la couleur et de la texture : deux couleurs de même clarté sont séparées, et un feuillage dense donne quelques surfaces, pas une nuée de petits traits. | Prévu 0.2 |
+| ANA-13 | Classer les limites sur deux niveaux. | Les grandes masses d'abord, puis les surfaces voisines à l'intérieur. Le second niveau garde toutes les limites du premier ; augmenter « Détails » n'en retire jamais. | Prévu 0.2 |
+| ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. | Prévu 0.2 |
 
-## Dessin cible (IMG)
-
-| Code | Exigence | Critère d'acceptation | État |
-| ---- | -------- | --------------------- | ---- |
-| IMG-11 | Montrer le dessin à atteindre. | Avant la première étape, la cible s'affiche à côté de la photo et la personne choisit le niveau de détail. Un bouton la montre ensuite à chaque étape. Elle réunit exactement les tons, les traits et les accents des étapes ; pour les enfants, leurs tons et leurs traits. | Prévu 0.2 |
-
-## Étapes (ETA)
-
-Pour les ados, les adultes et les seniors :
-
-| Étape | L'écran montre | La personne | Contrôle avant de continuer |
-| ----- | -------------- | ----------- | --------------------------- |
-| 1. Masses | 3 tons, formes simples | Trace la grille et place les grandes taches, très léger | Les masses touchent les bons bords de case. |
-| 2. Silhouettes | Les traits longs | Trace le contour du sujet | De loin, le sujet se reconnaît. |
-| 3. Détails | Les traits légers | Recopie case par case, du sujet vers le fond | Chaque trait entre dans la case et en sort au bon endroit. |
-| 4. Valeurs | Les tons numérotés (NIV-06) | Ombre du plus clair au plus foncé | Yeux plissés, le dessin et la cible ont les mêmes taches. |
-| 5. Accents | Les noirs les plus forts et les reflets | Appuie les noirs, ouvre les lumières à la gomme | Le plus noir et le plus clair sont au bon endroit. |
-| 6. Comparaison | La photo, la cible et les points à vérifier | Corrige deux ou trois écarts, pas plus | Fin de la leçon. |
-
-Les enfants gardent trois étapes : les grandes formes, les contours avec quelques détails, puis
-les couleurs. Chacune a aussi son contrôle.
+## Rendu final (IMG)
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes suivent l'âge, comme ci-dessus ; chaque étape s'ajoute au même dessin. Les enfants ont trois étapes. | Prévu 0.2 |
-| ETA-08 | Contrôler chaque étape (révise ETA-02). | Chaque étape a une consigne et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Prévu 0.2 |
-| ETA-09 | Poser les accents. | L'étape montre les noirs les plus forts et les reflets, tirés de l'image ; sur une image sans contraste, elle le dit au lieu d'en inventer. | Prévu 0.2 |
-| ETA-10 | Comparer à l'œil. | La dernière étape montre la photo, la cible et une courte liste de points à vérifier. Rien n'est photographié, mesuré ni noté. | Prévu 0.2 |
-| ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 2, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Prévu 0.2 |
+| IMG-11 | Montrer le dessin à atteindre. | Un rendu au crayon, nuancé et proche de la photo, s'affiche avant la première étape, puis à côté de chaque sous-étape ; sur un petit écran, un bouton l'agrandit. Il est calculé sur l'appareil, sans IA. Pour les enfants, il est en couleurs, comme leur dernière étape. | Prévu 0.2 |
+| IMG-12 | Le présenter comme un modèle. | Le texte dit que c'est un modèle à viser, pas le résultat promis, au ton de l'âge. | Prévu 0.2 |
 
-La grille n'a plus d'étape à part : elle se trace au début de la première. Son affichage d'office
-(NIV-05) devient : à toutes les étapes pour « Jamais ou presque », aux étapes 1 à 3 pour « Un peu »,
-à la première seulement pour « À l'aise ».
+## Étapes et sous-étapes (ETA)
+
+Pour les ados, les adultes et les seniors, cinq étapes s'ajoutent sur la même feuille. Avec cinq
+tons, elles comptent douze sous-étapes :
+
+| Sous-étape | La personne | Contrôle avant de continuer |
+| ---------- | ----------- | --------------------------- |
+| 1a. Grille | Trace la grille, très léger | Le nombre de cases est juste. |
+| 1b. Grandes masses | Trace les limites des plus grandes surfaces | Chaque ligne coupe la grille au bon endroit. |
+| 1c. Surfaces voisines | Sépare les éléments qui se touchent | Chaque élément a sa propre forme. |
+| 2. Bords droits | Ajoute toits, murs, poteaux, case par case | Les objets construits se reconnaissent. |
+| 3a. Gris clair | Couvre tout, sauf les parties blanches | Les blancs du papier sont préservés. |
+| 3b. Gris moyen | Repasse sur tout ce qui est moyen ou foncé | Trois tons se distinguent. |
+| 3c. Gris foncé | Repasse sur les parties foncées | Les éléments voisins se détachent. |
+| 3d. Noirs | Appuie dans les creux les plus sombres | Le point le plus noir est au bon endroit. |
+| 4a. Ombres | Découpe les ombres en petites touches | Yeux plissés, le dessin ressemble au modèle. |
+| 4b. Lumières | Ouvre les reflets à la gomme | Les points clairs sont au bon endroit. |
+| 5a. Textures | Suggère feuilles, herbe ou poils par de petits traits | La texture suit la forme, sans tout copier. |
+| 5b. Nuances | Adoucit les passages entre les tons | Le dessin se compare au rendu final. |
+
+L'étape 3 a une sous-étape par ton, sauf le blanc du papier : quatre pour 5 tons, trois pour
+4 tons, deux pour 3 tons (NIV-06, NIV-13).
+
+Les enfants gardent trois étapes, avec moins de sous-étapes : les grandes formes (grille, grandes
+masses), les traits (surfaces voisines, bords droits), puis les couleurs.
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. | Prévu 0.2 |
+| ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, une consigne et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Prévu 0.2 |
+| ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur. | Prévu 0.2 |
+| ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 4 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Prévu 0.2 |
+| ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 3, où le dessin se tient seul, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Prévu 0.2 |
+
+L'affichage d'office de la grille (NIV-05) devient : à toutes les étapes pour « Jamais ou
+presque », aux étapes 1 et 2 pour « Un peu », à la première seulement pour « À l'aise ».
 
 ## Case par case (ETA)
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-12 | Travailler une case à la fois. | La case choisie remplit l'écran, ses voisines restent visibles en pâle. Elle couvre sa part exacte de l'image. On change de case avec des boutons, au doigt ou au clavier (ACC-05). Le mode est facultatif, proposé d'office à l'étape « Détails ». | Prévu 0.2 |
+| ETA-12 | Travailler une case à la fois. | La case choisie remplit l'écran, ses voisines restent visibles en pâle. Elle couvre sa part exacte de l'image. On change de case avec des boutons, au doigt ou au clavier (ACC-05). Le mode est facultatif à chaque étape, et proposé d'office à l'étape 2. | Prévu 0.2 |
 | ETA-13 | Donner des points de passage. | Des repères montrent où les traits principaux coupent les bords de la case ; deux cases voisines ont les mêmes repères sur leur bord commun. | Prévu 0.2 |
 | ETA-14 | Aider dans les cases chargées. | Une case chargée reçoit une sous-grille de 2 × 2. La taille minimale de NIV-10 vaut pour la case entière, pas pour la sous-grille. | Prévu 0.2 |
 | ETA-15 | Suivre l'avancement. | La personne marque une case comme faite ; « n cases sur N » est affiché en texte et gardé pendant la leçon, sans être enregistré. | Prévu 0.2 |
+| ETA-16 | Retrouver les petits éléments. | Une case ouverte est analysée de nouveau sur la photo d'origine, gardée en mémoire vive seulement (ANA-01) : un élément trop petit à l'échelle de la page y redevient lisible. | Prévu 0.2 |
 
 ## Mesure de la fidélité (TST)
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans la cible, avec un détecteur indépendant du code de l'application. Cette part ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
+| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les tons à tracer (fin de l'étape 3), avec un détecteur indépendant du code de l'application. Cette part ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
 
-La mesure suppose une copie parfaite : seul un essai sur papier dit ce qu'obtient un débutant.
+Le rendu final n'est pas mesuré : il reprend en partie les gris de la photo, donc son résultat
+serait toujours bon. La mesure suppose aussi une copie parfaite : seul un essai sur papier dit ce
+qu'obtient un débutant.
 
 ## Hors périmètre
 
-- Choisir son sujet à l'écran pour simplifier le fond.
-- Remplacer le feuillage ou le pelage par une consigne de texture.
+- Entourer son sujet à l'écran pour simplifier le fond.
+- Traiter les visages à part : les yeux et la bouche passent par la case agrandie (ETA-16).
 - Photographier son dessin pour le comparer (IMG-10).

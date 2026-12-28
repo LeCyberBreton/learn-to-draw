@@ -22,7 +22,7 @@ pour un senior, se commander sans geste précis et fonctionner sans connexion.
 
 ## Écrans (UX)
 
-Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, dessin cible, étapes, fin.
+Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, rendu final, étapes, fin.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
