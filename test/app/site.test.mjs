@@ -13,8 +13,8 @@ const files = dir => readdirSync(dir).flatMap(f => statSync(join(dir, f)).isDire
 
 test('la version du service worker suit package.json et le CHANGELOG', () => {
   const v = JSON.parse(read('package.json')).version;
-  assert.match(read('site/sw.js'), new RegExp(`const VERSION = '${v.replace(/\./g, '\\.')}'`));
-  assert.match(read('CHANGELOG.md'), new RegExp(`## \\[${v.replace(/\./g, '\\.')}\\]`));
+  assert.ok(read('site/sw.js').includes(`const VERSION = '${v}'`));
+  assert.ok(read('CHANGELOG.md').includes(`## [${v}]`));
 });
 
 test('le service worker garde tous les fichiers du site (HL-01)', () => {
