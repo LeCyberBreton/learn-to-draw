@@ -9,8 +9,11 @@
 import { part, quantile } from './image.js';
 import { TUNING } from './tuning.js';
 
-/** Ce que vaut un pixel de la vue des traits : 0 pour rien, sinon le rang du trait, du plus important au moins important. */
-export const LINE = { mass: 1, surface: 2, straight: 3 };
+/**
+ * Ce que vaut un pixel de la vue des traits : 0 pour rien, sinon le rang du trait. Pour une photo : grande masse, surface voisine
+ * ou bord droit. Pour un dessin, à la place des bords droits : l'encre qui borde une grande masse, le reste de l'encrage, puis ses petits traits.
+ */
+export const LINE = { mass: 1, surface: 2, straight: 3, border: 4, ink: 5, small: 6 };
 
 /** Le nombre de mesures par point : rouge, vert, bleu, et la texture. */
 const CHANNELS = 4;
@@ -538,7 +541,7 @@ export function* outlineSteps({ w, h, colors }, mm, set = TUNING.lines) {
  * Donne à chaque trait le plus petit détail qui le montre. Les plus marqués passent d'abord, tant que la longueur à tracer
  * tient dans le budget de ce détail : une image chargée ne couvre pas la page de traits, une image pâle en garde assez.
  */
-function ranked(strokes, least, budget) {
+export function ranked(strokes, least, budget) {
   const order = [...strokes].sort((a, b) => b.force - a.force), out = [];
   let total = 0, detail = 1;
   for (let k = 0, next; k < order.length; k = next) {

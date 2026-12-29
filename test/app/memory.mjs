@@ -11,7 +11,7 @@ const used = () => { globalThis.gc(); return process.memoryUsage().arrayBuffers 
 function open() {
   const rgba = new Uint8ClampedArray(size);
   for (let i = 0; i < size; i++) rgba[i] = i * 7 + (i >> 9) * 31;
-  return createAnalysis({ w, h, rgba, colored: process.argv.includes('colored') });
+  return createAnalysis({ w, h, rgba, colored: process.argv.includes('colored'), drawing: process.argv.includes('drawing') });
 }
 
 function peak(analysis) {

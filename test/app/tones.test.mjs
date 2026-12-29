@@ -129,7 +129,7 @@ test('la leçon annonce, montre et peint le nombre de tons de l’âge (NIV-06)'
     }
   }
   const app = read('site/js/app.js');
-  assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm, colored, cols, rows \}/g).length, 2, 'dans la leçon, et après un échec');
+  assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm, colored, drawing, cols, rows \}/g).length, 2, 'dans la leçon, et après un échec');
 });
 
 /** Le code d'une fonction de la page. */

@@ -13,10 +13,10 @@ const app = read('site/js/app.js'), page = read('site/index.html');
 const body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
 const ids = (short, tones) => lessonOf(short, tones).map(s => s.id);
 
-/** Tous les parcours affichés : l'âge, le nombre de tons, et la leçon. */
+/** Tous les parcours affichés : l'âge, le nombre de tons, et la leçon, d'une photo puis d'un dessin. */
 const PATHS = Object.keys(AGES).flatMap(age => COURSES.flatMap(course => {
   const { short, tones } = courseOf(age, course);
-  return (short ? [tones] : TONE_COUNTS).map(count => ({ age, count, lesson: lessonOf(short, count) }));
+  return (short ? [tones] : TONE_COUNTS).flatMap(count => [false, true].map(drawing => ({ age, count, lesson: lessonOf(short, count, drawing) })));
 }));
 
 test('une photo en cinq tons a cinq étapes et quinze sous-étapes, dans l’ordre (ETA-07)', () => {
@@ -30,6 +30,19 @@ test('une photo en cinq tons a cinq étapes et quinze sous-étapes, dans l’ord
     // « Foncé » se pose à l'intérieur de la carte des ombres : c'est son premier ton.
     assert.equal(shades.find(s => s.id === 'fonce').tone, darkTone(count));
   }
+});
+
+test('un dessin en cinq tons a douze sous-étapes : l’encrage, ses petits traits, et deux à la fin (ETA-07, ANA-19)', () => {
+  const drawn = (short, tones) => lessonOf(short, tones, true).map(s => s.id);
+  assert.deepEqual(drawn(false, 5), ['grille', 'reperes', 'contours', 'encrage', 'carte', 'clair', 'moyen', 'fonce', 'noir', 'petits', 'textures', 'nuances']);
+  for (const count of TONE_COUNTS) {
+    assert.equal(drawn(false, count).length, 7 + count);
+    // Les mêmes étapes que pour une photo, et on peut s'arrêter aux mêmes endroits.
+    const steps = drawing => [...new Set(lessonOf(false, count, drawing).map(s => `${s.step} ${s.n} ${s.total}`))];
+    assert.deepEqual(steps(true), steps(false));
+    assert.equal(lessonOf(false, count, true).find(s => s.canStop).step, 'ombres');
+  }
+  assert.deepEqual(drawn(true, 3), ids(true, 3), 'le parcours court ne change pas');
 });
 
 test('le parcours court a trois étapes, pour les enfants et les seniors qui le choisissent (ETA-07, ETA-18)', () => {
@@ -118,6 +131,7 @@ test('la grille d’office suit l’expérience, étape par étape (NIV-05)', ()
 test('l’échelle de gris est là où les tons se posent (NIV-07)', () => {
   const at = (short, tones) => lessonOf(short, tones).filter(usesTones).map(s => s.id);
   assert.deepEqual(at(false, 5), ['clair', 'moyen', 'fonce', 'noir', 'affiner']);
+  assert.deepEqual(lessonOf(false, 5, true).filter(usesTones).map(s => s.id), ['clair', 'moyen', 'fonce', 'noir', 'petits'], 'un dessin');
   assert.deepEqual(at(true, 3), ['tour']);
 });
 
@@ -125,8 +139,12 @@ test('les traits nouveaux ressortent par leur couleur et leur épaisseur (ETA-09
   const view = body('view');
   assert.match(view, /if \(lines\[i\] && !later\(lines\[i\]\)\) color\(i, OLD\)/);
   assert.match(view, /widen\([\s\S]*?color\(i, NEW\)/);
-  assert.match(view, /'contours'\) \{[\s\S]*?drawLines\(rank => rank !== LINE\.straight/);
+  assert.match(view, /'contours'\) \{[\s\S]*?: rank === LINE\.straight;\s*drawLines\(rank => !later\(rank\), later\)/);
   assert.match(view, /'traits'\) \{[\s\S]*?drawLines\(rank => rank === LINE\.straight\)/);
+  // Un dessin : l'encrage à l'étape 2, ses petits traits à l'étape 4 seulement (ANA-19).
+  assert.match(view, /'encrage'\) \{[^\n]*\n[^\n]*\n\s*drawLines\(rank => rank !== LINE\.mass\)/);
+  assert.match(view, /'petits'\) drawLines\(rank => rank === LINE\.small\)/);
+  assert.match(view, /\['petits', 'textures'\]\.includes\(id\) \? found\.lines : [^\n]*LINE\.small \? 0/);
 });
 
 test('les derniers paliers ont un exercice et une carte d’aide, avec motifs et légende (ETA-19)', () => {

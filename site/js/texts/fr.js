@@ -131,6 +131,7 @@ export const FR = {
       adulte: 'Choisissez un sujet bien éclairé sur un fond simple : un objet, un paysage, un portrait. Un fond chargé donne des traits confus.',
       senior: 'Une fleur, un paysage, une photo de famille. Un sujet simple, sur un fond uni, donne le meilleur résultat.'
     },
+    kindTitle: { t: 'C’est une photo ou un dessin ?', v: 'Est-ce une photo ou un dessin ?' },
     photoNote: { t: 'Ta photo reste sur cet appareil. Prépare une feuille, un crayon et une gomme.', v: 'Votre photo reste sur cet appareil. Préparez une feuille, un crayon et une gomme.' },
     photoChoose: 'Choisir une photo',
     photoSample: 'Essayer avec l’image d’exemple',
@@ -419,6 +420,12 @@ export const FR = {
     court: { label: 'Court', sub: 'Trois étapes simples, en couleurs' }
   },
 
+  /** Ce que montre l'image (PRJ-19). */
+  kinds: {
+    photo: { label: 'Photo', sub: 'Un animal, un objet, un paysage' },
+    dessin: { label: 'Dessin', sub: 'Un manga, une BD, un dessin animé' }
+  },
+
   /** Les niveaux d'expérience. */
   exps: {
     debutant: { label: 'Jamais ou presque', sub: 'Toutes les aides' },
@@ -612,6 +619,47 @@ export const FR = {
         { t: 'Tu ne sais pas quand t’arrêter ? Recule de trois pas : si rien ne te gêne, c’est fini.', v: 'Vous ne savez pas quand vous arrêter ? Reculez de trois pas : si rien ne vous gêne, c’est fini.' }
       ],
       check: 'Le regard va-t-il d’abord vers le sujet ?'
+    },
+
+    // Parcours long, pour un dessin : à la place des traits importants, d'« Affiner » et des quatre derniers paliers
+    encrage: {
+      title: 'Les lignes d’encre',
+      act: {
+        t: 'Repasse d’un trait net sur les lignes d’encre, en violet ici. Ajoute ensuite les limites entre deux couleurs.',
+        v: 'Repassez d’un trait net sur les lignes d’encre, en violet ici. Ajoutez ensuite les limites entre deux couleurs.'
+      },
+      why: 'Les lignes d’encre portent tout le dessin : bien placées, elles font déjà reconnaître le sujet.',
+      stuck: [
+        { t: 'Ton trait tremble ? Va plus vite, en bougeant tout le bras et pas seulement les doigts.', v: 'Le trait tremble ? Allez plus vite, en bougeant tout le bras et pas seulement les doigts.' },
+        { t: 'Il y a trop de lignes ? Baisse « Détails », sous l’image : les plus longues restent.', v: 'Il y a trop de lignes ? Baissez « Détails », sous l’image : les plus longues restent.' }
+      ],
+      check: 'Reconnaît-on déjà le sujet ?'
+    },
+    petits: {
+      title: 'Affiner',
+      act: {
+        t: 'Ajoute les petits traits violets, puis reprends le bord des ombres comme sur l’image.',
+        v: 'Ajoutez les petits traits violets, puis reprenez le bord des ombres comme sur l’image.'
+      },
+      why: 'Les petits traits des yeux, des mains et des plis donnent son expression au dessin.',
+      stuck: [
+        { t: 'Tu te perds dans les petits traits ? Choisis une case et termine-la avant la suivante.', v: 'Vous vous perdez dans les petits traits ? Choisissez une case et terminez-la avant la suivante.' },
+        { t: 'Rien n’est violet ? L’image n’a pas de petits traits : reprends seulement le bord des ombres.', v: 'Rien n’est violet ? L’image n’a pas de petits traits : reprenez seulement le bord des ombres.' }
+      ],
+      check: 'De loin, le dessin ressemble-t-il au modèle ?'
+    },
+    nuances: {
+      title: 'Les nuances',
+      act: {
+        t: 'Adoucis le passage entre deux gris là où le modèle est doux. Garde un bord net là où il est net.',
+        v: 'Adoucissez le passage entre deux gris là où le modèle est doux. Gardez un bord net là où il est net.'
+      },
+      why: 'Une ombre au bord net est un choix de l’artiste : elle compte autant qu’une ombre douce.',
+      stuck: [
+        { t: 'Tu ne sais pas où adoucir ? Compare une case à la même case du modèle.', v: 'Vous ne savez pas où adoucir ? Comparez une case à la même case du modèle.' },
+        { t: 'Rien n’est doux sur le modèle ? Ses couleurs sont unies : égalise seulement tes gris.', v: 'Rien n’est doux sur le modèle ? Ses couleurs sont unies : égalisez seulement vos gris.' }
+      ],
+      check: 'Côte à côte, le dessin et le modèle ont-ils les mêmes gris ?'
     },
 
     // Parcours court

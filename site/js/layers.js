@@ -60,19 +60,22 @@ export function* coarseSteps(tones, w, h, count, mm, { layers: set } = TUNING) {
  * @param {Uint8Array} target le rendu final
  * @param {number} count le nombre de tons
  * @param {number} mm un millimètre de la feuille, en pixels
- * @returns {Generator<number, { texture: Uint8Array, blend: Uint8Array, model: Uint8Array }>}
+ * @param {boolean} [drawing] un dessin passe des textures au rendu final : les deux autres paliers ne sont pas calculés
+ * @returns {Generator<number, { texture: Uint8Array, blend?: Uint8Array, model?: Uint8Array }>}
  */
-export function* finishSteps(tones, target, w, h, count, mm, { layers: set, target: { grain } } = TUNING) {
+export function* finishSteps(tones, target, w, h, count, mm, drawing = false, { layers: set, target: { grain } } = TUNING) {
   const laid = laidScale(count), deep = set.deep * (laid[1] - laid[2]), n = tones.length;
   const work = new Float32Array(n).map((_, i) => LIGHT[target[i]]);
   yield* part(spreadSteps(work, target, w, h, set.near * mm, 0, 0), 0, 0.3);
-  const texture = new Uint8Array(n), blend = new Uint8Array(n), model = new Uint8Array(n);
+  const texture = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const wanted = LIGHT[target[i]], now = laid[tones[i]];
     // Un petit trait là où le modèle est plus foncé que son voisinage et que le gris posé : jamais plus foncé que lui (IMG-13).
     work[i] = wanted < work[i] - grain - 1 && wanted < now ? Math.max(wanted, now - deep) : now;
     texture[i] = grey(work[i]);
   }
+  if (drawing) { yield 1; return { texture }; }
+  const blend = new Uint8Array(n), model = new Uint8Array(n);
   yield* part(spreadSteps(work, target, w, h, set.blend * mm, set.hold, set.grain), 0.35, 0.25);
   for (let i = 0; i < n; i++) { blend[i] = grey(work[i]); work[i] = LIGHT[target[i]] - work[i]; }
   yield* part(spreadSteps(work, target, w, h, set.model * mm, set.hold, set.grain), 0.65, 0.3);

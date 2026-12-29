@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.21] - 2026-12-29
+
+### Ajouté
+
+- Avant de choisir l'image, la personne dit si c'est une photo ou un dessin, comme un manga ou une BD. « Photo » est choisi
+  d'office (PRJ-19).
+- Avec « Dessin », l'étape 2 suit les lignes d'encre, puis les limites entre deux couleurs sans ligne. Les petits traits, comme
+  ceux des yeux ou des mains, attendent l'étape 4 (ANA-19).
+- Les gris d'un dessin suivent sa clarté, sans contraste ajouté, et une surface de couleur unie n'est jamais coupée en deux
+  gris (ANA-20).
+- La leçon d'un dessin a douze sous-étapes avec cinq gris : les textures, puis « Les nuances », mènent au dessin à atteindre
+  (ETA-07).
+
 ## [0.1.20] - 2026-12-29
 
 ### Ajouté

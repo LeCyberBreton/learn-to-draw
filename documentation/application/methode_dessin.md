@@ -34,7 +34,7 @@ coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 | ANA-12 | Trouver les limites des surfaces (révise IMG-02). | Les limites viennent de la couleur et de la texture : deux couleurs de même clarté sont séparées, et un feuillage dense donne quelques surfaces, pas une nuée de petits traits. Une image chargée ne dépasse pas une longueur de traits fixée pour chaque niveau de « Détails ». | Fait 0.1.18 |
 | ANA-13 | Classer les limites sur deux niveaux. | Les grandes masses d'abord, puis les surfaces voisines à l'intérieur. Le second niveau garde toutes les limites du premier ; augmenter « Détails » n'en retire jamais. | Fait 0.1.18 |
 | ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. Une limite de surface qui suit un de ces bords se pose dessus. Dans une texture, un bord doit ressortir pour compter. | Fait 0.1.18 |
-| ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. Les petits traits d'encrage attendent l'étape 4. | Prévu 0.2 |
+| ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. Les petits traits d'encrage attendent l'étape 4. Une limite qui longe une ligne d'encre n'est pas tracée deux fois (ANA-21). « Détails » vaut aussi pour l'encrage. Le parcours court montre l'encrage à l'étape des traits, sans ses petits traits. | Fait 0.1.21 |
 | ANA-21 | Retirer les traits inutiles. | Avant le réglage « Détails » : une limite sans contraste visible est retirée, deux traits à moins de 3 mm sur la feuille n'en font qu'un, les petites dentelures sont lissées. Avec « Photo », les traits courts et isolés sont retirés aussi ; la case agrandie les retrouve (ETA-16). | Fait 0.1.18 |
 | ANA-22 | Ajouter des repères de construction. | Des points marquent les endroits où l'enveloppe des grandes masses coupe la grille ; des lignes droites les relient. Pour les trois étapes, ces points sont numérotés, dans l'ordre où les relier. Une carte des ombres entoure en pointillé les parties sombres : le gris foncé et plus. Ces repères ont leur propre couleur et ne font pas partie du dessin final. | Fait 0.1.20 |
 
@@ -89,7 +89,7 @@ sous-étapes en tout.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge, le type d'image et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. Jusqu'à PRJ-19, le parcours est celui d'une photo. | Fait 0.1.20 |
+| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge, le type d'image et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. | Fait 0.1.20, dessin 0.1.21 |
 | ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, ses explications (ETA-17) et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Fait 0.1.20 |
 | ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur : violets et épais, contre gris et fins. Les repères, qui ne restent pas, sont bleus (ANA-22). | Fait 0.1.20 |
 | ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 5 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Fait 0.1.20 |
@@ -134,7 +134,7 @@ ombres, au ton de l'adulte :
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les traits et les tons à tracer (fin de l'étape 4), pour « Photo » et pour « Dessin », avec un détecteur indépendant du code de l'application, et la longueur totale des traits à tracer. La part conservée ne baisse pas d'une version à l'autre sans explication dans la pull request. | Prévu 0.2 |
+| TST-05 | Mesurer les contours conservés. | Sur le banc d'images, un test calcule la part des contours de l'image présents dans les traits et les tons à tracer (fin de l'étape 4), pour « Photo » et pour « Dessin », avec un détecteur indépendant du code de l'application, et la longueur totale des traits à tracer. La part conservée ne baisse pas d'une version à l'autre sans explication dans la pull request. « Dessin » se mesure sur S05 et S15. | Fait 0.1.21 |
 
 Le rendu final n'est pas mesuré : il reprend en partie les gris de la photo, donc son résultat
 serait toujours bon. La mesure suppose aussi une copie parfaite : seul un essai sur papier dit ce
