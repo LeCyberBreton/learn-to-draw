@@ -293,6 +293,31 @@ export const FR = {
     zoomReset: 'Recentrer',
     zoomCell: 'Case au centre : {cell}',
 
+    // Case par case
+    cellsButton: { enfant: 'Une seule case', t: 'Case par case', v: 'Case par case' },
+    cellLabel: { t: 'Une case de ta photo, en grand', v: 'Une case de votre photo, en grand' },
+    cellKeys: { enfant: 'Au clavier, les flèches changent de case.', t: 'Case agrandie. Au clavier, les flèches changent de case.', v: 'Case agrandie. Au clavier, les flèches changent de case.' },
+    cellTools: 'Changer de case',
+    cellLeft: 'Case de gauche',
+    cellUp: 'Case du haut',
+    cellDown: 'Case du bas',
+    cellRight: 'Case de droite',
+    cellNow: 'Case {cell}. Fait : {done} sur {total}.',
+    cellDone: 'Case faite',
+    cellNext: 'Case suivante',
+    cellPasses: {
+      enfant: 'Les points bleus montrent où les traits touchent le bord.',
+      t: 'Les points bleus montrent où les traits entrent et sortent : place-les d’abord sur le bord de ta case.',
+      v: 'Les points bleus montrent où les traits entrent et sortent : placez-les d’abord sur le bord de votre case.'
+    },
+    cellBusy: {
+      enfant: 'Il y a beaucoup de détails ici. Coupe ta case en quatre, tout doucement.',
+      t: 'Cette case est chargée : trace une croix légère en son milieu, et dessine un quart à la fois.',
+      v: 'Cette case est chargée : tracez une croix légère en son milieu, et dessinez un quart à la fois.'
+    },
+    cellWait: 'La case devient plus nette…',
+    cellPlain: { enfant: 'Cette case reste un peu floue. Tu peux quand même la dessiner.', t: 'Cette case n’a pas pu être affinée : elle vient de l’image entière. Tu peux continuer.', v: 'Cette case n’a pas pu être affinée : elle vient de l’image entière. Vous pouvez continuer.' },
+
     // Leçon
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',
@@ -544,6 +569,7 @@ export const FR = {
     minutes: { one: '{n} minute', other: '{n} minutes' },
     columns: { one: '{n} colonne', other: '{n} colonnes' },
     rows: { one: '{n} ligne', other: '{n} lignes' },
+    cells: { one: '{n} case', other: '{n} cases' },
     tips: { one: 'Voir {n} autre conseil', other: 'Voir {n} autres conseils' },
     kept: { one: '{n} fichier gardé', other: '{n} fichiers gardés' }
   },
@@ -763,7 +789,7 @@ export const FR = {
       act: { t: 'Ajoute les petites ombres d’une seule case, puis passe à la suivante.', v: 'Ajoutez les petites ombres d’une seule case, puis passez à la suivante.' },
       why: 'Une case à la fois, même une image chargée reste simple.',
       stuck: [
-        { t: 'Tu te perds dans l’image ? Affiche la grille et cache les autres cases avec une feuille.', v: 'Vous vous perdez dans l’image ? Affichez la grille et cachez les autres cases avec une feuille.' }
+        { t: 'Tu te perds dans l’image ? Touche « Case par case », sous l’image, et cache le reste de ton dessin.', v: 'Vous vous perdez dans l’image ? Touchez « Case par case », sous l’image, et cachez le reste du dessin.' }
       ],
       check: 'Yeux plissés, la case ressemble-t-elle au modèle ?'
     },

@@ -156,8 +156,8 @@ test('chaque image qui s’agrandit a ses boutons, et la leçon garde l’endroi
   }
   // Le nom de la case au centre, à côté de l'étape et du rendu final en grand.
   assert.equal(page.match(/class="note cell" role="status"/g).length, 2);
-  // Seuls une nouvelle image et le début d'une leçon remontrent tout ; changer de sous-étape garde l'endroit.
-  assert.equal(app.match(/WHOLE\b/g).length, 4, 'l’import, l’état, une autre image, le début');
+  // Seuls une nouvelle image, le début d'une leçon et la fin du mode case par case (ETA-12) remontrent tout ; changer de sous-étape garde l'endroit.
+  assert.equal(app.match(/WHOLE\b/g).length, 5, 'l’import, l’état, une autre image, le début, la fin du mode case par case');
   assert.doesNotMatch(body('renderStep') + body('showTones') + body('draw'), /setLook|st\.look =/);
   // La page défile sous un doigt tant que l'image est entière.
   assert.match(css, /\.lens \{ touch-action: pan-x pan-y;/);

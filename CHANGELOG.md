@@ -6,6 +6,17 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.29] - 2026-12-29
+
+### Ajouté
+
+- « Case par case » montre une seule case en grand, ses voisines en pâle (ETA-12). Le mode s'ouvre de lui-même aux traits
+  importants et à « Préciser » ; un bouton l'ouvre ou le ferme à chaque étape. On change de case avec des boutons, au doigt ou au clavier.
+- Des points bleus montrent où les traits coupent le bord de la case. La case voisine a les mêmes (ETA-13).
+- Une case chargée est coupée en quatre par des pointillés (ETA-14).
+- « Case faite » suit l'avancement, étape par étape, pendant la leçon (ETA-15).
+- La case ouverte est relue sur la photo d'origine : des yeux ou une bouche, trop petits sur l'image entière, s'y dessinent (ETA-16).
+
 ## [0.1.28] - 2026-12-29
 
 ### Ajouté

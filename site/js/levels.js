@@ -66,6 +66,9 @@ export function lessonOf(short, tones, drawing = false) {
   })));
 }
 
+/** Les sous-étapes qui s'ouvrent case par case (ETA-12) : l'étape 2, et 5d. Ailleurs, un bouton le propose. */
+export const opensCells = ({ id }) => ['traits', 'encrage', 'dessin', 'preciser'].includes(id);
+
 /** L'étape où les tons servent, avec l'échelle de gris (NIV-07) : les ombres, ou les grandes formes du parcours court. */
 export const usesTones = ({ id, tone }) => tone > 0 || ['affiner', 'petits', 'tour'].includes(id);
 

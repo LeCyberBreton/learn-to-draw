@@ -11,9 +11,9 @@ import { TUNING } from './tuning.js';
 
 /**
  * Ce que vaut un pixel de la vue des traits : 0 pour rien, sinon le rang du trait. Pour une photo : grande masse, surface voisine
- * ou bord droit. Pour un dessin, à la place des bords droits : l'encre qui borde une grande masse, le reste de l'encrage, puis ses petits traits.
+ * ou bord droit ; `near` : trouvé dans une case agrandie seulement (ETA-16). Pour un dessin, à la place des bords droits : l'encre qui borde une grande masse, le reste de l'encrage, puis ses petits traits.
  */
-export const LINE = { mass: 1, surface: 2, straight: 3, border: 4, ink: 5, small: 6 };
+export const LINE = { mass: 1, surface: 2, straight: 3, border: 4, ink: 5, small: 6, near: 7 };
 
 /** Le nombre de mesures par point : rouge, vert, bleu, et la texture. */
 const CHANNELS = 4;
@@ -23,9 +23,11 @@ const CHANNELS = 4;
  * autant que ses gris (ANA-09), et un pixel transparent compte comme blanc.
  * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
  * @param {typeof TUNING} [tuning]
- * @returns {{ w: number, h: number, colors: Uint8ClampedArray }} rouge, vert et bleu de chaque point, à la suite
+ * @param {{ from: number, gain: number }} [fixed] l'étirement de la page, pour une case agrandie (ETA-16)
+ * @returns {{ w: number, h: number, colors: Uint8ClampedArray, from: number, gain: number }} rouge, vert et bleu de chaque point, à la
+ *   suite ; `from` et `gain` : l'étirement
  */
-export function shrinkColors({ w, h, rgba }, { lines, greys } = TUNING) {
+export function shrinkColors({ w, h, rgba }, { lines, greys } = TUNING, fixed = null) {
   const scale = Math.min(1, lines.grid / Math.max(w, h)), gw = Math.max(1, Math.round(w * scale)), gh = Math.max(1, Math.round(h * scale));
   const means = new Float32Array(gw * gh * 3), luma = new Float32Array(gw * gh);
   for (let y = 0, k = 0; y < gh; y++) for (let x = 0; x < gw; x++, k++) {
@@ -40,8 +42,9 @@ export function shrinkColors({ w, h, rgba }, { lines, greys } = TUNING) {
     luma[k] = (r + g + b) / n / 3;
   }
   const low = quantile(luma, greys.low), range = quantile(luma, greys.high) - low;
-  const gain = range < greys.range ? 1 : Math.min(lines.gain, Math.max(1, 255 / range)), from = gain > 1 ? low : 0;
-  return { w: gw, h: gh, colors: Uint8ClampedArray.from(means, v => (v - from) * gain) };
+  const wanted = range < greys.range ? 1 : Math.min(lines.gain, Math.max(1, 255 / range));
+  const { gain, from } = fixed ?? { gain: wanted, from: wanted > 1 ? low : 0 };
+  return { w: gw, h: gh, from, gain, colors: Uint8ClampedArray.from(means, v => (v - from) * gain) };
 }
 
 /**

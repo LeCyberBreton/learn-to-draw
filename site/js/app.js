@@ -3,14 +3,16 @@
 /**
  * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasOnePencil, lessonOf, offersReading, pencilsOf, usesPencils, usesTones } from './levels.js';
+import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
 import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
-import { VIEWS, paintSteps, toneGreys } from './paint.js';
+import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
+import { cellArea, cellName, cellOf, cellViewSteps, closeViews, cropOutline, crossings, inPhoto, inPixels, neighbour, nextCell, passages, wideArea } from './cells.js';
+import { createCellViewer } from './cellviewer.js';
 import { inTurns, openAnalysis } from './runner.js';
 import { createViewer, turnKey } from './viewer.js';
-import { WHOLE, cellAt, maxZoom } from './zoom.js';
+import { WHOLE, cellAt, keepIn, maxZoom } from './zoom.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
@@ -37,12 +39,16 @@ const st = {
   one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
-  source: null,     // { canvas, width, height, file, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  source: null,     // { canvas, width, height, file, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
+  img: null,        // { file, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo à recadrer, gardée avec son cadre jusqu'à la leçon (CAD-06) ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
   look: WHOLE,      // ce que le zoom montre, sur l'étape comme sur le rendu final (UX-13)
+  cells: null,      // le mode case par case, choisi par la personne pour cette leçon ; `null` : d'office, selon la sous-étape (ETA-12)
+  cell: null,       // { c, r } : la case ouverte
+  done: {},         // les noms des cases faites, par sous-étape, pendant la leçon seulement (ETA-15)
+  near: null,       // { name, area, analysis, shot, busy, painted, painting, failed } : la case agrandie et sa propre analyse, une seule à la fois (ETA-16)
   painted: null,    // { key, id, spots, over } : la dernière vue peinte, dont les pixels sont dans `sheets.step` ; spots : où écrire les numéros des tons ; over : les repères à dessiner dessus ; `analysis` garde les vues calculées (ANA-17)
   painting: '',     // la clé de la vue en train d'être peinte
   screen: '',       // l'écran affiché
@@ -293,17 +299,18 @@ const analysisOf = ({ w, h, rgba, levels, mm, colored, drawing, cols, rows, scor
  * Rien n'est encore calculé : changer de feuille ne coûte que ce découpage.
  */
 function prepare() {
-  const { canvas, width, height, file, drawing, score } = st.source, { tones: levels, short: colored } = courseOf(st.age, st.course);
+  const { canvas, width, height, file, origin, drawing, score } = st.source, { tones: levels, short: colored } = courseOf(st.age, st.course);
   const grid = gridFor(st.source, AGES[st.age], score?.level, st.sheet), { cols, rows, cell } = grid;
   const { w, h, rgba } = middle(canvas, cols / rows);
   dropImage();
-  st.img = { file, rgba, w, h, width, height, score, ...grid, levels, colored, drawing, tones: levels, mm: w / (cols * cell * 10) };
+  st.img = { file, origin, rgba, w, h, width, height, score, ...grid, levels, colored, drawing, tones: levels, mm: w / (cols * cell * 10) };
   st.img.analysis = analysisOf(st.img);
   fill(sheets.step, rgba); // l'écran de la feuille la montre avec sa grille ; la leçon y peint ensuite ses étapes
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
 function dropImage() {
+  closeCell();
   st.img?.analysis.close();
   st.img = null;
   st.painted = null;
@@ -405,7 +412,7 @@ async function keepFrame(frame) {
     }
     if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
   }
-  rateImage({ canvas: source, width: frame.w, height: frame.h, file, drawing: st.kind === 'dessin' });
+  rateImage({ canvas: source, width: frame.w, height: frame.h, file, origin: { frame, size, turns }, drawing: st.kind === 'dessin' });
 }
 
 function setupCrop() {
@@ -608,6 +615,9 @@ function startLesson() {
   closePhoto();
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
+  closeCell();
+  st.cells = st.cell = null;
+  st.done = {};
   setLook(WHOLE);
   resetDetail();
   show('s-lecon');
@@ -698,11 +708,13 @@ async function setTones(count) {
 /** Met à jour les images affichées : celle de l'étape est peinte si elle change, puis chacune prend sa place à l'écran. */
 function draw() {
   if (st.screen === 's-lecon') {
+    showCells();
     paintView();
+    paintCell();
     for (const [b, on] of [['t-grid', st.grid], ['t-flip', st.flip], ['t-orig', st.orig], ['t-map', st.map]]) $(b).setAttribute('aria-pressed', String(on));
     $('legend').hidden = now().id !== 'modeler' || !st.map || st.orig;
   }
-  for (const id of ['cv', 'goal-small', 'goal-big']) $(id).classList.toggle('flip', st.flip);
+  for (const id of ['cv', 'cell-cv', 'goal-small', 'goal-big']) $(id).classList.toggle('flip', st.flip);
   showLook();
   for (const viewer of viewers) { viewer.fit(); viewer.draw(); }
 }
@@ -743,21 +755,189 @@ async function paintView() {
     if (!done || !current()) return;
     fill(sheets.step, done.data);
     st.painted = { key: job.key, id: job.sub.id, spots: done.spots, over: done.over };
+    paintCell(); // elle attendait peut-être une vue de la page
     for (const viewer of viewers) viewer.draw();
   } catch (e) { /* mémoire pleine : l'image d'avant reste affichée (ANA-07) */ }
   if (current()) st.painting = '';
 }
 
+// ---------- Case par case ----------
+
+/** Le grand côté de la case agrandie avec ses alentours, en pixels : au plus, et au moins pour des traits nets. */
+const CELL_SIDE = 1200, CELL_LEAST = 800;
+/** Passer vite sur plusieurs cases ne relit pas la photo à chacune. */
+const CELL_WAIT_MS = 200;
+
+/** Vrai si la leçon montre une seule case (ETA-12). */
+const inCells = () => st.cells ?? opensCells(now());
+
+/** Les cases faites à cette sous-étape. */
+const doneCells = () => st.done[now().id] ??= new Set();
+
+/** Oublie la case agrandie et arrête son analyse. */
+function closeCell() {
+  st.near?.analysis?.close();
+  st.near = null;
+  sheets.cell.width = 0;
+}
+
+/** Montre la case ou la page entière, avec les commandes qui vont avec. */
+function showCells() {
+  const on = inCells(), { img: { cols, rows } } = st;
+  $('t-cells').setAttribute('aria-pressed', String(on));
+  $('t-grid').hidden = on; // le bord de la case est toujours là
+  if (on !== $('cell-view').hidden) { if (on) fillCell(); return; }
+  $('page-view').hidden = on;
+  $('cell-view').hidden = !on;
+  if (!on) { closeCell(); setLook(WHOLE); return; }
+  // La case regardée, sinon la dernière ouverte, sinon la première.
+  goToCell(st.look.zoom > 1 ? cellOf(st.look, cols, rows) : st.cell ?? { c: 0, r: 0 });
+}
+
+/** Ouvre une case ; le rendu final, à côté, montre le même endroit (UX-13). */
+function goToCell(cell) {
+  const { cols, rows } = st.img;
+  st.cell = cell;
+  setLook(keepIn({ zoom: mostZoom(), x: (cell.c + 0.5) / cols, y: (cell.r + 0.5) / rows }, mostZoom()));
+  openCell();
+  fillCell();
+  cellViewer.draw();
+}
+
+/** Écrit le nom de la case, l'avancement (ETA-15) et les aides de la case. */
+function fillCell() {
+  const { cell, near, img: { cols, rows } } = st, done = doneCells(), name = cellName(cell);
+  const write = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; }; // lu seulement quand il change
+  write('cell-now', text('cellNow', st.age, { cell: name, done: count('cells', done.size), total: cols * rows }));
+  write('cell-state', near.failed ? text('cellPlain', st.age) : near.painted ? '' : text('cellWait', st.age));
+  $('t-done').setAttribute('aria-pressed', String(done.has(name)));
+  $('b-cell-next').setAttribute('aria-disabled', String(!nextCell(cell, cols, rows, done)));
+  for (const b of document.querySelectorAll('[data-move]')) b.setAttribute('aria-disabled', String(!nextOnScreen(b)));
+  $('cell-busy').hidden = !near.busy;
+  $('cell-passes').hidden = !cellPasses().length;
+}
+
+/** La case où mène une flèche de l'écran ; à l'envers, elle va dans l'autre sens. */
+function nextOnScreen(button) {
+  const [dx, dy] = button.dataset.move.split(' ').map(Number), way = st.flip ? -1 : 1;
+  return neighbour(st.cell, way * dx, way * dy, st.img.cols, st.img.rows);
+}
+
+/** Les points de passage de la case (ETA-13), cherchés sur la page : la case voisine a les mêmes. */
+function cellPasses() {
+  const { img, cell, detail } = st, { cols, rows, analysis } = img, sub = now();
+  if (st.orig) return [];
+  const isLine = tracedRanks(sub, img.drawing), view = isLine ? analysis.peek('lines', detail) : sub.id === 'tour' ? analysis.peek('forms') : null;
+  return view ? passages(crossings(view, isLine, img), cell, cols, rows) : [];
+}
+
+/** La case et ses alentours, relus sur la photo d'origine ; à défaut, tirés de l'image de travail. */
+async function readCell({ file, origin, rgba, w, h, cols, rows }, area) {
+  if (file && origin) {
+    try { return await cropPhoto(file, CELL_SIDE, inPhoto(area, origin, cols / rows), origin.turns, undefined, CELL_LEAST); } catch (e) { /* fichier illisible ou mémoire pleine */ }
+  }
+  const page = document.createElement('canvas');
+  page.width = w; page.height = h;
+  page.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
+  return cropPreview(page, { x: area.x * w, y: area.y * h, w: area.w * w, h: area.h * h }, { w, h }, 0, undefined, CELL_LEAST);
+}
+
+/** Relit et analyse la case ouverte. En attendant, ou si cela échoue, elle montre la page agrandie (ANA-07). */
+async function openCell() {
+  const { img, cell } = st, { cols, rows } = img, name = cellName(cell);
+  if (st.near?.name === name) return;
+  closeCell();
+  const area = wideArea(cell, cols, rows), near = st.near = { name, area, analysis: null, shot: null, busy: false, painted: null, painting: '', failed: false };
+  try {
+    await new Promise(resolve => setTimeout(resolve, CELL_WAIT_MS));
+    if (st.near !== near) return;
+    const [outline, scale] = await Promise.all([img.analysis.view('outline'), img.analysis.view('scale')]);
+    if (st.near !== near) return;
+    const canvas = await readCell(img, area), { width: w, height: h } = canvas;
+    if (st.near !== near) return;
+    const { data: rgba } = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+    const { levels, colored, drawing } = img, mm = w / (area.w * cols * img.cell * 10), inside = inPixels(cellArea(cell, cols, rows), area, w, h);
+    near.shot = { w, h, rgba, mm, colored, drawing, pen: Math.max(w, h) / 277, cell: inside };
+    const ratio = Math.max(w / area.w, h / area.h) / Math.max(w, h);
+    near.analysis = openAnalysis({ w, h, rgba, mm, levels, colored, drawing, page: { ratio, cell: inside, scale, outline: cropOutline(outline, area) } });
+    // Le rendu d'abord : l'analyse ne le garde pas après une autre réponse (ANA-16).
+    [, near.busy] = await Promise.all([near.analysis.view('target'), near.analysis.view('busy')]);
+  } catch (e) { failCell(near); return; }
+  if (st.near === near && st.screen === 's-lecon') { fillCell(); cellViewer.draw(); paintCell(); }
+}
+
+/** La case ne peut pas être affinée : la page agrandie reste affichée, et la leçon continue. */
+function failCell(near) {
+  if (st.near !== near) return;
+  near.failed = true;
+  near.painted = null;
+  if (st.screen === 's-lecon') { fillCell(); cellViewer.draw(); }
+}
+
+/** Peint la case de la sous-étape, avec les vues de la page et celles de la case (`cellViewSteps()`). */
+async function paintCell() {
+  const { near, img, map } = st;
+  if (!near?.shot || near.failed || !inCells()) return;
+  const sub = st.orig ? { id: 'photo' } : now(), needs = VIEWS[sub.id] ?? [], close = closeViews(sub, needs);
+  const key = [sub.id, map, ...needs.map(setting)].join();
+  if (key === near.painting) return;
+  near.painting = '';
+  if (key === near.painted?.key) return;
+  const take = (analysis, names) => Object.fromEntries(names.map(name => [name, analysis.peek(name, setting(name))]));
+  const found = take(near.analysis, close), page = take(img.analysis, needs);
+  for (const name of close.filter(name => !found[name])) {
+    near.analysis.view(name, setting(name)).then(() => { if (st.near === near && st.screen === 's-lecon') paintCell(); }, () => failCell(near));
+  }
+  if (close.some(name => !found[name]) || needs.some(name => !page[name])) return; // `paintView()` demande celles de la page
+  near.painting = key;
+  const { w, h } = near.shot, current = () => st.near === near && near.painting === key, shot = { ...near.shot, tones: img.tones };
+  try {
+    const views = await inTurns(cellViewSteps(sub, page, found, img, near.area, w, h), current);
+    const done = views && current() && await inTurns(paintSteps(sub, shot, views, map), current);
+    if (!done || !current()) return;
+    fill(sheets.cell, done.data, near.shot);
+    near.painted = { key, id: sub.id, spots: done.spots, over: done.over };
+    near.painting = '';
+    fillCell();
+    cellViewer.draw();
+  } catch (e) { failCell(near); }
+}
+
+/** Ce que montre la case : sa propre image si elle est peinte pour cette sous-étape, sinon la page agrandie. */
+function cellScene() {
+  const { near, img, cell, flip, painted } = st;
+  if (!near || !img) return null;
+  const { cols, rows } = img, own = near.painted?.id === (st.orig ? 'photo' : now().id);
+  const { spots, over } = (own ? near.painted : painted) ?? {}, area = own ? near.area : { x: 0, y: 0, w: 1, h: 1 };
+  return { source: own ? sheets.cell : sheets.step, area, cell, cols, rows, flip, busy: near.busy, passes: cellPasses(), spots: own ? spots : [], over };
+}
+
+/** L'image de la case, créée au démarrage. */
+let cellViewer;
+
+function setupCells() {
+  const turnTo = cell => { if (cell) goToCell(cell); };
+  cellViewer = createCellViewer($('cell-cv'), cellScene, { box: $('cell-box'), onMove: (dx, dy) => turnTo(neighbour(st.cell, dx, dy, st.img.cols, st.img.rows)) });
+  viewers.push(cellViewer);
+  $('t-cells').addEventListener('click', () => { st.cells = !inCells(); draw(); });
+  for (const b of document.querySelectorAll('[data-move]')) b.addEventListener('click', () => turnTo(nextOnScreen(b)));
+  $('b-cell-next').addEventListener('click', () => turnTo(nextCell(st.cell, st.img.cols, st.img.rows, doneCells())));
+  $('t-done').addEventListener('click', () => {
+    const done = doneCells(), name = cellName(st.cell);
+    if (!done.delete(name)) done.add(name);
+    fillCell();
+  });
+}
+
 // ---------- Zoom ----------
 
 /** Les images peintes, à la taille de l'image de travail : l'étape et le rendu final. Le zoom ne fait que les recopier (PERF-04). */
-const sheets = { step: document.createElement('canvas'), goal: document.createElement('canvas') };
+const sheets = { step: document.createElement('canvas'), goal: document.createElement('canvas'), cell: document.createElement('canvas') };
 /** Les images à l'écran, qui montrent toutes le même endroit (UX-13). */
 const viewers = [];
 
 /** Pose des pixels sur une image. */
-function fill(sheet, data) {
-  const { w, h } = st.img;
+function fill(sheet, data, { w, h } = st.img) {
   if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; }
   sheet.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0);
 }
@@ -841,6 +1021,7 @@ function boot() {
   setupSettings();
   setupPencils();
   setupZoom();
+  setupCells();
   fillTexts();
 
   $('b-go').addEventListener('click', () => {
@@ -861,7 +1042,7 @@ function boot() {
   $('b-sample').addEventListener('click', () => {
     const canvas = sampleCanvas(), { width, height } = canvas;
     dropImage();
-    rateImage({ canvas, width, height, file: null, drawing: false });
+    rateImage({ canvas, width, height, file: null, origin: null, drawing: false });
   });
 
   setupCrop();

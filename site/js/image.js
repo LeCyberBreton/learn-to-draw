@@ -83,15 +83,20 @@ export function greyMix(rgba, w, h, set = TUNING.greys) {
   return best;
 }
 
+/** Le gris qui devient noir, et l'étendue qui va de lui au blanc ; une image unie n'est pas étirée. */
+export function greyRange(g, set = TUNING.greys) {
+  const low = quantile(g, set.low), range = quantile(g, set.high) - low;
+  return range < set.range ? { low: 0, range: 255 } : { low, range };
+}
+
 /**
  * Étire les gris pour utiliser toute l'étendue, du noir au blanc (ANA-09). Une image unie reste telle quelle.
  * @param {Float32Array} g
  * @param {typeof TUNING.greys} [set]
+ * @param {{ low: number, range: number }} [scale] - l'étendue d'office, ou celle de la page pour une case agrandie (ETA-16)
  * @returns {Float32Array}
  */
-export function stretch(g, set = TUNING.greys) {
-  const low = quantile(g, set.low), range = quantile(g, set.high) - low;
-  if (range < set.range) return g.slice();
+export function stretch(g, set = TUNING.greys, { low, range } = greyRange(g, set)) {
   return g.map(v => Math.min(255, Math.max(0, (v - low) * 255 / range)));
 }
 
@@ -360,17 +365,32 @@ export function* nearestToneSteps(g, w, h, count, set = TUNING.tones) {
 }
 
 /**
+ * Combien de points ont chaque clarté, au quart : ce qui fait reconnaître les aplats d'un dessin (ANA-20).
+ * @param {Float32Array} g
+ * @returns {number[]}
+ */
+export function lightCounts(g) {
+  const hist = Array(100 * FLAT_PARTS + 1).fill(0), table = lightTable();
+  for (let i = 0; i < g.length; i++) hist[table[Math.round(g[i])]]++;
+  return hist;
+}
+
+/** Les clartés comptées, par unité de clarté. */
+const FLAT_PARTS = 4;
+const lightTable = () => Uint16Array.from({ length: 256 }, (_, v) => Math.round(FLAT_PARTS * lightness(v)));
+
+/**
  * Les tons d'un dessin (ANA-20) : la clarté de chaque surface donne son ton, sans rien éclaircir ni renforcer. Les clartés les
  * plus fréquentes sont celles des aplats : celles qui les entourent de près prennent le même ton, et aucun aplat n'est coupé.
  * @param {Float32Array} g
  * @param {number} count - le nombre de tons
  * @param {typeof TUNING.tones} [set]
+ * @param {number[]} [hist] - les clartés de l'image, ou celles de la page pour une case agrandie (ETA-16)
  * @returns {Uint8Array} 0 (le plus clair) à count - 1 (le plus foncé)
  */
-export function flatTones(g, count, set = TUNING.tones) {
-  const parts = 4, table = Uint16Array.from({ length: 256 }, (_, v) => Math.round(parts * lightness(v))), most = 100 * parts;
-  const hist = new Float64Array(most + 1), wide = new Float64Array(most + 1), scale = toneScale(count, set);
-  for (let i = 0; i < g.length; i++) hist[table[Math.round(g[i])]]++;
+export function flatTones(g, count, set = TUNING.tones, hist = lightCounts(g)) {
+  const parts = FLAT_PARTS, table = lightTable(), most = 100 * parts;
+  const wide = new Float64Array(most + 1), scale = toneScale(count, set);
   // Un flou : un aplat un peu bruité ne donne qu'une bosse.
   const reach = Math.round(set.flat * parts / 2);
   for (let k = 0; k <= most; k++) for (let d = 1 - reach; d < reach; d++) wide[k] += (reach - Math.abs(d)) * (hist[k + d] ?? 0);

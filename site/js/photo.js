@@ -31,10 +31,11 @@ export const maxSide = (width, height) => Math.min(width, height) < TABLET_WIDTH
  * @param {number} w
  * @param {number} h
  * @param {number} side le plus grand côté permis
+ * @param {number} [least] agrandir jusqu'à ce grand côté, pour une case (ETA-16)
  * @returns {{ w: number, h: number }} au moins 1 pixel de chaque côté
  */
-export function workSize(w, h, side) {
-  const k = Math.min(1, side / Math.max(w, h));
+export function workSize(w, h, side, least = 0) {
+  const long = Math.max(w, h), k = Math.min(side / long, Math.max(1, least / long));
   return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
 }
 
@@ -136,12 +137,13 @@ export async function openPhoto(file, side, { measure, decode, draw } = browser)
  * @param {{ x: number, y: number, w: number, h: number }} frame en pixels de la photo d'origine
  * @param {number} turns les quarts de tour vers la droite, de 0 à 3
  * @param {typeof browser} [tools]
+ * @param {number} [least] comme pour `workSize()`
  * @returns {Promise<HTMLCanvasElement>}
  */
-export async function cropPhoto(file, side, frame, turns, { decode, draw } = browser) {
+export async function cropPhoto(file, side, frame, turns, { decode, draw } = browser, least = 0) {
   const bitmap = await decode(file);
   try {
-    const { w, h } = workSize(frame.w, frame.h, side);
+    const { w, h } = workSize(frame.w, frame.h, side, least);
     return draw(bitmap, w, h, frame, turns);
   } finally {
     bitmap.close();
@@ -155,10 +157,12 @@ export async function cropPhoto(file, side, frame, turns, { decode, draw } = bro
  * @param {{ w: number, h: number }} size la taille de la photo d'origine
  * @param {number} turns les quarts de tour vers la droite, de 0 à 3
  * @param {typeof browser} [tools]
+ * @param {number} [least] comme pour `workSize()`
  * @returns {HTMLCanvasElement}
  */
-export function cropPreview(preview, frame, size, turns, { draw } = browser) {
+export function cropPreview(preview, frame, size, turns, { draw } = browser, least = 0) {
   const k = preview.width / size.w;
   const part = { x: frame.x * k, y: frame.y * k, w: frame.w * k, h: frame.h * k };
-  return draw(preview, Math.max(1, Math.round(part.w)), Math.max(1, Math.round(part.h)), part, turns);
+  const { w, h } = workSize(part.w, part.h, Infinity, least);
+  return draw(preview, w, h, part, turns);
 }
