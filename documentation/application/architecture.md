@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : onze écrans (niveau, accueil, réglages, vie privée, photo, recadrage, analyse, analyse impossible, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : douze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -55,7 +55,7 @@ contrastées des seniors. `test/app/accessibility.test.mjs` calcule contrastes e
 variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-06, ACC-07). Les textes
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
-Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours, « Tout afficher » et « Lire chaque étape ». C'est la
+Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours, « Tout afficher », « Lire chaque étape » et « J'ai un seul crayon ». C'est la
 seule donnée gardée.
 
 ## La leçon
@@ -76,7 +76,8 @@ pour les repères, qui ne restent pas (ANA-22). L'épaisseur ou le pointillé le
 `screens.js` dit quel écran s'ouvre au lancement, après le choix du niveau et en quittant les réglages ;
 `app.js` l'affiche et place le focus sur son titre. Les réglages s'ouvrent depuis l'accueil ou l'en-tête,
 et ramènent à l'écran de départ (NIV-03). La vie privée s'ouvre depuis le niveau ou les réglages, et y
-ramène aussi (PRV-05).
+ramène aussi (PRV-05). Le guide de crayons s'ouvre depuis les réglages ou la leçon ; au retour, `showTones()` réécrit les
+consignes, car le choix du crayon a pu changer, et garde la sous-étape, le zoom et les boutons (NIV-14).
 
 Les icônes sont des `<symbol>` SVG en tête de `index.html`, repris par `<use>` dans chaque bouton. Elles
 prennent la couleur du texte et sont cachées aux lecteurs d'écran : le mot suffit (ENF-02).
@@ -131,6 +132,12 @@ d'origine avant de la relire (CAD-04).
 `cropper.js` dessine la photo sur un canvas, et le cadre en SVG par-dessus : ses positions sont des attributs,
 car les styles en ligne sont interdits. Le cadre et ses quatre poignées sont cinq boutons, nommés pour les
 lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées ; un trait les relie au coin.
+
+## Les crayons
+
+`shadeOf()` (`levels.js`) dit comment poser un ton : avec quel crayon, pris parmi ceux de l'âge, ou avec quelle pression si la
+personne n'en a qu'un. `shadeText()` (`texts.js`) en fait une phrase, la même dans le guide et sous le geste de la sous-étape
+(NIV-08, NIV-14). Un conseil qui demande un autre crayon a une seconde version, `stuckOne`, dans les textes.
 
 ## Le zoom de la leçon
 

@@ -49,6 +49,36 @@ export const FR = {
     },
     helpAll: 'Tout afficher',
 
+    // Crayons
+    pencilsTitle: 'Mes crayons',
+    pencilsText: {
+      enfant: 'Quel crayon fait quel gris ? Regarde ici.',
+      t: 'Quel crayon prendre pour chaque gris, et comment faire avec un seul.',
+      v: 'Quel crayon prendre pour chaque gris, et comment faire avec un seul.'
+    },
+    pencilsIntro: {
+      enfant: 'H veut dire dur et pâle. B veut dire tendre et foncé.',
+      t: 'H veut dire dur et pâle, B veut dire tendre et foncé. Plus le chiffre est grand, plus c’est marqué : un 6B est plus foncé qu’un 2B.',
+      v: 'H veut dire dur et pâle, B veut dire tendre et foncé. Plus le chiffre est grand, plus c’est marqué : un 6B est plus foncé qu’un 2B.'
+    },
+    pencilOne: 'J’ai un seul crayon',
+    pencilOneText: {
+      enfant: 'Un seul crayon HB suffit ! Appuie plus ou moins fort.',
+      t: 'Un HB suffit. Les consignes te disent alors comment appuyer et combien de couches poser. Ton gris le plus foncé sera moins noir que sur l’image : c’est normal.',
+      v: 'Un HB suffit. Les consignes vous disent alors comment appuyer et combien de couches poser. Votre gris le plus foncé sera moins noir que sur l’image : c’est normal.'
+    },
+    pencilTones: 'Pour chaque gris',
+    pencilList: 'Du plus dur au plus tendre',
+    pencilListText: {
+      enfant: 'Les autres crayons ne sont pas obligatoires.',
+      t: 'Pas besoin de les avoir tous : ceux marqués « conseillé » suffisent.',
+      v: 'Il n’est pas nécessaire de les avoir tous : ceux marqués « conseillé » suffisent.'
+    },
+    pencilAdvised: 'conseillé',
+    pencilPaper: { t: 'Laisse le blanc du papier.', v: 'Laissez le blanc du papier.' },
+    pencilTake: { t: 'Prends un crayon {pencil}.', v: 'Prenez un crayon {pencil}.' },
+    pencilAgain: { t: 'Garde le crayon {pencil} et appuie plus.', v: 'Gardez le crayon {pencil} et appuyez plus.' },
+
     // Lecture à voix haute
     readTitle: 'Lecture à voix haute',
     readText: {
@@ -92,8 +122,8 @@ export const FR = {
     privacyKeptTitle: 'Ce qui est gardé',
     privacyKept: {
       enfant: 'L’appli retient ton âge et tes réglages. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
-      t: 'Deux choses : ton niveau (tranche d’âge et expérience) et tes réglages d’affichage et de lecture, et les fichiers de l’application, pour marcher sans connexion.',
-      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours) et vos réglages d’affichage et de lecture, et les fichiers de l’application, pour fonctionner sans connexion.'
+      t: 'Deux choses : ton niveau (tranche d’âge et expérience) et tes réglages d’affichage, de lecture et de crayons, et les fichiers de l’application, pour marcher sans connexion.',
+      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours) et vos réglages d’affichage, de lecture et de crayons, et les fichiers de l’application, pour fonctionner sans connexion.'
     },
     privacyWhereTitle: 'Où',
     privacyWhere: {
@@ -432,6 +462,26 @@ export const FR = {
     }
   },
 
+  /** Les crayons du guide et leur usage (NIV-08). Seules les duretés sont nommées, jamais une marque (NIV-15). */
+  pencils: {
+    '2H': { enfant: 'Très dur. Son trait est tout pâle.', t: 'Très dur, trait pâle. Pour la grille, sans appuyer : il peut creuser le papier.', v: 'Très dur, trait pâle. Pour la grille, sans appuyer : il peut creuser le papier.' },
+    H: { enfant: 'Dur. Il fait des traits fins et clairs.', t: 'Dur, trait fin et clair. Pour la grille et les premiers traits.', v: 'Dur, trait fin et clair. Pour la grille et les premiers traits.' },
+    HB: { enfant: 'Ni dur ni tendre. Il sait tout faire !', t: 'Ni dur ni tendre : il sait tout faire. Pour les traits et les gris clairs.', v: 'Ni dur ni tendre : il sait tout faire. Pour les traits et les gris clairs.' },
+    B: { enfant: 'Un peu tendre. Son trait est plus foncé.', t: 'Un peu tendre. Pour les traits plus appuyés et les gris moyens.', v: 'Un peu tendre. Pour les traits plus appuyés et les gris moyens.' },
+    '2B': { enfant: 'Tendre. Il fait de jolis gris.', t: 'Tendre. Pour les gris moyens, en couches légères.', v: 'Tendre. Pour les gris moyens, en couches légères.' },
+    '4B': { enfant: 'Très tendre. Il est bien foncé, mais il salit les doigts.', t: 'Très tendre. Pour les ombres. Il s’étale vite : glisse une feuille sous ta main.', v: 'Très tendre. Pour les ombres. Il s’étale vite : glissez une feuille sous votre main.' },
+    '6B': { enfant: 'Le plus tendre. Il fait du noir.', t: 'Le plus tendre des sept. Pour les creux les plus sombres seulement.', v: 'Le plus tendre des sept. Pour les creux les plus sombres seulement.' }
+  },
+
+  /** Avec un seul crayon, la pression et les couches d'un gris, du plus léger au plus appuyé (NIV-14). */
+  touches: {
+    light: { t: 'Effleure la feuille, en une seule couche.', v: 'Effleurez la feuille, en une seule couche.' },
+    double: { enfant: 'Appuie tout doucement, en deux couches.', t: 'Appuie peu, en deux couches.', v: 'Appuyez peu, en deux couches.' },
+    medium: { t: 'Appuie un peu plus, et ajoute une couche.', v: 'Appuyez un peu plus, et ajoutez une couche.' },
+    firm: { t: 'Appuie moyennement, et ajoute deux couches.', v: 'Appuyez moyennement, et ajoutez deux couches.' },
+    strong: { enfant: 'Appuie plus fort, en plusieurs couches.', t: 'Appuie fort, en plusieurs couches, sans écraser le papier.', v: 'Appuyez fort, en plusieurs couches, sans écraser le papier.' }
+  },
+
   /** Les quantités, une forme par catégorie d'`Intl.PluralRules` ; `other` est la forme par défaut. */
   plurals: {
     minutes: { one: '{n} minute', other: '{n} minutes' },
@@ -476,7 +526,7 @@ export const FR = {
 
   /**
    * Chaque sous-étape (ETA-17) : titre, geste, pourquoi, un à trois conseils (« Si ça coince » : le problème, puis la réparation,
-   * ERR-02) et contrôle. Sans titre : le nom du ton à poser. Le parcours long est pour les ados et plus ; le court, pour les
+   * ERR-02) et contrôle. `stuckOne` : les conseils pour qui n'a qu'un crayon (NIV-14). Sans titre : le nom du ton à poser. Le parcours long est pour les ados et plus ; le court, pour les
    * enfants et les seniors.
    */
   subs: {
@@ -571,6 +621,9 @@ export const FR = {
       stuck: [
         { t: 'Tes deux gris se ressemblent ? Ajoute une couche, ou prends un crayon plus gras.', v: 'Les deux gris se ressemblent ? Ajoutez une couche, ou prenez un crayon plus gras.' }
       ],
+      stuckOne: [
+        { t: 'Tes deux gris se ressemblent ? Ajoute une couche sur le plus foncé des deux.', v: 'Les deux gris se ressemblent ? Ajoutez une couche sur le plus foncé des deux.' }
+      ],
       check: 'Le blanc, le gris clair et le gris moyen se distinguent-ils ?'
     },
     fonce: {
@@ -578,6 +631,10 @@ export const FR = {
       why: 'C’est l’écart entre le clair et le foncé qui détache les éléments.',
       stuck: [
         { t: 'Le papier brille et ne prend plus le crayon ? Arrête d’appuyer : prends un crayon plus gras.', v: 'Le papier brille et ne prend plus le crayon ? N’appuyez plus : prenez un crayon plus gras.' },
+        { t: 'Tu as dépassé les pointillés ? Reprends le bord avec un coin de gomme.', v: 'Le gris dépasse les pointillés ? Reprenez le bord avec un coin de gomme.' }
+      ],
+      stuckOne: [
+        { t: 'Le papier brille et ne prend plus le crayon ? Arrête d’appuyer : éclaircis plutôt les gris voisins à la gomme.', v: 'Le papier brille et ne prend plus le crayon ? N’appuyez plus : éclaircissez plutôt les gris voisins à la gomme.' },
         { t: 'Tu as dépassé les pointillés ? Reprends le bord avec un coin de gomme.', v: 'Le gris dépasse les pointillés ? Reprenez le bord avec un coin de gomme.' }
       ],
       check: 'Les éléments voisins se détachent-ils ?'

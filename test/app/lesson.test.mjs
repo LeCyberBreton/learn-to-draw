@@ -80,11 +80,13 @@ test('chaque sous-étape a un titre, quatre textes et un exemple, à chaque âge
 
 test('chaque sous-étape a un à trois conseils, de 160 caractères au plus : le problème, puis la réparation (ERR-01, ERR-02)', () => {
   for (const { age, count, lesson } of PATHS) lesson.forEach((sub, at) => {
-    const { stuck } = stepTexts(lesson, at, age, count);
-    assert.ok(stuck.length >= 1 && stuck.length <= 3, sub.id);
-    for (const tip of stuck) {
-      assert.ok(tip.length <= 160, `${tip.length} : ${tip}`);
-      assert.match(tip, /^[^?]+ \? .+[.!]$/, tip);
+    for (const one of [false, true]) { // avec plusieurs crayons, puis avec un seul (NIV-14)
+      const { stuck } = stepTexts(lesson, at, age, count, one);
+      assert.ok(stuck.length >= 1 && stuck.length <= 3, sub.id);
+      for (const tip of stuck) {
+        assert.ok(tip.length <= 160, `${tip.length} : ${tip}`);
+        assert.match(tip, /^[^?]+ \? .+[.!]$/, tip);
+      }
     }
   });
 });

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, COURSES, EXPS, KINDS, TONE_COUNTS, courseOf, lessonOf, offersReading, usesTones } from './levels.js';
-import { locale, text, count, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
+import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasOnePencil, lessonOf, offersReading, pencilsOf, usesPencils, usesTones } from './levels.js';
+import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
 import { cellSize, gridRows } from './image.js';
 import { VIEWS, paintSteps, toneGreys } from './paint.js';
 import { inTurns, openAnalysis } from './runner.js';
@@ -32,6 +32,7 @@ const st = {
   kind: 'photo',    // ce que montre l'image à ouvrir, une valeur de `KINDS` (PRJ-19)
   all: false,       // toutes les explications sont ouvertes (ETA-17)
   read: false,      // chaque nouvelle sous-étape est lue à voix haute (VOI-05)
+  one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
   img: null,        // { file, rgba, w, h, cols, rows, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
@@ -44,6 +45,7 @@ const st = {
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
+  pencilsFrom: '',  // l'écran d'où le guide de crayons a été ouvert
   offline: null,    // l'état des fichiers gardés, ou null s'il est inconnu
   noticed: false,   // le message hors connexion a déjà été montré
   known: false,     // le niveau a déjà été choisi
@@ -143,6 +145,41 @@ function openPrivacy() {
   go('s-vieprivee');
 }
 
+// ---------- Mes crayons ----------
+
+/** Une pastille d'un gris de l'échelle. */
+const swatch = grey => `<svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="1" fill="rgb(${grey},${grey},${grey})"/></svg>`;
+
+/** Remplit le guide : que faire pour chaque gris de la leçon, ou de l'âge, puis l'usage de chaque crayon (NIV-08, NIV-14). */
+function fillPencils() {
+  const { age } = st, one = st.one || hasOnePencil(age), advised = pencilsOf(age, one);
+  const tones = st.img?.tones ?? courseOf(age, st.course).tones, greys = toneGreys(tones);
+  $('t-one').hidden = hasOnePencil(age);
+  $('t-one').setAttribute('aria-pressed', String(st.one));
+  $('pencil-tones').innerHTML = scaleTexts(age, tones).map((name, k) =>
+    `<li>${swatch(greys[k])}<span><b>${name}</b> ${shadeText(age, tones, k, one)}</span></li>`).join('');
+  $('pencil-list').innerHTML = PENCILS.map(p =>
+    `<li><b class="grade">${p}</b><span>${advised.includes(p) ? `<b class="advised">${text('pencilAdvised', age)}</b> ` : ''}${pencilText(p, age)}</span></li>`).join('');
+}
+
+function openPencils() {
+  st.pencilsFrom = st.screen;
+  fillPencils();
+  go('s-crayons');
+}
+
+/** Revient aux réglages, ou à la même sous-étape, dont les consignes suivent le choix du crayon. */
+function closePencils() {
+  go(st.pencilsFrom);
+  if (st.screen === 's-lecon') showTones();
+}
+
+function setupPencils() {
+  for (const b of document.querySelectorAll('[data-pencils]')) b.addEventListener('click', openPencils);
+  $('t-one').addEventListener('click', () => { st.one = !st.one; saveProfile(); fillPencils(); });
+  $('b-pencils-back').addEventListener('click', closePencils);
+}
+
 // ---------- Hors connexion ----------
 
 function fillOffline() {
@@ -194,6 +231,7 @@ function loadProfile() {
       if (COURSES.includes(p.course)) st.course = p.course;
       st.all = p.all === true;
       st.read = p.read === true;
+      st.one = p.one === true;
       return true;
     }
   } catch (e) { /* profil illisible : on le redemande */ }
@@ -201,7 +239,7 @@ function loadProfile() {
 }
 
 function saveProfile() {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all, read: st.read })); } catch (e) { /* stockage plein ou bloqué */ }
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all, read: st.read, one: st.one })); } catch (e) { /* stockage plein ou bloqué */ }
 }
 
 /** Une liste de choix à une seule réponse : des boutons radio du navigateur, avec leurs touches fléchées (ACC-11). */
@@ -475,6 +513,7 @@ function renderStep() {
   $('warm').hidden = id !== 'fondre';
   $('warm').open = false;
   $('scale').hidden = !usesTones(now());
+  $('b-pencils').hidden = !usesPencils(now());
   $('tones').hidden = step !== 'ombres'; // le parcours court garde ses trois tons (NIV-06)
   $('prev-name').textContent = st.at === 0 ? text('otherPhoto', st.age) : text('back', st.age);
   $('next-name').textContent = last ? text('finish', st.age) : text('nextStep', st.age);
@@ -487,12 +526,14 @@ function renderStep() {
 /** Affiche ce qui dépend du nombre de tons : position, textes, exemple, échelle de gris, choix et image. */
 function showTones() {
   reader.stop(); // les textes changent
-  const { tones } = st.img, { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, st.age, tones);
+  const { tones } = st.img, { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, st.age, tones, st.one);
   const items = list => list.map(t => Object.assign(document.createElement('li'), { textContent: t }));
   $('b-stop').hidden = !now().canStop || st.at === st.lesson.length - 1;
   $('st-count').textContent = place;
   $('st-name').textContent = title;
   $('st-act').textContent = act;
+  $('st-pencil').hidden = !now().tone; // seules les ombres se posent gris par gris
+  $('st-pencil').textContent = now().tone ? shadeText(st.age, tones, now().tone, st.one) : '';
   $('st-why').textContent = why;
   $('st-check').textContent = check;
   $('st-stuck').replaceChildren(...items(stuck));
@@ -503,7 +544,7 @@ function showTones() {
   $('st-ex').innerHTML = example(now(), tones);
   const greys = toneGreys(tones);
   $('scale-list').innerHTML = scaleTexts(st.age, tones).map((name, k) =>
-    `<li><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="1" fill="rgb(${greys[k]},${greys[k]},${greys[k]})"/></svg><span>${name}</span></li>`).join('');
+    `<li>${swatch(greys[k])}<span>${name}</span></li>`).join('');
   for (const b of document.querySelectorAll('[data-tones]')) b.setAttribute('aria-pressed', String(Number(b.dataset.tones) === tones));
   draw();
 }
@@ -680,6 +721,7 @@ function boot() {
   choices($('c-course'), courseTexts, 'course', fillSettings);
   reader = setupReader(locale);
   setupSettings();
+  setupPencils();
   setupZoom();
   fillTexts();
 

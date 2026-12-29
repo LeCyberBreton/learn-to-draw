@@ -125,6 +125,11 @@
         <button class="chip" id="t-all" aria-pressed="false" data-t="helpAll"></button>
       </div>
       <div class="card">
+        <h3 data-t="pencilsTitle"></h3>
+        <p data-t="pencilsText"></p>
+        <button class="chip" data-pencils><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="pencilsTitle"></span></button>
+      </div>
+      <div class="card">
         <h3 data-t="readTitle"></h3>
         <div data-voice="yes" hidden>
           <p data-t="readText"></p>
@@ -172,7 +177,25 @@
       </div>
     </section>
 
-    <!-- 5. Photo -->
+    <!-- 5. Mes crayons -->
+    <section id="s-crayons" class="screen" hidden>
+      <h2 tabindex="-1" data-t="pencilsTitle"></h2>
+      <p data-t="pencilsIntro"></p>
+      <div class="card">
+        <button class="chip" id="t-one" aria-pressed="false" data-t="pencilOne"></button>
+        <p data-t="pencilOneText"></p>
+      </div>
+      <h3 id="pencil-tones-name" data-t="pencilTones"></h3>
+      <ol class="pencils" id="pencil-tones" role="list" aria-labelledby="pencil-tones-name"></ol>
+      <h3 id="pencil-list-name" data-t="pencilList"></h3>
+      <p data-t="pencilListText"></p>
+      <ul class="pencils" id="pencil-list" role="list" aria-labelledby="pencil-list-name"></ul>
+      <div class="nav">
+        <button class="btn ghost" id="b-pencils-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      </div>
+    </section>
+
+    <!-- 6. Photo -->
     <section id="s-photo" class="screen" hidden>
       <h2 tabindex="-1" data-t="photoTitle"></h2>
       <p data-t="photoTip"></p>
@@ -191,7 +214,7 @@
       </div>
     </section>
 
-    <!-- 6. Recadrage -->
+    <!-- 7. Recadrage -->
     <section id="s-cadre" class="screen" hidden>
       <h2 tabindex="-1" data-t="cropTitle"></h2>
       <p data-t="cropTip"></p>
@@ -241,7 +264,7 @@
       </div>
     </section>
 
-    <!-- 7. Analyse -->
+    <!-- 8. Analyse -->
     <section id="s-analyse" class="screen" hidden>
       <h2 tabindex="-1" id="analysis-title" data-t="analysisTitle"></h2>
       <p data-t="analysisText"></p>
@@ -250,7 +273,7 @@
       <button class="btn big ghost" id="b-cancel"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="analysisCancel"></span></button>
     </section>
 
-    <!-- 8. Analyse impossible -->
+    <!-- 9. Analyse impossible -->
     <section id="s-echec" class="screen" hidden>
       <h2 tabindex="-1" data-t="failTitle"></h2>
       <p id="fail-text"></p>
@@ -260,7 +283,7 @@
       <button class="btn big ghost" id="b-fail-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="otherPhoto"></span></button>
     </section>
 
-    <!-- 9. Rendu final, avant la première étape -->
+    <!-- 10. Rendu final, avant la première étape -->
     <section id="s-modele" class="screen" hidden>
       <h2 tabindex="-1" data-t="goalTitle"></h2>
       <p data-t="goalText"></p>
@@ -276,7 +299,7 @@
       </div>
     </section>
 
-    <!-- 10. Leçon -->
+    <!-- 11. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
@@ -341,6 +364,8 @@
         <div class="ex" id="st-ex"></div>
         <div>
           <p id="st-act" data-read></p>
+          <p id="st-pencil" data-read hidden></p>
+          <button class="chip" id="b-pencils" data-pencils><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="pencilsTitle"></span></button>
           <ul class="terms" id="st-terms" data-read hidden></ul>
           <details class="more">
             <summary data-t="whyTitle" data-read></summary>
@@ -365,7 +390,7 @@
       </div>
     </section>
 
-    <!-- 11. Fin -->
+    <!-- 12. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>

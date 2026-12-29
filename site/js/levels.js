@@ -4,12 +4,12 @@
  * @file Les réglages du niveau : l'âge, l'expérience et le parcours, avec ses étapes et ses sous-étapes. Leurs textes sont dans `texts/`.
  */
 
-/** Les tranches d'âge : ton, taille de grille, nombre de tons de gris (NIV-06), durée conseillée d'une sous-étape (null : pas de chrono). */
+/** Les tranches d'âge : ton, taille de grille, nombre de tons de gris (NIV-06), durée conseillée d'une sous-étape (null : pas de chrono), crayons conseillés (NIV-08). */
 export const AGES = {
-  enfant: { tu: true, cols: 3, tones: 3, min: 3 },
-  ado: { tu: true, cols: 4, tones: 4, min: 5 },
-  adulte: { tu: false, cols: 5, tones: 5, min: 10 },
-  senior: { tu: false, cols: 4, tones: 4, min: null }
+  enfant: { tu: true, cols: 3, tones: 3, min: 3, pencils: ['HB'] },
+  ado: { tu: true, cols: 4, tones: 4, min: 5, pencils: ['HB', '2B', '4B'] },
+  adulte: { tu: false, cols: 5, tones: 5, min: 10, pencils: ['H', 'HB', '2B', '4B', '6B'] },
+  senior: { tu: false, cols: 4, tones: 4, min: null, pencils: ['HB', '2B', '4B'] }
 };
 
 /** Les nombres de tons proposés pendant la leçon (NIV-13). */
@@ -68,6 +68,44 @@ export function lessonOf(short, tones, drawing = false) {
 
 /** L'étape où les tons servent, avec l'échelle de gris (NIV-07) : les ombres, ou les grandes formes du parcours court. */
 export const usesTones = ({ id, tone }) => tone > 0 || ['affiner', 'petits', 'tour'].includes(id);
+
+/** Les crayons du guide, du plus dur au plus tendre (NIV-08). */
+export const PENCILS = ['2H', 'H', 'HB', 'B', '2B', '4B', '6B'];
+
+/** Le crayon de chaque ton à poser, du plus clair au plus foncé, selon le nombre de tons. */
+const SHADES = { 3: ['2B', '6B'], 4: ['HB', '2B', '6B'], 5: ['HB', '2B', '4B', '6B'] };
+
+/** Avec un seul crayon, la pression et les couches de chaque ton (NIV-14) : une clé de `touches`, dans les textes. */
+const TOUCHES = { 3: ['double', 'strong'], 4: ['light', 'firm', 'strong'], 5: ['light', 'medium', 'firm', 'strong'] };
+
+/** Vrai pour les âges qui dessinent toujours avec un seul crayon : le choix « J'ai un seul crayon » n'a pas de sens pour eux. */
+export const hasOnePencil = age => AGES[age].pencils.length === 1;
+
+/**
+ * Les crayons conseillés (NIV-08).
+ * @param {string} age
+ * @param {boolean} one la personne n'a qu'un crayon (NIV-14)
+ * @returns {string[]} des valeurs de `PENCILS`
+ */
+export const pencilsOf = (age, one) => one ? ['HB'] : AGES[age].pencils;
+
+/**
+ * Comment poser un ton : avec quel crayon, ou avec quelle pression si l'on n'en a qu'un (NIV-08, NIV-14).
+ * @param {string} age
+ * @param {number} tones le nombre de tons
+ * @param {number} tone le ton, à partir de 1 ; 0 est le blanc du papier
+ * @param {boolean} one la personne n'a qu'un crayon
+ * @returns {{ touch: string } | { pencil: string, again: boolean }} `again` : le même crayon que pour le ton d'avant, en appuyant plus
+ */
+export function shadeOf(age, tones, tone, one) {
+  if (one || hasOnePencil(age)) return { touch: TOUCHES[tones][tone - 1] };
+  const { pencils } = AGES[age];
+  const at = k => pencils.includes(SHADES[tones][k]) ? SHADES[tones][k] : pencils.at(-1); // sinon, le plus tendre de cet âge
+  return { pencil: at(tone - 1), again: tone > 1 && at(tone - 1) === at(tone - 2) };
+}
+
+/** Les étapes qui ouvrent le guide de crayons (NIV-08) : de 3 à 5. Le parcours court finit en couleurs : le guide n'y sert pas. */
+export const usesPencils = ({ n, total }) => total > 3 && n > 2;
 
 /** Les âges à qui l'écran de niveau propose la lecture de chaque sous-étape (VOI-05) ; les autres l'ont dans les réglages. */
 export const offersReading = age => ['enfant', 'senior'].includes(age);

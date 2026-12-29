@@ -6,6 +6,16 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.24] - 2026-12-29
+
+### Ajouté
+
+- « Mes crayons » dit quel crayon prendre pour chaque gris, et à quoi sert chaque dureté, de 2H à 6B. Le guide s'ouvre depuis
+  les réglages et les étapes 3 à 5 de la leçon, sans citer de marque (NIV-08, NIV-15).
+- Aux ombres, chaque sous-étape dit quel crayon prendre (NIV-08).
+- « J'ai un seul crayon », dans ce guide, remplace le crayon à prendre par la pression et le nombre de couches. Le choix reste
+  gardé sur l'appareil (NIV-14).
+
 ## [0.1.23] - 2026-12-29
 
 ### Ajouté
