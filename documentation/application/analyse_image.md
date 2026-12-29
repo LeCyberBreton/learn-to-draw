@@ -122,7 +122,10 @@ Pour les enfants, les deux derniers niveaux proposent aussi de choisir une image
 ## Banc d'images de test
 
 Les images sont dessinées par le code à partir d'une graine fixe : aucun fichier image n'est
-versionné. Les résultats attendus se règlent avec le score (CPX-01), avant toute empreinte.
+versionné. Le tableau dit ce que l'analyse complète devra rendre ; ce que la leçon actuelle rend déjà est figé par des
+empreintes et par la mesure des contours conservés
+([Architecture](architecture.md#le-banc-dimages)). Les niveaux attendus se règlent avec le score (CPX-01), avant
+l'empreinte du score.
 
 | Image | Contenu | Résultat attendu |
 | ----- | ------- | ---------------- |

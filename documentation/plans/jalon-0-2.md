@@ -28,8 +28,8 @@ cette note, puis passe `npm run check`.
 | 8 | Vie privée et état hors connexion | `feat/privacy-screen` | PRV-05, ENF-05, OFF-01, OFF-02, OFF-05 | Fait |
 | 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | Fait |
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | Fait |
-| 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | En relecture |
-| 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | À faire |
+| 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | Fait |
+| 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | En relecture |
 | 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | À faire |
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PERF-05, PLT-02 | À faire |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
@@ -78,6 +78,12 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 
 ## Problèmes rencontrés
 
+- Sur le banc d'images, la leçon 0.1 garde 50 % des contours de l'affiche chargée (S05), 64 % du dessin (S15) et aucun
+  entre deux couleurs de même clarté (S14). Ces valeurs sont le point de départ des lots 13, 15, A et E.
+- TST-03, TST-05 et ANA-04 restent « Prévu » : l'empreinte du score vient au lot 18, la mesure avec « Dessin » au lot E,
+  et ANA-04 se vérifie sur l'analyse complète (lot 13).
+- `bench.test.mjs` répète les réglages des vues écrits dans `app.js` (flou des « Valeurs », nombre de tons). Le lot 13,
+  qui regroupe les réglages, les fera lire au même endroit (ANA-08).
 - Sur six photos d'essai et sans réglage par photo, la leçon 0.1 recopiée parfaitement garde
   43 % des contours en moyenne ; les cinq tons à tracer de la nouvelle méthode en gardent 69 %.
   Un essai sur papier reste à faire.

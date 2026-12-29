@@ -119,6 +119,20 @@ Sans IA (PRI-02), sur des tableaux de niveaux de gris (`Float32Array`, 0 à 255)
 Les tons sont choisis par **k-moyennes sur l'histogramme**, et non à surfaces égales : un
 sujet de ton moyen ne se fond pas dans un grand fond clair (IMG-01).
 
+## Le banc d'images
+
+`test/app/bench.mjs` dessine les images de test (S01 à S15) à partir d'une graine fixe : aucun fichier image n'est
+versionné. `bench.test.mjs` y lance les vues de la leçon et les compare à `references.mjs` :
+
+- **Empreintes** (TST-03) : celles de l'image, des « Grandes formes » et des « Valeurs ». Les contours n'en ont pas :
+  ils passent par des angles et des racines, dont l'arrondi peut changer d'une version de Node à l'autre.
+- **Contours conservés** (TST-05) : `fidelity.mjs` cherche les contours visibles dans les couleurs de l'image, sans
+  employer `image.js`. Il compte ceux qui ont, à moins de 1/200 du grand côté (1,5 mm sur une feuille A4), un trait ou
+  une limite entre deux tons. Il mesure aussi la longueur à tracer, pour qu'un gain obtenu en couvrant la page de traits se voie.
+
+Un test qui échoue affiche les nouvelles valeurs. Elles se recopient dans `references.mjs` seulement si le changement
+est voulu, et la pull request l'explique. Une hausse compte aussi : la référence suit, pour qu'une baisse ultérieure se voie.
+
 ## Hors connexion
 
 `sw.js` met en cache tous les fichiers du site à l'installation (un test vérifie que la
