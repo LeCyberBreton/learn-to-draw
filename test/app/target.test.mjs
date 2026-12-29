@@ -131,7 +131,8 @@ test('le rendu s’affiche avant la première étape, puis à côté de chacune,
   const body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
   const screen = id => page.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
   assert.match(screen('s-modele'), /data-t="goalText"[\s\S]*id="goal-cv"[\s\S]*id="b-goal-go"/);
-  assert.match(body('analyse'), /paintGoal\([\s\S]*go\('s-modele'\)/);
+  assert.match(body('analyse'), /paintGoal\([\s\S]*go\('s-resultat'\)/);
+  assert.match(app, /\$\('b-result-go'\)[^\n]*go\('s-modele'\); draw\(\)/);
   assert.match(app, /\$\('b-goal-go'\)\.addEventListener\('click', startLesson\)/);
   assert.match(screen('s-lecon'), /id="goal-small"[\s\S]*id="b-goal-big"/);
   assert.doesNotMatch(body('renderStep'), /goal/, 'aucune sous-étape ne le cache');

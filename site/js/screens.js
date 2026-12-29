@@ -25,7 +25,7 @@ export const afterLevel = known => known ? 's-reglages' : 's-accueil';
  * @param {boolean} hasPhoto une photo est ouverte
  * @returns {string}
  */
-export const afterSettings = (from, hasPhoto) => ['s-modele', 's-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
+export const afterSettings = (from, hasPhoto) => ['s-resultat', 's-modele', 's-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
 
 /**
  * L'écran où ramène l'arrêt de l'analyse : le recadrage, ou le choix de photo pour l'image d'exemple (ANA-03).
@@ -33,6 +33,14 @@ export const afterSettings = (from, hasPhoto) => ['s-modele', 's-lecon', 's-fin'
  * @returns {string}
  */
 export const beforeAnalysis = cropping => cropping ? 's-cadre' : 's-photo';
+
+/**
+ * L'écran où ramène « Retour » depuis le recadrage : le résultat, si la personne en venait et que rien n'a changé (CAD-06),
+ * sinon le choix de photo.
+ * @param {boolean} analysed l'image de la leçon est encore là
+ * @returns {string}
+ */
+export const beforeCrop = analysed => analysed ? 's-resultat' : 's-photo';
 
 /**
  * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton ; le niveau, la vie privée et le guide de crayons

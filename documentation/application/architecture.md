@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : douze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : treize écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -112,7 +112,7 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
 3. `prepare()` ajuste au centre au rapport colonnes / lignes, pour des cases carrées
    (PHO-03).
-4. L'écran d'analyse montre l'avancement, puis l'écran du rendu final s'ouvre, avant la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
+4. L'écran d'analyse montre l'avancement, puis l'écran du résultat s'ouvre, avant le rendu final et la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
    et rendu final 350 ms, une seule fois, puis tons et couches 810 ms, formes 160 ms, contours 310 ms ; à 1 600 × 1 067 : 580 ms, puis
    1 370, 310 et 280 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
@@ -176,8 +176,8 @@ dit phrase par phrase, avec la synthèse vocale du navigateur (VOI-01). La phras
 résultat entier. Les longs calculs d'`image.js`, d'`outlines.js`, d'`ink.js`, de `target.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
 rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance (ANA-02, ANA-03).
 
-- **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo en recadrage reste ouverte
-  jusqu'à la leçon, pour y revenir avec le même cadre.
+- **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo à recadrer reste ouverte
+  jusqu'à la leçon, pour y revenir avec le même cadre, depuis l'analyse ou depuis le résultat (CAD-06).
 - **Sans worker de module** : si le worker ne démarre pas, la page fait avancer les mêmes générateurs, un morceau à la
   fois, et répond entre deux. Le résultat est donc le même (PLT-02).
 - **Pendant la leçon** : le worker garde les gris et la liste des traits, avec le détail à partir duquel chacun se montre. Un autre détail des contours, ou un autre nombre de tons, lui est demandé ; l'ancienne
@@ -230,7 +230,8 @@ pixels avec `cellSize()`, la taille des cases à tracer sur la feuille.
 ## Le score de complexité (`complexity.js`)
 
 `complexityOf()` rend un score, son niveau et ses cinq mesures (CPX-01). Il se calcule en premier, avant que les couleurs entières
-soient libérées, et `release()` le garde. Aucun écran ne le montre avant CPX-03.
+soient libérées, et `release()` le garde. L'écran du résultat montre le niveau, jamais le score (CPX-07) :
+`adviceFor()` dit quelle action passe en premier, et `fillResult()` (`app.js`) écrit le conseil et place les boutons (CPX-03).
 
 - **Taille fixe** : `reduce()` ramène l'image à 480 points de grand côté, avec la moyenne exacte de chaque surface. `shrinkColors()`
   arrondit au pixel : une image à peine plus grande que la trame y changerait trop. Le mélange de gris et l'étirement sont refaits

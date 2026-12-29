@@ -28,6 +28,7 @@
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-turnleft" viewBox="0 0 24 24"><path d="M20 11H10v9h10zM16 6h-5a6 6 0 0 0-6 6v2M2 11l3 3 3-3"/></symbol>
     <symbol id="i-turnright" viewBox="0 0 24 24"><path d="M4 11h10v9H4zM8 6h5a6 6 0 0 1 6 6v2M22 11l-3 3-3-3"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
     <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -199,6 +200,7 @@
     <section id="s-photo" class="screen" hidden>
       <h2 tabindex="-1" data-t="photoTitle"></h2>
       <p data-t="photoTip"></p>
+      <p class="note" id="photo-adult" data-t="photoAdult" hidden></p>
       <h3 id="kind-title" data-t="kindTitle"></h3>
       <div class="choices" id="c-kind" role="radiogroup" aria-labelledby="kind-title"></div>
       <label class="btn big file">
@@ -283,7 +285,24 @@
       <button class="btn big ghost" id="b-fail-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="otherPhoto"></span></button>
     </section>
 
-    <!-- 10. Rendu final, avant la première étape -->
+    <!-- 10. Résultat de l'analyse : le code place les deux premiers boutons selon le conseil -->
+    <section id="s-resultat" class="screen" hidden>
+      <h2 tabindex="-1" data-t="resultTitle"></h2>
+      <div class="card">
+        <h3 id="result-level"></h3>
+        <p id="result-about"></p>
+        <p id="result-advice"></p>
+      </div>
+      <div id="result-next">
+        <button class="btn big" id="b-result-go"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg><span id="result-go"></span></button>
+        <button class="btn big ghost" id="b-result-crop"><svg class="ico" aria-hidden="true"><use href="#i-crop"/></svg><span id="result-crop"></span></button>
+      </div>
+      <div class="nav">
+        <button class="btn ghost" id="b-result-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span id="result-photo"></span></button>
+      </div>
+    </section>
+
+    <!-- 11. Rendu final, avant la première étape -->
     <section id="s-modele" class="screen" hidden>
       <h2 tabindex="-1" data-t="goalTitle"></h2>
       <p data-t="goalText"></p>
@@ -294,12 +313,12 @@
         <div class="tools zoom" role="group" data-t-label="zoomTools"></div>
       </div>
       <div class="nav">
-        <button class="btn ghost" id="b-goal-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="otherPhoto"></span></button>
+        <button class="btn ghost" id="b-goal-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
         <button class="btn" id="b-goal-go"><span data-t="goalStart"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
     </section>
 
-    <!-- 11. Leçon -->
+    <!-- 12. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
@@ -390,7 +409,7 @@
       </div>
     </section>
 
-    <!-- 12. Fin -->
+    <!-- 13. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>

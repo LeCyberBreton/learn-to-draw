@@ -226,6 +226,17 @@ test('deux doigts et le bouton « + » donnent le même cadre, et un doigt rest�
   assert.deepEqual(fingers.cropper.frame, button.cropper.frame);
 });
 
+test('revenir au recadrage retrouve le cadre, son format et le sens de la photo (CAD-06)', t => {
+  const { cropper, seen, drag } = open(t);
+  cropper.turn(1);
+  cropper.setFormat('square');
+  drag('se', -60, -60);
+  const { frame, turns } = cropper;
+  cropper.resize(); // l'écran se rouvre
+  assert.deepEqual([cropper.frame, cropper.turns, seen.at(-1).format], [frame, turns, 'square']);
+  assert.notDeepEqual(frame, { x: 0, y: 0, ...cropper.size });
+});
+
 test('« Réinitialiser » rétablit le cadre plein (CAD-02)', t => {
   const { cropper, drag, parts, seen } = open(t);
   drag('se', -120, -90);
@@ -297,7 +308,8 @@ test('la leçon ne s’ouvre qu’après « Valider le cadre » ou « Garder tou
   assert.match(body('openFile'), /go\('s-cadre'\)/);
   assert.doesNotMatch(body('openFile'), /startLesson|s-modele|analyse|prepare\(/);
   assert.match(body('keepFrame'), /analyse\(\)/);
-  assert.match(body('analyse'), /closePhoto\(\);[\s\S]*go\('s-modele'\)/, 'l’analyse ouvre le rendu final, puis la leçon');
+  assert.match(body('analyse'), /go\('s-resultat'\)/, 'l’analyse ouvre le résultat, puis le rendu final et la leçon');
+  assert.doesNotMatch(body('analyse'), /startLesson|s-lecon/);
   assert.equal(app.match(/keepFrame\(/g).length, 3, 'sa définition et les deux boutons');
 });
 

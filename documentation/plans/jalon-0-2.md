@@ -43,7 +43,7 @@ cette note, puis passe `npm run check`.
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | En relecture |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | En relecture |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | En relecture |
-| 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | À faire |
+| 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | En relecture |
 | 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | À faire |
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | À faire |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
@@ -90,7 +90,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   plus fins que 2 mm sur la feuille, disparaissent. La case agrandie les retrouvera (ETA-16, lot D).
 - Le score du lot 18 est réglé sur le banc et une vingtaine d'images d'essai libres, hors du dépôt : une tasse de café obtient 47, un
   portrait devant un décor 71, une moto dans un atelier 89. Peu sont des photos de tous les jours : la page du
-  lot 19 permet de vérifier les bornes, ce qui reste à faire sur de vraies photos avant le lot 20.
+  lot 19 permet de vérifier les bornes, ce qui reste à faire sur de vraies photos. Le conseil du lot 20 suit ces bornes : les changer dans `tuning.js` suffit.
 - Une photo floue ou une texture sans sujet (herbe, gravier) est mesurée comme telle : l'herbe obtient 100. Le score ne sait pas ce
   que l'image représente.
 - Une image de moins de 480 pixels a un score un peu plus bas que la même en grand : l'affiche passe de 80 à 62 à 300 pixels.
@@ -142,7 +142,9 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   domaine propre au site le permettrait : piste pour plus tard, sans lot (PRV-05).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : le lot 9 garde le fichier choisi, dans
   `st.img.file`, plutôt que l'image décodée. Le recadrage le relit (`cropPhoto`), et la case agrandie (lot D) le relira.
-- Pour CAD-06 (lot 20), il faudra garder aussi le cadre validé, son rapport et les quarts de tour : ils sont oubliés une fois la leçon ouverte.
+- Le cadre validé, son rapport et les quarts de tour sont gardés jusqu'à l'ouverture de la leçon, puis oubliés : on revient au recadrage depuis
+  le résultat, pas depuis la leçon (CAD-06).
+- Le conseil « Moyen » n'annonce pas encore de grille plus fine : le lot 21 l'ajoutera avec CPX-05.
 - La case agrandie (lot D) relira le fichier d'origine, qui n'est pas tourné : elle aura besoin des quarts de tour.
 - Les poignées du cadre sont des boutons dans un SVG : à essayer avec TalkBack et VoiceOver (ACC-14, lot 24).
 - À 1 600 pixels, sur un ordinateur ralenti quatre fois, l'analyse entière prend environ 1,5 seconde dans le worker, et 5 par
