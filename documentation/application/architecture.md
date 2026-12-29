@@ -17,7 +17,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
-| `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée.    |
+| `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
 | `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
@@ -94,6 +94,12 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
 Le cadre est en pixels entiers de la photo d'origine. Le doigt, le clavier et les boutons appellent les mêmes
 fonctions de `crop.js`, `moveFrame()` et `zoomTo()` : le résultat est donc le même (ACC-05). La vue (zoom et
 position) suit le cadre, qui reste toujours visible en entier.
+
+Un rapport (`FORMATS`) se passe à ces mêmes fonctions : le coin tiré suit alors la diagonale du cadre. Chaque
+changement de rapport repart du dernier cadre placé à la main ; essayer plusieurs rapports ne le réduit donc pas
+(CAD-03). Quand la photo est tournée, le cadre et la taille sont ceux de la photo tournée. L'aperçu et le fichier ne
+changent pas : `drawTurned()` (`photo.js`) tourne au moment de dessiner, et `turnFrame()` ramène le cadre à la photo
+d'origine avant de la relire (CAD-04).
 
 `cropper.js` dessine la photo sur un canvas, et le cadre en SVG par-dessus : ses positions sont des attributs,
 car les styles en ligne sont interdits. Le cadre et ses quatre poignées sont cinq boutons, nommés pour les

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cropPhoto, cropPreview, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
+import { cropPhoto, cropPreview, drawTurned, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
 import { FR } from '../../site/js/texts/fr.js';
 
 test('le plus grand côté est de 1 200 pixels sur téléphone, 1 600 sur tablette, dans les deux sens (ANA-01)', () => {
@@ -69,15 +69,37 @@ test('le cadre est relu dans la photo d’origine, puis l’image entière est l
   const { log, tools } = fake(6000, 4000);
   const asked = [];
   const draw = (source, w, h, part) => { asked.push(part); return tools.draw(source, w, h); };
-  assert.deepEqual(await cropPhoto({}, 1200, frame, { ...tools, draw }), { width: 1200, height: 600 });
+  assert.deepEqual(await cropPhoto({}, 1200, frame, 0, { ...tools, draw }), { width: 1200, height: 600 });
   assert.deepEqual(asked, [frame]);
   assert.deepEqual(log, ['decode', 'draw 1200 × 600', 'close']);
   const broken = fake(6000, 4000, { draw: () => { throw new Error(); } });
-  await assert.rejects(cropPhoto({}, 1200, frame, broken.tools));
+  await assert.rejects(cropPhoto({}, 1200, frame, 0, broken.tools));
   assert.deepEqual(broken.log, ['decode', 'close']);
   // Si le fichier ne se relit plus, le même cadre est tiré de l'aperçu.
-  cropPreview({ width: 1200, height: 800 }, frame, { w: 6000, h: 4000 }, { draw });
+  cropPreview({ width: 1200, height: 800 }, frame, { w: 6000, h: 4000 }, 0, { draw });
   assert.deepEqual(asked.at(-1), { x: 200, y: 100, w: 600, h: 300 });
+});
+
+test('une photo tournée garde la même partie, dessinée dans le nouveau sens (CAD-04)', async () => {
+  const frame = { x: 1000, y: 500, w: 3000, h: 1500 };
+  const { tools } = fake(6000, 4000);
+  const asked = [];
+  const draw = (...args) => { asked.push(args.slice(1)); };
+  await cropPhoto({}, 1200, frame, 3, { ...tools, draw });
+  cropPreview({ width: 1200, height: 800 }, frame, { w: 6000, h: 4000 }, 1, { draw });
+  assert.deepEqual(asked, [[1200, 600, frame, 3], [600, 300, { x: 200, y: 100, w: 600, h: 300 }, 1]]);
+
+  // Où arrivent les coins de la partie, en haut à gauche puis en bas à droite, dans une place de 40 × 20 ou 20 × 40.
+  const corners = [[[7, 9], [47, 29]], [[27, 9], [7, 49]], [[47, 29], [7, 9]], [[7, 49], [27, 9]]];
+  corners.forEach((expected, turns) => {
+    let m, box;
+    const ctx = { setTransform: (...v) => { m = v; }, drawImage: (image, x, y, w, h, ...to) => { box = to; } };
+    drawTurned(ctx, {}, frame, { x: 7, y: 9, ...(turns % 2 ? { w: 20, h: 40 } : { w: 40, h: 20 }) }, turns);
+    const at = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+    const [x, y, w, h] = box;
+    assert.deepEqual([w, h], [40, 20], 'aucune déformation');
+    assert.deepEqual([at(x, y), at(x + w, y + h)], expected, `${turns} quarts de tour`);
+  });
 });
 
 test('chaque raison a son message (UX-05)', () => {
