@@ -17,6 +17,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
+| `site/js/tuning.js`            | Les réglages de l'analyse, chacun expliqué par une ligne (ANA-08).                       |
+| `site/js/analysis.js`          | L'analyse d'une image : gris préparés, vues calculées une seule fois, résultat à copier. |
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
@@ -82,9 +84,10 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
 3. `prepare()` ajuste au centre au rapport colonnes / lignes, pour des cases carrées
    (PHO-03).
-4. Chaque vue est calculée à la première demande puis gardée en mémoire (IMG-06). Mesure
-   sur ordinateur : formes 90 ms, contours 162 ms, valeurs 75 ms à 1 200 × 900 pixels ; formes 149 ms,
-   contours 266 ms, valeurs 137 ms à 1 600 × 1 200.
+4. Chaque vue est calculée à la première demande puis gardée par `createAnalysis()` (`analysis.js`), tant que la
+   photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
+   100 ms, une seule fois, puis formes 50 ms, contours 105 ms, valeurs 65 ms ; à 1 600 × 1 067 : 165 ms, puis 90,
+   165 et 110 ms.
 5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
    quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
@@ -107,14 +110,24 @@ lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées
 
 ## Le traitement d'image (`image.js`)
 
-Sans IA (PRI-02), sur des tableaux de niveaux de gris (`Float32Array`, 0 à 255) :
+Sans IA (PRI-02), sur des tableaux de niveaux de gris (`Float32Array`, 0 à 255). Tous les seuils sont dans `tuning.js`.
+
+Les gris sont d'abord préparés, une fois par image (`prepareGreys()`, ANA-09) :
+
+1. **Mélange** (`greyMix()`) : 66 mélanges de rouge, de vert et de bleu sont essayés sur des paires de points voisins.
+   Le meilleur garde visibles en gris les écarts de couleur, sans trop s'éloigner de la clarté naturelle. Une paire
+   dont le clair et le foncé seraient échangés ne compte pas.
+2. **Étirement** (`stretch()`) : les centiles 1 et 99 deviennent le noir et le blanc. Une image unie n'est pas étirée.
+3. **Lissage** (`smooth()`) : un filtre guidé par l'image elle-même. Une zone presque unie prend son gris moyen, un bord
+   net reste net.
+
 
 | Vue             | Traitement                                                                                                      |
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
-| Grille          | La photo en gris pâle.                                                                                          |
+| Grille          | La photo en gris pâle, en clarté naturelle, comme le fond des contours.                                         |
 | Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons ; frontières soulignées. |
 | Contours        | Flou selon le détail, gradient de Sobel, affinage des traits (suppression des non-maxima), double seuil, retrait des petits traits, épaississement pour l'écran. C'est la méthode de Canny, simplifiée. |
-| Valeurs         | Léger flou, puis 3 tons.                                                                                       |
+| Valeurs         | 3 tons, puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`), contre les points isolés.   |
 
 Les tons sont choisis par **k-moyennes sur l'histogramme**, et non à surfaces égales : un
 sujet de ton moyen ne se fond pas dans un grand fond clair (IMG-01).

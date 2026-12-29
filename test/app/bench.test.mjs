@@ -3,18 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { blur, edges, posterize, shapes, toGray } from '../../site/js/image.js';
+import { createAnalysis } from '../../site/js/analysis.js';
+import { toGray } from '../../site/js/image.js';
 import { openPhoto, refusal } from '../../site/js/photo.js';
 import { BENCH, DISCS, TWINS, large, shrink } from './bench.mjs';
 import { fidelity, keptShare, tolerance, visibleContours } from './fidelity.mjs';
 import { FIDELITY, PRINTS } from './references.mjs';
 import { read } from './site_files.mjs';
 
-/** Les trois vues de la leçon, avec les réglages de `app.js` et le détail moyen. */
-function analyse({ w, h, rgba }) {
-  const gray = toGray(rgba);
-  return { forms: shapes(gray, w, h, 3), lines: edges(gray, w, h, 3), tones: posterize(blur(gray, w, h, Math.max(w, h) / 250), 3) };
-}
+/** L'analyse de l'application, au détail moyen. */
+const analyse = image => createAnalysis(image).result(3);
 
 /** Une empreinte courte d'un tableau d'octets. */
 const print = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
@@ -35,7 +33,7 @@ test('deux analyses de la même image sont identiques, et ne la modifient pas (A
     assert.deepEqual(analyse(image), first, name);
     assert.deepEqual(image, draw(), name);
   }
-  assert.doesNotMatch(read('site/js/image.js'), /Math\.random|crypto|Date\b|performance/, 'ni hasard ni horloge');
+  for (const file of ['image', 'analysis', 'tuning']) assert.doesNotMatch(read(`site/js/${file}.js`), /Math\.random|crypto|Date\b|performance/, 'ni hasard ni horloge');
 });
 
 test('S03 : chaque disque se détache du fond', () => {

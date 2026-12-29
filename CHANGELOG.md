@@ -6,6 +6,15 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.14] - 2026-12-29
+
+### Modifié
+
+- Deux couleurs aussi claires l'une que l'autre ne se confondent plus dans les formes, les contours et les valeurs :
+  la poire de l'image d'exemple se détache du mur en entier (ANA-09).
+- Une photo terne utilise toute l'étendue des gris, du noir au blanc (ANA-09).
+- Les valeurs ont des bords plus nets (ANA-09).
+
 ### Ajouté
 
 - Des tests lancent l'analyse sur des images dessinées par le code et signalent tout changement des tons ou des
