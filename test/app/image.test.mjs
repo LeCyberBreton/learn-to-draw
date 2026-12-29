@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toGray, blur, sobel, quantile, edges, posterize, dropSpecks, gridRows, cellSize } from '../../site/js/image.js';
+import { toGray, blur, quantile, posterize, gridRows, cellSize } from '../../site/js/image.js';
 
 /** Une image 60 × 40 : moitié gauche noire, moitié droite blanche. */
 const W = 60, H = 40;
@@ -20,21 +20,9 @@ test('blur garde la moyenne et adoucit le bord', () => {
   assert.ok(b[10 * W + 29] > 0 && b[10 * W + 29] < 255);
 });
 
-test('sobel trouve le bord vertical', () => {
-  const { mag: m } = sobel(half(), W, H);
-  assert.ok(m[10 * W + 30] > 0);
-  assert.equal(m[10 * W + 10], 0);
-});
-
 test('quantile', () => {
   const a = new Float32Array(100).map((_, i) => i);
   assert.ok(Math.abs(quantile(a, 0.5) - 50) <= 1);
-});
-
-test('edges : un trait le long du bord, rien ailleurs', () => {
-  const e = edges(half(), W, H, 3);
-  for (let y = 5; y < H - 5; y++) assert.equal(e[y * W + 5], 0);
-  assert.ok([27, 28, 29, 30, 31, 32].some(x => e[20 * W + x] === 1));
 });
 
 test('posterize : un sujet de ton moyen reste séparé du fond', () => {
@@ -42,12 +30,6 @@ test('posterize : un sujet de ton moyen reste séparé du fond', () => {
   const g = new Float32Array(100).map((_, i) => i < 70 ? 220 : i < 90 ? 60 : 150);
   const p = posterize(g, 3);
   assert.deepEqual([p[0], p[95], p[80]], [0, 1, 2], 'du plus clair au plus foncé');
-});
-
-test('dropSpecks retire les petites taches', () => {
-  const m = new Uint8Array(100); m[0] = 1; for (let i = 50; i < 60; i++) m[i] = 1;
-  dropSpecks(m, 10, 10, 3);
-  assert.equal(m[0], 0); assert.equal(m[55], 1);
 });
 
 test('gridRows : cases carrées', () => {

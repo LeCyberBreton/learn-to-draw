@@ -79,12 +79,12 @@ export function keptShare(wanted, drawn, w, h) {
 /**
  * Ce que gardent les traits et les tons à tracer, et combien il y a à tracer.
  * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
- * @param {Uint8Array} lines 1 sur un trait, 0 ailleurs
+ * @param {Uint8Array} ranks le rang du trait sur un trait, 0 ailleurs
  * @param {Uint8Array} tones le ton de chaque pixel
  * @returns {{ kept: number, length: number }} la part gardée, en pour cent, et la longueur, en grands côtés de l'image
  */
-export function fidelity(image, lines, tones) {
-  const { w, h } = image, drawn = borders(tones, w, h);
+export function fidelity(image, ranks, tones) {
+  const { w, h } = image, lines = ranks.map(rank => rank ? 1 : 0), drawn = borders(tones, w, h);
   for (let i = 0; i < drawn.length; i++) if (lines[i]) drawn[i] = 1;
   // Un trait épais a deux bords : sa longueur est la moitié de son tour.
   const length = borderLength(lines, w, h) / 2 + borderLength(tones, w, h);

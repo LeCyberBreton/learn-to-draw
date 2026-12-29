@@ -33,8 +33,8 @@ cette note, puis passe `npm run check`.
 | 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | Fait |
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PLT-02 | Fait |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | Fait |
-| 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | En relecture |
-| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
+| 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | Fait |
+| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | En relecture |
 | B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
 | C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | À faire |
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
@@ -81,7 +81,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Sur le banc d'images, la leçon 0.1 garde 50 % des contours de l'affiche chargée (S05), 64 % du dessin (S15) et aucun
   entre deux couleurs de même clarté (S14). Le lot 13 passe à 70 %, 83 % et 100 %.
   La longueur à tracer de S05 augmente de 18 % : le lot 15 retire les petites taches, mais passe
-  à 5 tons ; le tri des traits vient au lot A.
+  à 5 tons. Le lot A garde 69 % des contours de S05 au lieu de 66 %, avec une longueur en baisse de 4 %.
 - Avec 3 tons, un sujet gris clair peut se fondre dans un fond blanc à l'étape des valeurs (deuxième disque de S03) :
   c'est le prix du ton le plus proche (ANA-10). Aucun âge n'y a 3 tons d'office, mais le sélecteur de NIV-13 les propose.
 - Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
@@ -89,7 +89,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - TST-03, TST-05 et ANA-06 restent « Prévu » : le score et son empreinte viennent au lot 18, la mesure avec « Dessin »
   au lot E.
 - Le mélange de gris est choisi pour l'image entière : deux couleurs peuvent encore se confondre si d'autres, plus
-  nombreuses, demandent un autre mélange. Les limites par la couleur (ANA-12, lot A) compléteront.
+  nombreuses, demandent un autre mélange. Les limites par la couleur (ANA-12) complètent à l'étape des contours.
 - Sur six photos d'essai et sans réglage par photo, la leçon 0.1 recopiée parfaitement garde
   43 % des contours en moyenne ; les cinq tons à tracer de la nouvelle méthode en gardent 69 %.
   Un essai sur papier reste à faire.
@@ -103,6 +103,9 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   (IMG-13).
 - La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
   référence, réseau coupé (lot G).
+- Les photos d'essai du lot A sont des images libres, hors du dépôt. Un feuillage très contrasté garde des limites sinueuses, et
+  un visage de petite taille perd ses traits : la case agrandie les retrouvera (ETA-16, lot D).
+- La vue des traits porte leur rang (`LINE` dans `outlines.js`) : les sous-étapes 1c et 2 (lot C) pourront s'en servir.
 - Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).
 - Le prototype calcule en 5 à 10 secondes par photo sur un ordinateur, au-dessus des budgets
   d'ANA-15. Les budgets ne changent pas : le calcul est à optimiser (lots 13, 15, A et B).
