@@ -3,9 +3,9 @@
 /**
  * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, EXPS } from './levels.js';
-import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
-import { cellSize, greyOf, gridRows, toGray, toneScale } from './image.js';
+import { AGES, EXPS, TONE_COUNTS, toneStep } from './levels.js';
+import { text, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
+import { cellSize, greyOf, gridRows, toGray, toneScale, toneSpots } from './image.js';
 import { openAnalysis } from './runner.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
@@ -25,11 +25,11 @@ const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
-  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, mm, analysis } ; levels : nombre de tons ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, tones, mm, analysis } ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
-  painted: null,    // { key, id, data } : la dernière vue peinte ; `analysis` garde les vues calculées (ANA-17)
+  painted: null,    // { key, id, data, spots } : la dernière vue peinte ; spots : où écrire les numéros des tons ; `analysis` garde les vues calculées (ANA-17)
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
@@ -186,7 +186,7 @@ function prepare(source, { width, height } = source, file = null) {
   const rgba = ctx.getImageData(0, 0, w, h).data;
   dropImage();
   const mm = w / (cols * cellSize(cols, rows) * 10);
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm }) };
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm }) };
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
@@ -375,7 +375,7 @@ function startLesson() {
 /** Affiche l'étape en cours : textes, exemple, image ; le focus va à son titre. */
 function renderStep() {
   const id = steps()[st.step];
-  const txt = stepTexts(id, st.step, st.age);
+  const txt = stepTexts(id, st.step, st.age, st.img.tones);
   st.grid = EXPS[st.exp].gridOn.includes(id);
   st.orig = false;
   $('dots').innerHTML = steps().map((s, i) =>
@@ -383,20 +383,48 @@ function renderStep() {
   $('st-count').textContent = txt.count;
   $('st-name').textContent = txt.title;
   $('st-dur').textContent = durationText(st.age);
-  $('st-tip').textContent = txt.tip;
-  $('st-terms').replaceChildren(...txt.terms.map(t => Object.assign(document.createElement('li'), { textContent: t })));
-  $('st-terms').hidden = !txt.terms.length;
   $('st-why').textContent = txt.why;
   $('st-extra').textContent = EXPS[st.exp].extra ? txt.extra : '';
   $('st-extra').hidden = !EXPS[st.exp].extra;
-  $('st-ex').innerHTML = example(id, st.img.levels);
   $('st-paper').textContent = paperText(st.img.cols, st.img.rows, st.age);
   $('st-paper').hidden = !(st.step === 0);
   $('t-detail-w').hidden = id !== 'contours';
+  $('scale').hidden = id !== toneStep(st.age);
+  $('tones').hidden = id !== 'valeurs'; // les enfants gardent leurs trois tons (NIV-06)
   $('prev-name').textContent = st.step === 0 ? text('otherPhoto', st.age) : text('back', st.age);
   $('next-name').textContent = st.step === steps().length - 1 ? text('finish', st.age) : text('nextStep', st.age);
-  draw();
+  showTones();
   focusTitle();
+}
+
+/** Affiche ce qui dépend du nombre de tons : consigne, termes expliqués, exemple, échelle de gris, choix et image. */
+function showTones() {
+  const id = steps()[st.step], { tones } = st.img;
+  const { tip, terms } = stepTexts(id, st.step, st.age, tones);
+  $('st-tip').textContent = tip;
+  $('st-terms').replaceChildren(...terms.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  $('st-terms').hidden = !terms.length;
+  $('st-ex').innerHTML = example(id, tones);
+  const greys = toneGreys(tones);
+  $('scale-list').innerHTML = scaleTexts(st.age, tones).map((name, k) =>
+    `<li><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="1" fill="rgb(${greys[k]},${greys[k]},${greys[k]})"/></svg><span>${name}</span></li>`).join('');
+  for (const b of document.querySelectorAll('[data-tones]')) b.setAttribute('aria-pressed', String(Number(b.dataset.tones) === tones));
+  draw();
+}
+
+/** Change le nombre de tons du projet (NIV-13). Si le calcul échoue, l'ancien nombre revient avec son image. */
+async function setTones(count) {
+  const { img } = st, before = img.tones;
+  if (count === before) return;
+  img.tones = count;
+  showTones();
+  try {
+    await img.analysis.view('tones', count);
+  } catch (e) {
+    if (st.img !== img || img.tones !== count) return; // une autre photo ou un autre choix entre-temps
+    img.tones = before;
+    if (st.screen === 's-lecon') showTones();
+  }
 }
 
 /** Dessine la vue de l'étape, puis la grille. */
@@ -413,11 +441,29 @@ function draw() {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.putImageData(view(id), M, M);
+  const { data, spots } = view(id);
+  ctx.putImageData(data, M, M);
   for (const b of ['t-grid', 't-flip', 't-orig']) $(b).setAttribute('aria-pressed', String({ 't-grid': st.grid, 't-flip': st.flip, 't-orig': st.orig }[b]));
   cv.classList.toggle('flip', st.flip);
   const line = Math.max(w / 350, 1.5 * M / margin); // au moins 1,5 px à l'écran
   if (st.grid) drawGrid(ctx, M, line, w, h, cols, rows);
+  drawNumbers(ctx, M, spots);
+}
+
+/** Le numéro de son ton sur chaque tache assez grande, à la taille des lettres de la grille (NIV-07). */
+function drawNumbers(ctx, M, spots) {
+  const size = Math.round(M / 1.4);
+  ctx.font = `600 ${size}px system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = size / 4;
+  ctx.strokeStyle = '#FFFFFF'; // un bord blanc garde le numéro lisible sur tous les gris (ACC-07)
+  ctx.fillStyle = '#2A2522';
+  for (const { x, y, tone, room } of spots) {
+    if (room < size * 0.8) continue;
+    ctx.strokeText(String(tone + 1), M + x, M + y);
+    ctx.fillText(String(tone + 1), M + x, M + y);
+  }
 }
 
 /** La grille numérotée : lettres pour les colonnes, numéros pour les lignes. */
@@ -442,21 +488,27 @@ function drawGrid(ctx, M, line, w, h, cols, rows) {
 /** La vue de l'analyse qui sert à chaque étape. */
 const VIEWS = { formes: 'forms', contours: 'lines', valeurs: 'tones' };
 
+/** Le réglage dont dépend chaque vue : le détail des traits, ou le nombre de tons. */
+const setting = name => name === 'tones' ? st.img.tones : st.detail;
+
+/** Les gris de l'échelle, du plus clair au plus foncé : les mêmes dans l'image et dans les pastilles (NIV-07). */
+const toneGreys = count => toneScale(count).map(greyOf);
+
 /** Demande une vue qui manque, puis redessine. Si elle échoue, la leçon continue avec ce qui est affiché (ANA-07). */
 function fetchView(name) {
   const { img } = st;
-  img.analysis.view(name, st.detail).then(() => { if (st.img === img && st.screen === 's-lecon') draw(); }, () => { });
+  img.analysis.view(name, setting(name)).then(() => { if (st.img === img && st.screen === 's-lecon') draw(); }, () => { });
 }
 
-/** Les pixels d'une vue. En attendant l'analyse : la même vue avec l'ancien détail, sinon la photo en gris pâle. */
+/** Une vue peinte : ses pixels, et où écrire les numéros des tons quand l'échelle l'accompagne. En attendant l'analyse : la même vue avec l'ancien réglage, sinon la photo en gris pâle. */
 function view(id) {
-  const key = id === 'contours' ? `contours${st.detail}` : id;
-  if (st.painted?.key === key) return st.painted.data;
-  const { w, h, gray, rgba, levels, analysis } = st.img;
-  const found = VIEWS[id] && analysis.peek(VIEWS[id], st.detail);
+  const key = VIEWS[id] ? `${id}${setting(VIEWS[id])}` : id;
+  if (st.painted?.key === key) return st.painted;
+  const { w, h, gray, rgba, tones: count, analysis } = st.img;
+  const found = VIEWS[id] && analysis.peek(VIEWS[id], setting(VIEWS[id]));
   if (VIEWS[id] && !found) {
     fetchView(VIEWS[id]);
-    return st.painted?.id === id ? st.painted.data : view('grille');
+    return st.painted?.id === id ? st.painted : view('grille');
   }
   const out = new ImageData(w, h);
   const d = out.data;
@@ -466,7 +518,7 @@ function view(id) {
   else if (id === 'grille') { // la grille se trace sur la photo, en gris pâle
     for (let i = 0; i < gray.length; i++) paint(i, Math.round(255 - (255 - gray[i]) * 0.45));
   } else if (id === 'formes') {
-    const s = found, tones = [255, 205, 140];
+    const s = found, tones = id === toneStep(st.age) ? toneGreys(count) : [255, 205, 140]; // avec l'échelle, ses gris
     for (let i = 0; i < s.length; i++) {
       const x = i % w;
       const edge = (x + 1 < w && s[i + 1] !== s[i]) || (i + w < s.length && s[i + w] !== s[i]);
@@ -475,11 +527,11 @@ function view(id) {
   } else if (id === 'contours') {
     for (let i = 0; i < found.length; i++) paint(i, found[i] ? 42 : Math.round(255 - (255 - gray[i]) * 0.12));
   } else if (id === 'valeurs') {
-    const tones = toneScale(levels).map(greyOf);
+    const tones = toneGreys(count);
     for (let i = 0; i < found.length; i++) paint(i, tones[found[i]]);
   }
-  st.painted = { key, id, data: out };
-  return out;
+  st.painted = { key, id, data: out, spots: id === toneStep(st.age) ? toneSpots(found, w, h) : [] };
+  return st.painted;
 }
 
 // ---------- Mise à jour ----------
@@ -543,6 +595,9 @@ function boot() {
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });
   $('t-orig').addEventListener('click', () => { st.orig = !st.orig; draw(); });
   $('t-detail').addEventListener('input', e => { st.detail = Number(e.target.value); draw(); });
+
+  $('tones-list').innerHTML = TONE_COUNTS.map(n => `<button class="chip" data-tones="${n}" aria-pressed="false">${n}</button>`).join('');
+  for (const b of document.querySelectorAll('[data-tones]')) b.addEventListener('click', () => setTones(Number(b.dataset.tones)));
 
   $('b-prev').addEventListener('click', () => { if (st.step === 0) go('s-photo'); else { st.step--; renderStep(); } });
   $('b-next').addEventListener('click', () => {

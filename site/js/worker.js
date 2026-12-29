@@ -8,10 +8,10 @@ import { createAnalysis } from './analysis.js';
 
 let analysis;
 
-self.addEventListener('message', ({ data: { image, id, view, detail } }) => {
+self.addEventListener('message', ({ data: { image, id, view, setting } }) => {
   if (image) { analysis = createAnalysis(image); return; }
   try {
-    const steps = analysis.steps(view, detail);
+    const steps = analysis.steps(view, setting);
     let step;
     while (!(step = steps.next()).done) self.postMessage({ id, part: step.value });
     const { value } = step;

@@ -104,7 +104,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | IMG-01 | Grandes formes.                              | Image très floutée réduite à trois tons, frontières soulignées : un sujet de ton moyen reste séparé d'un fond clair et d'une table foncée. | Fait 0.1.0 |
 | IMG-02 | Contours simplifiés, réglables.              | Traits fins et continus, petits traits isolés retirés ; le curseur « Détails » (1 à 5) en ajoute ou en retire.                 | Fait 0.1.0 |
-| IMG-03 | Valeurs simplifiées.                         | De 3 à 5 tons selon l'âge, de la lumière à l'ombre (NIV-06, ANA-10).                                                       | Fait 0.1.0 |
+| IMG-03 | Valeurs simplifiées.                         | De 3 à 5 tons selon l'âge ou le choix de la personne, de la lumière à l'ombre (NIV-06, NIV-13, ANA-10).                                                       | Fait 0.1.0 |
 | IMG-04 | Image à l'envers.                            | Le bouton « À l'envers » tourne l'image et sa grille d'un demi-tour (exercice de Betty Edwards).                             | Fait 0.1.0 |
 | IMG-05 | Revoir la photo.                             | Le bouton « Photo » montre la photo d'origine à la place de la vue de l'étape, grille comprise.                              | Fait 0.1.0 |
 | IMG-06 | Traitement rapide sur l'appareil.            | Moins d'une seconde par vue sur un téléphone récent pour une image de travail de 1 200 pixels (ANA-01) ; chaque vue n'est calculée qu'une fois. | Fait 0.1.0 |

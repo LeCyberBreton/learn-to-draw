@@ -120,7 +120,7 @@ rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance 
   jusqu'à la leçon, pour y revenir avec le même cadre.
 - **Sans worker de module** : si le worker ne démarre pas, la page fait avancer les mêmes générateurs, un morceau à la
   fois, et répond entre deux. Le résultat est donc le même (PLT-02).
-- **Pendant la leçon** : le worker garde seulement les gris. Un autre détail des contours lui est demandé ; l'ancienne
+- **Pendant la leçon** : le worker garde seulement les gris. Un autre détail des contours, ou un autre nombre de tons, lui est demandé ; l'ancienne
   vue reste affichée en attendant.
 - **Échec** : l'écran « Analyse impossible » propose la suite. « Commencer quand même » calcule chaque vue à son étape,
   dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07).
@@ -146,7 +146,7 @@ Les gris sont d'abord préparés, une fois par image (`prepareGreys()`, ANA-09) 
 | Grille          | La photo en gris pâle, en clarté naturelle, comme le fond des contours.                                         |
 | Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons et retrait des petites taches ; frontières soulignées. |
 | Contours        | Flou selon le détail, gradient de Sobel, affinage des traits (suppression des non-maxima), double seuil, retrait des petits traits, épaississement pour l'écran. C'est la méthode de Canny, simplifiée. |
-| Valeurs         | 3 à 5 tons selon l'âge (`nearestTones()`), puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`) et les petites taches sont retirées (`mergeSpecks()`). |
+| Valeurs         | 3 à 5 tons selon l'âge ou le choix de la personne (`nearestTones()`), puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`) et les petites taches sont retirées (`mergeSpecks()`). |
 
 Les tons sont numérotés du plus clair, 0, au plus foncé. Ils sont choisis de deux façons :
 
@@ -155,6 +155,11 @@ Les tons sont numérotés du plus clair, 0, au plus foncé. Ils sont choisis de 
 - **Valeurs** : `toneScale()` espace les tons également en clarté perçue, L\* (NIV-07). Les ombres sont éclaircies par une
   courbe, puis l'écart de chaque pixel à son voisinage est augmenté. Ce voisinage vient de `smooth()`, qui garde les bords
   nets : presque aucun halo ne les suit. Chaque pixel prend ensuite le ton le plus proche (ANA-10).
+
+L'échelle de gris (NIV-07) peint ses pastilles avec les gris de l'image, par la même fonction, `toneGreys()` (`app.js`).
+`toneSpots()` cherche le point de chaque tache le plus loin de son bord : `draw()` y écrit le numéro du ton, si la tache est
+assez grande. Un autre nombre de tons (NIV-13) est demandé au worker, qui part des gris déjà préparés ; l'ancienne vue reste
+affichée en attendant, et revient avec son nombre si le calcul échoue. Le choix est dans `st.img`, oublié avec l'image.
 
 `mergeSpecks()` donne à une tache trop petite le ton qui la borde le plus (ANA-11). Il commence par les plus petites,
 qui se réunissent parfois en une tache assez grande, et s'arrête quand il n'en reste plus. La taille de 3 mm devient des

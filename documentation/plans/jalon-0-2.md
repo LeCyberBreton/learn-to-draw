@@ -32,8 +32,8 @@ cette note, puis passe `npm run check`.
 | 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | Fait |
 | 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | Fait |
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PLT-02 | Fait |
-| 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | En relecture |
-| 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
+| 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | Fait |
+| 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | En relecture |
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
 | B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
 | C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | À faire |
@@ -83,7 +83,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   La longueur à tracer de S05 augmente de 18 % : le lot 15 retire les petites taches, mais passe
   à 5 tons ; le tri des traits vient au lot A.
 - Avec 3 tons, un sujet gris clair peut se fondre dans un fond blanc à l'étape des valeurs (deuxième disque de S03) :
-  c'est le prix du ton le plus proche (ANA-10). Aucun âge n'y a 3 tons d'office, mais le sélecteur du lot 16 les propose.
+  c'est le prix du ton le plus proche (ANA-10). Aucun âge n'y a 3 tons d'office, mais le sélecteur de NIV-13 les propose.
 - Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
   plus fins que 2 mm sur la feuille, disparaissent. La case agrandie les retrouvera (ETA-16, lot D).
 - TST-03, TST-05 et ANA-06 restent « Prévu » : le score et son empreinte viennent au lot 18, la mesure avec « Dessin »
@@ -126,5 +126,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Les poignées du cadre sont des boutons dans un SVG : à essayer avec TalkBack et VoiceOver (ACC-14, lot 24).
 - À 1 600 pixels, sur un ordinateur ralenti quatre fois, l'analyse entière prend environ 1,5 seconde dans le worker, et 5 par
   tranches. À mesurer sur l'appareil de référence.
+- Le numéro d'un ton manque sur une tache trop petite pour le contenir : son gris et l'échelle suffisent. La case agrandie
+  (lot D) devra garder l'échelle et les numéros.
 - PERF-05 passe au lot F : l'analyse ne bloque plus la page, mais peindre une vue à 1 600 pixels prend encore 80 à
   140 ms sur le même ordinateur ralenti. Le zoom demande le même travail.

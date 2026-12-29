@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.17] - 2026-12-29
+
+### Ajouté
+
+- À l'étape des ombres, une échelle montre les gris de l'image, numérotés et nommés du plus clair au plus foncé. Le même
+  numéro est écrit sur les taches de l'image assez grandes (NIV-07).
+- Pour les enfants, cette échelle accompagne « Les grandes formes », avec trois gris : clair, gris et foncé (NIV-07).
+- Un choix de 3, 4 ou 5 gris à l'étape des ombres, gardé jusqu'à la photo suivante (NIV-13).
+
+### Modifié
+
+- Pour les enfants, « Les grandes formes » ont les gris de l'échelle, plus foncés qu'avant (NIV-07).
+
 ## [0.1.16] - 2026-12-29
 
 ### Modifié

@@ -4,7 +4,7 @@
  * @file Choisit et complète les textes : ton de l'âge, emplacements, pluriels, nombres.
  * Aucun texte ici : ils sont dans `texts/`, un fichier par langue (I18N-01, I18N-02).
  */
-import { AGES } from './levels.js';
+import { AGES, toneStep } from './levels.js';
 import { cellSize } from './image.js';
 import { FR } from './texts/fr.js';
 
@@ -53,15 +53,21 @@ export function createTexts(lang) {
     return fill(forms[plurals.select(n)] ?? forms.other, { n: numbers.format(n) });
   };
 
+  /** Les noms des tons, du plus clair au plus foncé. */
+  const scaleNames = (age, levels) => pick(lang.scale[levels], age);
+
+  /** Les pastilles de l'échelle de gris, numérotées à partir de 1 (NIV-07). */
+  const scaleTexts = (age, levels) => scaleNames(age, levels).map((name, k) => text('scaleItem', age, { n: numbers.format(k + 1), name }));
+
   /**
    * Les termes expliqués à cette étape : ceux qui y apparaissent pour la première fois dans la leçon (SEN-03).
-   * Pour les enfants et les ados, un mot difficile est remplacé, pas expliqué.
+   * Pour les enfants et les ados, un mot difficile est remplacé, pas expliqué. Les noms de l'échelle de gris comptent aussi.
    */
-  const newTerms = (id, age) => {
+  const newTerms = (id, age, levels) => {
     if (AGES[age].tu) return [];
     const uses = (step, name) => {
       const { title, tip, why } = lang.steps[step][age];
-      return words(`${title} ${tip} ${why}`).includes(words(name));
+      return words(`${title} ${tip} ${why} ${step === toneStep(age) ? scaleNames(age, levels).join(' ') : ''}`).includes(words(name));
     };
     return Object.values(lang.terms)
       .map(({ name, meaning }) => ({ name: pick(name, age), meaning }))
@@ -69,14 +75,14 @@ export function createTexts(lang) {
       .map(term => text('stepTerm', age, term));
   };
 
-  /** Une étape à cet âge : titre, position dans la leçon, consigne, termes expliqués, pourquoi, astuce. */
-  const stepTexts = (id, index, age) => {
+  /** Une étape à cet âge, avec le nombre de tons choisi : titre, position dans la leçon, consigne, termes expliqués, pourquoi, astuce. */
+  const stepTexts = (id, index, age, levels = AGES[age].tones) => {
     const { title, tip, why, extra } = lang.steps[id][age];
     return {
       title,
-      tip: fill(tip, { levels: numbers.format(AGES[age].tones) }),
+      tip: fill(tip, { levels: numbers.format(levels) }),
       count: text('stepCount', age, { n: index + 1, total: AGES[age].steps.length }),
-      terms: newTerms(id, age),
+      terms: newTerms(id, age, levels),
       why: text('stepWhy', age, { why }),
       extra: text('stepExtra', age, { extra })
     };
@@ -108,10 +114,10 @@ export function createTexts(lang) {
   };
 
   return {
-    text, count, stepTexts, errorText, installSteps, durationText, paperText, offlineText,
+    text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { text, stepTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, exampleTexts } = createTexts(FR);
+export const { text, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, exampleTexts } = createTexts(FR);

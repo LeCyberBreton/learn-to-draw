@@ -12,7 +12,7 @@ const nextTask = () => new Promise(resolve => setTimeout(resolve));
 
 /**
  * Confie l'image à un worker. La promesse échoue s'il ne démarre pas.
- * @returns {Promise<(view: string, detail: number, onPart: (part: number) => void) => Promise<object>>} la fonction qui demande une vue
+ * @returns {Promise<(view: string, setting: number, onPart: (part: number) => void) => Promise<object>>} la fonction qui demande une vue
  */
 const inWorker = (worker, image) => new Promise((resolve, reject) => {
   const asked = new Map();
@@ -29,9 +29,9 @@ const inWorker = (worker, image) => new Promise((resolve, reject) => {
   worker.addEventListener('message', ({ data }) => {
     if (data.ready) {
       try { worker.postMessage({ image }); } catch (e) { fail(); return; } // plus assez de mémoire pour la copie
-      resolve((view, detail, onPart) => new Promise((resolve, reject) => {
+      resolve((view, setting, onPart) => new Promise((resolve, reject) => {
         asked.set(++last, { resolve, reject, onPart });
-        worker.postMessage({ id: last, view, detail });
+        worker.postMessage({ id: last, view, setting });
       }));
       return;
     }
@@ -47,9 +47,9 @@ const inWorker = (worker, image) => new Promise((resolve, reject) => {
 function bySlices(image, pause, isClosed) {
   const analysis = createAnalysis(image);
   let queue = Promise.resolve();
-  return (view, detail, onPart) => {
+  return (view, setting, onPart) => {
     const run = async () => {
-      const steps = analysis.steps(view, detail);
+      const steps = analysis.steps(view, setting);
       for (;;) {
         await pause();
         if (isClosed()) throw new Error('closed');
@@ -82,12 +82,12 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
     }
     return bySlices(image, pause, () => closed);
   };
-  const ask = async (view, detail, onPart = () => { }) => {
+  const ask = async (view, setting, onPart = () => { }) => {
     engine ??= start();
-    return (await engine)(view, detail, onPart);
+    return (await engine)(view, setting, onPart);
   };
-  /** Les traits dépendent du détail, pas les autres vues. */
-  const key = (view, detail) => view === 'lines' ? `lines${detail}` : view;
+  /** Les traits dépendent du détail, les valeurs du nombre de tons ; les grandes formes, de rien. */
+  const key = (view, setting) => view === 'forms' ? view : `${view}${setting}`;
 
   return {
     /**
@@ -98,17 +98,17 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
      */
     async result(detail, onProgress) {
       const found = await ask('result', detail, onProgress);
-      for (const view of ['forms', 'lines', 'tones']) kept.set(key(view, detail), found[view]);
+      for (const [view, setting] of [['forms'], ['lines', detail], ['tones', found.levels]]) kept.set(key(view, setting), found[view]);
       return found;
     },
-    /** Une vue déjà calculée, sinon rien (ANA-17). */
-    peek: (view, detail) => kept.get(key(view, detail)),
+    /** Une vue déjà calculée, sinon rien (ANA-17). `setting` : le détail pour `lines`, le nombre de tons pour `tones`. */
+    peek: (view, setting) => kept.get(key(view, setting)),
     /** Calcule une vue qui manque ; la même demande n'est faite qu'une fois. */
-    view(view, detail) {
-      const k = key(view, detail);
+    view(view, setting) {
+      const k = key(view, setting);
       if (kept.has(k)) return Promise.resolve(kept.get(k));
       if (!asked.has(k)) {
-        asked.set(k, ask(view, detail).then(found => { kept.set(k, found); return found; }).finally(() => asked.delete(k)));
+        asked.set(k, ask(view, setting).then(found => { kept.set(k, found); return found; }).finally(() => asked.delete(k)));
       }
       return asked.get(k);
     },
