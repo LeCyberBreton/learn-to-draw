@@ -44,7 +44,7 @@ main (I18N-05, UX-09).
 - Aucun style en ligne : pas d'attribut `style`, pas de `element.style`. Un aspect qui change
   se fait par une classe ou un attribut (`data-age`, `aria-pressed`). Un test le vérifie, et la
   politique de sécurité les refuse.
-- Le traitement d'image reste fait de fonctions pures dans `image.js`, `outlines.js`, `target.js` et `analysis.js`, testées par `npm test`.
+- Le traitement d'image reste fait de fonctions pures dans `image.js`, `outlines.js`, `target.js`, `layers.js`, `guides.js` et `analysis.js`, testées par `npm test`.
   Un long calcul y rend la main par morceaux (`…Steps`), pour l'avancement et l'annulation (ANA-03).
   Leurs seuils sont dans `tuning.js` seulement (ANA-08).
 - Pas de nouvelle dépendance sans justification dans la pull request
@@ -65,5 +65,5 @@ main (I18N-05, UX-09).
 
 Aucune photo d'une personne réelle dans le dépôt, les tickets ou les pull requests. Pour les
 tests et les captures, utiliser l'image d'exemple de l'application. Les icônes sont générées par
-`npm run icons` à partir de `site/icons/icon.svg`, sans métadonnées
+`npm run icons` à partir de `site/icons/icon.svg`, en 64 couleurs et sans métadonnées
 ([CONF-023](../specs/2_confidentialite.md#traces-du-poste-de-travail)).

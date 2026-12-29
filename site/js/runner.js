@@ -86,8 +86,8 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
     engine ??= start();
     return (await engine)(view, setting, onPart);
   };
-  /** Les traits dépendent du détail, les valeurs du nombre de tons ; les grandes formes et le rendu final, de rien. */
-  const key = (view, setting) => ['forms', 'target'].includes(view) ? view : `${view}${setting}`;
+  /** Les traits dépendent du détail, les valeurs et les couches du nombre de tons ; les autres vues, de rien. */
+  const key = (view, setting) => ['forms', 'target', 'guides'].includes(view) ? view : `${view}${setting}`;
 
   return {
     /**
@@ -98,10 +98,10 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
      */
     async result(detail, onProgress) {
       const found = await ask('result', detail, onProgress);
-      for (const [view, setting] of [['target'], ['forms'], ['lines', detail], ['tones', found.levels]]) kept.set(key(view, setting), found[view]);
+      for (const [view, setting] of [['target'], ['forms'], ['guides'], ['lines', detail], ['tones', found.levels], ['layers', found.levels]]) kept.set(key(view, setting), found[view]);
       return found;
     },
-    /** Une vue déjà calculée, sinon rien (ANA-17). `setting` : le détail pour `lines`, le nombre de tons pour `tones`. */
+    /** Une vue déjà calculée, sinon rien (ANA-17). `setting` : le détail pour `lines`, le nombre de tons pour `tones` et `layers`. */
     peek: (view, setting) => kept.get(key(view, setting)),
     /** Calcule une vue qui manque ; la même demande n'est faite qu'une fois. */
     view(view, setting) {

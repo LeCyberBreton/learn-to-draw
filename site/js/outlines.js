@@ -262,7 +262,7 @@ function* mergeSteps({ label, count }, soft, rough, w, h, mm, set) {
  * @param {(i: number, j: number) => number} force - la force de la limite entre deux points voisins, 0 s'il n'y en a pas
  * @returns {{ force: number, path: number[] }[]} les coins de pixel de chaque limite, à la suite
  */
-function trace(force, w, h) {
+export function trace(force, w, h) {
   const W = w + 1, corners = W * (h + 1), across = new Float64Array(corners), down = new Float64Array(corners);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x, c = y * W + x;
@@ -302,7 +302,7 @@ function trace(force, w, h) {
  * @returns {{ points: Float32Array, arcs: { force: number, path: Int32Array }[], pairs: (number[] | null)[] }} les points,
  *   les limites, et les deux voisins de chaque point
  */
-function smoothArcs(paths, W, passes) {
+export function smoothArcs(paths, W, passes) {
   const index = new Map(), xy = [], best = [];
   const at = c => {
     if (!index.has(c)) { index.set(c, best.length); xy.push(c % W, Math.floor(c / W)); best.push([]); }

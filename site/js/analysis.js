@@ -5,20 +5,22 @@
  * Sans navigateur ni hasard : la même image et les mêmes réglages donnent le même résultat (ANA-04).
  * Tout se calcule par morceaux, pour montrer l'avancement et pouvoir s'arrêter (ANA-03) ; `runner.js` les enchaîne.
  */
-import { finish, greyMix, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
+import { finish, greyMix, gridRows, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
+import { envelope, formBorders, massBorders, shadowMap } from './guides.js';
+import { coarseSteps, darkTone, finishSteps } from './layers.js';
 import { drawLines, outlineSteps, shrinkColors } from './outlines.js';
 import { crayonSteps, pencilSteps } from './target.js';
 import { TUNING } from './tuning.js';
 
 /** Le numéro du format rendu par `result()` : il augmente quand ce format change. */
-export const SCHEMA = 4;
+export const SCHEMA = 5;
 
 /** La part de chaque calcul dans la durée d'une analyse, mesurée à 1 200 pixels : la barre avance à peu près régulièrement.
     Les tons, qui prennent le plus de mémoire, passent avant les autres vues (ANA-16). */
-const SHARES = { target: 0.32, tones: 0.28, forms: 0.15, lines: 0.25 };
+const SHARES = { target: 0.23, layers: 0.45, forms: 0.1, lines: 0.2, guides: 0.02 };
 
 /** Ce que `release()` garde. */
-const KEPT = ['greys', 'colors', 'outline'];
+const KEPT = ['greys', 'colors', 'outline', 'model'];
 
 /**
  * Les gris de l'analyse : un mélange adapté aux couleurs, étiré sur toute l'étendue, puis lissé sans toucher aux bords (ANA-09).
@@ -39,13 +41,14 @@ function* stretchedSteps({ w, h, rgba }, tuning) {
 
 /**
  * Ouvre l'analyse d'une image. Rien n'est calculé avant la première demande ; un autre réglage demande une autre analyse.
- * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean }} image `levels` : le
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, cols?: number, rows?: number }} image `levels` : le
  *   nombre de tons (NIV-06) ; `mm` : un millimètre de la feuille, en pixels ; `colored` : le rendu final est en couleurs (IMG-11).
- *   D'office : cinq tons, sur toute la longueur d'une feuille A4, au crayon gris.
+ *   `colored` vaut pour le parcours court, dont l'enveloppe suit les grandes formes ; `cols` et `rows` : la grille (ANA-22).
+ *   D'office : cinq tons, sur toute la longueur d'une feuille A4, au crayon gris, avec cinq colonnes.
  * @param {typeof TUNING} [tuning]
  */
 export function createAnalysis(image, tuning = TUNING) {
-  const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false } = image, speck = tuning.tones.speck * mm, done = new Map();
+  const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false, cols = 5, rows = gridRows(w, h, cols) } = image, speck = tuning.tones.speck * mm, done = new Map();
   /** Calcule par morceaux, ou reprend ce qui l'est déjà. */
   function* once(key, compute) {
     if (!done.has(key)) done.set(key, yield* compute());
@@ -60,8 +63,27 @@ export function createAnalysis(image, tuning = TUNING) {
     done.set('colors', shrinkColors(image, tuning));
     if (colored) done.set('target', yield* part(crayonSteps(image.rgba, w, h, mm, tuning), 0.2, 0.4));
     image = null; // les couleurs entières ne servent plus
-    if (!colored) done.set('target', yield* part(pencilSteps(raw, w, h, mm, tuning), 0.2, 0.4));
+    if (!colored) {
+      done.set('target', yield* part(pencilSteps(raw, w, h, mm, tuning), 0.2, 0.4));
+      done.set('model', done.get('target').slice()); // la page reçoit l'autre ; les couches d'un autre nombre de tons en ont besoin
+    }
     return yield* part(smoothSteps(raw, w, h, tuning.smooth), 0.6, 0.4);
+  });
+
+  /** Les parties foncées du rendu en couleurs, coloriées en dernier : 1, sinon 0. */
+  function* darkSteps(view) {
+    const target = yield* view;
+    const luma = new Float32Array(w * h).map((_, i) => 0.299 * target[3 * i] + 0.587 * target[3 * i + 1] + 0.114 * target[3 * i + 2]);
+    const halves = yield* part(shapeSteps(luma, w, h, 2, tuning.layers.halves), 0, 0.8);
+    return yield* part(mergeSpeckSteps(halves, w, h, 2, tuning.layers.patch * mm), 0.8, 0.2);
+  }
+
+  /** Les traits, avec le détail qui montre chacun. */
+  const outline = () => once('outline', function* () {
+    const small = done.get('colors');
+    const found = yield* outlineSteps(small, mm * small.w / w, tuning.lines);
+    done.delete('colors'); // les traits trouvés les remplacent (ANA-16)
+    return found;
   });
 
   /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons. Un autre détail ne fait que redessiner. */
@@ -81,12 +103,7 @@ export function createAnalysis(image, tuning = TUNING) {
     *lines(detail) {
       yield* greys();
       return yield* once(`lines${detail}`, function* () {
-        const outline = yield* once('outline', () => {
-          const small = done.get('colors');
-          return outlineSteps(small, mm * small.w / w, tuning.lines);
-        });
-        done.delete('colors'); // les traits trouvés les remplacent (ANA-16)
-        return drawLines(outline, w, h, detail, tuning.lines);
+        return drawLines(yield* outline(), w, h, detail, tuning.lines);
       });
     },
     *tones(count = levels) {
@@ -97,6 +114,21 @@ export function createAnalysis(image, tuning = TUNING) {
         return yield* part(mergeSpeckSteps(found, w, h, count, speck), 0.8, 0.2);
       });
     },
+    /** Tout ce que le nombre de tons change, de l'étape 3 au palier 5c ; le parcours court a ses tons, et ses parties foncées, coloriées en dernier. */
+    *layers(count = levels) {
+      const tones = yield* part(views.tones(count), 0, colored ? 0.8 : 0.4);
+      if (colored) return { tones, dark: yield* once('dark', () => part(darkSteps(views.target()), 0.8, 0.2)) };
+      return yield* once(`layers${count}`, function* () {
+        const coarse = yield* part(coarseSteps(tones, w, h, count, mm, tuning), 0.4, 0.25);
+        const { points, ends } = shadowMap(coarse, w, h, darkTone(count), mm);
+        return { tones, coarse, points, ends, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, tuning), 0.65, 0.35) };
+      });
+    },
+    *guides() {
+      yield* greys();
+      const paths = colored ? formBorders(yield* views.forms(), w, h, mm) : massBorders(yield* outline(), w, h);
+      return yield* once('guides', function* () { return envelope(paths, { w, h, cols, rows, mm, numbered: colored }, tuning); });
+    },
     *result(detail) {
       const found = {};
       let from = 0;
@@ -104,8 +136,8 @@ export function createAnalysis(image, tuning = TUNING) {
         found[name] = yield* part(views[name](name === 'lines' ? detail : undefined), from, share);
         yield from += share;
       }
-      const { forms, lines, tones, target } = found;
-      return { schema: SCHEMA, tuning: structuredClone(tuning), w, h, levels, mm, colored, detail, forms, lines, tones, target };
+      const { forms, lines, layers, guides, target } = found;
+      return { schema: SCHEMA, tuning: structuredClone(tuning), w, h, levels, mm, colored, cols, rows, detail, forms, lines, tones: layers.tones, layers, guides, target };
     }
   };
   const byName = new Map(Object.entries(views));
@@ -113,11 +145,11 @@ export function createAnalysis(image, tuning = TUNING) {
   return {
     /**
      * Une vue, ou le résultat entier, par morceaux : chacun rend la part déjà faite, de 0 à 1.
-     * @param {'target'|'forms'|'lines'|'tones'|'result'} view
-     * @param {number} [setting] le détail pour `lines` et `result`, le nombre de tons pour `tones`
+     * @param {'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'result'} view
+     * @param {number} [setting] le détail pour `lines` et `result`, le nombre de tons pour `tones` et `layers`
      */
     steps(view, setting) {
-      const compute = byName.get(view); // le nom peut venir d'un message : seules ces cinq vues existent
+      const compute = byName.get(view); // le nom peut venir d'un message : seules ces vues existent
       if (typeof compute !== 'function') throw new Error('view');
       return compute(setting);
     },
@@ -129,6 +161,10 @@ export function createAnalysis(image, tuning = TUNING) {
     lines: detail => finish(views.lines(detail)),
     /** Les valeurs : le ton de chaque pixel, de 0 (le plus clair) au plus foncé ; `levels` tons d'office (NIV-13). */
     tones: count => finish(views.tones(count)),
+    /** Les couches de gris (`layers.js`) et la carte des ombres, pour un nombre de tons : `tones` en fait partie. */
+    layers: count => finish(views.layers(count)),
+    /** Les repères de l'enveloppe (`envelope()`). */
+    guides: () => finish(views.guides()),
     /** Le résultat entier, sans fonction : il peut se copier vers un autre fil ou s'enregistrer. */
     result: detail => finish(views.result(detail)),
     /** Oublie les vues, données à la page ; les gris et la liste des traits restent, pour en calculer d'autres. */

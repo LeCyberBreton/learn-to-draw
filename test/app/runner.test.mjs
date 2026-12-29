@@ -134,6 +134,6 @@ test('l’analyse garde au plus 6 images de travail en mémoire, et la page 2 (A
   for (const target of ['grey', 'colored']) {
     const { most, left } = JSON.parse(execFileSync(process.execPath, ['--expose-gc', '--single-threaded-gc', script, target], { encoding: 'utf8' }));
     assert.ok(most > 2 && most < 6.1, `${target} : ${most} images pendant le calcul`);
-    assert.ok(left < 1.1, `${target} : il reste seulement les gris : ${left} images`);
+    assert.ok(left < 1.3, `${target} : il reste seulement les gris et une copie du rendu final au crayon : ${left} images`);
   }
 });

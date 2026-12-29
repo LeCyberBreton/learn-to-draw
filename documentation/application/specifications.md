@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.12 (application 0.1.12). Ce document dit **ce que fait
+Version des spécifications : 0.1.20 (application 0.1.20). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -19,8 +19,8 @@ conseils des enseignants) menée avant le projet.
 ## 1. Objet
 
 À partir d'une photo choisie par la personne, l'application construit une leçon de dessin
-**sur papier**, en quelques étapes courtes, avec à chaque étape une image transformée, une
-consigne, la raison de la consigne et un exemple dessiné. Elle s'adapte à l'âge et à
+**sur papier**, en étapes découpées en sous-étapes courtes. Chacune a une image transformée, une
+consigne, sa raison, des conseils si ça coince, un contrôle et un exemple dessiné. Elle s'adapte à l'âge et à
 l'expérience.
 
 ## 2. Principes
@@ -37,20 +37,23 @@ l'expérience.
 ## 3. Publics et niveaux
 
 Le niveau combine **l'âge**, qui règle le ton, la taille de l'interface et la durée des
-étapes, et **l'expérience**, qui règle le nombre d'aides.
+sous-étapes, et **l'expérience**, qui règle le nombre d'aides.
 
-| Âge     | Repère         | Ton                                | Interface                                   | Grille     | Étapes                                  | Durée d'une étape  |
-| ------- | -------------- | ---------------------------------- | ------------------------------------------- | ---------- | --------------------------------------- | ------------------ |
-| Enfant  | 6 à 10 ans     | tutoiement, phrases courtes, bravo | texte 18 px, cibles 52 px                   | 3 colonnes | formes, contours, couleurs              | environ 3 minutes  |
-| Ado     | 11 à 17 ans    | tutoiement, direct, défi           | texte 16 px, cibles 44 px                   | 4 colonnes | grille, formes, contours, ombres        | environ 5 minutes  |
-| Adulte  | 18 ans et plus | vouvoiement, le pourquoi           | texte 16 px, cibles 44 px                   | 5 colonnes | grille, formes, contours, valeurs       | environ 10 minutes |
-| Senior  | —              | vouvoiement, calme, droit à l'erreur | texte 21 px, cibles 58 px, contraste renforcé | 4 colonnes | grille, formes, contours, ombres        | sans chronomètre   |
+| Âge     | Repère         | Ton                                | Interface                                   | Grille     | Étapes                                  | Durée d'une sous-étape |
+| ------- | -------------- | ---------------------------------- | ------------------------------------------- | ---------- | --------------------------------------- | ---------------------- |
+| Enfant  | 6 à 10 ans     | tutoiement, phrases courtes, bravo | texte 18 px, cibles 52 px                   | 3 colonnes | formes, traits, couleurs                | environ 3 minutes      |
+| Ado     | 11 à 17 ans    | tutoiement, direct, défi           | texte 16 px, cibles 44 px                   | 4 colonnes | les cinq étapes                         | environ 5 minutes      |
+| Adulte  | 18 ans et plus | vouvoiement, le pourquoi           | texte 16 px, cibles 44 px                   | 5 colonnes | les cinq étapes                         | environ 10 minutes     |
+| Senior  | —              | vouvoiement, calme, droit à l'erreur | texte 21 px, cibles 58 px, contraste renforcé | 4 colonnes | les cinq étapes, ou les trois des enfants au choix (ETA-18) | sans chronomètre |
 
-| Expérience        | Grille affichée d'office                   | Astuce en plus | Détail des contours (1 à 5) |
-| ----------------- | ------------------------------------------ | -------------- | --------------------------- |
-| Jamais ou presque | à toutes les étapes                        | oui            | 2                           |
-| Un peu            | grille, formes, contours                   | non            | 3                           |
-| À l'aise          | à la première étape seulement              | non            | 4                           |
+Les cinq étapes sont : placer, traits importants, ombres, affiner, nuancer. Leurs sous-étapes sont dans
+[Méthode de dessin](methode_dessin.md#étapes-et-sous-étapes-eta).
+
+| Expérience        | Grille affichée d'office                   | Détail des contours (1 à 5) |
+| ----------------- | ------------------------------------------ | --------------------------- |
+| Jamais ou presque | à toutes les étapes                        | 2                           |
+| Un peu            | aux étapes 1 et 2                          | 3                           |
+| À l'aise          | à la première étape seulement              | 4                           |
 
 Dans tous les cas, la personne peut afficher ou masquer la grille et régler le détail.
 
@@ -62,9 +65,9 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------- |
 | NIV-01 | Choisir son âge parmi quatre tranches.                                   | Au premier lancement, l'écran de niveau s'ouvre ; un seul âge est sélectionné à la fois.                    | Fait 0.1.0 |
 | NIV-02 | Choisir son expérience parmi trois niveaux.                              | Un seul niveau d'expérience est sélectionné à la fois.                                                      | Fait 0.1.0 |
-| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouvel âge change la grille pendant une leçon, la photo est à choisir de nouveau. | Fait 0.1.0 |
+| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouveau niveau change la grille ou le parcours pendant une leçon, la photo est à choisir de nouveau. | Fait 0.1.0 |
 | NIV-04 | L'âge règle le ton, la taille de l'interface, la grille et la durée.     | Les valeurs du tableau du § 3 sont appliquées dès que l'âge est choisi.                                      | Fait 0.1.0 |
-| NIV-05 | L'expérience règle les aides.                                            | Grille d'office, astuce et détail suivent le tableau du § 3.                                                | Fait 0.1.0 |
+| NIV-05 | L'expérience règle les aides.                                            | Grille d'office et détail suivent le tableau du § 3.                                                | Fait 0.1.0 |
 
 ### 4.2 Photo (PHO)
 
@@ -82,7 +85,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | Code   | Exigence                                         | Critère d'acceptation                                                                                    | État       |
 | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------- |
 | GRI-01 | Grille numérotée sur l'image.                    | Colonnes repérées par des lettres (A, B…), lignes par des numéros (1, 2…), dans une marge hors de l'image. | Fait 0.1.0 |
-| GRI-02 | La grille à tracer sur papier est indiquée.      | À la première étape : orientation de la feuille A4, nombre de colonnes et de lignes, taille d'une case au demi-centimètre, avec 1 cm de marge. | Fait 0.1.0 |
+| GRI-02 | La grille à tracer sur papier est indiquée.      | À la première sous-étape : orientation de la feuille A4, nombre de colonnes et de lignes, taille d'une case au demi-centimètre, avec 1 cm de marge. | Fait 0.1.0 |
 | GRI-03 | Afficher ou masquer la grille.                   | Le bouton « Grille » bascule l'affichage ; la valeur d'office revient à chaque étape (NIV-05).           | Fait 0.1.0 |
 | GRI-04 | Grille lisible sur toute image.                  | Traits de couleur d'accent bordés de blanc, d'au moins 1,5 px à l'écran ; lettres et numéros à la taille du texte (SEN-01).                                          | Fait 0.1.0 |
 | GRI-05 | Imprimer la grille et l'image à l'échelle A4.    | Une page imprimable reprend l'image de l'étape et sa grille aux dimensions de GRI-02.                    | Prévu      |
@@ -91,9 +94,9 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 
 | Code   | Exigence                                                 | Critère d'acceptation                                                                                                     | État       |
 | ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| ETA-01 | Trois ou quatre étapes, du grand au petit.               | Ordre et nombre selon le § 3 ; l'étape en cours est repérée dans la barre d'étapes.                                       | Fait 0.1.0 |
-| ETA-02 | Chaque étape explique.                                   | Titre, durée conseillée, consigne, « Pourquoi ? » (pour les enfants, une phrase d'encouragement), exemple dessiné ; l'astuce pour les débutants. | Fait 0.1.0 |
-| ETA-03 | Naviguer librement.                                      | « Étape suivante » et « Retour » ; à la première étape, « Autre photo » ramène au choix de photo.                          | Fait 0.1.0 |
+| ETA-01 | Trois ou cinq étapes, du grand au petit.                 | Ordre et nombre selon le § 3, en sous-étapes (ETA-07) ; l'étape en cours est repérée dans la barre d'étapes, et la place est écrite (ETA-10).                                       | Fait 0.1.0 |
+| ETA-02 | Chaque étape explique.                                   | Chaque sous-étape a un titre, une durée conseillée, une consigne, un exemple dessiné, « Pourquoi ? », « Si ça coince » et un contrôle (ETA-08, ETA-17, ERR-01). | Fait 0.1.0 |
+| ETA-03 | Naviguer librement.                                      | « Étape suivante » et « Retour » passent d'une sous-étape à l'autre ; à la première, « Autre photo » ramène au choix de photo.                          | Fait 0.1.0 |
 | ETA-04 | Terminer sur un encouragement.                           | L'écran de fin, au ton de l'âge, propose de revoir les étapes ou de choisir une nouvelle photo.                           | Fait 0.1.0 |
 | ETA-05 | Retirer les aides progressivement.                       | Au fil des leçons terminées, la grille d'office et les astuces diminuent, sans jamais être inaccessibles.                 | Prévu      |
 | ETA-06 | Échauffement avant la leçon.                             | Un exercice facultatif d'une minute (lignes, ellipses) est proposé avant la première étape.                               | Prévu      |
@@ -166,7 +169,6 @@ vraies jusqu'au lot concerné :
 | PHO-01 | La personne dit si c'est une photo ou un dessin (PRJ-19). |
 | PHO-03 | L'ajustement aux cases carrées suit la feuille choisie (PRJ-06). |
 | GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
-| ETA-01, ETA-02, NIV-05 | Cinq étapes détaillées en sous-étapes, trois pour les enfants, avec des explications et un contrôle (ETA-07, ETA-08, ETA-17). |
 | IMG-02 | Les contours suivent la couleur et la texture, sur deux niveaux, avec les bords droits (ANA-12, ANA-13, ANA-18), et les traits inutiles sont retirés (ANA-21). |
 
 ## 8. Données personnelles
@@ -177,7 +179,7 @@ traitements (FON-009, RGPD-010) :
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
 | Photo choisie par la personne | Construire la leçon | Aucune collecte : la photo ne quitte pas l'appareil | Le temps de la leçon, jamais enregistrée (PHO-04) | Mémoire du navigateur |
-| Tranche d'âge et expérience | Adapter la leçon (NIV-03) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Tranche d'âge, expérience, parcours et choix « Tout afficher » | Adapter la leçon (NIV-03, ETA-17, ETA-18) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 | Adresse IP | Livrer les pages du site | Intérêt légitime : faire fonctionner et protéger le site | Aucune par le projet ; durée fixée par l'hébergeur | Cloudflare, hébergeur (États-Unis, réseau mondial) |
 | Rapport d'erreur réseau : adresse du fichier demandé, type d'erreur, navigateur, adresse IP de l'envoi | Signaler à l'hébergeur un chargement raté | Intérêt légitime de l'hébergeur : surveiller son réseau | Aucune par le projet ; Cloudflare indique ne pas garder l'adresse IP et en tirer le pays, la zone et le fournisseur d'accès ; durée du reste non trouvée | Cloudflare, hébergeur (États-Unis, réseau mondial) |
 

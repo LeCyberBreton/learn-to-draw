@@ -36,7 +36,7 @@ coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 | ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. Une limite de surface qui suit un de ces bords se pose dessus. Dans une texture, un bord doit ressortir pour compter. | Fait 0.1.18 |
 | ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. Les petits traits d'encrage attendent l'étape 4. | Prévu 0.2 |
 | ANA-21 | Retirer les traits inutiles. | Avant le réglage « Détails » : une limite sans contraste visible est retirée, deux traits à moins de 3 mm sur la feuille n'en font qu'un, les petites dentelures sont lissées. Avec « Photo », les traits courts et isolés sont retirés aussi ; la case agrandie les retrouve (ETA-16). | Fait 0.1.18 |
-| ANA-22 | Ajouter des repères de construction. | Des points marquent les endroits où l'enveloppe des grandes masses coupe la grille ; des lignes droites les relient. Une carte des ombres entoure en pointillé les parties sombres. Ces repères ont leur propre couleur et ne font pas partie du dessin final. | Prévu 0.2 |
+| ANA-22 | Ajouter des repères de construction. | Des points marquent les endroits où l'enveloppe des grandes masses coupe la grille ; des lignes droites les relient. Pour les trois étapes, ces points sont numérotés, dans l'ordre où les relier. Une carte des ombres entoure en pointillé les parties sombres : le gris foncé et plus. Ces repères ont leur propre couleur et ne font pas partie du dessin final. | Fait 0.1.20 |
 
 ## Rendu final (IMG)
 
@@ -44,7 +44,7 @@ coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 | ---- | -------- | --------------------- | ---- |
 | IMG-11 | Montrer le dessin à atteindre. | Un rendu au crayon, nuancé et proche de la photo, s'affiche avant la première étape, puis à côté de chaque sous-étape ; sur un petit écran, un bouton l'agrandit. Il est calculé sur l'appareil, sans IA. Pour les enfants, il est en couleurs, comme leur dernière étape. | Fait 0.1.19 |
 | IMG-12 | Le présenter comme un modèle. | Le texte dit que c'est un modèle à viser, pas le résultat promis, au ton de l'âge. | Fait 0.1.19 |
-| IMG-13 | Finir en ajoutant du crayon. | Avec « Photo », les gris des étapes 3 et 4 sont un peu plus clairs que le rendu final. Après 5a, au plus 5 % de la page reste à éclaircir à la gomme ; un test le mesure sur le banc d'images, sauf S02 et S04, aux textures plus fines que la plus petite tache à tracer (ANA-11). Un écart de clarté de moins de 5 sur 100 ne compte pas : il se voit à peine. Jusqu'à ETA-07, la mesure se fait après les valeurs, avec 3, 4 et 5 tons. | Fait 0.1.19 |
+| IMG-13 | Finir en ajoutant du crayon. | Avec « Photo », les gris des étapes 3 et 4 sont un peu plus clairs que le rendu final. Après 5a, au plus 5 % de la page reste à éclaircir à la gomme ; un test le mesure sur le banc d'images, sauf S02 et S04, aux textures plus fines que la plus petite tache à tracer (ANA-11). Un écart de clarté de moins de 5 sur 100 ne compte pas : il se voit à peine. La mesure se fait avec 3, 4 et 5 tons. | Fait 0.1.19 |
 | IMG-14 | Montrer un rendu faisable. | Avec « Photo », le rendu final n'a aucun détail plus fin qu'un trait de crayon, environ 0,7 mm sur la feuille choisie : un point devient une tache de cette largeur, et un test le mesure. Jusqu'à PRJ-06, la feuille est une A4. | Fait 0.1.19 |
 
 ## Étapes et sous-étapes (ETA)
@@ -72,7 +72,8 @@ tons, elles comptent quinze sous-étapes pour une photo et douze pour un dessin 
 | 5b. Nuances (dessin) | Adoucit les passages entre les tons | Le dessin se compare au rendu final. |
 
 L'étape 3 a la carte des ombres, puis une sous-étape par ton, sauf le blanc du papier : cinq
-sous-étapes pour 5 tons, quatre pour 4 tons, trois pour 3 tons (NIV-06, NIV-13).
+sous-étapes pour 5 tons, quatre pour 4 tons, trois pour 3 tons (NIV-06, NIV-13). Avec une photo, la leçon
+compte donc quinze, quatorze ou treize sous-étapes.
 
 Avec « Dessin » (PRJ-19), l'étape 2 suit l'encrage principal, puis les limites entre les couleurs,
 et l'étape 4 ajoute les petits traits d'encrage (ANA-19). L'étape 5 garde
@@ -83,19 +84,20 @@ trop de changements d'un coup. Dans un feuillage, les derniers détails se sugg�
 doit recopier chaque feuille.
 
 Les enfants gardent trois étapes, avec moins de sous-étapes : les grandes formes (la grille, les
-points numérotés à relier, le tour), les traits, puis les couleurs (les claires, les foncées).
+points numérotés à relier, le tour), les traits, puis les couleurs (les claires, les foncées) : six
+sous-étapes en tout.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge, le type d'image et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. | Prévu 0.2 |
-| ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, ses explications (ETA-17) et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Prévu 0.2 |
-| ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur. | Prévu 0.2 |
-| ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 5 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Prévu 0.2 |
-| ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 3, où le dessin se tient seul, puis après chaque sous-étape, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Prévu 0.2 |
-| ETA-19 | Accompagner les derniers paliers d'une photo. | Avant 5b, un exercice facultatif propose un petit dégradé dans la marge. Pendant 5c, une carte d'aide montre en bleu où foncer et en orange où éclaircir à la gomme ; un motif et une légende doublent les couleurs. Pour 5d, le mode case par case (ETA-12) est proposé d'office. | Prévu 0.2 |
-| ETA-18 | Laisser un senior choisir le parcours court. | Un senior peut suivre les trois étapes des enfants, avec des textes écrits pour lui, qui le vouvoient. Le choix se fait sur l'écran de niveau et dans les réglages. | Prévu 0.2 |
+| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge, le type d'image et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. Jusqu'à PRJ-19, le parcours est celui d'une photo. | Fait 0.1.20 |
+| ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, ses explications (ETA-17) et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Fait 0.1.20 |
+| ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur : violets et épais, contre gris et fins. Les repères, qui ne restent pas, sont bleus (ANA-22). | Fait 0.1.20 |
+| ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 5 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Fait 0.1.20 |
+| ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 3, où le dessin se tient seul, puis après chaque sous-étape, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Fait 0.1.20 |
+| ETA-19 | Accompagner les derniers paliers d'une photo. | Avant 5b, un exercice facultatif propose un petit dégradé dans la marge. Pendant 5c, une carte d'aide montre en bleu où foncer et en orange où éclaircir à la gomme ; un motif et une légende doublent les couleurs. Pour 5d, le mode case par case (ETA-12) est proposé d'office ; jusqu'à ETA-12, la consigne demande d'avancer case par case, sur l'image entière. | Fait 0.1.20 |
+| ETA-18 | Laisser un senior choisir le parcours court. | Un senior peut suivre les trois étapes des enfants, avec des textes écrits pour lui, qui le vouvoient. Le choix se fait sur l'écran de niveau et dans les réglages. Ce parcours a trois tons, et son rendu final est en couleurs. | Fait 0.1.20 |
 
-L'affichage d'office de la grille (NIV-05) devient : à toutes les étapes pour « Jamais ou
+L'affichage d'office de la grille (NIV-05) est : à toutes les étapes pour « Jamais ou
 presque », aux étapes 1 et 2 pour « Un peu », à la première seulement pour « À l'aise ».
 
 ## Explications (ETA, ERR)
@@ -112,11 +114,11 @@ ombres, au ton de l'adulte :
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-17 | Expliquer sans charger l'écran. | Seul le geste est ouvert d'office ; chaque autre texte s'ouvre d'un appui. Un réglage « Tout afficher » les ouvre tous et reste gardé sur l'appareil. Pour les enfants, un mot difficile est remplacé, pas expliqué. | Prévu 0.2 |
-| ERR-01 | Prévoir les erreurs courantes. | « Si ça coince » donne de un à trois conseils par sous-étape ; un test parcourt toutes les sous-étapes de tous les parcours. | Prévu 0.2 |
-| ERR-02 | Des conseils courts. | Un conseil décrit le problème, puis la réparation, en 160 caractères au plus ; un test les compte. | Prévu 0.2 |
-| ERR-03 | Un conseil à la fois. | « Si ça coince » ouvre le premier conseil ; un bouton montre les autres, avec leur nombre. | Prévu 0.2 |
-| ERR-04 | Des conseils aux quatre tons. | Enfants et ados sont tutoyés, adultes et seniors vouvoyés ; pour les seniors, le texte rappelle qu'on peut se tromper et recommencer. | Prévu 0.2 |
+| ETA-17 | Expliquer sans charger l'écran. | Seul le geste est ouvert d'office ; chaque autre texte s'ouvre d'un appui. Un réglage « Tout afficher » les ouvre tous et reste gardé sur l'appareil. Pour les enfants, un mot difficile est remplacé, pas expliqué. | Fait 0.1.20 |
+| ERR-01 | Prévoir les erreurs courantes. | « Si ça coince » donne de un à trois conseils par sous-étape ; un test parcourt toutes les sous-étapes de tous les parcours. | Fait 0.1.20 |
+| ERR-02 | Des conseils courts. | Un conseil décrit le problème, puis la réparation, en 160 caractères au plus ; un test les compte. | Fait 0.1.20 |
+| ERR-03 | Un conseil à la fois. | « Si ça coince » ouvre le premier conseil ; un bouton montre les autres, avec leur nombre. | Fait 0.1.20 |
+| ERR-04 | Des conseils aux quatre tons. | Enfants et ados sont tutoyés, adultes et seniors vouvoyés ; pour les seniors, le texte rappelle qu'on peut se tromper et recommencer. | Fait 0.1.20 |
 
 ## Case par case (ETA)
 

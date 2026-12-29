@@ -40,6 +40,14 @@ export const FR = {
     levelTitle: 'Niveau',
     levelNow: 'Âge : {age}. Expérience : {exp}.',
     levelChange: 'Changer de niveau',
+    courseLabel: 'Parcours',
+    helpTitle: 'Explications',
+    helpText: {
+      enfant: 'Choisis si toutes les aides sont ouvertes.',
+      t: 'Pendant la leçon, « Pourquoi ? », « Si ça coince » et « Avant de continuer » s’ouvrent quand tu les touches.',
+      v: 'Pendant la leçon, « Pourquoi ? », « Si ça coince » et « Avant de continuer » s’ouvrent quand vous les touchez.'
+    },
+    helpAll: 'Tout afficher',
     offlineTitle: 'Hors connexion',
     offlineYes: 'Prêt hors connexion : oui.',
     offlineNo: 'Prêt hors connexion : non ({files} sur {total}).',
@@ -58,9 +66,9 @@ export const FR = {
     privacyOpen: 'En savoir plus',
     privacyKeptTitle: 'Ce qui est gardé',
     privacyKept: {
-      enfant: 'L’appli retient ton âge et si tu as déjà dessiné. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
-      t: 'Deux choses : ton niveau (tranche d’âge et expérience), et les fichiers de l’application, pour marcher sans connexion.',
-      v: 'Deux choses : votre niveau (tranche d’âge et expérience), et les fichiers de l’application, pour fonctionner sans connexion.'
+      enfant: 'L’appli retient ton âge et tes réglages. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
+      t: 'Deux choses : ton niveau (tranche d’âge et expérience) et tes réglages d’affichage, et les fichiers de l’application, pour marcher sans connexion.',
+      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours) et vos réglages d’affichage, et les fichiers de l’application, pour fonctionner sans connexion.'
     },
     privacyWhereTitle: 'Où',
     privacyWhere: {
@@ -201,8 +209,19 @@ export const FR = {
     // Leçon
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',
-    stepWhy: { enfant: '{why}', t: 'Pourquoi ? {why}', v: 'Pourquoi ? {why}' },
-    stepExtra: 'Astuce : {extra}',
+    subCount: 'Étape {n} sur {total}, sous-étape {sub} sur {of}',
+    whyTitle: 'Pourquoi ?',
+    stuckTitle: 'Si ça coince',
+    stuckCalm: { t: 'Tu peux te tromper et recommencer.', v: 'Vous pouvez vous tromper et recommencer autant de fois que vous voulez.' },
+    checkTitle: 'Avant de continuer',
+    warmTitle: 'Exercice facultatif',
+    warmText: {
+      t: 'Dans la marge, fais un petit dégradé, du blanc au foncé.',
+      v: 'Dans la marge, faites un petit dégradé, du blanc au foncé, sans marche visible.'
+    },
+    mapButton: 'Carte d’aide',
+    mapDarken: 'Rayures bleues : foncer',
+    mapLighten: 'Points orange : éclaircir à la gomme',
     stepTerm: '{name} : {meaning}',
     duration: { t: '⏱ Environ {minutes}', adulte: '⏱ Environ {minutes}, pauses comprises', senior: 'À votre rythme, sans chronomètre' },
     paperLandscape: {
@@ -227,6 +246,7 @@ export const FR = {
     otherPhoto: 'Autre photo',
     nextStep: 'Étape suivante',
     finish: 'Terminer',
+    stopHere: 'Terminer ici',
 
     // Fin
     endTitle: { enfant: 'Bravo, tu as fini ton dessin ! 🎉', ado: 'Bien joué !', adulte: 'Dessin terminé', senior: 'C’est terminé, bravo' },
@@ -326,7 +346,7 @@ export const FR = {
 
   /**
    * Les termes de dessin (NIV-09) : le mot employé à chaque âge, et son explication, affichée aux adultes
-   * et aux seniors à l'étape où il apparaît d'abord (SEN-03). Les textes emploient le mot tel qu'il est ici.
+   * et aux seniors à la sous-étape où il apparaît d'abord (SEN-03). Les textes emploient le mot tel qu'il est ici.
    */
   terms: {
     grille: {
@@ -381,6 +401,7 @@ export const FR = {
     minutes: { one: '{n} minute', other: '{n} minutes' },
     columns: { one: '{n} colonne', other: '{n} colonnes' },
     rows: { one: '{n} ligne', other: '{n} lignes' },
+    tips: { one: 'Voir {n} autre conseil', other: 'Voir {n} autres conseils' },
     kept: { one: '{n} fichier gardé', other: '{n} fichiers gardés' }
   },
 
@@ -392,6 +413,12 @@ export const FR = {
     senior: { label: 'Senior', sub: 'Grands textes, à votre rythme' }
   },
 
+  /** Les parcours proposés aux seniors (ETA-18). */
+  courses: {
+    long: { label: 'Complet', sub: 'Cinq étapes, au crayon gris' },
+    court: { label: 'Court', sub: 'Trois étapes simples, en couleurs' }
+  },
+
   /** Les niveaux d'expérience. */
   exps: {
     debutant: { label: 'Jamais ou presque', sub: 'Toutes les aides' },
@@ -399,116 +426,284 @@ export const FR = {
     alaise: { label: 'À l’aise', sub: 'Le minimum, à activer au besoin' }
   },
 
-  /** Chaque étape, par âge : titre, consigne, pourquoi, astuce (débutants). */
+  /** Les étapes de la barre, dans les deux parcours. */
   steps: {
+    placer: 'Placer', traits: 'Traits importants', ombres: 'Ombres', affiner: 'Affiner', nuancer: 'Nuancer',
+    formes: 'Les grandes formes', dessin: 'Les traits', couleurs: 'Les couleurs'
+  },
+
+  /**
+   * Chaque sous-étape (ETA-17) : titre, geste, pourquoi, un à trois conseils (« Si ça coince » : le problème, puis la réparation,
+   * ERR-02) et contrôle. Sans titre : le nom du ton à poser. Le parcours long est pour les ados et plus ; le court, pour les
+   * enfants et les seniors.
+   */
+  subs: {
+    // Parcours long
     grille: {
-      ado: {
-        title: 'Trace ta grille',
-        tip: 'Sur ta feuille, trace au crayon léger la même grille que sur l’écran. Écris les lettres et les numéros comme ici, puis repère dans quelles cases tombent les bords de ton sujet.',
-        why: 'La grille découpe un dessin difficile en petits morceaux faciles : tu ne copies plus « un chat », tu copies ce qu’il y a dans la case B2.',
-        extra: 'Appuie à peine : la grille sera gommée à la fin.'
+      title: 'La grille',
+      act: {
+        t: 'Trace sur ta feuille la même grille qu’à l’écran, à peine visible, avec ses lettres et ses numéros.',
+        v: 'Tracez sur la feuille la même grille qu’à l’écran, à peine visible, avec ses lettres et ses numéros.'
       },
-      adulte: {
-        title: 'Tracez la grille',
-        tip: 'Avec un crayon au trait pâle (HB, ou 2H encore plus pâle), reportez sur la feuille la même grille qu’à l’écran, avec la taille de case indiquée. Notez lettres et numéros, puis marquez d’un petit trait l’endroit où le sujet touche chaque ligne.',
-        why: 'La grille aide à respecter les proportions, difficiles à juger à l’œil : chaque case sert de repère de mesure.',
-        extra: 'Vérifiez le nombre de cases avant de commencer : une case oubliée décale tout le dessin.'
+      why: {
+        t: 'Tu ne copies plus « un chat », tu copies ce qu’il y a dans la case B2 : c’est bien plus facile.',
+        adulte: 'La grille aide à respecter les proportions, difficiles à juger à l’œil : chaque case sert de repère.',
+        senior: 'On regarde une seule case à la fois : c’est plus simple et plus reposant.'
       },
-      senior: {
-        title: 'Tracer la grille',
-        tip: 'Prenez une règle et un crayon. Tracez légèrement sur la feuille la même grille qu’à l’écran, avec la taille de case indiquée. Écrivez les lettres et les numéros, comme sur l’image.',
-        why: 'La grille aide à bien placer chaque partie du dessin. On regarde une seule case à la fois : c’est plus simple et plus reposant.',
-        extra: 'Rien ne presse. Si un trait n’est pas droit, ce n’est pas grave : il sera gommé.'
-      }
+      stuck: [
+        { t: 'Une case est plus grande que les autres ? Mesure-les à la règle : une seule erreur décale tout.', v: 'Une case est plus grande que les autres ? Mesurez-les à la règle : une seule erreur décale tout.' },
+        { t: 'Le trait est trop foncé ? Tiens ton crayon loin de la pointe : la grille sera gommée.', v: 'Le trait est trop foncé ? Tenez le crayon loin de la pointe : la grille sera gommée.' }
+      ],
+      check: 'Les cases ont-elles toutes la même taille ?'
     },
-    formes: {
-      enfant: {
-        title: 'Les grandes formes',
-        tip: 'Dessine les grosses taches : des ronds, des carrés, des triangles. Pas de détails !',
-        why: 'Les artistes commencent toujours par les grandes formes. Les petits détails viennent après.',
-        extra: 'Appuie tout doucement avec ton crayon, comme une plume.'
+    reperes: {
+      title: { t: 'Les points et la forme d’ensemble', adulte: 'Les repères et l’enveloppe', senior: 'Les points et la forme d’ensemble' },
+      act: {
+        t: 'Pose les points bleus sur les lignes de ta grille, puis relie-les par des lignes droites.',
+        v: 'Posez les points bleus sur les lignes de la grille, puis reliez-les par des lignes droites.'
       },
-      ado: {
-        title: 'Les grandes masses',
-        tip: 'L’image est floutée exprès : il ne reste que les grandes taches claires et foncées. Dessine leur contour en formes simples, sans aucun détail, case par case.',
-        why: 'Si les grandes masses sont bien placées, le dessin sera juste. Si elles sont fausses, aucun détail ne le sauvera.',
-        extra: 'Plisse les yeux devant ta photo : tu verras la même chose qu’ici.'
-      },
-      adulte: {
-        title: 'L’enveloppe et les grandes formes',
-        tip: 'Commencez par l’enveloppe du sujet. Découpez-la ensuite en grandes formes (ovales, rectangles, triangles) en suivant les taches de l’image floutée.',
-        why: 'Aller du grand au petit évite que le dessin grandisse ou rétrécisse en route. Le flou supprime les détails pour que vous voyiez des formes, pas des objets.',
-        extra: 'Tenez le crayon loin de la pointe et tracez avec le coude, pas avec le poignet.'
-      },
-      senior: {
-        title: 'Les grandes formes',
-        tip: 'Regardez les grandes taches de l’image. Dessinez-les avec des formes simples : rond, ovale, rectangle. Ne cherchez pas les détails pour l’instant.',
-        why: 'Commencer par le plus grand rend la suite plus facile : les détails trouveront leur place tout seuls.',
-        extra: 'Un trait léger s’efface facilement. Vous avez le droit de recommencer autant que vous voulez.'
-      }
+      why: 'Quelques points bien placés suffisent pour que tout le reste tombe au bon endroit.',
+      stuck: [
+        { t: 'Un point est difficile à placer ? Trouve sa case, puis regarde s’il est au milieu ou plus près d’un coin.', v: 'Un point est difficile à placer ? Trouvez sa case, puis regardez s’il est au milieu ou plus près d’un coin.' },
+        { t: 'Il n’y a aucun point ? Cette image n’a pas de limite assez nette : passe à la suite.', v: 'Il n’y a aucun point ? Cette image n’a pas de limite assez nette : passez à la suite.' }
+      ],
+      check: 'Chaque point est-il sur la bonne ligne de la grille ?'
     },
     contours: {
-      enfant: {
-        title: 'Les traits',
-        tip: 'Regarde une case de l’image. Dessine les mêmes traits dans la même case de ta feuille.',
-        why: 'Dessine ce que tu vois vraiment. Un œil, c’est juste des lignes et des ronds !',
-        extra: 'Essaie de mettre l’image à l’envers. C’est rigolo, et ça aide vraiment !'
+      title: 'Les formes',
+      act: {
+        t: 'Suis les traits violets : arrondis tes lignes droites et sépare les éléments qui se touchent.',
+        v: 'Suivez les traits violets : arrondissez vos lignes droites et séparez les éléments qui se touchent.'
       },
-      ado: {
-        title: 'Les contours',
-        tip: 'Recopie les lignes case par case. Regarde où chaque ligne entre et sort de la case, place ces points sur ta feuille, puis relie-les.',
-        why: 'Ton cerveau aime remplacer ce qu’il voit par des symboles (l’œil en amande, la maison type). En suivant les lignes case par case, tu dessines ce qui est vraiment là.',
-        extra: 'Bloqué ? Mets l’image à l’envers et retourne ta feuille : tu ne reconnais plus le sujet, donc tu copies mieux.'
+      why: {
+        t: 'Si les grandes masses sont bien placées, le dessin sera juste. Si elles sont fausses, aucun détail ne le sauvera.',
+        adulte: 'Des contours justes pour les grandes formes d’abord : les détails trouveront ensuite leur place.',
+        senior: 'Commencer par les grandes formes rend la suite plus facile : les détails trouveront leur place.'
       },
-      adulte: {
-        title: 'Les contours',
-        tip: 'Reportez les lignes case par case : notez où chaque ligne coupe les bords de la case, puis reliez ces points. Réglez le curseur « Détails » si l’image a trop ou pas assez de traits.',
-        why: 'Cette méthode aide à dessiner la forme observée, et non le symbole que l’on a appris (l’œil en amande, par exemple). Le mode « À l’envers » (exercice de Betty Edwards) produit le même effet.',
-        extra: 'Tracez d’abord léger, en traits longs. Vous appuierez à la fin, sur les traits justes seulement.'
-      },
-      senior: {
-        title: 'Les contours',
-        tip: 'Regardez une seule case à la fois. Repérez où la ligne commence et où elle finit, puis tracez-la au même endroit sur votre feuille.',
-        why: 'En avançant case par case, le dessin se construit sans effort de mémoire.',
-        extra: 'Faites une pause quand vous voulez : l’appli vous attend, il n’y a pas de chronomètre.'
-      }
+      stuck: [
+        { t: 'Il y a trop de traits ? Baisse « Détails », sous l’image : il en reste moins.', v: 'Il y a trop de traits ? Baissez « Détails », sous l’image : il en reste moins.' },
+        { t: 'Tu dessines ce que tu sais, pas ce que tu vois ? Touche « À l’envers » et retourne ta feuille.', v: 'Vous dessinez ce que vous savez, pas ce que vous voyez ? Touchez « À l’envers » et retournez la feuille.' }
+      ],
+      check: 'Chaque élément a-t-il sa propre forme ?'
     },
-    valeurs: {
-      ado: {
-        title: 'Les ombres',
-        tip: 'Il reste au plus {levels} tons, du blanc au très foncé. Laisse le blanc. Couvre tout le reste de petits traits serrés (des hachures), puis repasse sur les zones plus foncées, un ton après l’autre.',
-        why: 'Quelques valeurs suffisent pour donner du relief. C’est ce qui fait passer un dessin de « plat » à « réaliste ».',
-        extra: 'Gomme la grille avant d’ombrer, sinon elle restera visible sous les hachures.'
-      },
-      adulte: {
-        title: 'Les valeurs',
-        tip: 'L’image est réduite à {levels} valeurs au plus, du blanc au noir. Ombrez d’abord tout ce qui n’est pas blanc d’un gris pâle uniforme, puis repassez sur les zones plus foncées, une valeur après l’autre. Le papier blanc fait la lumière.',
-        why: 'Les peintres simplifient en quelques valeurs avant de nuancer : c’est le moyen le plus sûr d’obtenir un relief crédible.',
-        extra: 'Comparez souvent : posez le dessin à côté de l’écran et regardez les deux de loin, en plissant les yeux.'
-      },
-      senior: {
-        title: 'Les ombres',
-        tip: 'Il reste au plus {levels} tons. Laissez le blanc tel quel, et grisez doucement tout le reste. Repassez ensuite sur les zones plus foncées, sans vous presser.',
-        why: 'Quelques ombres suffisent pour donner du relief. Pas besoin d’être précis.',
-        extra: 'Gommez d’abord la grille, doucement, avant d’ombrer.'
-      }
+    traits: {
+      title: 'Les traits importants',
+      act: { t: 'Ajoute les bords droits violets, du plus long au plus court.', v: 'Ajoutez les bords droits violets, du plus long au plus court.' },
+      why: 'Un toit, un mur ou un poteau bien droit donne tout de suite de la solidité au dessin.',
+      stuck: [
+        { t: 'Ton trait penche ? Marque ses deux bouts, regarde celui d’arrivée, puis trace d’un seul geste.', v: 'Le trait penche ? Marquez ses deux bouts, regardez celui d’arrivée, puis tracez d’un seul geste.' },
+        { t: 'Rien n’est violet ? Cette image n’a pas de grand bord droit : passe à la suite.', v: 'Rien n’est violet ? Cette image n’a pas de grand bord droit : passez à la suite.' }
+      ],
+      check: 'Devine-t-on déjà le sujet ?'
     },
-    couleurs: {
-      enfant: {
-        title: 'Les couleurs',
-        tip: 'Gomme doucement les cases, puis colorie ton dessin. Garde les couleurs de la photo, ou invente les tiennes !',
-        why: 'Un artiste a le droit de tout inventer. Un chat bleu, c’est très joli aussi !',
-        extra: 'Colorie d’abord les grandes zones, puis les petites.'
-      }
+    carte: {
+      title: 'La carte des ombres',
+      act: { t: 'Entoure en pointillé les parties sombres, comme les lignes bleues.', v: 'Entourez en pointillé les parties sombres, comme les lignes bleues.' },
+      why: {
+        t: 'Tu sauras où foncer avant de prendre un risque.',
+        adulte: 'Vous séparez les valeurs claires des valeurs foncées avant de prendre un risque.',
+        senior: 'Vous saurez où foncer avant de prendre un risque.'
+      },
+      stuck: [
+        { t: 'Tu hésites ? Plisse les yeux : les détails disparaissent, les ombres restent.', v: 'Vous hésitez ? Plissez les yeux : les détails disparaissent, les ombres restent.' },
+        { t: 'La grille se voit trop ? Éclaircis-la à la gomme maintenant : le gris la fixerait.', v: 'La grille se voit trop ? Éclaircissez-la à la gomme maintenant : le gris la fixerait.' }
+      ],
+      check: 'Les mêmes parties ressortent-elles, yeux plissés ?'
+    },
+    clair: {
+      act: {
+        t: 'Couvre de hachures légères tout ce qui n’est pas blanc sur l’image.',
+        adulte: 'Couvrez de hachures légères tout ce qui n’est pas blanc sur l’image.',
+        senior: 'Couvrez de traits serrés et légers tout ce qui n’est pas blanc sur l’image.'
+      },
+      why: 'Le blanc du papier fait la lumière, et il est difficile à retrouver une fois couvert.',
+      stuck: [
+        { t: 'Ton gris est irrégulier ? Repasse sans appuyer, toujours dans le même sens.', v: 'Le gris est irrégulier ? Repassez sans appuyer, toujours dans le même sens.' },
+        { t: 'Tu as couvert un blanc ? Tapote-le avec la gomme, sans frotter.', v: 'Un blanc est couvert ? Tapotez-le avec la gomme, sans frotter.' }
+      ],
+      check: 'Les blancs du papier sont-ils préservés ?'
+    },
+    moyen: {
+      act: { t: 'Repasse sur tout ce qui est moyen ou foncé.', v: 'Repassez sur tout ce qui est moyen ou foncé.' },
+      why: 'Plusieurs couches légères valent mieux qu’une seule appuyée : foncer reste facile, éclaircir l’est moins.',
+      stuck: [
+        { t: 'Tes deux gris se ressemblent ? Ajoute une couche, ou prends un crayon plus gras.', v: 'Les deux gris se ressemblent ? Ajoutez une couche, ou prenez un crayon plus gras.' }
+      ],
+      check: 'Le blanc, le gris clair et le gris moyen se distinguent-ils ?'
+    },
+    fonce: {
+      act: { t: 'Repasse à l’intérieur de la carte des ombres, jusqu’aux pointillés.', v: 'Repassez à l’intérieur de la carte des ombres, jusqu’aux pointillés.' },
+      why: 'C’est l’écart entre le clair et le foncé qui détache les éléments.',
+      stuck: [
+        { t: 'Le papier brille et ne prend plus le crayon ? Arrête d’appuyer : prends un crayon plus gras.', v: 'Le papier brille et ne prend plus le crayon ? N’appuyez plus : prenez un crayon plus gras.' },
+        { t: 'Tu as dépassé les pointillés ? Reprends le bord avec un coin de gomme.', v: 'Le gris dépasse les pointillés ? Reprenez le bord avec un coin de gomme.' }
+      ],
+      check: 'Les éléments voisins se détachent-ils ?'
+    },
+    noir: {
+      act: { t: 'Appuie seulement dans les creux les plus sombres.', v: 'Appuyez seulement dans les creux les plus sombres.' },
+      why: 'Quelques touches très foncées donnent de la profondeur à tout le reste.',
+      stuck: [
+        { t: 'Tout devient noir ? Tapote avec la gomme et garde le plus foncé pour les creux.', v: 'Tout devient noir ? Tapotez avec la gomme et gardez le plus foncé pour les creux.' },
+        { t: 'Aucune zone n’est aussi foncée ? Ton image est claire : passe à la suite.', v: 'Aucune zone n’est aussi foncée ? Votre image est claire : passez à la suite.' }
+      ],
+      check: 'Le plus foncé reste-t-il rare ?'
+    },
+    affiner: {
+      title: 'Affiner',
+      act: {
+        t: 'Découpe le bord des ombres comme sur l’image, et ouvre les lumières à la gomme.',
+        v: 'Découpez le bord des ombres comme sur l’image, et ouvrez les lumières à la gomme.'
+      },
+      why: 'C’est la forme exacte des ombres qui fait reconnaître le sujet.',
+      stuck: [
+        { t: 'Tu ne sais pas où commencer ? Choisis une case et compare-la à la même case de l’image.', v: 'Vous ne savez pas où commencer ? Choisissez une case et comparez-la à la même case de l’image.' },
+        { t: 'La gomme étale le gris ? Nettoie-la sur un papier, puis tapote au lieu de frotter.', v: 'La gomme étale le gris ? Nettoyez-la sur un papier, puis tapotez au lieu de frotter.' }
+      ],
+      check: 'De loin, le dessin ressemble-t-il au modèle ?'
+    },
+    textures: {
+      title: 'Les textures',
+      act: { t: 'Suggère les feuilles, l’herbe ou les poils par de petits traits.', v: 'Suggérez les feuilles, l’herbe ou les poils par de petits traits.' },
+      why: 'Quelques traits suffisent : l’œil imagine le reste.',
+      stuck: [
+        { t: 'Tu copies chaque feuille ? Fais-en quelques-unes au bord des ombres, et laisse le reste.', v: 'Vous copiez chaque feuille ? Faites-en quelques-unes au bord des ombres, et laissez le reste.' },
+        { t: 'Presque rien ne change sur l’image ? Ton sujet est lisse : passe à la suite.', v: 'Presque rien ne change sur l’image ? Votre sujet est lisse : passez à la suite.' }
+      ],
+      check: 'Les petits traits suivent-ils la forme ?'
+    },
+    fondre: {
+      title: 'Fondre les gris',
+      act: { t: 'Adoucis la marche entre deux gris d’une même forme, sans franchir son bord.', v: 'Adoucissez la marche entre deux gris d’une même forme, sans franchir son bord.' },
+      why: 'Sur une surface ronde, la lumière baisse peu à peu, sans marche.',
+      stuck: [
+        { t: 'La marche se voit encore ? Repasse dessus en petits cercles, sans appuyer.', v: 'La marche se voit encore ? Repassez dessus en petits cercles, sans appuyer.' },
+        { t: 'Le gris sort de la forme ? Redessine le bord avec un coin de gomme.', v: 'Le gris sort de la forme ? Redessinez le bord avec un coin de gomme.' }
+      ],
+      check: 'Les marches entre les gris ont-elles disparu ?'
+    },
+    modeler: {
+      title: 'Modeler',
+      act: {
+        t: 'Fonce les zones bleues en couches légères. Éclaircis les zones orange à la gomme.',
+        v: 'Foncez les zones bleues en couches légères. Éclaircissez les zones orange à la gomme.'
+      },
+      why: 'Les grandes ombres donnent le volume, bien avant les détails.',
+      stuck: [
+        { t: 'Tu veux voir le résultat à obtenir ? Touche « Carte d’aide » pour la cacher.', v: 'Vous voulez voir le résultat à obtenir ? Touchez « Carte d’aide » pour la cacher.' },
+        { t: 'Une zone devient trop foncée ? Tapote-la avec la gomme, puis reprends plus léger.', v: 'Une zone devient trop foncée ? Tapotez-la avec la gomme, puis reprenez plus léger.' }
+      ],
+      check: 'De loin, voit-on le côté clair et le côté sombre ?'
+    },
+    preciser: {
+      title: 'Préciser',
+      act: { t: 'Ajoute les petites ombres d’une seule case, puis passe à la suivante.', v: 'Ajoutez les petites ombres d’une seule case, puis passez à la suivante.' },
+      why: 'Une case à la fois, même une image chargée reste simple.',
+      stuck: [
+        { t: 'Tu te perds dans l’image ? Affiche la grille et cache les autres cases avec une feuille.', v: 'Vous vous perdez dans l’image ? Affichez la grille et cachez les autres cases avec une feuille.' }
+      ],
+      check: 'Yeux plissés, la case ressemble-t-elle au modèle ?'
+    },
+    accents: {
+      title: 'Les accents',
+      act: { t: 'Pose quelques noirs, ravive quelques blancs à la gomme, puis affine ton sujet.', v: 'Posez quelques noirs, ravivez quelques blancs à la gomme, puis affinez le sujet.' },
+      why: 'Le regard va là où le clair touche le foncé.',
+      stuck: [
+        { t: 'Tu ne sais pas quand t’arrêter ? Recule de trois pas : si rien ne te gêne, c’est fini.', v: 'Vous ne savez pas quand vous arrêter ? Reculez de trois pas : si rien ne vous gêne, c’est fini.' }
+      ],
+      check: 'Le regard va-t-il d’abord vers le sujet ?'
+    },
+
+    // Parcours court
+    cases: {
+      title: { enfant: 'Les cases', senior: 'La grille' },
+      act: {
+        enfant: 'Trace les mêmes cases que sur l’écran. Appuie tout doucement.',
+        senior: 'Prenez une règle et tracez légèrement la même grille qu’à l’écran, avec ses lettres et ses numéros.'
+      },
+      why: { enfant: 'Les cases t’aident à tout mettre au bon endroit.', senior: 'On regarde une seule case à la fois : c’est plus simple et plus reposant.' },
+      stuck: [
+        { enfant: 'Tes cases sont de travers ? Prends une règle et recommence.', senior: 'Un trait n’est pas droit ? Ce n’est pas grave : la grille sera gommée.' }
+      ],
+      check: 'Les cases ont-elles toutes la même taille ?'
+    },
+    points: {
+      title: 'Les points à relier',
+      act: {
+        enfant: 'Pose les points bleus dans tes cases. Relie-les comme sur l’image.',
+        senior: 'Posez les points bleus dans les cases, en suivant les numéros. Reliez-les ensuite comme sur l’image.'
+      },
+      why: { enfant: 'Avec quelques points, ton dessin a déjà la bonne taille.', senior: 'Quelques points bien placés, et le reste du dessin tombe au bon endroit.' },
+      stuck: [
+        { enfant: 'Tu as perdu un point ? Cherche sa case, puis son numéro.', senior: 'Un point est difficile à placer ? Trouvez sa case, puis le coin le plus proche.' },
+        { enfant: 'Il n’y a aucun point ? Passe à la suite.', senior: 'Il n’y a aucun point ? Cette image n’a pas de limite assez nette : passez à la suite.' }
+      ],
+      check: 'Chaque point est-il dans la bonne case ?'
+    },
+    tour: {
+      title: 'Le tour des formes',
+      act: {
+        enfant: 'Dessine le bord des grosses taches. Arrondis tes lignes droites.',
+        senior: 'Dessinez le bord des grandes taches de l’image, en arrondissant vos lignes droites.'
+      },
+      why: { enfant: 'Les artistes commencent toujours par les grandes formes.', senior: 'Commencer par les grandes formes rend la suite plus facile.' },
+      stuck: [
+        { enfant: 'Tu vois trop de choses ? Plisse les yeux.', senior: 'Vous voyez trop de détails ? Plissez les yeux : il ne reste que les grandes taches.' }
+      ],
+      check: 'Les grosses taches ont-elles chacune leur bord ?'
+    },
+    dessin: {
+      title: 'Les traits',
+      act: {
+        enfant: 'Regarde une case de l’image. Ajoute ses traits violets dans ta case.',
+        senior: 'Regardez une seule case à la fois, et ajoutez ses traits violets au même endroit.'
+      },
+      why: { enfant: 'Un œil, c’est juste des lignes et des ronds !', senior: 'Case par case, le dessin se construit sans effort de mémoire.' },
+      stuck: [
+        { enfant: 'C’est dur à copier ? Mets l’image à l’envers, ça aide vraiment !', senior: 'Une ligne est difficile ? Repérez où elle entre dans la case et où elle en sort, puis reliez.' },
+        { enfant: 'Il y a trop de traits ? Baisse « Détails ».', senior: 'Il y a trop de traits ? Baissez « Détails », sous l’image.' }
+      ],
+      check: 'Devine-t-on déjà le sujet ?'
+    },
+    claires: {
+      title: 'Les couleurs claires',
+      act: {
+        enfant: 'Gomme tes cases. Colorie seulement ce qui est clair.',
+        senior: 'Gommez doucement la grille, puis coloriez seulement les parties claires.'
+      },
+      why: { enfant: 'Le foncé cache le clair, mais pas l’inverse.', senior: 'Une couleur foncée couvre une couleur claire, mais pas l’inverse.' },
+      stuck: [
+        { enfant: 'Tu as débordé ? Le foncé le cachera.', senior: 'La couleur dépasse un peu ? Le foncé la cachera à la prochaine étape.' }
+      ],
+      check: 'Les parties foncées sont-elles encore blanches ?'
+    },
+    foncees: {
+      title: 'Les couleurs foncées',
+      act: {
+        enfant: 'Colorie ce qui est foncé. Garde les vraies couleurs, ou invente !',
+        senior: 'Coloriez les parties foncées, en couches légères. Gardez les couleurs de la photo, ou choisissez les vôtres.'
+      },
+      why: { enfant: 'Un chat bleu, c’est très joli aussi !', senior: 'Le foncé fait ressortir les couleurs claires.' },
+      stuck: [
+        { enfant: 'Ta couleur est trop pâle ? Repasse une deuxième fois.', senior: 'La couleur est trop pâle ? Repassez une deuxième fois, sans appuyer.' }
+      ],
+      check: { enfant: 'Ton dessin te plaît-il ?', senior: 'Le dessin vous plaît-il ?' }
     }
   },
 
   /** Les exemples dessinés : leur description pour les lecteurs d'écran, et les mots écrits dedans. */
   examples: {
     grille: { label: 'Une grille de 3 cases sur 3, avec lettres et numéros, et une forme placée dedans' },
+    points: { label: 'Des points reliés par des lignes droites, sur une grille' },
     formes: { label: 'Une poire faite de deux ronds, dans un cadre en pointillés' },
-    contours: { label: 'Des traits légers et hésitants, puis un seul trait appuyé', light: 'd’abord léger…', firm: '…puis un trait sûr' },
-    valeurs: { label: 'Une boule ombrée avec quelques tons seulement, du blanc au très foncé' },
+    traits: { label: 'Des traits légers et hésitants, puis un seul trait appuyé', light: 'd’abord léger…', firm: '…puis un trait sûr' },
+    carte: { label: 'Une boule dont la partie sombre est entourée en pointillé' },
+    tons: { label: 'Une boule ombrée jusqu’au gris à poser, avec une pastille par gris' },
+    lumiere: { label: 'Une boule ombrée, avec une lumière ouverte à la gomme et un creux très foncé' },
+    textures: { label: 'Des touffes de petits traits qui suivent une colline' },
+    fondre: { label: 'Deux gris séparés par une marche, puis les mêmes gris fondus' },
+    modeler: { label: 'Une boule avec des rayures bleues où foncer et des points orange où éclaircir' },
+    preciser: { label: 'Une grille dont une seule case est détaillée' },
     couleurs: { label: 'Des taches de couleur et un crayon' }
   },
 

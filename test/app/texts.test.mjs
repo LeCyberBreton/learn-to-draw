@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGES, EXPS } from '../../site/js/levels.js';
+import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, lessonOf } from '../../site/js/levels.js';
 import { createTexts, errorText, fill, installSteps, paperText, durationText, pick, stepTexts } from '../../site/js/texts.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { pseudoLanguage, pseudoText } from './pseudo.mjs';
@@ -16,6 +16,9 @@ const code = scripts.filter(f => !f.name.startsWith('js/texts/'));
 /** Tous les textes d'une langue : [chemin, texte]. */
 const leaves = (v, path = '') => typeof v === 'string' ? [[path, v]] : Object.entries(v).flatMap(([k, x]) => leaves(x, path ? `${path}.${k}` : k));
 const french = leaves(FR).filter(([path]) => path !== 'locale');
+/** Les leçons d'un âge : chaque parcours, avec chaque nombre de tons. */
+const lessons = age => [...new Set(COURSES.map(c => courseOf(age, c).short))].flatMap(short =>
+  (short ? [3] : TONE_COUNTS).map(count => ({ count, lesson: lessonOf(short, count) })));
 const slots = s => (s.match(/\{\w+\}/g) ?? []).sort();
 
 // ---------- Règles ----------
@@ -63,15 +66,10 @@ function typography(s) {
 
 // ---------- Les textes ----------
 
-test('chaque étape de chaque âge a ses textes', () => {
+test('chaque âge a tous ses textes', () => {
   assert.deepEqual(Object.keys(FR.ages), Object.keys(AGES));
   assert.deepEqual(Object.keys(FR.exps), Object.keys(EXPS));
-  for (const [age, a] of Object.entries(AGES)) {
-    assert.ok(a.steps.length >= 3 && a.steps.length <= 4);
-    for (const s of a.steps) {
-      for (const k of ['title', 'tip', 'why', 'extra']) assert.ok(FR.steps[s][age]?.[k], `${s}/${age}/${k}`);
-      assert.ok(FR.examples[s].label, s);
-    }
+  for (const age of Object.keys(AGES)) {
     for (const k of Object.keys(FR.ui)) assert.ok(pick(FR.ui[k], age), `${k}/${age}`);
   }
 });
@@ -103,11 +101,6 @@ test('les emplacements sont nommés et tous remplis (I18N-03)', () => {
   assert.equal(fill('Étape {n} sur {total}', { n: 2, total: 4 }), 'Étape 2 sur 4');
   assert.equal(fill('{why}', { why: 'a {b} $& c' }), 'a {b} $& c', 'une valeur est reprise telle quelle');
   assert.throws(() => fill('Étape {n}', {}), /\{n\}/);
-  assert.equal(stepTexts('formes', 1, 'ado').count, 'Étape 2 sur 4');
-  assert.equal(stepTexts('couleurs', 2, 'enfant').count, 'Étape 3 sur 3');
-  assert.match(stepTexts('formes', 0, 'enfant').why, /^Les artistes/);
-  assert.match(stepTexts('formes', 1, 'ado').why, /^Pourquoi \? Si les/);
-  assert.match(stepTexts('formes', 1, 'ado').extra, /^Astuce : Plisse/);
 });
 
 test('les pluriels et les nombres suivent la langue (I18N-03)', () => {
@@ -138,8 +131,9 @@ test('la pseudo-langue a les mêmes clés et emplacements, en plus long (I18N-05
   long.forEach(([path, s], i) => assert.ok(s.length >= french[i][1].length * 1.3, path));
   // Le code affiche cette langue sans rien connaître du français.
   const { text, stepTexts: step, durationText: duration, paperText: paper } = createTexts(pseudo);
-  for (const [age, a] of Object.entries(AGES)) {
-    const shown = [text('photoTitle', age), duration(age), paper(3, 4, age), paper(4, 3, age), ...a.steps.flatMap((s, i) => Object.values(step(s, i, age)).flat())];
+  for (const age of Object.keys(AGES)) {
+    const steps = lessons(age).flatMap(({ count, lesson }) => lesson.flatMap((_, at) => Object.values(step(lesson, at, age, count)).flat()));
+    const shown = [text('photoTitle', age), duration(age), paper(3, 4, age), paper(4, 3, age), ...steps];
     for (const s of shown) assert.match(s, /^\[[^{}]*\]$/, s);
   }
 });
@@ -162,8 +156,8 @@ function shownAt(age) {
   const at = (entry, path) => leaves(pick(entry, age), path);
   return [
     ...Object.entries(FR.ui).flatMap(([k, v]) => at(v, `ui.${k}`)),
-    ...AGES[age].steps.flatMap(s => leaves(FR.steps[s][age], `steps.${s}`)),
-    ...AGES[age].steps.flatMap(s => leaves(FR.examples[s], `examples.${s}`)),
+    ...[...new Set(lessons(age).flatMap(({ lesson }) => lesson.map(s => s.id)))].flatMap(id => Object.entries(FR.subs[id])
+      .flatMap(([k, v]) => [v].flat().flatMap((entry, i) => at(entry, `subs.${id}.${k}.${i}`)))),
     ...(age === 'enfant' ? [3] : [3, 4, 5]).flatMap(n => at(FR.scale[n], `scale.${n}`)),
     ...Object.entries(FR.errors).flatMap(([k, v]) => leaves(v[age], `errors.${k}`)),
     ...Object.entries(FR.install).flatMap(([k, v]) => at(v, `install.${k}`))
@@ -213,14 +207,18 @@ test('chaque terme de dessin a un mot pour chaque âge, et chaque âge emploie l
 });
 
 test('un terme est expliqué une fois, à sa première apparition, aux adultes et aux seniors (SEN-03)', () => {
-  const explained = age => AGES[age].steps.map((s, i) => stepTexts(s, i, age).terms.map(t => t.split(' : ')[0]));
-  assert.deepEqual(explained('adulte'), [['Grille', 'Proportions'], ['Enveloppe', 'Grandes formes'], ['Contours'], ['Valeurs']]);
+  const explained = (age, { count, lesson }) => lesson.map((_, at) => stepTexts(lesson, at, age, count).terms.map(t => t.split(' : ')[0]));
+  const found = (age, course, count) => Object.fromEntries(lessonOf(courseOf(age, course).short, count)
+    .map((s, at, lesson) => [s.id, explained(age, { count, lesson })[at]]).filter(([, terms]) => terms.length));
+  assert.deepEqual(found('adulte', 'long', 5), { grille: ['Grille', 'Proportions'], reperes: ['Enveloppe'], contours: ['Grandes formes', 'Contours'],
+    carte: ['Valeurs'], clair: ['Hachures'] });
   // Un terme de l'échelle de gris est expliqué dès que le nombre de tons choisi l'affiche.
-  assert.deepEqual(stepTexts('valeurs', 3, 'adulte', 3).terms.map(t => t.split(' : ')[0]), ['Valeurs', 'Demi-teinte']);
-  assert.deepEqual(explained('senior'), [['Grille'], ['Grandes formes'], ['Contours'], ['Tons', 'Demi-teinte']]);
-  for (const age of ['enfant', 'ado']) assert.deepEqual(explained(age).flat(), [], age);
-  // Aucun terme ne se cache au singulier, dans une astuce ou avant la leçon, sans son explication.
-  for (const age of ['adulte', 'senior']) {
+  assert.deepEqual(found('adulte', 'long', 3).clair, ['Hachures', 'Demi-teinte']);
+  assert.deepEqual(found('senior', 'long', 4), { grille: ['Grille'], reperes: ['Forme d’ensemble'], contours: ['Grandes formes'], clair: ['Traits serrés', 'Demi-teinte'] });
+  assert.deepEqual(found('senior', 'court', 3), { cases: ['Grille'], tour: ['Grandes formes', 'Demi-teinte'] });
+  for (const age of ['enfant', 'ado']) for (const path of lessons(age)) assert.deepEqual(explained(age, path).flat(), [], age);
+  // Aucun terme ne se cache au singulier, dans un conseil ou avant la leçon, sans son explication.
+  for (const age of ['adulte', 'senior']) for (const path of lessons(age)) {
     const seen = [];
     const check = (s, where) => {
       for (const { name } of Object.values(FR.terms)) {
@@ -230,9 +228,10 @@ test('un terme est expliqué une fois, à sa première apparition, aux adultes e
       }
     };
     for (const k of ['photoTitle', 'photoTip', 'photoNote']) check(pick(FR.ui[k], age), k);
-    AGES[age].steps.forEach((s, i) => {
-      seen.push(...explained(age)[i]);
-      check(leaves(FR.steps[s][age]).map(([, t]) => t).join(' '), s);
+    path.lesson.forEach((s, at) => {
+      seen.push(...explained(age, path)[at]);
+      const { terms, ...shown } = stepTexts(path.lesson, at, age, path.count);
+      check(Object.values(shown).flat().join(' '), s.id);
     });
   }
 });

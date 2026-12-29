@@ -66,6 +66,10 @@
       <h2 data-t="expTitle"></h2>
       <p class="mute" data-t="expHelp"></p>
       <div class="choices" id="c-exp" role="radiogroup" data-t-label="expLabel"></div>
+      <div id="course" hidden>
+        <h2 data-t="courseLabel"></h2>
+        <div class="choices" id="c-course" role="radiogroup" data-t-label="courseLabel"></div>
+      </div>
       <button class="btn big" id="b-go"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="levelDone"></span></button>
       <p class="note" data-t="privacyNote"></p>
       <button class="btn ghost" id="b-level-privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="privacyTitle"></span></button>
@@ -86,6 +90,15 @@
         <h3 data-t="levelTitle"></h3>
         <p id="level-now"></p>
         <button class="btn" id="b-level"><svg class="ico" aria-hidden="true"><use href="#i-person"/></svg><span data-t="levelChange"></span></button>
+        <div id="set-course" hidden>
+          <p class="note" id="course-label" data-t="courseLabel"></p>
+          <div class="tools" id="course-list" role="group" aria-labelledby="course-label"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-t="helpTitle"></h3>
+        <p data-t="helpText"></p>
+        <button class="chip" id="t-all" aria-pressed="false" data-t="helpAll"></button>
       </div>
       <div class="card">
         <h3 data-t="offlineTitle"></h3>
@@ -241,6 +254,10 @@
           </div>
         </div>
       </div>
+      <ul class="legend" id="legend" role="list">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="darken" d="M2 14L14 2M4 22L22 4M14 22L22 14"/></svg><span data-t="mapDarken"></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lighten" d="M6 6h0M18 6h0M12 12h0M6 18h0M18 18h0"/></svg><span data-t="mapLighten"></span></li>
+      </ul>
       <div id="scale">
         <p class="note" id="scale-label" data-t="scaleLabel"></p>
         <ol class="scale" id="scale-list" role="list" aria-labelledby="scale-label"></ol>
@@ -249,6 +266,7 @@
         <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
         <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
         <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>
+        <button class="chip" id="t-map" aria-pressed="true" data-t="mapButton"></button>
         <label class="detail" id="t-detail-w"><span data-t="detailLabel"></span>
           <input type="range" id="t-detail" min="1" max="5" step="1" value="3">
         </label>
@@ -258,17 +276,34 @@
         <div class="tools" id="tones-list" role="group" aria-labelledby="tones-label"></div>
       </div>
       <p class="paper" id="st-paper"></p>
+      <details class="card" id="warm">
+        <summary data-t="warmTitle"></summary>
+        <p data-t="warmText"></p>
+      </details>
       <div class="card tip">
         <div class="ex" id="st-ex"></div>
         <div>
-          <p id="st-tip"></p>
+          <p id="st-act"></p>
           <ul class="terms" id="st-terms" hidden></ul>
-          <p class="why" id="st-why"></p>
-          <p class="extra" id="st-extra"></p>
+          <details class="more">
+            <summary data-t="whyTitle"></summary>
+            <p id="st-why"></p>
+          </details>
+          <details class="more">
+            <summary data-t="stuckTitle"></summary>
+            <ul class="tips" id="st-stuck" tabindex="-1"></ul>
+            <button class="chip" id="b-tips"><span id="tips-more"></span></button>
+            <p data-t="stuckCalm"></p>
+          </details>
+          <details class="more">
+            <summary data-t="checkTitle"></summary>
+            <p id="st-check"></p>
+          </details>
         </div>
       </div>
       <div class="nav">
         <button class="btn ghost" id="b-prev"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span id="prev-name"></span></button>
+        <button class="btn ghost" id="b-stop"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="stopHere"></span></button>
         <button class="btn" id="b-next"><span id="next-name"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
     </section>

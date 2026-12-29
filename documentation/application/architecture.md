@@ -13,10 +13,12 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
-| `site/js/levels.js`            | Les réglages des âges et de l'expérience, sans texte.                                    |
+| `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
+| `site/js/layers.js`            | Les couches de gris, de la première ombre au rendu final, et la carte d'aide : fonctions pures, testées sans navigateur. |
+| `site/js/guides.js`            | Les repères de l'enveloppe et la carte des ombres : fonctions pures, testées sans navigateur. |
 | `site/js/target.js`            | Le rendu final, au crayon gris ou en couleurs : fonctions pures, testées sans navigateur. |
 | `site/js/tuning.js`            | Les réglages de l'analyse, chacun expliqué par une ligne (ANA-08).                       |
 | `site/js/analysis.js`          | L'analyse d'une image : gris préparés, vues calculées une seule fois, résultat à copier. |
@@ -25,7 +27,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
-| `site/js/examples.js`          | Les exemples dessinés de chaque étape, en SVG dans le code.                              |
+| `site/js/examples.js`          | Les exemples dessinés de chaque sous-étape, en SVG dans le code.                         |
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
 | `site/js/install.js`           | Le bouton « Installer ».                                                                 |
 | `site/js/update.js`            | L'enregistrement du service worker et l'annonce d'une nouvelle version.                  |
@@ -34,7 +36,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/manifest.webmanifest`    | Le manifeste de l'application installable.                                               |
 | `site/_headers`                | Les en-têtes HTTP servis par Cloudflare (le fichier lui-même n'est pas publié).          |
 | `test/app/`                    | Les tests de l'application (`npm test`). `test/privacy`, `test/docs` et `test/github` sont ceux du modèle. |
-| `tools/make_icons.mjs`         | Les icônes PNG, tirées de `site/icons/icon.svg`.                                        |
+| `tools/make_icons.mjs`         | Les icônes PNG, tirées de `site/icons/icon.svg`, en 64 couleurs : le site reste ainsi sous 300 Ko (NF-02). |
 
 Pas de bibliothèque ni d'étape de construction (NF-01) : des modules JavaScript standards,
 servis tels quels.
@@ -47,7 +49,21 @@ contrastées des seniors. `test/app/accessibility.test.mjs` calcule contrastes e
 variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-06, ACC-07). Les textes
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
-Le niveau est gardé dans `localStorage` (clé `dessin-profil`). C'est la seule donnée gardée.
+Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours et « Tout afficher ». C'est la
+seule donnée gardée.
+
+## La leçon
+
+`lessonOf()` (`levels.js`) rend la liste des sous-étapes, du début à la fin, selon le parcours et le nombre de tons (ETA-07).
+Chacune porte sa place, le ton à poser et si l'on peut s'arrêter là (ETA-11). `app.js` ne garde que ce rang : `renderStep()`
+remplit l'écran avec `stepTexts()`, et `VIEWS` dit quelles vues du calcul l'image demande. Un autre nombre de tons refait la
+liste et garde la place : la même sous-étape, ou la plus proche.
+
+« Pourquoi ? », « Si ça coince » et « Avant de continuer » sont des `<details>`, ouverts d'office avec « Tout afficher »
+(ETA-17). Les conseils se montrent un par un (ERR-03).
+
+Trois couleurs séparent ce qui se dessine : violet pour les traits à ajouter, gris pour les traits déjà posés (ETA-09), bleu
+pour les repères, qui ne restent pas (ANA-22). L'épaisseur ou le pointillé les double.
 
 ## Les écrans
 
@@ -89,8 +105,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    (PHO-03).
 4. L'écran d'analyse montre l'avancement, puis l'écran du rendu final s'ouvre, avant la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
-   100 ms, une seule fois, et rendu final 200 ms de plus, puis formes 115 ms, contours 300 ms, valeurs 245 ms ; à 1 600 × 1 067 : 170 ms, puis 240,
-   300 et 500 ms. Un autre détail des contours prend ensuite moins de 10 ms.
+   et rendu final 350 ms, une seule fois, puis tons et couches 810 ms, formes 160 ms, contours 310 ms ; à 1 600 × 1 067 : 580 ms, puis
+   1 370, 310 et 280 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
 5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
    quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
@@ -127,7 +143,8 @@ rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance 
   dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07). La leçon s'ouvre alors sans l'écran du rendu final,
   qui s'affiche à côté des étapes dès qu'il est calculé.
 - **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et ses gris,
-  gardés par la page, en ajoutent 2 : 8 en tout (ANA-16).
+  gardés par la page, en ajoutent 2 : 8 en tout (ANA-16). Les tons et leurs couches, qui en prennent le plus, passent en premier. Le
+  worker garde une copie du rendu au crayon, un octet par pixel, pour refaire les couches avec un autre nombre de tons.
 
 ## Le traitement d'image (`image.js`)
 
@@ -145,10 +162,10 @@ Les gris sont d'abord préparés, une fois par image (`prepareGreys()`, ANA-09) 
 
 | Vue             | Traitement                                                                                                      |
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
-| Grille          | La photo en gris pâle, en clarté naturelle, comme le fond des contours.                                         |
+| Grille          | La photo en gris pâle, en clarté naturelle, plus pâle encore sous les traits.                                        |
 | Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons et retrait des petites taches ; frontières soulignées. |
-| Contours        | Limites des surfaces et bords droits, cherchés dans les couleurs ([Les traits](#les-traits-outlinesjs)).          |
-| Valeurs         | 3 à 5 tons selon l'âge ou le choix de la personne (`nearestTones()`), puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`) et les petites taches sont retirées (`mergeSpecks()`). |
+| Traits          | Limites des surfaces et bords droits, cherchés dans les couleurs ([Les traits](#les-traits-outlinesjs)).          |
+| Tons            | 3 à 5 tons selon l'âge ou le choix de la personne (`nearestTones()`), puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`) et les petites taches sont retirées (`mergeSpecks()`). |
 
 Les tons sont numérotés du plus clair, 0, au plus foncé. Ils sont choisis de deux façons :
 
@@ -186,12 +203,37 @@ sur une feuille A4 : c'est assez fin pour un crayon, et la même image donne les
    détail. Augmenter le détail ne fait qu'en ajouter.
 
 `drawLines()` dessine ensuite les traits d'un détail à la taille de l'image de travail. Chaque pixel garde le rang de son
-trait (`LINE`) : grande masse, surface voisine ou bord droit. L'écran ne les distingue pas encore.
+trait (`LINE`) : grande masse, surface voisine ou bord droit. Les deux premiers se tracent à la sous-étape 1c, les bords droits
+à l'étape 2.
+
+## Les repères (`guides.js`)
+
+- **Enveloppe** (`envelope()`) : chaque limite des grandes masses est coupée aux lignes de la grille. Un point marque chaque
+  passage, et des lignes droites les relient ; deux points trop proches n'en font qu'un. Pour le parcours court, l'enveloppe suit
+  les grandes formes, avec moins de points, tous numérotés.
+- **Carte des ombres** (`shadowMap()`) : le tour lissé des parties au moins aussi foncées que le gris foncé (`darkTone()`).
+
+## Les couches de gris (`layers.js`)
+
+Chaque couche repart de la précédente, pour que la personne ajoute au même dessin. La vue `layers` les calcule ensemble :
+
+| Couche | Sous-étape | Calcul |
+| ------ | ---------- | ------ |
+| `coarse` | 3b à 3e | Les tons de l'étape 4, en taches plus rondes et plus grandes. Chaque sous-étape montre ceux déjà posés. |
+| `tones` | 4 | Les tons entiers ([ci-dessus](#le-traitement-dimage-imagejs)). |
+| `texture` | 5a | Un petit trait là où le rendu final est plus foncé que son voisinage et que le gris posé, jamais plus foncé que lui. |
+| `blend` | 5b | Les gris étalés sur 3 mm sans franchir les bords du rendu final (`spreadSteps()`). |
+| `model` | 5c | L'écart qui reste avec le rendu final, étalé sur 14 mm, puis ajouté. |
+
+5d se déduit au moment de peindre (`preciseGreys()`) : le rendu final sans ses noirs ni ses blancs les plus forts, et jamais plus
+clair que ce qui est déjà foncé. 5e est le rendu final. La carte d'aide (`helpMap()`) compare 5b et 5c.
+
+Le parcours court n'a pas ces couches : `dark` y marque les parties foncées du rendu en couleurs, coloriées en dernier.
 
 ## Le rendu final (`target.js`)
 
 Il se calcule en même temps que les gris, car il part de ce qui n'est pas gardé ensuite : les gris étirés mais pas
-encore lissés, ou les couleurs entières pour les enfants (`colored` dans `AGES`).
+encore lissés, ou les couleurs entières pour le parcours court (`colored`).
 
 1. **Contraste** : l'écart de chaque point à son voisinage est renforcé, comme pour les tons. Le rendu et les valeurs restent
    ainsi proches (IMG-13).
@@ -203,7 +245,7 @@ encore lissés, ou les couleurs entières pour les enfants (`colored` dans `AGES
 « Agrandir » en sont des copies. Le grand dessin suit la grille et le sens de l'étape. Tout est libéré avec la photo.
 
 Les gris à poser (`laidScale()`) sont plus clairs que les tons d'un quart de l'écart entre deux tons (`lift`), sauf le blanc.
-Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclaircir, contre 17 % sans cet écart.
+Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclaircir après 5a.
 
 ## Le banc d'images
 
