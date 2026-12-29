@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysis } from '../../site/js/analysis.js';
 import { example } from '../../site/js/examples.js';
-import { greyOf, lightness, mergeSpecks, nearestTones, toneScale } from '../../site/js/image.js';
-import { AGES } from '../../site/js/levels.js';
-import { stepTexts } from '../../site/js/texts.js';
+import { greyOf, lightness, mergeSpecks, nearestTones, toneScale, toneSpots } from '../../site/js/image.js';
+import { AGES, TONE_COUNTS, toneStep } from '../../site/js/levels.js';
+import { openAnalysis } from '../../site/js/runner.js';
+import { scaleTexts, stepTexts } from '../../site/js/texts.js';
 import { TUNING } from '../../site/js/tuning.js';
 import { BENCH } from './bench.mjs';
 import { read } from './site_files.mjs';
@@ -126,6 +127,68 @@ test('la leçon annonce, montre et peint le nombre de tons de l’âge (NIV-06)'
     assert.deepEqual([...greys].sort(), toneScale(tones).map(v => `rgb(${Array(3).fill(greyOf(v))})`).sort(), age);
   }
   const app = read('site/js/app.js');
-  assert.match(app, /toneScale\(levels\)\.map\(greyOf\)/);
   assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm \}/g).length, 2, 'dans la leçon, et après un échec');
+});
+
+/** Le code d'une fonction de la page. */
+const body = name => read('site/js/app.js').match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
+
+test('l’échelle a une pastille numérotée et nommée par ton, à chaque âge (NIV-07)', () => {
+  assert.deepEqual(scaleTexts('enfant', 3), ['1. Clair', '2. Gris', '3. Foncé']);
+  assert.deepEqual(scaleTexts('senior', 4), ['1. Lumière', '2. Demi-teinte claire', '3. Demi-teinte foncée', '4. Ombre']);
+  assert.deepEqual(scaleTexts('adulte', 5), ['1. Lumière', '2. Gris clair', '3. Gris moyen', '4. Gris foncé', '5. Noir']);
+  for (const age of Object.keys(AGES)) {
+    for (const n of age === 'enfant' ? [AGES.enfant.tones] : TONE_COUNTS) assert.equal(new Set(scaleTexts(age, n)).size, n, `${age}, ${n} tons`);
+  }
+  // Elle est à l'étape où les tons servent : les valeurs, ou les grandes formes des enfants.
+  assert.deepEqual(Object.keys(AGES).map(toneStep), ['formes', 'valeurs', 'valeurs', 'valeurs']);
+  for (const [age, { steps }] of Object.entries(AGES)) assert.ok(steps.includes(toneStep(age)), age);
+});
+
+test('l’image et ses pastilles ont les mêmes gris, et le même nombre de tons (NIV-07)', () => {
+  const app = read('site/js/app.js');
+  assert.match(app, /const toneGreys = count => toneScale\(count\)\.map\(greyOf\);/);
+  assert.match(body('showTones'), /greys = toneGreys\(tones\)[\s\S]*scaleTexts\(st\.age, tones\)/);
+  assert.match(body('view'), /'valeurs'\) \{\s*const tones = toneGreys\(count\);/);
+  assert.match(body('view'), /id === toneStep\(st\.age\) \? toneGreys\(count\)/, 'les grandes formes des enfants');
+});
+
+test('chaque tache a son numéro à l’endroit le plus dégagé (NIV-07)', () => {
+  const w = 40, h = 30, tones = new Uint8Array(w * h);
+  const put = (x, y, cw, ch, tone) => { for (let v = y; v < y + ch; v++) for (let u = x; u < x + cw; u++) tones[v * w + u] = tone; };
+  put(20, 0, 20, 30, 2);
+  put(25, 10, 9, 9, 1);
+  put(2, 25, 3, 1, 2);
+  const spots = toneSpots(tones, w, h);
+  assert.equal(spots.length, 4);
+  assert.deepEqual(spots.find(s => s.tone === 1), { x: 29, y: 14, tone: 1, room: 5 });
+  assert.equal(spots[0].room, 10, 'le fond');
+  assert.ok(spots.some(s => s.tone === 2 && s.room === 1), 'une tache fine n’a pas de place');
+  // Sur une image chargée, tout ce qui est à moins de `room` du point a son ton.
+  const image = BENCH.S05(), found = createAnalysis(image).tones();
+  for (const { x, y, tone, room } of toneSpots(found, image.w, image.h)) {
+    for (let v = y - room + 1; v < y + room; v++) for (let u = x - room + 1; u < x + room; u++) assert.equal(found[v * image.w + u], tone);
+  }
+  assert.deepEqual(toneSpots(new Uint8Array(1), 1, 1), [{ x: 0, y: 0, tone: 0, room: 1 }]);
+  assert.match(body('draw'), /drawNumbers\(ctx, M, spots\)/);
+});
+
+test('un autre nombre de tons se calcule après coup, et chaque nombre est gardé (NIV-13, ANA-17)', async () => {
+  const image = { ...BENCH.S03(), levels: 4 }, analysis = openAnalysis(image, { spawn: null, pause: async () => { } });
+  const { tones } = await analysis.result(3, () => { });
+  assert.equal(analysis.peek('tones', 4), tones);
+  for (const n of TONE_COUNTS) assert.deepEqual(await analysis.view('tones', n), createAnalysis({ ...image, levels: n }).tones(), `${n} tons`);
+  assert.equal(analysis.peek('tones', 4), tones, 'le premier nombre reste gardé');
+  assert.equal(analysis.peek('tones', 5), await analysis.view('tones', 5));
+});
+
+test('le nombre de tons choisi vaut pour le projet en cours seulement (NIV-13)', () => {
+  assert.deepEqual(TONE_COUNTS, COUNTS);
+  for (const { tones } of Object.values(AGES)) assert.ok(TONE_COUNTS.includes(tones));
+  for (const n of TONE_COUNTS) assert.match(stepTexts('valeurs', 3, 'adulte', n).tip, new RegExp(`${n} valeurs`));
+  assert.match(body('prepare'), /tones: levels,/, 'une nouvelle image reprend le nombre de l’âge');
+  assert.match(body('setTones'), /img\.tones = before/, 'un échec rend l’ancien nombre');
+  assert.doesNotMatch(body('startLesson') + body('renderStep') + body('closeSettings'), /\.tones = /, 'les étapes et les réglages le gardent');
+  // Revoir le niveau sans le changer ne ferme pas la leçon.
+  assert.match(body('boot'), /st\.img\.levels !== tones/);
 });

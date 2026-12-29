@@ -216,6 +216,10 @@
       <figure class="view">
         <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
       </figure>
+      <div id="scale">
+        <p class="note" id="scale-label" data-t="scaleLabel"></p>
+        <ol class="scale" id="scale-list" role="list" aria-labelledby="scale-label"></ol>
+      </div>
       <div class="tools">
         <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
         <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
@@ -223,6 +227,10 @@
         <label class="detail" id="t-detail-w"><span data-t="detailLabel"></span>
           <input type="range" id="t-detail" min="1" max="5" step="1" value="3">
         </label>
+      </div>
+      <div id="tones">
+        <p class="note" id="tones-label" data-t="toneLabel"></p>
+        <div class="tools" id="tones-list" role="group" aria-labelledby="tones-label"></div>
       </div>
       <p class="paper" id="st-paper"></p>
       <div class="card tip">

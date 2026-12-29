@@ -375,6 +375,46 @@ export function* posterizeSteps(g, levels) {
   return out;
 }
 
+/**
+ * L'endroit le plus dégagé de chaque tache, pour y écrire le numéro de son ton (NIV-07).
+ * @param {Uint8Array} tones le ton de chaque pixel
+ * @param {number} w
+ * @param {number} h
+ * @returns {{ x: number, y: number, tone: number, room: number }[]} `room` : la distance de ce point au bord de la tache, en pixels
+ */
+export function toneSpots(tones, w, h) {
+  // La distance au bord, en deux passages : du haut à gauche vers le bas à droite, puis retour.
+  const room = new Uint16Array(tones.length), inside = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const t = tones[i];
+    const edge = !inside(x, y) || tones[i - 1] !== t || tones[i + 1] !== t || tones[i - w] !== t || tones[i + w] !== t ||
+      tones[i - w - 1] !== t || tones[i - w + 1] !== t || tones[i + w - 1] !== t || tones[i + w + 1] !== t;
+    room[i] = edge ? 1 : 1 + Math.min(room[i - 1], room[i - w - 1], room[i - w], room[i - w + 1]);
+  }
+  for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) {
+    const i = y * w + x;
+    room[i] = Math.min(room[i], 1 + Math.min(room[i + 1], room[i + w - 1], room[i + w], room[i + w + 1]));
+  }
+  const spots = [], seen = new Uint8Array(tones.length), queue = new Int32Array(tones.length);
+  for (let s = 0; s < tones.length; s++) {
+    if (seen[s]) continue;
+    const tone = tones[s];
+    let best = s, last = 0;
+    const visit = j => { if (!seen[j] && tones[j] === tone) { seen[j] = 1; queue[last++] = j; } };
+    visit(s);
+    for (let at = 0; at < last; at++) {
+      const i = queue[at], x = i % w;
+      if (room[i] > room[best]) best = i;
+      if (x > 0) visit(i - 1);
+      if (x < w - 1) visit(i + 1);
+      if (i >= w) visit(i - w);
+      if (i + w < tones.length) visit(i + w);
+    }
+    spots.push({ x: best % w, y: Math.floor(best / w), tone, room: room[best] });
+  }
+  return spots;
+}
+
 /** La clarté perçue d'un gris de 0 à 255 : L* de CIE Lab, de 0 (noir) à 100 (blanc). */
 export function lightness(v) {
   const c = v / 255, y = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

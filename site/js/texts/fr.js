@@ -207,6 +207,9 @@ export const FR = {
     flipButton: 'À l’envers',
     originalButton: 'Photo',
     detailLabel: 'Détails',
+    scaleLabel: 'Les gris de l’image, du plus clair au plus foncé',
+    scaleItem: '{n}. {name}',
+    toneLabel: 'Nombre de gris',
     back: 'Retour',
     otherPhoto: 'Autre photo',
     nextStep: 'Étape suivante',
@@ -340,6 +343,23 @@ export const FR = {
     valeurs: {
       name: { enfant: 'Clair et foncé', ado: 'Valeurs', adulte: 'Valeurs', senior: 'Tons' },
       meaning: 'les degrés de clarté d’une image, du blanc au noir.'
+    },
+    demiteinte: {
+      name: { enfant: 'Gris', t: 'Demi-teinte', v: 'Demi-teinte' },
+      meaning: 'un gris entre la lumière et l’ombre.'
+    }
+  },
+
+  /** Les noms des tons de l'échelle de gris, du plus clair au plus foncé, selon leur nombre (NIV-07). Les enfants en ont toujours 3. */
+  scale: {
+    3: { enfant: ['Clair', 'Gris', 'Foncé'], t: ['Lumière', 'Demi-teinte', 'Ombre'], v: ['Lumière', 'Demi-teinte', 'Ombre'] },
+    4: {
+      t: ['Lumière', 'Demi-teinte claire', 'Demi-teinte foncée', 'Ombre'],
+      v: ['Lumière', 'Demi-teinte claire', 'Demi-teinte foncée', 'Ombre']
+    },
+    5: {
+      t: ['Lumière', 'Gris clair', 'Gris moyen', 'Gris foncé', 'Noir'],
+      v: ['Lumière', 'Gris clair', 'Gris moyen', 'Gris foncé', 'Noir']
     }
   },
 

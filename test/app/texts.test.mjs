@@ -164,6 +164,7 @@ function shownAt(age) {
     ...Object.entries(FR.ui).flatMap(([k, v]) => at(v, `ui.${k}`)),
     ...AGES[age].steps.flatMap(s => leaves(FR.steps[s][age], `steps.${s}`)),
     ...AGES[age].steps.flatMap(s => leaves(FR.examples[s], `examples.${s}`)),
+    ...(age === 'enfant' ? [3] : [3, 4, 5]).flatMap(n => at(FR.scale[n], `scale.${n}`)),
     ...Object.entries(FR.errors).flatMap(([k, v]) => leaves(v[age], `errors.${k}`)),
     ...Object.entries(FR.install).flatMap(([k, v]) => at(v, `install.${k}`))
   ];
@@ -214,7 +215,9 @@ test('chaque terme de dessin a un mot pour chaque âge, et chaque âge emploie l
 test('un terme est expliqué une fois, à sa première apparition, aux adultes et aux seniors (SEN-03)', () => {
   const explained = age => AGES[age].steps.map((s, i) => stepTexts(s, i, age).terms.map(t => t.split(' : ')[0]));
   assert.deepEqual(explained('adulte'), [['Grille', 'Proportions'], ['Enveloppe', 'Grandes formes'], ['Contours'], ['Valeurs']]);
-  assert.deepEqual(explained('senior'), [['Grille'], ['Grandes formes'], ['Contours'], ['Tons']]);
+  // Un terme de l'échelle de gris est expliqué dès que le nombre de tons choisi l'affiche.
+  assert.deepEqual(stepTexts('valeurs', 3, 'adulte', 3).terms.map(t => t.split(' : ')[0]), ['Valeurs', 'Demi-teinte']);
+  assert.deepEqual(explained('senior'), [['Grille'], ['Grandes formes'], ['Contours'], ['Tons', 'Demi-teinte']]);
   for (const age of ['enfant', 'ado']) assert.deepEqual(explained(age).flat(), [], age);
   // Aucun terme ne se cache au singulier, dans une astuce ou avant la leçon, sans son explication.
   for (const age of ['adulte', 'senior']) {

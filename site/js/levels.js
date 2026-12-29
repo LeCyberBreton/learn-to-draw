@@ -12,6 +12,16 @@ export const AGES = {
   senior: { tu: false, cols: 4, tones: 4, min: null, steps: ['grille', 'formes', 'contours', 'valeurs'] }
 };
 
+/** Les nombres de tons proposés pendant la leçon (NIV-13). */
+export const TONE_COUNTS = [3, 4, 5];
+
+/**
+ * L'étape où les tons servent, avec l'échelle de gris (NIV-07) : les valeurs, ou les grandes formes pour les enfants.
+ * @param {string} age
+ * @returns {string}
+ */
+export const toneStep = age => AGES[age].steps.includes('valeurs') ? 'valeurs' : 'formes';
+
 /**
  * L'expérience : sur quelles étapes la grille s'affiche d'office, si l'astuce en plus s'affiche,
  * et le niveau de détail des contours (1 : très simple, 5 : très détaillé).

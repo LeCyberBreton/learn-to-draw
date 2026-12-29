@@ -79,10 +79,10 @@ initiales, regroupées selon ANA-08.
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | NIV-06 | Le nombre de tons dépend de l'âge. | La vue a au plus le nombre de tons du tableau, et exactement ce nombre quand l'image en contient assez. Pour les enfants, les tons servent dans « Les grandes formes » : leur parcours garde trois étapes. | Fait 0.1.16 |
-| NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées et nommées en texte ; chaque ton de l'image a le gris et le numéro de sa pastille. | Prévu 0.2 |
+| NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées à partir de 1 et nommées en texte, à l'étape où les tons servent : les valeurs, ou « Les grandes formes » pour les enfants. Chaque ton de l'image a le gris de sa pastille, et son numéro s'écrit sur chaque tache assez grande pour le contenir. | Fait 0.1.17 |
 | NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes 3 à 5 de la [leçon](methode_dessin.md#étapes-et-sous-étapes-eta). | Prévu 0.2 |
 | NIV-10 | La grille s'adapte. | Les colonnes partent de la valeur d'office et augmentent avec la complexité (CPX-05). La taille de case minimale l'emporte toujours, même s'il faut moins de colonnes que d'office : 2 colonnes pour un enfant sur une feuille A5 en hauteur. | Prévu 0.2 |
-| NIV-13 | Le nombre de tons est réglable. | Un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours. | Prévu 0.2 |
+| NIV-13 | Le nombre de tons est réglable. | À l'étape des valeurs, un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours, et une nouvelle image reprend le nombre de l'âge. Les enfants, sans étape des valeurs, gardent 3 tons (NIV-06). | Fait 0.1.17 |
 | NIV-14 | Dessiner avec un seul crayon. | « J'ai un seul crayon » reformule les consignes en pression et en couches, pour 3, 4 et 5 tons ; le choix est gardé sur l'appareil. | Prévu 0.2 |
 | NIV-15 | Ne citer aucune marque. | Seules les duretés sont nommées ; aucun lien commercial. | Prévu 0.2 |
 

@@ -52,7 +52,7 @@ export function createAnalysis(image, tuning = TUNING) {
     return found;
   }
 
-  /** Les vues par morceaux ; le détail ne sert qu'aux traits. */
+  /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons ; les gris servent à toutes. */
   const views = {
     *forms() {
       const g = yield* greys();
@@ -65,19 +65,19 @@ export function createAnalysis(image, tuning = TUNING) {
       const g = yield* greys();
       return yield* once(`lines${detail}`, () => edgeSteps(g, w, h, detail, tuning.lines));
     },
-    *tones() {
+    *tones(count = levels) {
       const g = yield* greys();
-      return yield* once('tones', function* () {
-        let found = yield* part(nearestToneSteps(g, w, h, levels, tuning.tones), 0, 0.4);
-        found = yield* part(settleSteps(found, w, h, levels, tuning.tones.settle), 0.4, 0.4);
-        return yield* part(mergeSpeckSteps(found, w, h, levels, speck), 0.8, 0.2);
+      return yield* once(`tones${count}`, function* () {
+        let found = yield* part(nearestToneSteps(g, w, h, count, tuning.tones), 0, 0.4);
+        found = yield* part(settleSteps(found, w, h, count, tuning.tones.settle), 0.4, 0.4);
+        return yield* part(mergeSpeckSteps(found, w, h, count, speck), 0.8, 0.2);
       });
     },
     *result(detail) {
       const found = {};
       let from = 0;
       for (const [name, share] of Object.entries(SHARES)) {
-        found[name] = yield* part(name === 'greys' ? greys() : views[name](detail), from, share);
+        found[name] = yield* part(name === 'greys' ? greys() : views[name](name === 'lines' ? detail : undefined), from, share);
         yield from += share;
       }
       const { forms, lines, tones } = found;
@@ -90,19 +90,19 @@ export function createAnalysis(image, tuning = TUNING) {
     /**
      * Une vue, ou le résultat entier, par morceaux : chacun rend la part déjà faite, de 0 à 1.
      * @param {'forms'|'lines'|'tones'|'result'} view
-     * @param {number} [detail]
+     * @param {number} [setting] le détail pour `lines` et `result`, le nombre de tons pour `tones`
      */
-    steps(view, detail) {
+    steps(view, setting) {
       const compute = byName.get(view); // le nom peut venir d'un message : seules ces quatre vues existent
       if (typeof compute !== 'function') throw new Error('view');
-      return compute(detail);
+      return compute(setting);
     },
     /** Les grandes formes : le ton de chaque pixel, de 0 (le plus clair) au plus foncé. */
     forms: () => finish(views.forms()),
     /** Les traits, pour un détail de 1 à 5 : 1 sur un trait, 0 ailleurs. */
     lines: detail => finish(views.lines(detail)),
-    /** Les valeurs : le ton de chaque pixel, de 0 (le plus clair) au plus foncé. */
-    tones: () => finish(views.tones()),
+    /** Les valeurs : le ton de chaque pixel, de 0 (le plus clair) au plus foncé ; `levels` tons d'office (NIV-13). */
+    tones: count => finish(views.tones(count)),
     /** Le résultat entier, sans fonction : il peut se copier vers un autre fil ou s'enregistrer. */
     result: detail => finish(views.result(detail)),
     /** Oublie les vues, données à la page ; les gris restent, pour en calculer d'autres. */
