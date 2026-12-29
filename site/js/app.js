@@ -5,7 +5,7 @@
  */
 import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
-import { gridRows, toGray } from './image.js';
+import { cellSize, greyOf, gridRows, toGray, toneScale } from './image.js';
 import { openAnalysis } from './runner.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
@@ -25,7 +25,7 @@ const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
-  img: null,        // { file, rgba, gray, w, h, cols, rows, analysis } ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, mm, analysis } ; levels : nombre de tons ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
@@ -171,7 +171,7 @@ function choices(box, texts, key, onChange = () => { }) {
  */
 function prepare(source, { width, height } = source, file = null) {
   const { width: sw, height: sh } = source;
-  const cols = AGES[st.age].cols;
+  const { cols, tones: levels } = AGES[st.age];
   const rows = gridRows(width, height, cols);
   // Recadrage au rapport cols / rows
   let cw = sw, ch = sw * rows / cols;
@@ -185,7 +185,8 @@ function prepare(source, { width, height } = source, file = null) {
   ctx.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h);
   const rgba = ctx.getImageData(0, 0, w, h).data;
   dropImage();
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, analysis: openAnalysis({ w, h, rgba }) };
+  const mm = w / (cols * cellSize(cols, rows) * 10);
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm }) };
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
@@ -336,9 +337,9 @@ function leaveAnalysis() {
 
 /** Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). */
 function skipAnalysis() {
-  const { w, h, rgba, analysis } = st.img;
+  const { w, h, rgba, levels, mm, analysis } = st.img;
   analysis.close();
-  st.img.analysis = openAnalysis({ w, h, rgba }, { spawn: null });
+  st.img.analysis = openAnalysis({ w, h, rgba, levels, mm }, { spawn: null });
   openLesson();
 }
 
@@ -388,7 +389,7 @@ function renderStep() {
   $('st-why').textContent = txt.why;
   $('st-extra').textContent = EXPS[st.exp].extra ? txt.extra : '';
   $('st-extra').hidden = !EXPS[st.exp].extra;
-  $('st-ex').innerHTML = example(id);
+  $('st-ex').innerHTML = example(id, st.img.levels);
   $('st-paper').textContent = paperText(st.img.cols, st.img.rows, st.age);
   $('st-paper').hidden = !(st.step === 0);
   $('t-detail-w').hidden = id !== 'contours';
@@ -451,7 +452,7 @@ function fetchView(name) {
 function view(id) {
   const key = id === 'contours' ? `contours${st.detail}` : id;
   if (st.painted?.key === key) return st.painted.data;
-  const { w, h, gray, rgba, analysis } = st.img;
+  const { w, h, gray, rgba, levels, analysis } = st.img;
   const found = VIEWS[id] && analysis.peek(VIEWS[id], st.detail);
   if (VIEWS[id] && !found) {
     fetchView(VIEWS[id]);
@@ -465,7 +466,7 @@ function view(id) {
   else if (id === 'grille') { // la grille se trace sur la photo, en gris pâle
     for (let i = 0; i < gray.length; i++) paint(i, Math.round(255 - (255 - gray[i]) * 0.45));
   } else if (id === 'formes') {
-    const s = found, tones = [140, 205, 255];
+    const s = found, tones = [255, 205, 140];
     for (let i = 0; i < s.length; i++) {
       const x = i % w;
       const edge = (x + 1 < w && s[i + 1] !== s[i]) || (i + w < s.length && s[i + w] !== s[i]);
@@ -474,7 +475,7 @@ function view(id) {
   } else if (id === 'contours') {
     for (let i = 0; i < found.length; i++) paint(i, found[i] ? 42 : Math.round(255 - (255 - gray[i]) * 0.12));
   } else if (id === 'valeurs') {
-    const tones = [110, 181, 255];
+    const tones = toneScale(levels).map(greyOf);
     for (let i = 0; i < found.length; i++) paint(i, tones[found[i]]);
   }
   st.painted = { key, id, data: out };
@@ -519,7 +520,8 @@ function boot() {
   $('b-go').addEventListener('click', () => {
     saveProfile();
     fillTexts();
-    if (st.img && st.img.cols !== AGES[st.age].cols) dropImage(); // la grille change avec l'âge : recharger la photo
+    const { cols, tones } = AGES[st.age];
+    if (st.img && (st.img.cols !== cols || st.img.levels !== tones)) dropImage(); // la grille et les tons changent avec l'âge : recharger la photo
     const next = afterLevel(st.known);
     st.known = true;
     go(next);

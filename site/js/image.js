@@ -342,7 +342,7 @@ export function dropSpecks(mask, w, h, min) {
  * pour qu'un sujet de ton moyen ne se fonde pas dans le fond.
  * @param {Float32Array} g
  * @param {number} levels - 2, 3…
- * @returns {Uint8Array} 0 (le plus foncé) à levels - 1 (le plus clair)
+ * @returns {Uint8Array} 0 (le plus clair) à levels - 1 (le plus foncé)
  */
 export const posterize = (g, levels) => finish(posterizeSteps(g, levels));
 
@@ -364,15 +364,128 @@ export function* posterizeSteps(g, levels) {
     }
     c = c.map((old, k) => n[k] ? sum[k] / n[k] : old);
   }
-  c.sort((a, b) => a - b);
+  c.sort((a, b) => b - a);
   const thr = c.slice(1).map((v, k) => (c[k] + v) / 2);
   const out = new Uint8Array(g.length);
   for (let i = 0; i < g.length; i++) {
     let l = 0;
-    while (l < thr.length && g[i] > thr[l]) l++;
+    while (l < thr.length && g[i] <= thr[l]) l++;
     out[i] = l;
   }
   return out;
+}
+
+/** La clarté perçue d'un gris de 0 à 255 : L* de CIE Lab, de 0 (noir) à 100 (blanc). */
+export function lightness(v) {
+  const c = v / 255, y = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  return y <= 216 / 24389 ? y * 24389 / 27 : 116 * Math.cbrt(y) - 16;
+}
+
+/** Le gris, de 0 à 255, qui a cette clarté : l'inverse de `lightness()`, arrondi. */
+export function greyOf(light) {
+  const y = light <= 8 ? light * 27 / 24389 : ((light + 16) / 116) ** 3;
+  return Math.round(255 * (y <= 0.0031308 ? 12.92 * y : 1.055 * y ** (1 / 2.4) - 0.055));
+}
+
+/**
+ * La clarté de chaque ton, du plus clair au plus foncé, espacée également pour l'œil (NIV-07).
+ * @param {number} count - le nombre de tons, 2 au moins
+ * @param {typeof TUNING.tones} [set]
+ * @returns {number[]}
+ */
+export const toneScale = (count, { lightest, darkest } = TUNING.tones) =>
+  Array.from({ length: count }, (_, k) => lightest - (lightest - darkest) * k / (count - 1));
+
+/**
+ * Réduit l'image à quelques tons (ANA-10) : les ombres sont éclaircies, le contraste local renforcé, puis chaque pixel prend
+ * le ton de l'échelle le plus proche de sa clarté. Une image claire reste donc claire : aucun ton n'est donné par rang.
+ * @param {Float32Array} g
+ * @param {number} w
+ * @param {number} h
+ * @param {number} count - le nombre de tons
+ * @param {typeof TUNING.tones} [set]
+ * @returns {Uint8Array} 0 (le plus clair) à count - 1 (le plus foncé)
+ */
+export const nearestTones = (g, w, h, count, set = TUNING.tones) => finish(nearestToneSteps(g, w, h, count, set));
+
+/** `nearestTones()` par morceaux. */
+export function* nearestToneSteps(g, w, h, count, set = TUNING.tones) {
+  // Une table évite de refaire ce calcul à chaque pixel ; son arrondi donne le même résultat sur tous les appareils (ANA-04).
+  const table = Float32Array.from({ length: 1021 }, (_, k) => Math.round(6400 * (lightness(k / 4) / 100) ** set.shadows) / 64);
+  const light = g.map(v => table[Math.round(v * 4)]);
+  yield 0.2;
+  // Le voisinage garde les bords nets : renforcer l'écart ne dessine presque pas de halo autour d'eux.
+  const around = yield* part(smoothSteps(light, w, h, set.local), 0.2, 0.7);
+  const scale = toneScale(count, set), out = new Uint8Array(g.length);
+  for (let i = 0; i < g.length; i++) {
+    const v = light[i] + set.boost * (light[i] - around[i]);
+    let tone = 0;
+    while (tone < count - 1 && v < (scale[tone] + scale[tone + 1]) / 2) tone++;
+    out[i] = tone;
+  }
+  return out;
+}
+
+/**
+ * Retire les taches trop petites pour un crayon (ANA-11) : chacune prend le ton qui la borde le plus. Une tache est trop
+ * petite si elle tient dans un carré de moins de `size` pixels de côté, ou si elle couvre moins qu'un disque de ce diamètre.
+ * @param {Uint8Array} tones
+ * @param {number} w
+ * @param {number} h
+ * @param {number} levels - le nombre de tons
+ * @param {number} size - en pixels
+ * @returns {Uint8Array}
+ */
+export const mergeSpecks = (tones, w, h, levels, size) => finish(mergeSpeckSteps(tones, w, h, levels, size));
+
+/** `mergeSpecks()` par morceaux. */
+export function* mergeSpeckSteps(tones, w, h, levels, size) {
+  const out = tones.slice(), work = { patch: new Int32Array(out.length), seen: new Uint8Array(out.length), around: new Uint32Array(levels) };
+  // Les plus petites d'abord : elles se réunissent parfois en une tache assez grande. Chaque tache retirée en rejoint une
+  // autre : il y en a toujours moins, et le dernier passage n'en trouve plus.
+  let done = 0;
+  for (let least = Math.min(size, 2); ;) {
+    const merged = mergeOnce(out, w, h, least, work);
+    yield done += (1 - done) / 4;
+    if (least < size) least = Math.min(size, least * 2);
+    else if (!merged) return out;
+  }
+}
+
+/** Un passage sur toute l'image ; rend le nombre de taches retirées. */
+function mergeOnce(tones, w, h, size, { patch, seen, around }) {
+  const least = Math.PI * size * size / 4;
+  let merged = 0;
+  seen.fill(0);
+  for (let s = 0; s < tones.length; s++) {
+    if (seen[s]) continue;
+    const tone = tones[s];
+    let n = 1, left = w, right = 0, bottom = 0;
+    const top = (s / w) | 0;
+    around.fill(0);
+    patch[0] = s; seen[s] = 1;
+    const visit = j => {
+      if (tones[j] !== tone) around[tones[j]]++;
+      else if (!seen[j]) { seen[j] = 1; patch[n++] = j; }
+    };
+    for (let k = 0; k < n; k++) {
+      const i = patch[k], y = (i / w) | 0, x = i - y * w;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y > bottom) bottom = y;
+      if (x) visit(i - 1);
+      if (x + 1 < w) visit(i + 1);
+      if (y) visit(i - w);
+      if (y + 1 < h) visit(i + w);
+    }
+    if (n >= least && Math.max(right - left, bottom - top) + 1 >= size) continue;
+    let most = tone;
+    for (let t = 0; t < around.length; t++) if (around[t] > (most === tone ? 0 : around[most])) most = t;
+    if (most === tone) continue; // la tache couvre toute l'image
+    for (let k = 0; k < n; k++) tones[patch[k]] = most;
+    merged++;
+  }
+  return merged;
 }
 
 /**
@@ -435,4 +548,15 @@ export function* shapeSteps(g, w, h, levels, radius = TUNING.forms.blur) {
  */
 export function gridRows(w, h, cols) {
   return Math.max(1, Math.round(cols * h / w));
+}
+
+/**
+ * La taille d'une case de la grille sur une feuille A4, tournée comme l'image, avec 1 cm de marge.
+ * @param {number} cols
+ * @param {number} rows
+ * @returns {number} en centimètres, au demi-centimètre inférieur
+ */
+export function cellSize(cols, rows) {
+  const [across, down] = cols > rows ? [27.7, 19] : [19, 27.7];
+  return Math.max(0.5, Math.floor(Math.min(across / cols, down / rows) * 2) / 2);
 }

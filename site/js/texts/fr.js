@@ -443,19 +443,19 @@ export const FR = {
     valeurs: {
       ado: {
         title: 'Les ombres',
-        tip: 'L’image n’a plus que 3 tons : blanc, gris, foncé. Laisse le blanc, couvre le gris de petits traits serrés (des hachures), appuie plus fort pour le foncé.',
-        why: 'Trois valeurs suffisent pour donner du relief. C’est ce qui fait passer un dessin de « plat » à « réaliste ».',
+        tip: 'Il reste au plus {levels} tons, du blanc au très foncé. Laisse le blanc. Couvre tout le reste de petits traits serrés (des hachures), puis repasse sur les zones plus foncées, un ton après l’autre.',
+        why: 'Quelques valeurs suffisent pour donner du relief. C’est ce qui fait passer un dessin de « plat » à « réaliste ».',
         extra: 'Gomme la grille avant d’ombrer, sinon elle restera visible sous les hachures.'
       },
       adulte: {
         title: 'Les valeurs',
-        tip: 'L’image est réduite à 3 valeurs : clair, moyen, foncé. Ombrez d’abord toute la zone grise d’un ton uniforme, puis renforcez les ombres. Le papier blanc fait la lumière.',
-        why: 'Les peintres simplifient en 3 valeurs avant de nuancer : c’est le moyen le plus sûr d’obtenir un relief crédible.',
+        tip: 'L’image est réduite à {levels} valeurs au plus, du blanc au noir. Ombrez d’abord tout ce qui n’est pas blanc d’un gris pâle uniforme, puis repassez sur les zones plus foncées, une valeur après l’autre. Le papier blanc fait la lumière.',
+        why: 'Les peintres simplifient en quelques valeurs avant de nuancer : c’est le moyen le plus sûr d’obtenir un relief crédible.',
         extra: 'Comparez souvent : posez le dessin à côté de l’écran et regardez les deux de loin, en plissant les yeux.'
       },
       senior: {
         title: 'Les ombres',
-        tip: 'Il n’y a plus que trois tons. Laissez le blanc tel quel, grisez doucement les zones grises, et foncez un peu plus les zones sombres.',
+        tip: 'Il reste au plus {levels} tons. Laissez le blanc tel quel, et grisez doucement tout le reste. Repassez ensuite sur les zones plus foncées, sans vous presser.',
         why: 'Quelques ombres suffisent pour donner du relief. Pas besoin d’être précis.',
         extra: 'Gommez d’abord la grille, doucement, avant d’ombrer.'
       }
@@ -475,7 +475,7 @@ export const FR = {
     grille: { label: 'Une grille de 3 cases sur 3, avec lettres et numéros, et une forme placée dedans' },
     formes: { label: 'Une poire faite de deux ronds, dans un cadre en pointillés' },
     contours: { label: 'Des traits légers et hésitants, puis un seul trait appuyé', light: 'd’abord léger…', firm: '…puis un trait sûr' },
-    valeurs: { label: 'Une boule ombrée avec trois tons seulement : blanc, gris, foncé' },
+    valeurs: { label: 'Une boule ombrée avec quelques tons seulement, du blanc au très foncé' },
     couleurs: { label: 'Des taches de couleur et un crayon' }
   },
 

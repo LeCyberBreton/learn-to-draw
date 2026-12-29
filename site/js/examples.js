@@ -3,6 +3,7 @@
 /**
  * @file Les petits exemples dessinés de chaque étape (SVG en ligne, rien à télécharger).
  */
+import { greyOf, toneScale } from './image.js';
 import { exampleTexts } from './texts.js';
 
 const PEN = 'fill="none" stroke="#2A2522" stroke-linecap="round" stroke-linejoin="round"';
@@ -22,7 +23,21 @@ const grid = () => {
   return s;
 };
 
-/** Le dessin de chaque étape, sans sa description. */
+/** Une boule ombrée, et une pastille par ton : les mêmes gris que la vue. */
+const ball = count => {
+  const greys = toneScale(count).map(v => `rgb(${Array(3).fill(greyOf(v))})`), side = 84 / count;
+  // Des ronds de plus en plus petits et clairs, décalés vers la lumière.
+  const rounds = greys.slice(0, -1).map((fill, k) => {
+    const size = (k + 1) / (count - 1);
+    return `<circle cx="${40 + 10 * size}" cy="${32 + 10 * size}" r="${7 + 26 * size}" fill="${fill}"/>`;
+  }).reverse().join('');
+  return `<defs><clipPath id="ball"><circle cx="60" cy="52" r="34"/></clipPath></defs>` +
+    `<g clip-path="url(#ball)"><rect x="20" y="10" width="90" height="90" fill="${greys.at(-1)}"/>${rounds}</g>` +
+    `<circle cx="60" cy="52" r="34" ${PEN} stroke-width="1.5"/>` +
+    greys.map((fill, k) => `<rect x="${18 + k * side}" y="96" width="${side - 3}" height="16" fill="${fill}" stroke="#2A2522"/>`).join('');
+};
+
+/** Le dessin des autres étapes, sans sa description. */
 const DRAWINGS = {
   grille: grid() + `<path d="M38 96 C34 70 50 40 66 34 C84 30 98 52 94 76 C92 92 70 100 38 96Z" ${PEN} stroke-width="2"/>` +
     `<circle cx="50" cy="50" r="3" fill="#AD5A4D"/><circle cx="80" cy="50" r="3" fill="#AD5A4D"/>`,
@@ -35,11 +50,6 @@ const DRAWINGS = {
     `<text x="60" y="62" text-anchor="middle" font-size="10" fill="currentColor">${exampleTexts.contours.light}</text>` +
     `<path d="M20 86 C45 76 75 76 100 85" ${PEN} stroke-width="3"/>` +
     `<text x="60" y="108" text-anchor="middle" font-size="10" fill="currentColor">${exampleTexts.contours.firm}</text>`,
-  valeurs: `<defs><clipPath id="ball"><circle cx="60" cy="52" r="34"/></clipPath></defs>` +
-    `<g clip-path="url(#ball)"><rect x="20" y="10" width="90" height="90" fill="#6E6762"/>` +
-    `<circle cx="50" cy="42" r="33" fill="#B5ADA7"/><circle cx="44" cy="36" r="15" fill="#FFFFFF"/></g>` +
-    `<circle cx="60" cy="52" r="34" ${PEN} stroke-width="1.5"/>` +
-    `<rect x="18" y="96" width="26" height="16" fill="#FFFFFF" stroke="#2A2522"/><rect x="47" y="96" width="26" height="16" fill="#B5ADA7" stroke="#2A2522"/><rect x="76" y="96" width="26" height="16" fill="#6E6762" stroke="#2A2522"/>`,
   couleurs: `<circle cx="38" cy="44" r="18" fill="#E9B949"/><circle cx="76" cy="40" r="16" fill="#5E93A1"/><circle cx="58" cy="78" r="20" fill="#D4857A"/>` +
     `<path d="M88 104 L108 70 L114 74 L94 108 Z" fill="#AD5A4D"/><path d="M88 104 L94 108 L86 112 Z" fill="#2A2522"/>`
 };
@@ -47,6 +57,7 @@ const DRAWINGS = {
 /**
  * L'exemple d'une étape, décrit pour les lecteurs d'écran.
  * @param {string} id l'étape
+ * @param {number} tones le nombre de tons de gris de la leçon
  * @returns {string} le SVG
  */
-export const example = id => `<svg viewBox="0 0 120 120" role="img" aria-label="${exampleTexts[id].label}">${DRAWINGS[id]}</svg>`;
+export const example = (id, tones) => `<svg viewBox="0 0 120 120" role="img" aria-label="${exampleTexts[id].label}">${id === 'valeurs' ? ball(tones) : DRAWINGS[id]}</svg>`;
