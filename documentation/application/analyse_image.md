@@ -113,12 +113,13 @@ distinctes, finesse des textures et répartition des détails.
 
 Une surface ou une case proche de son seuil compte en partie : le score ne bascule pas d'une taille d'image à l'autre.
 
-Poids et bornes sont des valeurs initiales, dans `tuning.js` (ANA-08). La [page de calibrage locale](architecture.md#la-page-de-calibrage) sert à les vérifier.
+Poids et bornes sont dans `tuning.js` (ANA-08). La borne entre « Moyen » et « Chargé », qui décide du conseil de recadrer, est réglée sur
+l'avis d'une personne sur 30 photos, avec la [page de calibrage locale](architecture.md#la-page-de-calibrage). Le reste garde ses valeurs initiales.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | CPX-01 | Calculer un score de 0 à 100. | Le score est un entier. La même image à 600 et à 2 400 pixels donne le même score à 3 points près. Les contours sont mesurés à taille fixe avec un seuil absolu, à part de la vue « Contours », dont le flou et les seuils varient avec l'image. | Fait 0.1.25 |
-| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. L'écran du résultat les montre (CPX-03). | Fait 0.1.25 |
+| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 40), Chargé (41 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. L'écran du résultat les montre (CPX-03). | Fait 0.1.32 |
 | CPX-03 | Donner un conseil avant la leçon. | Après le calcul du score, l'écran du résultat montre le niveau et le conseil du tableau ci-dessous, au ton de l'âge, jamais le score (CPX-07). L'action par défaut est la première ; la personne peut toujours continuer. L'image d'exemple n'a pas le conseil de recadrer (CAD-01). | Fait 0.1.27 |
 | CPX-05 | Affiner la grille. | Colonnes d'office + 0 (Simple), + 1 (Moyen), + 2 (Chargé et Très chargé), dans la limite de NIV-10. Le score est donc calculé avant la grille, sur la partie gardée en entier ; le reste de l'analyse suit le choix de la feuille. | Fait 0.1.28 |
 | CPX-06 | Montrer où l'image est chargée. | Une vue teinte en gris les cases selon leur quantité de détails, avec une description en texte. | Reporté |
