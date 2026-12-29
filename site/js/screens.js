@@ -19,25 +19,23 @@ export const firstScreen = known => known ? 's-accueil' : 's-profil';
 export const afterLevel = known => known ? 's-reglages' : 's-accueil';
 
 /**
- * L'écran où ramènent les réglages : celui d'où ils ont été ouverts. Si un nouvel âge a changé la grille, elle est à revoir
- * avant la leçon ; ensuite, la photo est à choisir de nouveau.
+ * L'écran où ramènent les réglages : celui d'où ils ont été ouverts. Si un nouvel âge a changé la grille avant le début de la leçon,
+ * elle est à revoir ; une leçon commencée garde la sienne (NIV-12).
  * @param {string} from l'écran d'où les réglages ont été ouverts
  * @param {boolean} hasImage l'image de la leçon est encore là
  * @returns {string}
  */
-export const afterSettings = (from, hasImage) => {
-  if (hasImage) return from;
-  return { 's-modele': 's-feuille', 's-lecon': 's-photo', 's-fin': 's-photo' }[from] ?? from;
-};
+export const afterSettings = (from, hasImage) => from === 's-modele' && !hasImage ? 's-feuille' : from;
 
 /**
  * L'écran où ramène l'arrêt de l'analyse : la feuille si elle est choisie, sinon le recadrage, ou le choix de photo pour l'image
  * d'exemple (ANA-03).
  * @param {boolean} cropping une photo est en cours de recadrage
  * @param {boolean} onSheet la feuille est choisie : le score est déjà calculé
+ * @param {boolean} [resumed] un projet gardé est en cours de reprise : il n'a plus ni feuille ni cadre à choisir
  * @returns {string}
  */
-export const beforeAnalysis = (cropping, onSheet) => onSheet ? 's-feuille' : cropping ? 's-cadre' : 's-photo';
+export const beforeAnalysis = (cropping, onSheet, resumed = false) => resumed ? 's-accueil' : onSheet ? 's-feuille' : cropping ? 's-cadre' : 's-photo';
 
 /**
  * L'écran où ramène « Retour » depuis le recadrage : le résultat, si la personne en venait et que rien n'a changé (CAD-06),
@@ -56,17 +54,24 @@ export const beforeCrop = analysed => analysed ? 's-resultat' : 's-photo';
 export const beforeSheet = (scored, cropping) => scored ? 's-resultat' : cropping ? 's-cadre' : 's-photo';
 
 /**
+ * L'écran où ramène « Retour » depuis le rendu final : la feuille, ou l'accueil pour un projet repris, dont la feuille est fixée (DON-06).
+ * @param {boolean} [resumed]
+ * @returns {string}
+ */
+export const beforeGoal = resumed => resumed ? 's-accueil' : 's-feuille';
+
+/**
  * Ce que montre le retour de l'appareil (UX-03) : l'écran d'avant, ou la sous-étape d'avant.
- * @typedef {{ screen: string, at?: number, known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean,
+ * @typedef {{ screen: string, at?: number, known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean, resumed?: boolean,
  *   from?: string, privacyFrom?: string, pencilsFrom?: string }} Place
  *   `at` : le rang de la sous-étape ; `cropping` : la photo à recadrer est ouverte ; `scored` : son score est connu ; `hasImage` : l'image
- *   de la leçon est prête ; `goal` : le rendu final est peint ; `from`, `privacyFrom`, `pencilsFrom` : d'où s'ouvrent les réglages, la
+ *   de la leçon est prête ; `goal` : le rendu final est peint ; `resumed` : la leçon est un projet repris, sans photo à recadrer ; `from`, `privacyFrom`, `pencilsFrom` : d'où s'ouvrent les réglages, la
  *   vie privée et le guide de crayons
  * @param {Place} place
  * @returns {Place | null} `null` : le retour quitte l'application
  */
 export function previous(place) {
-  const { screen, at = 0, known, cropping, scored, hasImage, goal } = place, to = id => ({ ...place, screen: id });
+  const { screen, at = 0, known, cropping, scored, hasImage, goal, resumed } = place, to = id => ({ ...place, screen: id });
   switch (screen) {
     case 's-profil': return known ? to('s-reglages') : null;
     case 's-reglages': return to(afterSettings(place.from, hasImage));
@@ -76,10 +81,10 @@ export function previous(place) {
     case 's-cadre': return to(beforeCrop(scored));
     // Le score est oublié : « Retour », depuis le recadrage, ramène alors au choix de photo, et pas de nouveau ici.
     case 's-resultat': return cropping ? { ...to('s-cadre'), scored: false } : to('s-photo');
-    case 's-analyse': case 's-echec': return to(beforeAnalysis(cropping, hasImage));
+    case 's-analyse': case 's-echec': return to(beforeAnalysis(cropping, hasImage, resumed));
     case 's-feuille': return to(beforeSheet(scored, cropping));
-    case 's-modele': return to('s-feuille');
-    case 's-lecon': return at > 0 ? { ...place, at: at - 1 } : to(goal ? 's-modele' : 's-feuille');
+    case 's-modele': return to(beforeGoal(resumed));
+    case 's-lecon': return at > 0 ? { ...place, at: at - 1 } : to(goal ? 's-modele' : beforeGoal(resumed));
     case 's-pause': case 's-fin': return to('s-lecon');
     default: return null;
   }
@@ -97,12 +102,13 @@ export function depthOf(place) {
 }
 
 /**
- * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton ; le niveau, la vie privée et le guide de crayons
- * s'ouvrent depuis les réglages. La pause n'a qu'une suite : reprendre. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
+ * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton, sauf s'il propose « Reprendre » (SEN-06) ; le niveau, la vie privée et le guide de crayons
+ * s'ouvrent depuis les réglages. La pause a ses propres boutons. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
  * @param {string} screen l'identifiant de l'écran affiché
+ * @param {boolean} [resume] l'accueil propose « Reprendre »
  * @returns {boolean}
  */
-export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec', 's-pause'].includes(screen);
+export const showsSettingsButton = (screen, resume = false) => screen === 's-accueil' ? resume : ![ 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec', 's-pause'].includes(screen);
 
 /**
  * Met deux parties voisines dans cet ordre. Celle qui a le focus ne bouge pas : elle le perdrait, par exemple quand on tourne l'appareil (UX-09).

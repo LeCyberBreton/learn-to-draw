@@ -7,13 +7,7 @@
 import { cellName } from './cells.js';
 import { LEVELS } from './complexity.js';
 import { SHEETS } from './grid.js';
-import { AGES, EXPS, TONE_COUNTS, lessonOf } from './levels.js';
-
-/**
- * Vrai si l'application propose « Reprendre plus tard ». Faux tant que l'accueil ne sait pas rouvrir un projet (UX-02, PRJ-15) :
- * rien n'est alors enregistré, et aucun écran n'en parle.
- */
-export const OFFERED = false;
+import { AGES, EXPS, TONE_COUNTS, hasShortTexts, lessonOf } from './levels.js';
 
 /** Le numéro du format. Il augmente quand un champ change ; `UPGRADES` dit alors comment lire l'ancien (DON-02). */
 export const FORMAT = 1;
@@ -37,8 +31,8 @@ const MOST_CELLS = 100, MOST_PIXELS = 1600 * 1600;
  * @param {object} st l'état de l'application, dont la leçon est commencée
  * @returns {object} sans fonction ni image
  */
-export function projectOf({ age, exp, img, lesson, at, detail, cells, cell, done }) {
-  const { sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score } = img;
+export function projectOf({ img, lesson, at, detail, cells, cell, done }) {
+  const { age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score } = img;
   return {
     format: FORMAT, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones,
     score: score ? { score: score.score, level: score.level, measures: { ...score.measures } } : null,
@@ -60,6 +54,7 @@ function checked(p) {
   need(isCount(cols, MOST_CELLS) && isCount(rows, MOST_CELLS) && Number.isFinite(size) && size > 0);
   need(isCount(width, 1e6) && isCount(height, 1e6) && isCount(w, MOST_PIXELS) && isCount(h, MOST_PIXELS) && w * h <= MOST_PIXELS);
   need(TONE_COUNTS.includes(levels) && TONE_COUNTS.includes(tones) && isBoolean(colored) && isBoolean(drawing));
+  need(!colored || hasShortTexts(age)); // sinon, aucune consigne à montrer
   need(DETAILS.includes(detail) && (cells === null || isBoolean(cells)) && isObject(done));
   const steps = lessonOf(colored, tones, drawing).map(s => s.id), every = TONE_COUNTS.flatMap(n => lessonOf(colored, n, drawing).map(s => s.id));
   need(steps.includes(step));
@@ -104,6 +99,38 @@ export function readImages(saved, { id, w, h }) {
   return copy === null || copy instanceof Uint8Array ? { rgba, copy } : null;
 }
 
+/**
+ * Où en est un projet gardé, sans ses images : de quoi le dire à l'accueil (UX-02).
+ * @param {{ colored: boolean, tones: number, drawing: boolean, step: string }} project de `readProject()`
+ * @returns {{ lesson: ReturnType<typeof lessonOf>, at: number }}
+ */
+export function placeIn({ colored, tones, drawing, step }) {
+  const lesson = lessonOf(colored, tones, drawing);
+  return { lesson, at: lesson.findIndex(s => s.id === step) };
+}
+
+/**
+ * L'inverse de `projectOf()` : l'état d'une leçon reprise (PRJ-15). Il reste à ouvrir l'analyse de `img`.
+ * @param {object} project de `readProject()`
+ * @param {{ rgba: Uint8ClampedArray, copy: Uint8Array | null }} images de `readImages()`
+ * @returns {{ img: object, lesson: object[], at: number, detail: number, cells: boolean | null, cell: { c: number, r: number } | null,
+ *   done: Record<string, Set<string>> }}
+ */
+export function lessonFrom(project, { rgba, copy }) {
+  const { age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, detail, cells, cell, done } = project;
+  const side = copy && jpegSize(copy); // une copie illisible ne sert pas : les cases viennent alors de l'image de la leçon
+  return {
+    img: {
+      age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, rgba, copy,
+      mm: w / (cols * size * 10), begun: true, resumed: true,
+      // La copie montre toute la page : une case s'y relit comme dans la photo d'origine (ETA-16).
+      file: side && new Blob([copy], { type: 'image/jpeg' }), origin: side && { frame: { x: 0, y: 0, ...side }, size: side, turns: 0 }
+    },
+    ...placeIn(project), detail, cells, cell,
+    done: Object.fromEntries(Object.entries(done).map(([id, names]) => [id, new Set(names)]))
+  };
+}
+
 /** Un numéro au hasard, pour ne pas confondre deux projets ouverts dans deux onglets. */
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 
@@ -129,6 +156,22 @@ export function bareJpeg(bytes) {
     const isNote = kind === 0xFE || (kind >= 0xE1 && kind <= 0xEF && kind !== 0xEE);
     if (!isNote) parts.push(bytes.subarray(at, end));
     at = end;
+  }
+  return null;
+}
+
+/**
+ * La taille d'un JPEG, lue dans son en-tête, sans le décoder.
+ * @param {Uint8Array} bytes
+ * @returns {{ w: number, h: number } | null}
+ */
+export function jpegSize(bytes) {
+  if (bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+  for (let at = 2; at + 9 <= bytes.length && bytes[at] === 0xFF; at += 2 + (bytes[at + 2] << 8 | bytes[at + 3])) {
+    const kind = bytes[at + 1];
+    if (kind < 0xC0 || kind > 0xCF || [0xC4, 0xC8, 0xCC].includes(kind)) continue; // seuls ces segments disent la taille
+    const h = bytes[at + 5] << 8 | bytes[at + 6], w = bytes[at + 7] << 8 | bytes[at + 8];
+    return w && h ? { w, h } : null;
   }
   return null;
 }

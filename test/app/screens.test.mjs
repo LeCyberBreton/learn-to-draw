@@ -19,16 +19,16 @@ test('le premier lancement ouvre le niveau, puis l’accueil ; les suivants, l�
 
 test('l’accueil propose « Nouveau projet » et « Réglages », sans bouton inactif (UX-01)', () => {
   const keys = buttons(screens['s-accueil']).map(b => b.match(/data-t="([^"]+)"/)[1]);
-  assert.deepEqual(keys, ['newProject', 'settings']);
+  assert.deepEqual(keys, ['reopen', 'newProject', 'settings']);
+  assert.match(screens['s-accueil'], /id="b-reopen"[^>]* hidden/, '« Reprendre » attend un projet gardé (UX-02)');
   assert.doesNotMatch(page, /<button[^>]*\sdisabled/);
 });
 
 test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-03)', () => {
   assert.equal(afterLevel(true), 's-reglages');
   for (const from of ['s-accueil', 's-photo', 's-resultat', 's-feuille', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
-  // Un nouvel âge a changé la grille : elle est à revoir avant la leçon ; ensuite, la photo est à choisir de nouveau.
+  // Un nouvel âge a changé la grille avant la leçon : elle est à revoir. Une leçon commencée garde la sienne (NIV-12).
   assert.equal(afterSettings('s-modele', false), 's-feuille');
-  for (const from of ['s-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
   for (const from of ['s-accueil', 's-photo', 's-cadre', 's-resultat', 's-feuille']) assert.equal(afterSettings(from, false), from);
 });
 
@@ -36,6 +36,7 @@ test('« Annuler » ramène à la feuille si elle est choisie, sinon au recadrag
   assert.equal(beforeAnalysis(true, false), 's-cadre');
   assert.equal(beforeAnalysis(false, false), 's-photo');
   for (const cropping of [true, false]) assert.equal(beforeAnalysis(cropping, true), 's-feuille');
+  assert.equal(beforeAnalysis(false, true, true), 's-accueil', 'un projet repris');
 });
 
 test('« Retour », depuis le recadrage, ramène au résultat si l’on en vient, sinon au choix de photo (CAD-06)', () => {
@@ -44,8 +45,10 @@ test('« Retour », depuis le recadrage, ramène au résultat si l’on en vient
 });
 
 test('« Réglages » est accessible depuis chaque écran, sans doublon, sauf pendant l’analyse', () => {
-  const shown = Object.keys(screens).filter(showsSettingsButton);
+  const shown = Object.keys(screens).filter(id => showsSettingsButton(id));
   assert.deepEqual(shown, ['s-photo', 's-cadre', 's-resultat', 's-feuille', 's-modele', 's-lecon', 's-fin']);
+  assert.equal(showsSettingsButton('s-accueil', true), true, 'à l’accueil, l’en-tête le montre si « Reprendre » prend sa place');
+  assert.match(read('site/js/app.js'), /\$\('b-settings'\)\.hidden = !showsSettingsButton\(st\.screen, resume\);\s*\$\('b-home-settings'\)\.hidden = resume;/);
 });
 
 test('chaque écran cité par le code existe', () => {
@@ -71,7 +74,8 @@ test('un écran a au plus quatre boutons principaux, messages compris (SEN-06)',
   assert.equal(notice, 1);
   assert.match(read('site/js/app.js'), /canOffer\(st\.screen\) && \$\('offline'\)\.hidden/);
   for (const [id, html] of Object.entries(screens)) {
-    const n = buttons(html).length + Math.max(notice, canOffer(id) ? banner : 0);
+    const swapped = id === 's-accueil' ? 1 : 0; // « Reprendre » ou « Réglages », jamais les deux
+    const n = buttons(html).length - swapped + Math.max(notice, canOffer(id) ? banner : 0);
     assert.ok(n >= 1 && n <= 4, `${id} : ${n}`);
   }
 });

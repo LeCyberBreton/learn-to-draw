@@ -1,12 +1,13 @@
-// Garder un projet sur l'appareil, le mettre à jour et l'effacer (SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08).
+// Garder un projet sur l'appareil, le reprendre et l'effacer (SUI-02, SUI-08, PRJ-15, UX-02, UX-08, NIV-12, DON-01, DON-02, DON-04, DON-06 à DON-08).
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, lessonOf } from '../../site/js/levels.js';
-import { COPY_QUALITY, COPY_SIDE, FORMAT, OFFERED, bareJpeg, newId, projectOf, readImages, readProject } from '../../site/js/project.js';
+import { AGES, guideAge, lessonOf } from '../../site/js/levels.js';
+import { COPY_QUALITY, COPY_SIDE, FORMAT, bareJpeg, jpegSize, lessonFrom, newId, placeIn, projectOf, readImages, readProject } from '../../site/js/project.js';
 import { createStore } from '../../site/js/store.js';
 import { SAVE_WAIT_MS, createKeeper, shownFor } from '../../site/js/keeper.js';
-import { text } from '../../site/js/texts.js';
+import { stepTexts, text } from '../../site/js/texts.js';
+import { inPhoto } from '../../site/js/cells.js';
 import { fakeIndexedDB } from './idb.mjs';
 import { read } from './site_files.mjs';
 
@@ -17,10 +18,10 @@ const screen = id => page.split(`<section id="${id}"`)[1].split('</section>')[0]
 function lessonState() {
   const img = {
     file: { name: 'martin-a-la-plage.jpg', lastModified: 1 }, origin: {}, rgba: new Uint8ClampedArray(8 * 6 * 4).fill(120), w: 8, h: 6, width: 800, height: 600,
-    sheet: 'A4', cols: 4, rows: 3, cell: 6.5, levels: 5, colored: false, drawing: false, tones: 4, begun: true, analysis: { close() { } },
+    sheet: 'A4', cols: 4, rows: 3, cell: 6.5, levels: 5, colored: false, drawing: false, tones: 4, begun: true, age: 'adulte', exp: 'unpeu', analysis: { close() { } },
     score: { score: 42, level: 'busy', measures: { contours: 0.2, colors: 12 } }
   };
-  return { age: 'adulte', exp: 'unpeu', img, lesson: lessonOf(false, 4), at: 3, detail: 4, cells: null, cell: { c: 1, r: 2 }, done: { traits: new Set(['A1', 'B3']), grille: new Set() } };
+  return { age: 'ado', exp: 'debutant', img, lesson: lessonOf(false, 4), at: 3, detail: 4, cells: null, cell: { c: 1, r: 2 }, done: { traits: new Set(['A1', 'B3']), grille: new Set() } };
 }
 const ID = 'a'.repeat(32), OTHER = 'b'.repeat(32);
 const project = (id = ID) => ({ ...projectOf(lessonState()), id });
@@ -49,6 +50,7 @@ test('un projet abîmé ou modifié est refusé, et rien n’en est repris (DON-
   for (const v of [null, undefined, 'x', 3, {}, { format: 0 }, { format: '1' }]) assert.equal(readProject(v).state, 'broken');
   bad({ id: '<img src=x>' });
   bad({ age: '__proto__' });
+  bad({ colored: true, step: 'cases', done: {} }); // le parcours court n'a pas de textes pour un adulte
   bad({ sheet: 'constructor' });
   bad({ step: '<b>' });
   bad({ step: 'moyen' }); // une sous-étape à cinq tons
@@ -110,7 +112,7 @@ test('seule la partie dessinée est copiée, réduite, et passe par ce nettoyage
 test('le projet gardé se relit en entier, image pour image (DON-01)', async () => {
   const { idb, store } = open();
   assert.deepEqual(await store.keep(project(), images(), null), { state: 'kept', id: ID });
-  assert.deepEqual(await store.find(), { state: 'kept', id: ID });
+  assert.deepEqual(await store.find(), { state: 'kept', id: ID, project: project() });
   assert.deepEqual(await store.load(), { state: 'kept', project: project(), id: ID, images: images() });
   assert.equal(idb.opened, 0, 'la base est refermée');
 });
@@ -118,7 +120,7 @@ test('le projet gardé se relit en entier, image pour image (DON-01)', async () 
 test('chercher un projet ne crée rien (SUI-02)', async () => {
   const { idb, store } = open();
   for (const ask of [store.find, store.load]) assert.deepEqual(await ask(), { state: 'none' });
-  assert.deepEqual(await store.update(project()), { state: 'gone' });
+  assert.deepEqual(await store.update(project(), project()), { state: 'gone' });
   assert.equal(idb.bases.size, 0);
 });
 
@@ -149,7 +151,7 @@ test('le projet d’un autre onglet n’est pas remplacé sans accord (SUI-02)',
   assert.deepEqual(await store.keep(project(OTHER), images(), null), { state: 'other', id: ID });
   assert.equal((await store.load()).project.id, ID);
   assert.deepEqual(await store.keep(project(OTHER), images(), ID), { state: 'kept', id: OTHER });
-  assert.deepEqual(await store.update(project()), { state: 'gone' }, 'l’ancien onglet ne reprend pas la place');
+  assert.deepEqual(await store.update(project(), project()), { state: 'gone' }, 'l’ancien onglet ne reprend pas la place');
   assert.equal((await store.load()).project.id, OTHER);
 });
 
@@ -157,7 +159,7 @@ test('la mise à jour change la place, sans récrire la photo (SUI-02)', async (
   const { idb, store } = open();
   await store.keep(project(), images(), null);
   idb.writes.length = 0;
-  assert.equal((await store.update({ ...project(), step: 'carte' })).state, 'kept');
+  assert.equal((await store.update({ ...project(), step: 'carte' }, project())).state, 'kept');
   assert.deepEqual(idb.writes, ['projet']);
   assert.equal((await store.load()).project.step, 'carte');
 });
@@ -197,7 +199,7 @@ test('sans base, ou si le navigateur la refuse, l’application le dit et contin
   const { idb, store } = open();
   idb.refuse = 'SecurityError';
   for (const s of [store, createStore(() => undefined), createStore(() => { throw new Error('bloqué'); })]) {
-    for (const ask of [s.find, s.load, s.erase, () => s.keep(project(), images(), null), () => s.update(project())]) assert.deepEqual(await ask(), { state: 'blocked' });
+    for (const ask of [s.find, s.load, s.erase, () => s.keep(project(), images(), null), () => s.update(project(), project())]) assert.deepEqual(await ask(), { state: 'blocked' });
   }
 });
 
@@ -259,10 +261,14 @@ test('ce qui est fait pendant l’enregistrement, ou juste avant de fermer la le
   await last;
   assert.equal((await stored(idb)).step, st.lesson[6].id);
   assert.equal(keeper.now().mine, false);
-  assert.ok(img && keeper.now().other === null);
   await keeper.look();
   st.img = lessonState().img;
-  assert.equal(keeper.now().mine, false, 'une autre image est un autre projet');
+  const { mine, other } = keeper.now();
+  assert.equal(mine, false, 'une autre image est un autre projet');
+  assert.equal(other, (await stored(idb)).id, 'le projet gardé juste avant, dans la même fenêtre, n’est pas remplacé sans demander');
+  assert.equal(await keeper.keep(other), 'kept');
+  st.img = img;
+  assert.equal(keeper.now().mine, false);
 });
 
 test('un second onglet demande avant de remplacer, et le premier apprend que son projet n’est plus gardé (SUI-02)', async () => {
@@ -308,18 +314,130 @@ test('après l’effacement, la leçon n’est plus enregistrée (SUI-08)', asyn
   assert.equal(keeper.now().problem, 'erase');
 });
 
+// ---------- La reprise ----------
+
+test('un projet repris retrouve sa place, ses cases, sa grille, ses tons et son détail (PRJ-15)', () => {
+  const p = project(), state = lessonFrom(p, images()), { img } = state, { img: before } = lessonState();
+  assert.deepEqual({ ...projectOf(state), id: ID }, p, 'gardé de nouveau, il est identique');
+  assert.deepEqual([state.lesson[state.at].id, state.done.traits, state.cell, state.detail], ['traits', new Set(['A1', 'B3']), { c: 1, r: 2 }, 4]);
+  // Tout ce dont l'analyse dépend : les mêmes pixels et les mêmes réglages redonnent les mêmes traits (ANA-04).
+  for (const key of ['w', 'h', 'rgba', 'levels', 'colored', 'drawing', 'cols', 'rows', 'score']) assert.deepEqual(img[key], before[key], key);
+  assert.equal(img.mm, 8 / (4 * 6.5 * 10), 'comme prepare()');
+  assert.match(app, /mm: w \/ \(cols \* cell \* 10\)/);
+  assert.ok(img.begun && img.resumed);
+});
+
+test('toutes les sous-étapes de tous les parcours se rouvrent (PRJ-15)', () => {
+  for (const [colored, age] of [[true, 'enfant'], [true, 'senior'], [false, 'ado']]) for (const drawing of [false, true]) for (const tones of colored ? [3] : [3, 4, 5]) {
+    lessonOf(colored, tones, drawing).forEach(({ id: step }, at) => {
+      const found = readProject({ ...project(), age, colored, drawing, tones, step, done: { [step]: ['A1'] } });
+      assert.equal(found.state, 'kept', step);
+      assert.equal(placeIn(found.project).at, at);
+    });
+  }
+});
+
+test('la taille d’un JPEG se lit dans son en-tête', () => {
+  const size = [8, 0, 6, 0, 9, 3], jpeg = (...parts) => new Uint8Array([0xFF, 0xD8, ...parts.flat()]);
+  for (const kind of [0xC0, 0xC2]) assert.deepEqual(jpegSize(jpeg(segment(0xC4, [1, 2, 3, 4, 5, 6, 7]), segment(kind, size))), { w: 9, h: 6 });
+  for (const bytes of [new Uint8Array(), jpeg(), jpeg(segment(0xDB, size)), jpeg([0xFF, 0xC0, 0, 9]), jpeg(segment(0xC0, [8, 0, 0, 0, 9, 3]))]) assert.equal(jpegSize(bytes), null);
+});
+
+test('les cases d’un projet repris se relisent dans la copie, à la même place (ETA-16, DON-06)', () => {
+  const copy = new Uint8Array([0xFF, 0xD8, ...segment(0xC0, [8, 0x09, 0x60, 0x0C, 0x80, 3])]); // 3 200 × 2 400
+  const { img } = lessonFrom(project(), { ...images(), copy });
+  assert.deepEqual([img.file.type, img.file.size, img.copy], ['image/jpeg', copy.length, copy]);
+  assert.deepEqual(inPhoto({ x: 0.25, y: 0, w: 0.5, h: 0.5 }, img.origin, 4 / 3), { x: 800, y: 0, w: 1600, h: 1200 });
+  for (const other of [null, new Uint8Array([1, 2])]) {
+    const { file, origin } = lessonFrom(project(), { ...images(), copy: other }).img;
+    assert.deepEqual([file, origin], [null, null], 'sans copie lisible, les cases viennent de l’image de la leçon');
+  }
+  assert.match(app.match(/async function pictureOf\([\s\S]*?\n}/)[0], /if \(!copy && file && origin\)/, 'gardé une seconde fois, il n’est pas recompressé');
+});
+
+/** Ferme l'application, puis la rouvre sur le projet gardé, comme `reopen()`. */
+async function reopened(idb, t) {
+  const it = tab(idb, t);
+  it.st.img = null;
+  await it.keeper.look();
+  const kept = await it.keeper.open();
+  Object.assign(it.st, lessonFrom(kept.project, kept.images));
+  it.keeper.resume(kept.project);
+  return it;
+}
+
+test('après une fermeture, le projet se rouvre où il en était, et continue d’être suivi (UX-08, PRJ-15)', async t => {
+  const idb = fakeIndexedDB(), first = tab(idb);
+  await first.keeper.keep(null);
+  first.st.at = 5;
+  first.st.done.traits.add('C1');
+  await first.keeper.flush(); // la page se cache
+  const { keeper, st } = await reopened(idb, t);
+  assert.deepEqual([st.lesson[st.at].id, [...st.done.traits]], [first.st.lesson[5].id, ['A1', 'B3', 'C1']]);
+  assert.deepEqual([keeper.now().mine, keeper.now().other, keeper.now().problem], [true, null, '']);
+  const { length } = idb.writes;
+  await keeper.flush();
+  assert.equal(idb.writes.length, length, 'rouvrir n’écrit rien');
+  st.at = 6;
+  await keeper.flush();
+  assert.equal((await stored(idb)).step, st.lesson[6].id);
+  assert.deepEqual(idb.writes.slice(length), ['projet'], 'sans nouvelle photo');
+});
+
+test('un onglet resté en arrière ne ramène pas le projet à son ancienne place (PRJ-15)', async t => {
+  const idb = fakeIndexedDB(), old = tab(idb);
+  await old.keeper.keep(null);
+  const { keeper, st } = await reopened(idb, t);
+  st.at = 7;
+  await keeper.flush();
+  old.st.at = 4;
+  await old.keeper.flush();
+  const { mine, problem, other } = old.keeper.now(), { id, step } = await stored(idb);
+  assert.deepEqual([mine, problem, other, step], [false, 'moved', id, st.lesson[7].id]);
+  st.at = 8;
+  await keeper.flush();
+  assert.deepEqual([keeper.now().mine, (await stored(idb)).step], [true, st.lesson[8].id]);
+});
+
+test('après un échec d’écriture, la place suivante est gardée quand même (DON-07)', async t => {
+  const idb = fakeIndexedDB(), it = tab(idb);
+  await it.keeper.keep(null);
+  const { keeper, st } = await reopened(idb, t);
+  st.at = 4;
+  idb.failAt = idb.writes.length + 1;
+  await keeper.flush();
+  st.at = 5;
+  await keeper.flush();
+  assert.deepEqual([keeper.now().problem, (await stored(idb)).step], ['', st.lesson[5].id]);
+});
+
+test('un projet effacé, abîmé ou bloqué ne s’ouvre pas, et l’accueil sait pourquoi (UX-02, DON-02)', async () => {
+  const idb = fakeIndexedDB(), { keeper } = tab(idb);
+  await keeper.keep(null);
+  await keeper.look();
+  assert.equal(shownFor(keeper.now()).resume, true);
+  idb.bases.get('dessin').stores.get('images').clear();
+  assert.equal(await keeper.open(), null);
+  assert.equal(shownFor(keeper.now()).unreadable, true, 'sans sa photo');
+  idb.refuse = 'SecurityError';
+  assert.equal(await keeper.open(), null);
+  assert.equal(keeper.now().problem, 'open');
+  idb.refuse = '';
+  await keeper.erase();
+  assert.equal(await keeper.open(), null);
+  assert.deepEqual([keeper.now().stored, keeper.now().project, keeper.now().problem], ['none', null, '']);
+});
+
 // ---------- Les écrans ----------
 
-test('tant que la reprise n’existe pas, rien ne se voit ; un projet déjà là peut toujours s’effacer (SUI-02, SUI-08)', () => {
-  const none = { button: false, mine: false, stored: false, told: false };
-  assert.deepEqual(shownFor({ offered: false, stored: 'none', mine: false }), none);
-  assert.deepEqual(shownFor({ offered: false, stored: 'blocked', mine: false }), none);
-  assert.deepEqual(shownFor({ offered: true, stored: 'none', mine: false }), { ...none, button: true, told: true });
-  for (const state of ['kept', 'broken', 'newer']) assert.deepEqual(shownFor({ offered: false, stored: state, mine: false }), { ...none, stored: true, told: true });
-  assert.deepEqual(shownFor({ offered: true, stored: 'kept', mine: true }), { button: false, mine: true, stored: true, told: true });
-  assert.equal(OFFERED, false, 'à passer à vrai avec « Reprendre », à l’accueil (UX-02, PRJ-15)');
+test('chaque écran montre ce qui a un sens : garder, reprendre, ou effacer (SUI-02, SUI-08, UX-02)', () => {
+  const none = { button: true, mine: false, stored: false, resume: false, unreadable: false };
+  for (const state of ['none', 'blocked']) assert.deepEqual(shownFor({ stored: state, mine: false }), none);
+  assert.deepEqual(shownFor({ stored: 'kept', mine: false }), { ...none, stored: true, resume: true });
+  assert.deepEqual(shownFor({ stored: 'kept', mine: true }), { ...none, button: false, mine: true, stored: true, resume: true });
+  for (const state of ['broken', 'newer']) assert.deepEqual(shownFor({ stored: state, mine: false }), { ...none, stored: true, unreadable: true });
   // La page part cachée : le code montre ensuite ce qui a un sens.
-  for (const [tag] of page.matchAll(/<\w+[^>]*\s(?:data-keep|data-stored|id="privacy-project"|id="end-project")[\s>][^>]*>?/g)) assert.match(tag, /\shidden/, tag);
+  for (const [tag] of page.matchAll(/<\w+[^>]*\s(?:data-keep|data-stored|id="(?:end-project|b-reopen|b-home-erase)")[\s>][^>]*>?/g)) assert.match(tag, /\shidden/, tag);
 });
 
 test('le bouton est dans la leçon et la pause ; l’effacement, dans la vie privée et à la fin (SUI-02, SUI-08)', () => {
@@ -353,4 +471,48 @@ test('l’application demande au navigateur de garder les données après l’en
 test('deux projets n’ont pas le même numéro', () => {
   assert.match(newId(), /^[0-9a-f]{32}$/);
   assert.notEqual(newId(), newId());
+});
+
+/** Le corps d'une fonction de l'application. */
+const body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
+
+test('l’accueil propose « Reprendre » avant « Nouveau projet », avec la place et sans la photo (UX-02)', () => {
+  const home = screen('s-accueil');
+  assert.match(home, /id="b-reopen" aria-describedby="home-project" hidden[\s\S]*id="home-project" role="status"[\s\S]*id="b-home-erase" data-erase hidden[\s\S]*id="b-project"/);
+  assert.doesNotMatch(home, /<(?:canvas|img)/);
+  assert.match(body('homeText'), /stepTexts\([\s\S]*text\('reopenAt'/);
+  assert.doesNotMatch(body('newProject') + body('otherPhoto'), /erase/, '« Nouveau projet » ne l’efface pas');
+  assert.match(app, /show\(firstScreen\(st\.known\)\);\s*keeper\.look\(\)/, 'au lancement');
+  assert.match(body('goHome'), /go\('s-accueil'\);\s*keeper\.look\(\)/, 'et à chaque retour');
+});
+
+test('« Reprendre » refait l’analyse sans rien remettre d’office, puis rouvre la leçon (PRJ-15)', () => {
+  assert.match(body('reopen'), /lessonFrom\([\s\S]*analysisOf\(img\)[\s\S]*keeper\.resume\([\s\S]*analyse\(\)/);
+  assert.doesNotMatch(body('reopen'), /startLesson|resetDetail|gridFor/);
+  assert.match(body('analyse'), /if \(!img\.begun\) resetDetail\(\)[\s\S]*if \(img\.resumed\) \{ openLesson\(\); return; \}/);
+  assert.match(body('skipAnalysis'), /if \(img\.begun\) openLesson\(\); else startLesson\(\)/, 'même si l’analyse échoue');
+});
+
+test('un nouveau niveau ne change pas une leçon commencée, et un message le dit (NIV-12)', () => {
+  assert.match(body('keepLevel'), /tellLevel\(\);\s*if \(st\.img\?\.begun\) return;[\s\S]*dropImage\(\)/);
+  assert.match(app, /'exp', \(\) => \{ if \(!st\.img\?\.begun\) resetDetail\(\); \}/);
+  assert.match(body('renderStep'), /\$\('st-level'\)\.hidden = !st\.told/);
+  assert.match(screen('s-lecon'), /id="st-level" data-t="levelKept" hidden/);
+  for (const age of Object.keys(AGES)) assert.match(text('levelKept', age), /garde (?:sa feuille, sa grille|ses cases)/, age);
+});
+
+test('chaque leçon commencée a ses consignes à tout âge (NIV-12)', () => {
+  assert.deepEqual(['enfant', 'ado', 'adulte', 'senior'].map(age => guideAge(age, 'enfant', true)), ['enfant', 'enfant', 'enfant', 'senior']);
+  for (const first of ['enfant', 'senior']) for (const age of Object.keys(AGES)) for (const short of [true, false]) for (const tones of short ? [3] : [3, 4, 5]) {
+    const lesson = lessonOf(short, tones), spoken = guideAge(age, first, short);
+    if (!short) assert.equal(spoken, age);
+    lesson.forEach((_, at) => { for (const s of Object.values(stepTexts(lesson, at, spoken, tones)).flat()) assert.ok(s, `${lesson[at].id}/${age}`); });
+  }
+});
+
+test('depuis la pause, un projet gardé se quitte sans perdre sa place (UX-02)', () => {
+  assert.match(screen('s-pause'), /id="b-rest-home" hidden/);
+  assert.match(body('fillKept'), /\$\('b-rest-home'\)\.hidden = !shown\.mine/, 'sans projet gardé, l’accueil ferait tout perdre');
+  assert.match(body('leaveLesson'), /dropImage\(\);\s*closePhoto\(\);\s*goHome\(\)/);
+  assert.match(body('dropImage'), /^[^\n]*\n\s*keeper\.flush\(\)/, 'la place est écrite avant d’oublier la leçon');
 });

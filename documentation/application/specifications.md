@@ -68,7 +68,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------- |
 | NIV-01 | Choisir son âge parmi quatre tranches.                                   | Au premier lancement, l'écran de niveau s'ouvre ; un seul âge est sélectionné à la fois.                    | Fait 0.1.0 |
 | NIV-02 | Choisir son expérience parmi trois niveaux.                              | Un seul niveau d'expérience est sélectionné à la fois.                                                      | Fait 0.1.0 |
-| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouveau niveau change la grille ou le parcours, la feuille est à revoir avant la leçon ; pendant une leçon, la photo est à choisir de nouveau. | Fait 0.1.0 |
+| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouveau niveau change la grille ou le parcours, la feuille est à revoir avant la leçon ; une leçon commencée ne change pas ([NIV-12](seance.md#reprendre-un-projet-prj-ux-niv), Prévu 0.3). | Fait 0.1.0 |
 | NIV-04 | L'âge règle le ton, la taille de l'interface, la grille et la durée.     | Les valeurs du tableau du § 3 sont appliquées dès que l'âge est choisi.                                      | Fait 0.1.0 |
 | NIV-05 | L'expérience règle les aides.                                            | Grille d'office et détail suivent le tableau du § 3.                                                | Fait 0.1.0 |
 
@@ -178,11 +178,9 @@ lot concerné :
 
 | Exigence | Ce qui change en 0.3 |
 | -------- | -------------------- |
-| NIV-03 | Changer de niveau pendant une leçon ne fait plus choisir la photo de nouveau (NIV-12). |
-| UX-01 | L'accueil propose aussi « Reprendre », s'il y a un projet gardé (UX-02). |
 | ETA-02, ETA-10 | La durée est annoncée par zone, quand il y a des zones (MIN-01). |
 | ETA-11 | Avec des zones, « Terminer ici » est proposé à la fin de chaque zone. |
-| ETA-15 | Les cases faites sont gardées avec le projet ; avec des zones, elles se comptent par zone (ZON-10). |
+| ETA-15 | Avec des zones, les cases faites se comptent par zone (ZON-10). |
 | NIV-13 | Avec des zones, le nombre de tons ne change plus dès que les ombres sont commencées. |
 
 ## 8. Données personnelles
@@ -199,8 +197,6 @@ traitements (FON-009, RGPD-010) :
 | Temps passé sur la leçon | Chronomètre et pauses (MIN-02, MIN-03) | Aucune collecte : il ne quitte pas l'appareil | Le temps de la leçon, jamais enregistré | Mémoire du navigateur |
 | Adresse IP | Livrer les pages du site | Intérêt légitime : faire fonctionner et protéger le site | Aucune par le projet ; durée fixée par l'hébergeur | Cloudflare, hébergeur (États-Unis, réseau mondial) |
 | Rapport d'erreur réseau : adresse du fichier demandé, type d'erreur, navigateur, adresse IP de l'envoi | Signaler à l'hébergeur un chargement raté | Intérêt légitime de l'hébergeur : surveiller son réseau | Aucune par le projet ; Cloudflare indique ne pas garder l'adresse IP et en tirer le pays, la zone et le fournisseur d'accès ; durée du reste non trouvée | Cloudflare, hébergeur (États-Unis, réseau mondial) |
-
-Le projet gardé n'est pas encore proposé : tant que la reprise (UX-02) n'est pas livrée, l'application n'enregistre aucune image.
 
 Les rapports d'erreur réseau (*Network Error Logging*) sont demandés par Cloudflare, pas par le projet :
 voir [Publication](publication.md#en-têtes-et-redirections).

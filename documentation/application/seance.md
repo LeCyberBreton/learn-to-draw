@@ -63,8 +63,7 @@ autre application, ni l'écran éteint.
 ## Garder un projet (SUI, DON)
 
 L'application garde **un seul projet**, sur l'appareil, et seulement si la personne le demande.
-Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04). « Reprendre plus tard »
-reste caché tant que l'accueil ne propose pas « Reprendre » (UX-02).
+Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04).
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
@@ -81,10 +80,10 @@ reste caché tant que l'accueil ne propose pas « Reprendre » (UX-02).
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| UX-02 | Proposer la reprise à l'accueil. | S'il y a un projet gardé, « Reprendre » vient avant « Nouveau projet », avec l'étape et la zone en cours. La photo n'est pas montrée à l'accueil. « Nouveau projet » n'efface pas le projet gardé. | Prévu 0.3 |
-| PRJ-15 | Reprendre au même endroit. | La leçon rouvre à la même sous-étape et à la même zone, avec les mêmes cases faites, la même feuille, la même grille, le même nombre de tons et le même détail. Avec la même version de l'application, les traits, les gris et les points de passage sont ceux d'avant la fermeture. Tout marche hors connexion. | Prévu 0.3 |
+| UX-02 | Proposer la reprise à l'accueil. | S'il y a un projet gardé, « Reprendre » vient avant « Nouveau projet », avec l'étape et la zone en cours. La photo n'est pas montrée à l'accueil. « Réglages » passe alors dans l'en-tête (SEN-06). « Nouveau projet » n'efface pas le projet gardé. Depuis l'écran de pause, « Revenir à l'accueil » ferme un projet gardé sans changer sa place. | Prévu 0.3 |
+| PRJ-15 | Reprendre au même endroit. | La leçon rouvre à la même sous-étape et à la même zone, avec les mêmes cases faites, la même feuille, la même grille, le même nombre de tons et le même détail. Avec la même version de l'application, les traits, les gris et les points de passage sont ceux d'avant la fermeture. Une case agrandie est relue dans la copie (DON-06) : ses petits traits peuvent changer un peu. Depuis la première sous-étape, le retour mène au rendu final, puis à l'accueil : la feuille et le cadre sont fixés. Si le même projet a avancé dans une autre fenêtre, celle qui est en retard le dit et ne l'écrase pas. Tout marche hors connexion. | Prévu 0.3 |
 | UX-08 | Survivre à une fermeture. | Si l'application est fermée ou rechargée pendant un projet gardé, l'accueil propose de le reprendre là où il en était. Si le projet n'était pas gardé, l'accueil s'ouvre normalement et rien n'en reste. | Prévu 0.3 |
-| NIV-12 | Ne pas changer un dessin commencé. | Changer d'âge ou d'expérience pendant une leçon, ou avant une reprise, change le ton, la taille de l'interface, les aides et les pauses. La feuille, la grille, le nombre de tons, le parcours et les zones restent, et un message le dit. Si ce parcours n'a pas de textes pour le nouvel âge, les consignes gardent l'âge de départ. | Prévu 0.3 |
+| NIV-12 | Ne pas changer un dessin commencé. | Changer d'âge ou d'expérience pendant une leçon, ou avant une reprise, change le ton, la taille de l'interface, les aides et les pauses. La feuille, la grille, le nombre de tons, le détail des traits, le parcours et les zones restent ; un message le dit dans la leçon, jusqu'à la sous-étape suivante. Si ce parcours n'a pas de textes pour le nouvel âge, les consignes gardent l'âge de départ. | Prévu 0.3 |
 
 ## Miroir (IMG)
 

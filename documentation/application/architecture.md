@@ -18,7 +18,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/session.js`           | Le temps de dessin : chronomètre et pauses proposées ; testé sans navigateur.            |
 | `site/js/project.js`           | Le projet gardé : contenu, vérification à la relecture, copie de la photo sans notes : fonctions pures, testées sans navigateur. |
 | `site/js/store.js`             | Le projet dans la base de données du navigateur : garder, mettre à jour, relire, effacer ; testé avec une fausse base. |
-| `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée et dit ce que les écrans montrent ; testé sans navigateur. |
+| `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée, la rouvre et dit ce que les écrans montrent ; testé sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -143,10 +143,14 @@ si la page se cache ou si la leçon se ferme (SUI-02). `createStore()` (`store.j
 | `projet` | Format, niveau, feuille, grille, réglages, score, sous-étape, cases faites (`projectOf()`) | À chaque changement |
 | `images` | Les pixels de l'image de la leçon, et la copie JPEG | Une fois |
 
-- **Caché pour l'instant** : `OFFERED` (`project.js`) est faux. Le lot de la reprise le passe à vrai ; `store.load()` lui rend le projet vérifié.
+- **Reprendre** : `reopen()` (`app.js`) lit le projet avec `keeper.open()`, refait l'état avec `lessonFrom()`, l'inverse de `projectOf()`, puis
+  relance l'analyse, qui redonne les mêmes traits (ANA-04). `img.resumed` dit qu'il n'y a plus ni feuille ni cadre : le retour mène à l'accueil.
+  La copie JPEG remplace la photo d'origine pour les cases ; gardée de nouveau, elle n'est pas recompressée.
+- **Autre niveau** : `img.age` et `img.exp` retiennent celui du départ. `keepLevel()` ne touche pas à une leçon commencée, et `guideAge()`
+  (`levels.js`) dit à quel âge parlent ses consignes (NIV-12).
 - **Tout ou rien** : une seule transaction écrit les deux magasins (DON-07). Chercher un projet ne crée pas la base.
 - **Deux onglets** : chaque projet a un numéro au hasard. Écrire par-dessus un autre numéro demande un accord ; une mise à jour qui ne trouve plus
-  le sien s'arrête et le dit.
+  le sien, ou qui le trouve plus loin que sa dernière écriture, s'arrête et le dit.
 - **Relecture** : `readProject()` recopie chaque champ après l'avoir vérifié. `format` augmente quand un champ change, avec une fonction
   dans `UPGRADES` pour lire l'ancien (DON-02).
 - **Pixels tels quels** : un JPEG changerait un peu les traits. Ils prennent 4 à 10 Mo selon l'écran, et l'analyse, toujours la même

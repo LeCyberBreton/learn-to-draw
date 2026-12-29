@@ -22,10 +22,13 @@ const reason = e => ({ QuotaExceededError: 'full', VersionError: 'newer' }[e?.na
 /** Le numéro d'un projet gardé, même abîmé. */
 const idOf = saved => typeof saved?.id === 'string' ? saved.id : '';
 
+/** Vrai si deux projets, une fois vérifiés, sont au même endroit. */
+const isSame = (one, other) => JSON.stringify(readProject(one)) === JSON.stringify(readProject(other));
+
 /**
- * @typedef {{ state: 'none' | 'kept' | 'broken' | 'newer' | 'other' | 'gone' | 'full' | 'blocked', id?: string }} Answer
+ * @typedef {{ state: 'none' | 'kept' | 'broken' | 'newer' | 'other' | 'gone' | 'moved' | 'full' | 'blocked', id?: string }} Answer
  *   `broken`, `newer` : un projet illisible, ou d'une version plus récente ; `other` : un autre projet est gardé, `id` est le sien ;
- *   `gone` : le projet n'est plus là ; `full` : la place manque ; `blocked` : le navigateur refuse
+ *   `gone` : le projet n'est plus là ; `moved` : il a avancé dans un autre onglet ; `full` : la place manque ; `blocked` : le navigateur refuse
  */
 
 /**
@@ -72,11 +75,11 @@ export function createStore(factory = () => globalThis.indexedDB) {
   const failed = e => ({ state: e instanceof Missing ? 'none' : reason(e) });
 
   return {
-    /** Ce qui est gardé, sans lire les images. @returns {Promise<Answer>} */
+    /** Ce qui est gardé, sans lire les images. @returns {Promise<Answer & { project?: object }>} */
     async find() {
       try {
         return await run('readonly', (tx, answer) => get(tx, PROJECT, saved =>
-          answer(saved === undefined ? { state: 'none' } : { state: readProject(saved).state, id: idOf(saved) })));
+          answer(saved === undefined ? { state: 'none' } : { ...readProject(saved), id: idOf(saved) })));
       } catch (e) { return failed(e); }
     },
 
@@ -112,11 +115,17 @@ export function createStore(factory = () => globalThis.indexedDB) {
       } catch (e) { return failed(e); }
     },
 
-    /** Met à jour la place dans la leçon, si ce projet est toujours celui qui est gardé. @returns {Promise<Answer>} */
-    async update(project) {
+    /**
+     * Met à jour la place dans la leçon, si ce projet est toujours celui qui est gardé, et là où cet onglet l'a laissé.
+     * @param {{ id: string }} project
+     * @param {object} seen le projet tel que cet onglet l'a lu ou écrit en dernier
+     * @returns {Promise<Answer>}
+     */
+    async update(project, seen) {
       try {
         return await run('readwrite', (tx, answer) => get(tx, PROJECT, saved => {
           if (idOf(saved) !== project.id) { answer({ state: 'gone' }); return; }
+          if (!isSame(saved, seen)) { answer({ state: 'moved' }); return; }
           tx.objectStore(PROJECT).put(project, KEY);
           answer({ state: 'kept', id: project.id });
         }));
