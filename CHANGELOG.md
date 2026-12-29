@@ -6,6 +6,13 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.26] - 2026-12-29
+
+### Ajouté
+
+- Pour le développement, `npm run calibrate` ouvre une page locale, jamais publiée. Elle compare le score à un avis donné sur
+  ses propres photos, qui restent sur le poste, et propose des bornes (ANA-08). Rien ne change dans l'application.
+
 ## [0.1.25] - 2026-12-29
 
 ### Ajouté

@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.25 (application 0.1.25). Ce document dit **ce que fait
+Version des spécifications : 0.1.26 (application 0.1.26). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :

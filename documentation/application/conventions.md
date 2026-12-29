@@ -40,7 +40,8 @@ main (I18N-05, UX-09).
 - Chaque fichier commence par la licence (`SPDX-License-Identifier: AGPL-3.0-only`) et une
   ligne `@file` qui dit son rôle ; chaque fonction exportée a un commentaire JSDoc.
 - Commentaires et noms de fichiers en français ou en anglais simple ; textes de l'interface
-  dans `site/js/texts/fr.js` seulement (I18N-01). Un test le vérifie.
+  dans `site/js/texts/fr.js` seulement (I18N-01). Un test le vérifie. La page de calibrage, réservée au poste, garde ses
+  textes avec elle.
 - Aucun style en ligne : pas d'attribut `style`, pas de `element.style`. Un aspect qui change
   se fait par une classe ou un attribut (`data-age`, `aria-pressed`). Un test le vérifie, et la
   politique de sécurité les refuse.

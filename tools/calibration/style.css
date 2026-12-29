@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* La page de calibrage, réservée au poste : les couleurs de l'application, en plus simple. */
+:root { color-scheme: light; --ink: #2A2522; --mute: #6B625C; --line: #EADFD6; --edge: #857970; --accent: #9A4C40; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #FBF6F1; color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+h2 { margin-top: 2rem; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+button, input[type="number"], textarea { font: inherit; color: inherit; background: #FFFFFF; border: 1px solid var(--edge); border-radius: 8px; padding: .4rem .7rem; }
+button { min-height: 44px; border-color: var(--accent); color: var(--accent); font-weight: 600; cursor: pointer; }
+input[type="number"] { width: 7rem; }
+textarea { width: 100%; max-width: 40rem; font-family: ui-monospace, Consolas, monospace; }
+table { border-collapse: collapse; display: block; overflow-x: auto; }
+caption { text-align: left; color: var(--mute); }
+th, td { border: 1px solid var(--line); padding: .4rem .7rem; text-align: left; }
+td.same { font-weight: 700; background: var(--line); }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 1rem 0; padding: .5rem .8rem; }
+fieldset label { display: inline-block; margin-right: 1rem; }
+#photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+#photos > li { background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: .8rem; }
+#photos canvas { display: block; max-width: 100%; margin: 0 auto; }
+#photos fieldset label { display: block; }
+#photos .points { color: var(--mute); margin: 0; }
+#problem { color: #A8432F; font-weight: 600; }

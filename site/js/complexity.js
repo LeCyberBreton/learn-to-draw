@@ -137,6 +137,26 @@ export function measure(image, tuning = TUNING) {
 export const levelOf = (score, { levels } = TUNING.complexity) => levels.filter(last => score > last).length;
 
 /**
+ * Les points que chaque mesure apporte au score : de 0 à son poids.
+ * @param {ReturnType<typeof measure>} measures
+ * @param {typeof TUNING.complexity} [set]
+ * @returns {ReturnType<typeof measure>}
+ */
+export const pointsOf = (measures, set = TUNING.complexity) => Object.fromEntries(Object.entries(set.measures)
+  .map(([name, { weight, from, to }]) => [name, weight * Math.min(1, Math.max(0, (measures[name] - from) / (to - from)))]));
+
+/**
+ * Le score et le niveau tirés de mesures déjà faites : changer un poids ou une borne ne demande pas de remesurer l'image.
+ * @param {ReturnType<typeof measure>} measures
+ * @param {typeof TUNING.complexity} [set]
+ * @returns {{ score: number, level: string }} `level` : une valeur de `LEVELS`
+ */
+export function rate(measures, set = TUNING.complexity) {
+  const score = Math.round(Object.values(pointsOf(measures, set)).reduce((sum, points) => sum + points, 0));
+  return { score, level: LEVELS[levelOf(score, set)] };
+}
+
+/**
  * Le score d'une image, de 0 (très simple) à 100 (très chargée), son niveau et ses mesures (CPX-01, CPX-02).
  * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
  * @param {typeof TUNING} [tuning]
@@ -144,10 +164,5 @@ export const levelOf = (score, { levels } = TUNING.complexity) => levels.filter(
  */
 export function complexityOf(image, tuning = TUNING) {
   const measures = measure(image, tuning);
-  let sum = 0;
-  for (const [name, { weight, from, to }] of Object.entries(tuning.complexity.measures)) {
-    sum += weight * Math.min(1, Math.max(0, (measures[name] - from) / (to - from)));
-  }
-  const score = Math.round(sum);
-  return { score, level: LEVELS[levelOf(score, tuning.complexity)], measures };
+  return { ...rate(measures, tuning.complexity), measures };
 }

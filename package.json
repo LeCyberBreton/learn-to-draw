@@ -1,6 +1,6 @@
 {
   "name": "apprendre-a-dessiner",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "private": true,
   "description": "Une photo devient une leçon de dessin sur papier, pas à pas.",
   "license": "AGPL-3.0-only",
@@ -13,6 +13,7 @@
     "icons": "node tools/make_icons.mjs",
     "start": "python3 -m http.server 8000 -d site",
     "test": "node --test --test-timeout=30000 test/app/*.test.mjs",
+    "calibrate": "node tools/calibration/serve.mjs",
     "docs:check": "node test/docs/check-docs.mjs",
     "github:check": "node test/github/check-settings.mjs",
     "hooks:install": "git config core.hooksPath .githooks",

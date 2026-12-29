@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibrage du score</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<main>
+  <h1>Calibrage du score</h1>
+  <p>Cette page compare le niveau calculé par l’application à votre avis, sur vos propres photos. Elles restent sur ce poste :
+    rien n’est envoyé ni enregistré, et tout est oublié à la fermeture de la page.</p>
+
+  <section aria-labelledby="t-photos">
+    <h2 id="t-photos">1. Vos photos</h2>
+    <p>Choisissez des photos variées, comme celles que vous voudriez dessiner : une trentaine, avec des simples et des chargées.</p>
+    <p><label>Ajouter des photos <input type="file" id="files" accept="image/*" multiple></label></p>
+    <p id="progress" role="status"></p>
+    <ul id="refused"></ul>
+  </section>
+
+  <section aria-labelledby="t-opinions">
+    <h2 id="t-opinions">2. Votre avis</h2>
+    <p>Pour chaque photo : est-elle trop chargée pour être dessinée telle quelle ?</p>
+    <ul>
+      <li><b>Simple</b> : elle se dessine telle quelle.</li>
+      <li><b>Moyen</b> : elle se dessine en entier, avec une grille un peu plus fine.</li>
+      <li><b>Chargé</b> : en dessiner une partie serait plus facile.</li>
+      <li><b>Très chargé</b> : la dessiner en entier serait décourageant.</li>
+    </ul>
+    <p>Le score s’affiche une fois l’avis donné, pour ne pas l’influencer.</p>
+    <p><label><input type="checkbox" id="reveal"> Montrer aussi le score des photos sans avis</label><br>
+      <label><input type="checkbox" id="gaps"> Ne montrer que les désaccords</label></p>
+    <ol id="photos"></ol>
+  </section>
+
+  <section aria-labelledby="t-result">
+    <h2 id="t-result">3. Le résultat</h2>
+    <p id="summary" role="status"></p>
+    <table id="table">
+      <caption>Nombre de photos, selon votre avis et le niveau calculé</caption>
+      <thead></thead><tbody></tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="t-settings">
+    <h2 id="t-settings">4. Les réglages</h2>
+    <p>Un changement s’applique aussitôt aux photos déjà mesurées, sur cette page seulement.</p>
+    <table id="measures">
+      <caption>Les mesures du score</caption>
+      <thead><tr><th scope="col">Mesure</th><th scope="col">Poids</th><th scope="col">Ne compte pas sous</th><th scope="col">Compte en entier à partir de</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <fieldset id="levels"><legend>Le score le plus haut de chaque niveau</legend></fieldset>
+    <p id="problem" role="alert"></p>
+    <p><button type="button" id="suggest">Proposer des bornes selon mes avis</button>
+      <button type="button" id="reset">Revenir aux réglages de l’application</button></p>
+    <p id="advice" role="status"></p>
+  </section>
+
+  <section aria-labelledby="t-export">
+    <h2 id="t-export">5. Garder le résultat</h2>
+    <p>Le tableau contient les mesures, les scores et vos avis, sans image ni nom de fichier.</p>
+    <p><button type="button" id="export">Télécharger le tableau</button></p>
+    <p><label for="settings">Les réglages, à reporter dans <code>site/js/tuning.js</code> :</label></p>
+    <textarea id="settings" readonly rows="9" spellcheck="false"></textarea>
+  </section>
+</main>
+</body>
+</html>
