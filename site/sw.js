@@ -2,7 +2,7 @@
    Réseau d'abord (toujours la dernière version en ligne), cache en secours.
    VERSION suit package.json ; la changer à chaque version (voir CHANGELOG.md).
    SPDX-License-Identifier: AGPL-3.0-only */
-const VERSION = '0.1.23';
+const VERSION = '0.1.24';
 const CACHE = 'dessin-' + VERSION;
 const FILES = [
   './', './manifest.webmanifest', './css/app.css',

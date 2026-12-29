@@ -40,7 +40,7 @@ cette note, puis passe `npm run check`.
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | Fait |
 | F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05, NF-02 | En relecture |
 | G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | En relecture |
-| 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
+| 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | En relecture |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
 | 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | À faire |
@@ -118,6 +118,8 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Chrome sur Android déclare locales toutes les voix du système (VOI-02) : si le moteur vocal du téléphone lit en ligne, le site ne
   peut pas le savoir. Il ne reçoit que les consignes affichées.
 - L'aide pour ajouter une voix fait chercher « synthèse vocale » dans les réglages : les chemins exacts changent selon l'appareil.
+- Le crayon de chaque gris, la pression et le nombre de couches viennent des specs et de l'usage courant : un essai sur papier
+  reste à faire. Avec un seul HB, le ton le plus foncé reste plus clair qu'à l'écran ; le guide le dit.
 - Les photos d'essai du lot A sont des images libres, hors du dépôt. Un feuillage très contrasté garde des limites sinueuses, et
   un visage de petite taille perd ses traits : la case agrandie les retrouvera (ETA-16, lot D).
 - Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).

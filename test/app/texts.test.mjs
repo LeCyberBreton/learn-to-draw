@@ -159,6 +159,7 @@ function shownAt(age) {
     ...[...new Set(lessons(age).flatMap(({ lesson }) => lesson.map(s => s.id)))].flatMap(id => Object.entries(FR.subs[id])
       .flatMap(([k, v]) => [v].flat().flatMap((entry, i) => at(entry, `subs.${id}.${k}.${i}`)))),
     ...(age === 'enfant' ? [3] : [3, 4, 5]).flatMap(n => at(FR.scale[n], `scale.${n}`)),
+    ...['pencils', 'touches'].flatMap(k => Object.entries(FR[k]).flatMap(([id, v]) => at(v, `${k}.${id}`))),
     ...Object.entries(FR.errors).flatMap(([k, v]) => leaves(v[age], `errors.${k}`)),
     ...Object.entries(FR.install).flatMap(([k, v]) => at(v, `install.${k}`))
   ];

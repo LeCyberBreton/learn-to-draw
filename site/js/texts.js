@@ -4,7 +4,7 @@
  * @file Choisit et complète les textes : ton de l'âge, emplacements, pluriels, nombres.
  * Aucun texte ici : ils sont dans `texts/`, un fichier par langue (I18N-01, I18N-02).
  */
-import { AGES, usesTones } from './levels.js';
+import { AGES, shadeOf, usesTones } from './levels.js';
 import { cellSize } from './image.js';
 import { FR } from './texts/fr.js';
 
@@ -59,9 +59,21 @@ export function createTexts(lang) {
   /** Les pastilles de l'échelle de gris, numérotées à partir de 1 (NIV-07). */
   const scaleTexts = (age, levels) => scaleNames(age, levels).map((name, k) => text('scaleItem', age, { n: numbers.format(k + 1), name }));
 
+  /** Comment poser un ton : le blanc du papier, le crayon à prendre, ou la pression et les couches (NIV-08, NIV-14). */
+  const shadeText = (age, levels, tone, one) => {
+    if (!tone) return text('pencilPaper', age);
+    const { touch, pencil, again } = shadeOf(age, levels, tone, one);
+    if (touch) return pick(lang.touches[touch], age);
+    return again ? text('pencilAgain', age, { pencil }) : text('pencilTake', age, { pencil });
+  };
+
+  /** L'usage d'un crayon du guide. */
+  const pencilText = (pencil, age) => pick(lang.pencils[pencil], age);
+
   /** Les textes d'une sous-étape à cet âge, prêts à lire ; sans titre, c'est le nom du ton à poser. */
-  const readSub = ({ id, tone }, age, levels) => {
-    const { title, act, why, stuck, check } = lang.subs[id];
+  const readSub = ({ id, tone }, age, levels, one) => {
+    const { title, act, why, stuck: usual, stuckOne, check } = lang.subs[id];
+    const stuck = one && stuckOne ? stuckOne : usual;
     return {
       title: title ? pick(title, age) : scaleNames(age, levels)[tone],
       act: pick(act, age), why: pick(why, age), stuck: stuck.map(tip => pick(tip, age)), check: pick(check, age)
@@ -72,10 +84,10 @@ export function createTexts(lang) {
    * Les termes expliqués à cette sous-étape : ceux qui y apparaissent pour la première fois dans la leçon (SEN-03).
    * Pour les enfants et les ados, un mot difficile est remplacé, pas expliqué. Les noms de l'échelle de gris comptent aussi.
    */
-  const newTerms = (lesson, at, age, levels) => {
+  const newTerms = (lesson, at, age, levels, one) => {
     if (AGES[age].tu) return [];
     const shown = lesson.slice(0, at + 1).map(sub => {
-      const { stuck, ...parts } = readSub(sub, age, levels);
+      const { stuck, ...parts } = readSub(sub, age, levels, one);
       return words([...Object.values(parts), ...stuck, ...(usesTones(sub) ? scaleNames(age, levels) : [])].join(' '));
     });
     return Object.values(lang.terms)
@@ -90,13 +102,14 @@ export function createTexts(lang) {
    * @param {number} at son rang dans la leçon
    * @param {string} age
    * @param {number} levels le nombre de tons choisi
+   * @param {boolean} [one] la personne n'a qu'un crayon : aucun conseil n'en demande un autre (NIV-14)
    */
-  const stepTexts = (lesson, at, age, levels) => {
+  const stepTexts = (lesson, at, age, levels, one = false) => {
     const { n, total, sub, of } = lesson[at];
     return {
-      ...readSub(lesson[at], age, levels),
+      ...readSub(lesson[at], age, levels, one),
       count: of > 1 ? text('subCount', age, { n, total, sub, of }) : text('stepCount', age, { n, total }),
-      terms: newTerms(lesson, at, age, levels)
+      terms: newTerms(lesson, at, age, levels, one)
     };
   };
 
@@ -126,10 +139,10 @@ export function createTexts(lang) {
   };
 
   return {
-    locale: lang.locale, text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText,
+    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, errorText, installSteps, durationText, paperText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, stepNames: lang.steps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { locale, text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);
+export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);
