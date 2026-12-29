@@ -6,6 +6,18 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.18] - 2026-12-29
+
+### Modifié
+
+- Les contours suivent les surfaces de l'image, par leur couleur et leur texture. Deux couleurs aussi claires l'une que
+  l'autre sont séparées, et un feuillage ne donne plus une nuée de petits traits (ANA-12).
+- « Détails » va des grandes masses aux surfaces plus petites. L'augmenter ajoute des traits sans jamais en retirer, et le
+  changement est presque immédiat (ANA-13, ANA-17).
+- Les bords longs et droits, comme un toit ou un poteau, sont tracés droits (ANA-18).
+- Deux traits très proches n'en font plus qu'un, les dentelures sont lissées, et les petits traits isolés disparaissent
+  (ANA-21).
+
 ## [0.1.17] - 2026-12-29
 
 ### Ajouté

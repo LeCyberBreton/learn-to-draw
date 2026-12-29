@@ -27,15 +27,40 @@ export const TUNING = {
     blur: 1 / 70,     // rayon du flou, qui efface les détails
     tones: 3          // nombre de tons
   },
-  /** Les contours (IMG-02) ; le détail va de 1 (très simple) à 5 (très détaillé). */
+  /** Les traits (IMG-02) ; le détail va de 1 (très simple) à 5 (très détaillé). « mm » : en millimètres sur la feuille. */
   lines: {
-    blur: 1 / 500,    // rayon du flou pour chaque cran de détail en moins à partir de 7
-    share: 0.08,      // part des pixels de bord retenus comme traits forts, avant le détail
-    perDetail: 0.07,  // part ajoutée par cran de détail
-    least: 4,         // force minimale d'un trait fort
-    weak: 0.45,       // force d'un trait faible, gardé s'il touche un trait fort, en part du trait fort
-    speck: 1 / 75,    // longueur d'un trait isolé retiré, pour chaque cran de détail en moins à partir de 6
-    width: 1 / 450    // épaisseur ajoutée de chaque côté du trait, pour l'écran
+    grid: 480,        // plus grand côté de l'image réduite où les traits sont cherchés, en points
+    gain: 3,          // étirement le plus fort d'une image terne
+    // Les limites des surfaces, par la couleur et la texture (ANA-12, ANA-13).
+    median: 2,        // rayon de la médiane qui efface les éléments fins, en mm
+    spread: 3,        // rayon sur lequel la texture est mesurée, en mm
+    grain: 1,         // poids de la texture face aux couleurs
+    reach: 1.5,       // distance de chaque côté d'une limite où l'écart est mesuré, en mm
+    texture: 2,       // part de la texture retirée du contraste d'une limite
+    masked: 1.5,      // part de la texture commune aux deux surfaces, retirée en plus
+    blurred: 1.5,     // force la plus grande d'une limite floue, en nombre de fois l'écart mesuré sur la limite même
+    wide: 40,         // côté d'une surface à partir duquel sa taille ne compte plus, en mm
+    size: 0.3,        // poids de la taille : plus haut, les petites surfaces disparaissent plus tôt
+    full: 10,         // épaisseur à partir de laquelle une surface n'est plus découpée, en mm
+    ragged: 0.5,      // poids de cette épaisseur : plus haut, les surfaces très découpées disparaissent plus tôt
+    visible: [40, 30, 22, 18, 15], // force minimale d'une limite, pour chaque détail
+    budget: [5, 6.5, 8, 13, 19],   // longueur la plus grande des limites, pour chaque détail, en grands côtés de l'image
+    // Les bords droits (ANA-18).
+    slope: 6,         // pente minimale d'un bord, en écart de couleur par point
+    above: 0.7,       // part de la texture que la pente doit dépasser en plus : l'herbe n'est pas une suite de bords droits
+    aligned: 0.92,    // cosinus de l'angle permis entre deux directions semblables : 23 degrés
+    straight: 14,     // longueur minimale d'un bord droit, en mm
+    width: 1.6,       // largeur permise autour d'un bord droit, en points
+    bend: 0.25,       // courbure permise, en points
+    sway: 0.008,      // courbure permise en plus, par point de longueur
+    snap: 1.2,        // distance d'une limite à un bord droit en dessous de laquelle elle se pose dessus, en mm
+    strong: [2400, 1500, 900, 600, 400], // longueur en mm fois pente, minimale pour chaque détail
+    extra: [1, 1.5, 2, 3, 4.5],          // longueur la plus grande des bords droits en plus, pour chaque détail
+    // Le tri (ANA-21).
+    apart: 3,         // deux traits plus proches n'en font qu'un, en mm
+    smooth: 1.3,      // lissage des dentelures, en mm
+    join: 4,          // passages de lissage entre un bord droit et la suite du trait
+    pen: 1 / 450      // épaisseur ajoutée de chaque côté du trait, pour l'écran
   },
   /** Les tons de gris (ANA-10, ANA-11) ; leur nombre dépend de l'âge (NIV-06). Une clarté va de 0 (noir) à 100 (blanc). */
   tones: {

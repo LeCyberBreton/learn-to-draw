@@ -13,6 +13,12 @@ import { read } from './site_files.mjs';
 
 /** L'analyse de l'application, au détail moyen. */
 const analyse = image => createAnalysis(image).result(3);
+/** La première analyse de chaque image du banc, faite une seule fois pour tous les tests. */
+const results = new Map();
+const first = name => {
+  if (!results.has(name)) results.set(name, analyse(BENCH[name]()));
+  return results.get(name);
+};
 
 /** Une empreinte courte d'un tableau d'octets. */
 const print = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
@@ -21,7 +27,7 @@ const has = (values, wanted) => values.some(v => v === wanted);
 test('chaque image et ses tons sont ceux de la référence (TST-03)', () => {
   const prints = {};
   for (const [name, draw] of Object.entries(BENCH)) {
-    const image = draw(), { forms, tones } = analyse(image);
+    const image = draw(), { forms, tones } = first(name);
     prints[name] = [image.rgba, forms, tones].map(print).join(' ');
   }
   assert.deepEqual(prints, PRINTS);
@@ -29,8 +35,8 @@ test('chaque image et ses tons sont ceux de la référence (TST-03)', () => {
 
 test('deux analyses de la même image sont identiques, et ne la modifient pas (ANA-04)', () => {
   for (const [name, draw] of Object.entries(BENCH)) {
-    const image = draw(), first = analyse(image);
-    assert.deepEqual(analyse(image), first, name);
+    const image = draw();
+    assert.deepEqual(analyse(image), first(name), name);
     assert.deepEqual(image, draw(), name);
   }
   for (const file of ['image', 'analysis', 'tuning']) assert.doesNotMatch(read(`site/js/${file}.js`), /Math\.random|crypto|Date\b|performance/, 'ni hasard ni horloge');
@@ -43,8 +49,8 @@ test('S03 : chaque disque se détache du fond', () => {
 
 test('S11 : une image limite ne provoque pas d’erreur, ou est refusée avec un message', () => {
   for (const name of ['S11_white', 'S11_black']) {
-    const { forms, lines, tones } = analyse(BENCH[name]());
-    assert.ok(!has(lines, 1), `${name} : aucun trait`);
+    const { forms, lines, tones } = first(name);
+    assert.ok(lines.every(rank => !rank), `${name} : aucun trait`);
     for (const view of [forms, tones]) assert.ok(view.every(v => v === view[0]), `${name} : un seul ton`);
   }
   for (const name of ['S11_dot', 'S11_strip']) {
@@ -106,7 +112,7 @@ test('la longueur à tracer est celle des traits et des limites entre les tons (
 test('la leçon garde autant de contours que la référence, pour la même longueur à tracer (TST-05)', () => {
   const now = {};
   for (const name of Object.keys(FIDELITY)) {
-    const image = BENCH[name](), { lines, tones } = analyse(image), { kept, length } = fidelity(image, lines, tones);
+    const image = BENCH[name](), { lines, tones } = first(name), { kept, length } = fidelity(image, lines, tones);
     now[name] = { kept: Math.round(kept * 10) / 10, length: Math.round(length * 10) / 10 };
   }
   // Un petit écart est permis : les traits passent par des angles, que chaque version de Node peut arrondir autrement.

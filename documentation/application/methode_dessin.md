@@ -31,11 +31,11 @@ coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ANA-12 | Trouver les limites des surfaces (révise IMG-02). | Les limites viennent de la couleur et de la texture : deux couleurs de même clarté sont séparées, et un feuillage dense donne quelques surfaces, pas une nuée de petits traits. | Prévu 0.2 |
-| ANA-13 | Classer les limites sur deux niveaux. | Les grandes masses d'abord, puis les surfaces voisines à l'intérieur. Le second niveau garde toutes les limites du premier ; augmenter « Détails » n'en retire jamais. | Prévu 0.2 |
-| ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. | Prévu 0.2 |
+| ANA-12 | Trouver les limites des surfaces (révise IMG-02). | Les limites viennent de la couleur et de la texture : deux couleurs de même clarté sont séparées, et un feuillage dense donne quelques surfaces, pas une nuée de petits traits. Une image chargée ne dépasse pas une longueur de traits fixée pour chaque niveau de « Détails ». | Fait 0.1.18 |
+| ANA-13 | Classer les limites sur deux niveaux. | Les grandes masses d'abord, puis les surfaces voisines à l'intérieur. Le second niveau garde toutes les limites du premier ; augmenter « Détails » n'en retire jamais. | Fait 0.1.18 |
+| ANA-18 | Trouver les bords droits. | Les bords longs et droits (toit, mur, poteau) sont repérés à part et tracés droits. Une limite de surface qui suit un de ces bords se pose dessus. Dans une texture, un bord doit ressortir pour compter. | Fait 0.1.18 |
 | ANA-19 | Suivre l'encrage d'un dessin. | Avec « Dessin » (PRJ-19), l'étape 2 suit d'abord les lignes sombres et fines d'origine, puis les limites entre deux aplats de couleur sans ligne noire. Elle remplace les bords droits d'ANA-18. Les petits traits d'encrage attendent l'étape 4. | Prévu 0.2 |
-| ANA-21 | Retirer les traits inutiles. | Avant le réglage « Détails » : une limite sans contraste visible est retirée, deux traits à moins de 3 mm sur la feuille n'en font qu'un, les petites dentelures sont lissées. Avec « Photo », les traits courts et isolés sont retirés aussi ; la case agrandie les retrouve (ETA-16). | Prévu 0.2 |
+| ANA-21 | Retirer les traits inutiles. | Avant le réglage « Détails » : une limite sans contraste visible est retirée, deux traits à moins de 3 mm sur la feuille n'en font qu'un, les petites dentelures sont lissées. Avec « Photo », les traits courts et isolés sont retirés aussi ; la case agrandie les retrouve (ETA-16). | Fait 0.1.18 |
 | ANA-22 | Ajouter des repères de construction. | Des points marquent les endroits où l'enveloppe des grandes masses coupe la grille ; des lignes droites les relient. Une carte des ombres entoure en pointillé les parties sombres. Ces repères ont leur propre couleur et ne font pas partie du dessin final. | Prévu 0.2 |
 
 ## Rendu final (IMG)

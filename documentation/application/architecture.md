@@ -88,8 +88,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    (PHO-03).
 4. L'écran d'analyse montre l'avancement, puis la leçon s'ouvre ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
-   100 ms, une seule fois, puis formes 115 ms, contours 105 ms, valeurs 245 ms ; à 1 600 × 1 067 : 170 ms, puis 240,
-   175 et 500 ms.
+   100 ms, une seule fois, puis formes 115 ms, contours 300 ms, valeurs 245 ms ; à 1 600 × 1 067 : 170 ms, puis 240,
+   300 et 500 ms. Un autre détail des contours prend ensuite moins de 10 ms.
 5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
    quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
@@ -113,14 +113,14 @@ lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées
 ## L'analyse hors du fil principal
 
 `openAnalysis()` (`runner.js`) copie l'image de travail vers un worker de module (`worker.js`), puis lui demande le
-résultat entier. Les longs calculs d'`image.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
+résultat entier. Les longs calculs d'`image.js`, d'`outlines.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
 rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance (ANA-02, ANA-03).
 
 - **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo en recadrage reste ouverte
   jusqu'à la leçon, pour y revenir avec le même cadre.
 - **Sans worker de module** : si le worker ne démarre pas, la page fait avancer les mêmes générateurs, un morceau à la
   fois, et répond entre deux. Le résultat est donc le même (PLT-02).
-- **Pendant la leçon** : le worker garde seulement les gris. Un autre détail des contours, ou un autre nombre de tons, lui est demandé ; l'ancienne
+- **Pendant la leçon** : le worker garde les gris et la liste des traits, avec le détail à partir duquel chacun se montre. Un autre détail des contours, ou un autre nombre de tons, lui est demandé ; l'ancienne
   vue reste affichée en attendant.
 - **Échec** : l'écran « Analyse impossible » propose la suite. « Commencer quand même » calcule chaque vue à son étape,
   dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07).
@@ -145,7 +145,7 @@ Les gris sont d'abord préparés, une fois par image (`prepareGreys()`, ANA-09) 
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
 | Grille          | La photo en gris pâle, en clarté naturelle, comme le fond des contours.                                         |
 | Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons et retrait des petites taches ; frontières soulignées. |
-| Contours        | Flou selon le détail, gradient de Sobel, affinage des traits (suppression des non-maxima), double seuil, retrait des petits traits, épaississement pour l'écran. C'est la méthode de Canny, simplifiée. |
+| Contours        | Limites des surfaces et bords droits, cherchés dans les couleurs ([Les traits](#les-traits-outlinesjs)).          |
 | Valeurs         | 3 à 5 tons selon l'âge ou le choix de la personne (`nearestTones()`), puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`) et les petites taches sont retirées (`mergeSpecks()`). |
 
 Les tons sont numérotés du plus clair, 0, au plus foncé. Ils sont choisis de deux façons :
@@ -165,13 +165,34 @@ affichée en attendant, et revient avec son nombre si le calcul échoue. Le choi
 qui se réunissent parfois en une tache assez grande, et s'arrête quand il n'en reste plus. La taille de 3 mm devient des
 pixels avec `cellSize()`, la taille des cases à tracer sur la feuille.
 
+## Les traits (`outlines.js`)
+
+Les traits viennent des couleurs, pas des gris. `shrinkColors()` réduit l'image à 480 points de grand côté, soit 0,6 mm
+sur une feuille A4 : c'est assez fin pour un crayon, et la même image donne les mêmes traits à toutes les tailles.
+
+1. **Médiane** (`medianSteps()`) : elle efface ce qui est plus fin qu'environ 2 mm (texte, feuilles, encre) et laisse les
+   bords en place. Ce qu'elle efface mesure la texture, qui s'ajoute aux trois couleurs.
+2. **Bassins** (`basins()`) : une ligne de partage des eaux coupe l'image en petites surfaces.
+3. **Réunion** (`mergeSteps()`) : les surfaces voisines sont réunies deux à deux, en commençant par la limite la plus
+   faible. La force d'une limite dépend de l'écart mesuré de chaque côté, des couleurs moyennes, de la texture, de la taille et de
+   la forme. Une surface de moins de 3 mm de large rejoint d'abord sa voisine la plus semblable (ANA-21). Chaque limite garde la
+   force à laquelle elle a disparu : les limites les plus fortes entourent donc toujours des surfaces entières (ANA-13).
+4. **Lissage** (`smoothArcs()`) : les limites deviennent des lignes, dont les dentelures sont lissées.
+5. **Bords droits** (`straightEdges()`) : des points voisins de même direction forment un segment. Une limite proche se pose dessus ;
+   un segment sans limite devient un trait à part (ANA-18).
+6. **Choix** (`ranked()`) : les traits les plus forts passent d'abord, tant que leur force et la longueur totale conviennent au
+   détail. Augmenter le détail ne fait qu'en ajouter.
+
+`drawLines()` dessine ensuite les traits d'un détail à la taille de l'image de travail. Chaque pixel garde le rang de son
+trait (`LINE`) : grande masse, surface voisine ou bord droit. L'écran ne les distingue pas encore.
+
 ## Le banc d'images
 
 `test/app/bench.mjs` dessine les images de test (S01 à S15) à partir d'une graine fixe : aucun fichier image n'est
 versionné. `bench.test.mjs` y lance les vues de la leçon et les compare à `references.mjs` :
 
 - **Empreintes** (TST-03) : celles de l'image, des « Grandes formes » et des « Valeurs ». Les contours n'en ont pas :
-  ils passent par des angles et des racines, dont l'arrondi peut changer d'une version de Node à l'autre.
+  ils passent par des racines et des moyennes, dont l'arrondi peut changer d'une version de Node à l'autre.
 - **Contours conservés** (TST-05) : `fidelity.mjs` cherche les contours visibles dans les couleurs de l'image, sans
   employer `image.js`. Il compte ceux qui ont, à moins de 1/200 du grand côté (1,5 mm sur une feuille A4), un trait ou
   une limite entre deux tons. Il mesure aussi la longueur à tracer, pour qu'un gain obtenu en couvrant la page de traits se voie.

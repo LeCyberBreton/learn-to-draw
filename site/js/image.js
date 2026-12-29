@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file Traitement d'image classique, sans IA : niveaux de gris, flou, lissage, contours (Sobel), posterisation.
+ * @file Traitement d'image classique, sans IA : niveaux de gris, flou, lissage, posterisation. Les traits sont dans `outlines.js`.
  * Fonctions pures sur des tableaux, testables sans navigateur. Une image en gris est un Float32Array (0 à 255).
  * Les longs calculs existent aussi par morceaux (`…Steps`) : ils rendent la main après chacun, avec la part déjà faite (0 à 1).
  */
@@ -188,56 +188,6 @@ function boxLine(src, dst, len, lines, r, step, stride) {
 }
 
 /**
- * Le gradient de Sobel : force et direction des contours.
- * @param {Float32Array} g
- * @param {number} w
- * @param {number} h
- * @returns {{mag: Float32Array, gx: Float32Array, gy: Float32Array}}
- */
-export const sobel = (g, w, h) => finish(sobelSteps(g, w, h));
-
-/** Le nombre de lignes traitées d'un trait, pour un calcul découpé en quatre bandes. */
-const band = h => Math.ceil(h / 4);
-
-/** `sobel()` par morceaux. */
-export function* sobelSteps(g, w, h) {
-  const mag = new Float32Array(w * h), gx = new Float32Array(w * h), gy = new Float32Array(w * h);
-  for (let y = 1; y < h - 1; y++) {
-    if (y % band(h) === 0) yield y / h;
-    for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x;
-      const tl = g[i - w - 1], t = g[i - w], tr = g[i - w + 1], l = g[i - 1], r = g[i + 1], bl = g[i + w - 1], b = g[i + w], br = g[i + w + 1];
-      gx[i] = tr + 2 * r + br - tl - 2 * l - bl;
-      gy[i] = bl + 2 * b + br - tl - 2 * t - tr;
-      mag[i] = Math.hypot(gx[i], gy[i]);
-    }
-  }
-  return { mag, gx, gy };
-}
-
-/**
- * Garde seulement le sommet de chaque contour (suppression des non-maxima, comme Canny) : des traits fins.
- * @returns {Float32Array}
- */
-export const thin = (slope, w, h) => finish(thinSteps(slope, w, h));
-
-/** `thin()` par morceaux. */
-export function* thinSteps({ mag, gx, gy }, w, h) {
-  const out = new Float32Array(w * h);
-  for (let y = 1; y < h - 1; y++) {
-    if (y % band(h) === 0) yield y / h;
-    for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x, m = mag[i];
-      if (!m) continue;
-      const a = Math.atan2(gy[i], gx[i]) * 180 / Math.PI, d = (a + 180) % 180;
-      const o = d < 22.5 || d >= 157.5 ? 1 : d < 67.5 ? w + 1 : d < 112.5 ? w : w - 1;
-      if (m >= mag[i + o] && m >= mag[i - o]) out[i] = m;
-    }
-  }
-  return out;
-}
-
-/**
  * La valeur sous laquelle se trouve la proportion q des pixels (histogramme sur 1024 cases).
  * @param {Float32Array} a
  * @param {number} q - entre 0 et 1
@@ -254,87 +204,6 @@ export function quantile(a, q, skipZero = false) {
   let acc = 0;
   for (let b = 0; b < B; b++) { acc += hist[b]; if (acc >= goal) return (b + 1) / B * max; }
   return max;
-}
-
-/**
- * Les contours simplifiés : flou, Sobel, traits affinés, double seuil, petits bouts retirés, puis épaissis pour l'écran.
- * @param {Float32Array} g - niveaux de gris
- * @param {number} w
- * @param {number} h
- * @param {number} detail - de 1 (très simple) à 5 (très détaillé)
- * @param {typeof TUNING.lines} [set]
- * @returns {Uint8Array} 1 sur un trait, 0 ailleurs
- */
-export const edges = (g, w, h, detail, set = TUNING.lines) => finish(edgeSteps(g, w, h, detail, set));
-
-/** `edges()` par morceaux. */
-export function* edgeSteps(g, w, h, detail, set = TUNING.lines) {
-  const size = Math.max(w, h);
-  let soft = yield* part(blurSteps(g, w, h, size * set.blur * (7 - detail)), 0, 0.3);
-  let slope = yield* part(sobelSteps(soft, w, h), 0.3, 0.2);
-  soft = null; // libéré avant de créer les tableaux suivants (ANA-16)
-  yield 0.5;
-  const t = yield* part(thinSteps(slope, w, h), 0.5, 0.2);
-  slope = null;
-  yield 0.7;
-  const hi = Math.max(set.least, quantile(t, 1 - (set.share + detail * set.perDetail), true)), lo = hi * set.weak;
-  // Double seuil : un pixel faible est gardé s'il touche un trait fort.
-  const out = new Uint8Array(w * h), stack = [];
-  for (let i = 0; i < t.length; i++) if (t[i] >= hi && !out[i]) { out[i] = 1; stack.push(i); }
-  while (stack.length) {
-    const i = stack.pop();
-    for (const o of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) {
-      const j = i + o;
-      if (j >= 0 && j < t.length && !out[j] && t[j] >= lo) { out[j] = 1; stack.push(j); }
-    }
-  }
-  yield 0.8;
-  dropSpecks(out, w, h, Math.round(size * set.speck * (6 - detail)));
-  yield 0.9;
-  return dilate(out, w, h, Math.max(0, Math.round(size * set.width)));
-}
-
-/** Épaissit les traits de r pixels. */
-export function dilate(mask, w, h, r) {
-  if (!r) return mask;
-  const out = new Uint8Array(mask.length);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (!mask[y * w + x]) continue;
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      const nx = x + dx, ny = y + dy;
-      if (nx >= 0 && ny >= 0 && nx < w && ny < h && dx * dx + dy * dy <= r * r) out[ny * w + nx] = 1;
-    }
-  }
-  return out;
-}
-
-/**
- * Retire les taches de moins de min pixels (voisinage 8).
- * @param {Uint8Array} mask
- * @param {number} w
- * @param {number} h
- * @param {number} min
- * @returns {Uint8Array}
- */
-export function dropSpecks(mask, w, h, min) {
-  const seen = new Uint8Array(mask.length), stack = new Int32Array(mask.length), comp = [];
-  for (let s = 0; s < mask.length; s++) {
-    if (!mask[s] || seen[s]) continue;
-    let top = 0;
-    stack[top++] = s; seen[s] = 1; comp.length = 0;
-    while (top) {
-      const i = stack[--top], x = i % w, y = (i / w) | 0;
-      comp.push(i);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx, ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-        const j = ny * w + nx;
-        if (mask[j] && !seen[j]) { seen[j] = 1; stack[top++] = j; }
-      }
-    }
-    if (comp.length < min) for (const i of comp) mask[i] = 0;
-  }
-  return mask;
 }
 
 /**

@@ -22,9 +22,9 @@ export const PRINTS = {
  * La leçon au détail moyen, en 5 tons : la part des contours gardée, en pour cent, et la longueur à tracer, en grands côtés de l'image.
  */
 export const FIDELITY = {
-  S03: { kept: 100, length: 4.7 },
-  S05: { kept: 66.4, length: 36.7 },
-  S13: { kept: 83, length: 25.7 },
+  S03: { kept: 100, length: 6.5 },
+  S05: { kept: 69, length: 35.2 },
+  S13: { kept: 89.7, length: 28.1 },
   S14: { kept: 100, length: 1.5 },
-  S15: { kept: 100, length: 14.2 }
+  S15: { kept: 100, length: 14.9 }
 };

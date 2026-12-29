@@ -5,14 +5,18 @@
  * Sans navigateur ni hasard : la même image et les mêmes réglages donnent le même résultat (ANA-04).
  * Tout se calcule par morceaux, pour montrer l'avancement et pouvoir s'arrêter (ANA-03) ; `runner.js` les enchaîne.
  */
-import { edgeSteps, finish, greyMix, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smoothSteps, stretch, toGray } from './image.js';
+import { finish, greyMix, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smoothSteps, stretch, toGray } from './image.js';
+import { drawLines, outlineSteps, shrinkColors } from './outlines.js';
 import { TUNING } from './tuning.js';
 
 /** Le numéro du format rendu par `result()` : il augmente quand ce format change. */
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 
 /** La part de chaque calcul dans la durée d'une analyse, mesurée à 1 200 pixels : la barre avance à peu près régulièrement. */
-const SHARES = { greys: 0.2, forms: 0.15, lines: 0.2, tones: 0.45 };
+const SHARES = { greys: 0.2, forms: 0.1, lines: 0.3, tones: 0.4 };
+
+/** Ce que `release()` garde. */
+const KEPT = ['greys', 'colors', 'outline'];
 
 /**
  * Les gris de l'analyse : un mélange adapté aux couleurs, étiré sur toute l'étendue, puis lissé sans toucher aux bords (ANA-09).
@@ -46,13 +50,15 @@ export function createAnalysis(image, tuning = TUNING) {
     if (!done.has(key)) done.set(key, yield* compute());
     return done.get(key);
   }
+  /** Ce qui reste d'une demande à l'autre : les gris, et les couleurs en petit pour les traits. */
   function* greys() {
     const found = yield* once('greys', () => greySteps(image, tuning));
-    image = null; // les couleurs ne servent plus (ANA-16)
+    if (image) done.set('colors', shrinkColors(image, tuning));
+    image = null; // les couleurs entières ne servent plus (ANA-16)
     return found;
   }
 
-  /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons ; les gris servent à toutes. */
+  /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons. Un autre détail ne fait que redessiner. */
   const views = {
     *forms() {
       const g = yield* greys();
@@ -62,8 +68,15 @@ export function createAnalysis(image, tuning = TUNING) {
       });
     },
     *lines(detail) {
-      const g = yield* greys();
-      return yield* once(`lines${detail}`, () => edgeSteps(g, w, h, detail, tuning.lines));
+      yield* greys();
+      return yield* once(`lines${detail}`, function* () {
+        const outline = yield* once('outline', () => {
+          const small = done.get('colors');
+          return outlineSteps(small, mm * small.w / w, tuning.lines);
+        });
+        done.delete('colors'); // les traits trouvés les remplacent (ANA-16)
+        return drawLines(outline, w, h, detail, tuning.lines);
+      });
     },
     *tones(count = levels) {
       const g = yield* greys();
@@ -99,15 +112,15 @@ export function createAnalysis(image, tuning = TUNING) {
     },
     /** Les grandes formes : le ton de chaque pixel, de 0 (le plus clair) au plus foncé. */
     forms: () => finish(views.forms()),
-    /** Les traits, pour un détail de 1 à 5 : 1 sur un trait, 0 ailleurs. */
+    /** Les traits, pour un détail de 1 à 5 : leur rang (`LINE`) sur un trait, 0 ailleurs. */
     lines: detail => finish(views.lines(detail)),
     /** Les valeurs : le ton de chaque pixel, de 0 (le plus clair) au plus foncé ; `levels` tons d'office (NIV-13). */
     tones: count => finish(views.tones(count)),
     /** Le résultat entier, sans fonction : il peut se copier vers un autre fil ou s'enregistrer. */
     result: detail => finish(views.result(detail)),
-    /** Oublie les vues, données à la page ; les gris restent, pour en calculer d'autres. */
+    /** Oublie les vues, données à la page ; les gris et la liste des traits restent, pour en calculer d'autres. */
     release() {
-      for (const key of [...done.keys()]) if (key !== 'greys') done.delete(key);
+      for (const key of [...done.keys()]) if (!KEPT.includes(key)) done.delete(key);
     }
   };
 }
