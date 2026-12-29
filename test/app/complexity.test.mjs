@@ -117,7 +117,9 @@ test('le résultat s’ouvre avant la feuille, sans montrer le score, et la phot
   const app = read('site/js/app.js'), body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
   assert.match(body('rateImage'), /fillResult\(\);\s+go\('s-resultat'\)/);
   for (const name of ['rateImage', 'analyse']) assert.doesNotMatch(body(name), /closePhoto/, 'le cadre est gardé');
-  assert.match(body('startLesson'), /closePhoto\(\)/, 'la photo est libérée quand la leçon s’ouvre');
+  assert.doesNotMatch(body('startLesson') + body('leaveStep'), /closePhoto|dropImage|otherPhoto/, 'la photo reste ouverte pendant la leçon (UX-03)');
+  assert.match(body('otherPhoto'), /dropImage\(\);\s+closePhoto\(\)/, 'elle est libérée quand on en choisit une autre');
+  assert.match(body('newProject'), /otherPhoto\(\)/, 'ou avec un nouveau projet');
   assert.doesNotMatch(body('fillResult').replace('{ level } = source.score,', ''), /\bscore\b/);
   assert.match(body('setupResult'), /'b-result-go'[^\n]*go\('s-feuille'\); fillSheet\(\)[\s\S]*'b-result-crop'[^\n]*go\('s-cadre'\); cropper\.resize\(\)/);
 });

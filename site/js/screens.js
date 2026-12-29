@@ -48,6 +48,55 @@ export const beforeAnalysis = (cropping, onSheet) => onSheet ? 's-feuille' : cro
 export const beforeCrop = analysed => analysed ? 's-resultat' : 's-photo';
 
 /**
+ * L'écran où ramène « Retour » depuis la feuille : le résultat, ou, si le score a échoué (ANA-07), le recadrage ou le choix de photo.
+ * @param {boolean} scored le score est connu
+ * @param {boolean} cropping la photo à recadrer est encore ouverte
+ * @returns {string}
+ */
+export const beforeSheet = (scored, cropping) => scored ? 's-resultat' : cropping ? 's-cadre' : 's-photo';
+
+/**
+ * Ce que montre le retour de l'appareil (UX-03) : l'écran d'avant, ou la sous-étape d'avant.
+ * @typedef {{ screen: string, at?: number, known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean,
+ *   from?: string, privacyFrom?: string, pencilsFrom?: string }} Place
+ *   `at` : le rang de la sous-étape ; `cropping` : la photo à recadrer est ouverte ; `scored` : son score est connu ; `hasImage` : l'image
+ *   de la leçon est prête ; `goal` : le rendu final est peint ; `from`, `privacyFrom`, `pencilsFrom` : d'où s'ouvrent les réglages, la
+ *   vie privée et le guide de crayons
+ * @param {Place} place
+ * @returns {Place | null} `null` : le retour quitte l'application
+ */
+export function previous(place) {
+  const { screen, at = 0, known, cropping, scored, hasImage, goal } = place, to = id => ({ ...place, screen: id });
+  switch (screen) {
+    case 's-profil': return known ? to('s-reglages') : null;
+    case 's-reglages': return to(afterSettings(place.from, hasImage));
+    case 's-vieprivee': return to(place.privacyFrom);
+    case 's-crayons': return to(place.pencilsFrom);
+    case 's-photo': return to('s-accueil');
+    case 's-cadre': return to(beforeCrop(scored));
+    // Le score est oublié : « Retour », depuis le recadrage, ramène alors au choix de photo, et pas de nouveau ici.
+    case 's-resultat': return cropping ? { ...to('s-cadre'), scored: false } : to('s-photo');
+    case 's-analyse': case 's-echec': return to(beforeAnalysis(cropping, hasImage));
+    case 's-feuille': return to(beforeSheet(scored, cropping));
+    case 's-modele': return to('s-feuille');
+    case 's-lecon': return at > 0 ? { ...place, at: at - 1 } : to(goal ? 's-modele' : 's-feuille');
+    case 's-fin': return to('s-lecon');
+    default: return null;
+  }
+}
+
+/**
+ * Combien de retours séparent un écran de la sortie.
+ * @param {Place} place
+ * @returns {number}
+ */
+export function depthOf(place) {
+  let n = 0;
+  for (let p = previous(place); p; p = previous(p)) n++;
+  return n;
+}
+
+/**
  * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton ; le niveau, la vie privée et le guide de crayons
  * s'ouvrent depuis les réglages. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
  * @param {string} screen l'identifiant de l'écran affiché

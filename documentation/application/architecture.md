@@ -13,6 +13,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
+| `site/js/trail.js`             | Le bouton « retour » de l'appareil : l'historique du navigateur suit les écrans ; testé sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -90,6 +91,20 @@ consignes, car le choix du crayon a pu changer, et garde la sous-étape, le zoom
 Les icônes sont des `<symbol>` SVG en tête de `index.html`, repris par `<use>` dans chaque bouton. Elles
 prennent la couleur du texte et sont cachées aux lecteurs d'écran : le mot suffit (ENF-02).
 
+### Le retour de l'appareil
+
+`previous()` (`screens.js`) dit où mène le retour depuis chaque écran, et `depthOf()` compte les retours jusqu'à la sortie (UX-03).
+`trail.js` garde autant de pages dans l'historique du navigateur : `trail.sync()` en ajoute ou en retire après chaque changement
+d'écran. Un retour appelle `goBack()` (`app.js`), qui utilise les fonctions des boutons « Retour ». L'adresse ne change pas, et
+l'historique ne garde qu'un rang, jamais la photo ni le niveau.
+
+- **Pourquoi une page par écran** : Chrome [saute les pages ajoutées sans geste](https://chromium.googlesource.com/chromium/src/+/main/docs/history_manipulation_intervention.md).
+  Une seule page, remise après chaque retour, laisserait donc deux retours de suite fermer l'application. Rien n'est ajouté pendant un retour.
+- **Fenêtre ouverte** : elle compte pour une page. Si le navigateur la ferme lui-même, l'événement `close` remet l'historique au bon rang.
+- **Rechargement** : l'ancien rang est encore dans l'historique ; l'application revient à sa première page.
+- **Depuis la première sous-étape** : `st.source`, `st.photo` et `st.img` restent ouverts. « Commencer » rouvre alors la même leçon,
+  avec ses cases faites ; changer de feuille en commence une autre.
+
 ### Une ou deux colonnes
 
 Les écrans qui montrent l'image ont la classe `split` (UX-09). Leurs parties directes sont `.head`, le titre, `.pane`, l'image, et une ou
@@ -129,7 +144,7 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
 2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
    `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
-3. `rateImage()` calcule le score seul, puis l'écran du résultat s'ouvre. `st.source` garde la partie choisie jusqu'à la leçon.
+3. `rateImage()` calcule le score seul, puis l'écran du résultat s'ouvre. `st.source` garde la partie choisie tant que le projet est ouvert (UX-03).
    L'écran de la feuille appelle `prepare()` : `gridFor()` (`grid.js`) choisit la grille selon l'âge, le score et la feuille, et l'image
    est ajustée au centre au rapport colonnes / lignes, pour des cases carrées (PHO-03, NIV-10). Changer de feuille refait
    seulement cet ajustement.
@@ -222,7 +237,7 @@ résultat entier. Les longs calculs d'`image.js`, d'`outlines.js`, d'`ink.js`, d
 rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance (ANA-02, ANA-03).
 
 - **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo à recadrer reste ouverte
-  jusqu'à la leçon, pour y revenir avec le même cadre, depuis l'analyse ou depuis le résultat (CAD-06).
+  tant que le projet l'est, pour y revenir avec le même cadre, depuis l'analyse, le résultat ou la leçon (CAD-06, UX-03).
 - **Sans worker de module** : si le worker ne démarre pas, la page fait avancer les mêmes générateurs, un morceau à la
   fois, et répond entre deux. Le résultat est donc le même (PLT-02).
 - **Pendant la leçon** : le worker garde les gris et la liste des traits, avec le détail à partir duquel chacun se montre. Un autre détail des contours, ou un autre nombre de tons, lui est demandé ; l'ancienne
@@ -233,6 +248,7 @@ rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance 
 - **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et la vue peinte,
   gardées par la page, en ajoutent 2 : 8 en tout (ANA-16). Les tons et leurs couches, qui en prennent le plus, passent en premier. Le
   worker garde une copie du rendu au crayon, un octet par pixel, pour refaire les couches avec un autre nombre de tons.
+  L'aperçu à recadrer et la partie gardée restent aussi ouverts pendant la leçon, comme ils l'étaient déjà pendant l'analyse : deux images de plus au plus.
 - **Sommeil** : un worker sans calcul retient des dizaines de Mo que le navigateur ne libère pas. Il rend donc à la page ce qu'il garde (`save()`) et s'arrête,
   dès la fin de l'analyse entière, puis une seconde après chaque demande. La demande suivante ouvre un autre worker, qui reprend la suite (PERF-06).
 - **Tableaux de travail** : `scratch()` (`image.js`) les fait resservir d'un calcul à l'autre, et `free()` rend leur mémoire sans attendre le

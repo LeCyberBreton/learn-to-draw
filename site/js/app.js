@@ -24,7 +24,8 @@ import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
 import { setupReader } from './reader.js';
 import { offlineStatus } from './offline.js';
-import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, firstScreen, putFirst, showsSettingsButton } from './screens.js';
+import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, beforeSheet, depthOf, firstScreen, previous, putFirst, showsSettingsButton } from './screens.js';
+import { followBack } from './trail.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -41,9 +42,9 @@ const st = {
   one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
-  source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
-  photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre jusqu'à la leçon (CAD-06) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
+  source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, tant que le projet est ouvert ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun } ; begun : sa leçon a commencé ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
   look: WHOLE,      // ce que le zoom montre, sur l'étape comme sur le rendu final (UX-13)
@@ -56,6 +57,7 @@ const st = {
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
+  level: null,      // { age, exp, course, detail } : le niveau d'avant l'écran de niveau, pour y renoncer
   pencilsFrom: '',  // l'écran d'où le guide de crayons a été ouvert
   offline: null,    // l'état des fichiers gardés, ou null s'il est inconnu
   noticed: false,   // le message hors connexion a déjà été montré
@@ -68,6 +70,9 @@ const st = {
 /** La lecture à voix haute, préparée au démarrage. */
 let reader;
 
+/** Le retour de l'appareil, suivi dès le démarrage. */
+let trail;
+
 /** Affiche un seul écran. */
 function show(id) {
   reader.stop();
@@ -79,6 +84,7 @@ function show(id) {
   setOpening(null); // changer d'écran abandonne la photo en cours d'ouverture
   syncUpdate();
   window.scrollTo(0, 0);
+  trail.sync();
 }
 
 /** Affiche un écran à la demande de la personne : le focus va à son titre, que les lecteurs d'écran lisent (ACC-08). */
@@ -102,6 +108,35 @@ function fillTexts() {
   $('photo-adult').hidden = st.age !== 'enfant';
   $('privacy-erase').textContent = text('privacyErase', st.age, { site: location.host });
   fillOffline();
+}
+
+// ---------- Retour ----------
+
+/** La fenêtre ouverte par-dessus l'écran, s'il y en a une. */
+const openDialog = () => document.querySelector('dialog[open]');
+
+/** Où en est la personne, pour `previous()` et `depthOf()`. */
+const place = () => ({
+  screen: st.screen, at: st.at, known: st.known, cropping: st.photo !== null, scored: Boolean(st.source?.score), hasImage: st.img !== null,
+  goal: !$('goal').hidden, from: st.from, privacyFrom: st.privacyFrom, pencilsFrom: st.pencilsFrom
+});
+
+/** Le retour de l'appareil fait comme « Retour » à l'écran, ou ferme d'abord la fenêtre ouverte (UX-03). */
+function goBack() {
+  const dialog = openDialog();
+  if (dialog) { dialog.close(); return; }
+  const leave = {
+    's-profil': cancelLevel, 's-reglages': closeSettings, 's-vieprivee': closePrivacy, 's-crayons': closePencils,
+    's-photo': leavePhoto, 's-cadre': leaveCrop, 's-analyse': leaveAnalysis, 's-echec': leaveAnalysis, 's-resultat': leaveResult,
+    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-lecon': leaveStep, 's-fin': openLesson
+  }[st.screen];
+  if (previous(place())) leave();
+}
+
+function setupBack() {
+  trail = followBack(window, () => depthOf(place()) + (openDialog() ? 1 : 0), goBack);
+  // Certains navigateurs ferment eux-mêmes la fenêtre avec le retour.
+  for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', trail.sync);
 }
 
 // ---------- Réglages ----------
@@ -158,6 +193,10 @@ function closeSettings() {
 function openPrivacy() {
   st.privacyFrom = st.screen;
   go('s-vieprivee');
+}
+
+function closePrivacy() {
+  go(st.privacyFrom);
 }
 
 // ---------- Mes crayons ----------
@@ -257,6 +296,28 @@ function saveProfile() {
   try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all, read: st.read, one: st.one })); } catch (e) { /* stockage plein ou bloqué */ }
 }
 
+/** Coche un choix dans sa liste, sans autre effet. */
+function check(key) {
+  document.querySelector(`[name="${key}"][value="${st[key]}"]`).checked = true;
+}
+
+/** Ouvre le choix du niveau depuis les réglages. */
+function openLevel() {
+  const { age, exp, course, detail } = st;
+  st.level = { age, exp, course, detail };
+  go('s-profil');
+}
+
+/** Revient aux réglages sans changer de niveau : un retour par erreur ne doit pas fermer la leçon (UX-03). */
+function cancelLevel() {
+  Object.assign(st, st.level);
+  $('t-detail').value = String(st.detail);
+  document.documentElement.dataset.age = st.age;
+  for (const key of ['age', 'exp']) check(key);
+  fillTexts();
+  go('s-reglages');
+}
+
 /** Une liste de choix à une seule réponse : des boutons radio du navigateur, avec leurs touches fléchées (ACC-11). */
 function choices(box, texts, key, onChange = () => { }) {
   box.innerHTML = Object.entries(texts).map(([k, v]) =>
@@ -275,8 +336,12 @@ function choices(box, texts, key, onChange = () => { }) {
 function newProject() {
   [st.kind] = KINDS;
   st.sheet = USUAL;
-  for (const key of ['kind', 'sheet']) document.querySelector(`[name="${key}"][value="${st[key]}"]`).checked = true;
-  go('s-photo');
+  for (const key of ['kind', 'sheet']) check(key);
+  otherPhoto();
+}
+
+function leavePhoto() {
+  go('s-accueil');
 }
 
 /** Les pixels du milieu d'une image opaque, au rapport `ratio` (largeur sur hauteur), lus sans la dessiner de nouveau (PERF-05). */
@@ -431,11 +496,13 @@ function setupCrop() {
   $('t-tall').addEventListener('click', () => cropper.setWide(false));
   $('b-crop').addEventListener('click', () => keepFrame(cropper.frame));
   $('b-whole').addEventListener('click', () => keepFrame(fullFrame(cropper.size)));
-  $('b-crop-back').addEventListener('click', () => {
-    const next = beforeCrop(st.source !== null);
-    if (next === 's-photo') closePhoto();
-    go(next);
-  });
+  $('b-crop-back').addEventListener('click', leaveCrop);
+}
+
+function leaveCrop() {
+  const next = beforeCrop(st.source !== null);
+  if (next === 's-photo') closePhoto();
+  go(next);
 }
 
 // ---------- Analyse ----------
@@ -504,7 +571,7 @@ function leaveAnalysis() {
   if (next === 's-cadre') cropper.resize();
 }
 
-/** Après un échec, change le cadre. */
+/** Change le cadre et oublie le résultat : après un échec, ou avec le retour de l'appareil. */
 function cropAgain() {
   dropImage();
   dropSource();
@@ -525,7 +592,7 @@ function skipAnalysis() {
   img.analysis.view('target').then(() => { if (st.img === img) return paintGoal(); }).catch(() => { });
 }
 
-/** Abandonne cette image pour en choisir une autre. */
+/** Abandonne cette image, et libère sa mémoire, pour en choisir une autre. */
 function otherPhoto() {
   dropImage();
   closePhoto();
@@ -561,6 +628,11 @@ function fillResult() {
   $('result-next').prepend($(part ? 'b-result-crop' : 'b-result-go'));
 }
 
+/** Le retour de l'appareil ramène au recadrage, avec le même cadre, ou au choix de photo pour l'image d'exemple. */
+function leaveResult() {
+  if (st.photo) cropAgain(); else otherPhoto();
+}
+
 function setupResult() {
   $('b-result-go').addEventListener('click', () => { go('s-feuille'); fillSheet(); });
   $('b-result-crop').addEventListener('click', () => { go('s-cadre'); cropper.resize(); }); // le cadre est resté le même (CAD-06)
@@ -572,13 +644,26 @@ function setupResult() {
 /** Montre l'image avec sa grille, et dit ce qu'il y aura à tracer (PRJ-06). */
 function fillSheet() {
   if (!st.img) prepare();
+  st.painting = '';
+  if (st.painted) { // la leçon a peint ses étapes par-dessus la photo
+    st.painted = null;
+    fill(sheets.step, st.img.rgba);
+  }
   $('sheet-now').textContent = sheetText(st.img, st.age);
   drawSoon();
 }
 
+function leaveSheet() {
+  const next = beforeSheet(Boolean(st.source.score), st.photo !== null);
+  if (next === 's-cadre') { cropAgain(); return; }
+  if (next === 's-photo') { otherPhoto(); return; }
+  fillResult();
+  go(next);
+}
+
 function setupSheet() {
   choices($('c-sheet'), sheetTexts, 'sheet', () => { prepare(); fillSheet(); });
-  $('b-sheet-back').addEventListener('click', () => { fillResult(); go('s-resultat'); });
+  $('b-sheet-back').addEventListener('click', leaveSheet);
   $('b-sheet-go').addEventListener('click', () => {
     if (!st.img.analysis.peek('target')) { analyse(); return; }
     go('s-modele'); // déjà analysée pour cette feuille (ANA-17)
@@ -596,13 +681,18 @@ async function paintGoal() {
   fill(sheets.goal, found.data);
   free(found.data);
   $('goal').hidden = false;
-  if (st.screen === 's-lecon') draw(); // il prend de la place à côté de l'étape
+  if (['s-lecon', 's-modele'].includes(st.screen)) draw(); // il prend de la place à côté de l'étape
+}
+
+function leaveGoal() {
+  go('s-feuille');
+  fillSheet();
 }
 
 function setupGoal() {
-  $('b-goal-back').addEventListener('click', () => { go('s-feuille'); fillSheet(); });
+  $('b-goal-back').addEventListener('click', leaveGoal);
   $('b-goal-go').addEventListener('click', startLesson);
-  $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); draw(); });
+  $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); draw(); trail.sync(); });
 }
 
 // ---------- Leçon ----------
@@ -625,8 +715,10 @@ function arrangeLesson(wide) {
   if (wide) putFirst(say, tools, document.activeElement); else putFirst(tools, say, document.activeElement);
 }
 
+/** Commence la leçon, ou la rouvre si la personne n'a fait que revenir au rendu final (UX-03). */
 function startLesson() {
-  closePhoto();
+  if (st.screen === 's-modele' && st.img.begun) { openLesson(); return; }
+  st.img.begun = true;
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
   closeCell();
@@ -634,8 +726,21 @@ function startLesson() {
   st.done = {};
   setLook(WHOLE);
   resetDetail();
+  openLesson();
+}
+
+/** Montre la leçon à la sous-étape gardée ; le retour de l'appareil le fait aussi depuis la fin. */
+function openLesson() {
   show('s-lecon');
   renderStep();
+}
+
+/** La sous-étape d'avant ; à la première, le rendu final, ou la feuille s'il n'est pas prêt. La photo reste ouverte. */
+function leaveStep() {
+  if (st.at > 0) { st.at--; renderStep(); return; }
+  if ($('goal').hidden) { leaveGoal(); return; }
+  go('s-modele');
+  draw();
 }
 
 /** Affiche la sous-étape en cours : textes, exemple, image ; le focus va à son titre. */
@@ -661,6 +766,7 @@ function renderStep() {
   for (const more of document.querySelectorAll('.more')) more.open = st.all;
   showTones();
   focusTitle();
+  trail.sync();
   if (st.read) reader.start(); // dans le même geste : certains navigateurs l'exigent
 }
 
@@ -704,6 +810,7 @@ function countTones(count) {
   st.lesson = lessonOf(st.img.colored, count, st.img.drawing);
   st.at = st.lesson.findIndex(s => s.step === step && s.sub === Math.min(sub, s.of));
   if (st.screen === 's-lecon') showTones();
+  trail.sync(); // le rang a pu changer
 }
 
 /** Change le nombre de tons du projet (NIV-13). Si le calcul échoue, l'ancien nombre revient avec son image. */
@@ -1007,7 +1114,7 @@ function setupZoom() {
   for (const place of document.querySelectorAll('.zoom')) place.prepend($('zoom-tools').content.cloneNode(true));
   const scene = (source, more) => () => st.img && { source, cols: st.img.cols, rows: st.img.rows, look: st.look, most: mostZoom(), ...more() };
   const views = {
-    'sheet-cv': scene(sheets.step, () => ({ margin: true, grid: true })),
+    'sheet-cv': scene(sheets.step, () => ({ margin: true, grid: true, look: WHOLE })), // sans zoom : celui de la leçon attend le retour
     cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, spots: st.painted?.spots, over: st.painted?.over })),
     'goal-cv': scene(sheets.goal, () => ({})),
     'goal-small': scene(sheets.goal, () => ({ flip: st.flip })),
@@ -1072,11 +1179,11 @@ function boot() {
   });
   $('b-project').addEventListener('click', newProject);
   for (const b of ['b-settings', 'b-home-settings']) $(b).addEventListener('click', openSettings);
-  $('b-level').addEventListener('click', () => go('s-profil'));
+  $('b-level').addEventListener('click', openLevel);
   $('b-settings-back').addEventListener('click', closeSettings);
   for (const b of ['b-privacy', 'b-level-privacy']) $(b).addEventListener('click', openPrivacy);
-  $('b-privacy-back').addEventListener('click', () => go(st.privacyFrom));
-  $('b-home').addEventListener('click', () => go('s-accueil'));
+  $('b-privacy-back').addEventListener('click', closePrivacy);
+  $('b-home').addEventListener('click', leavePhoto);
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
   $('b-sample').addEventListener('click', () => {
     const canvas = sampleCanvas(), { width, height } = canvas;
@@ -1104,7 +1211,7 @@ function boot() {
   $('tones-list').innerHTML = TONE_COUNTS.map(n => `<button class="chip" data-tones="${n}" aria-pressed="false">${n}</button>`).join('');
   for (const b of document.querySelectorAll('[data-tones]')) b.addEventListener('click', () => setTones(Number(b.dataset.tones)));
 
-  $('b-prev').addEventListener('click', () => { if (st.at === 0) go('s-photo'); else { st.at--; renderStep(); } });
+  $('b-prev').addEventListener('click', () => { if (st.at === 0) otherPhoto(); else leaveStep(); });
   $('b-next').addEventListener('click', () => {
     if (st.at < st.lesson.length - 1) { st.at++; renderStep(); } else go('s-fin');
   });
@@ -1114,8 +1221,9 @@ function boot() {
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
   addEventListener('resize', () => { if (['s-feuille', 's-lecon', 's-modele'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
 
+  setupBack();
   show(firstScreen(st.known));
-  setupInstall(() => st.age);
+  setupInstall(() => st.age, trail.sync);
   setupUpdate();
   setupOffline();
 }
