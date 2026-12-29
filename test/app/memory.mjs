@@ -22,6 +22,9 @@ function peak(analysis) {
 
 const before = used(), analysis = open(), most = peak(analysis) - before;
 analysis.release();
-await new Promise(resolve => setImmediate(resolve));
+for (let turn = 0; turn < 10; turn++) { // le code compilé peut retenir un tableau libéré quelques tours de plus
+  used();
+  await new Promise(resolve => setImmediate(resolve));
+}
 console.log(JSON.stringify({ most, left: used() - before }));
 analysis.release(); // l'analyse reste ouverte jusqu'ici

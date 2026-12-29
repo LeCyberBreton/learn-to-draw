@@ -6,6 +6,30 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.20] - 2026-12-29
+
+### Ajouté
+
+- La leçon se construit par couches, sur la même feuille, en cinq étapes découpées en petites sous-étapes : quinze avec
+  cinq gris, quatorze avec quatre, treize avec trois. Les enfants gardent trois étapes, en six sous-étapes (ETA-07).
+- Des points bleus et des lignes droites aident à placer les grandes masses. Une carte en pointillé montre où sont les
+  ombres (ANA-22).
+- Les traits à ajouter ressortent en violet, plus épais que les traits déjà posés, en gris (ETA-09).
+- Quatre paliers mènent des ombres au dessin à atteindre. Un petit exercice de dégradé les prépare, et une carte d'aide
+  montre où foncer et où éclaircir à la gomme (ETA-19).
+- « Pourquoi ? », « Si ça coince » et « Avant de continuer » s'ouvrent d'un appui, à chaque sous-étape. Dans les réglages,
+  « Tout afficher » les ouvre tous (ETA-08, ETA-17, ERR-01 à ERR-04).
+- La place dans la leçon est écrite : « Étape 3 sur 5, sous-étape 2 sur 5 » (ETA-10).
+- « Terminer ici » permet de s'arrêter dès la fin des ombres (ETA-11).
+- Un senior peut choisir un parcours court, en trois étapes et en couleurs (ETA-18).
+
+### Modifié
+
+- La durée conseillée vaut pour une sous-étape (ETA-10).
+- D'office, la grille s'affiche à toutes les étapes pour « Jamais ou presque », aux deux premières pour « Un peu », et à la
+  première pour « À l'aise » (NIV-05).
+- L'astuce des débutants est remplacée par « Si ça coince », ouvert à tous (ERR-01).
+
 ## [0.1.19] - 2026-12-29
 
 ### Ajouté

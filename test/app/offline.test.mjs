@@ -125,10 +125,12 @@ test('la vie privée s’ouvre depuis le niveau et les réglages, et dit quoi, o
   assert.equal(canOffer('s-vieprivee'), false, 'une photo peut être ouverte');
 });
 
-test('la seule donnée enregistrée est celle que l’écran annonce : le niveau (PRV-05)', () => {
+test('la seule donnée enregistrée est celle que l’écran annonce : le niveau et les réglages d’affichage (PRV-05)', () => {
   const scripts = files(site).filter(f => f.endsWith('.js')).map(f => read(`site/${nameFrom(site, f)}`)).join('\n');
   assert.deepEqual(scripts.match(/\.setItem\([^,]+/g), ['.setItem(PROFILE_KEY']);
-  assert.match(app, /setItem\(PROFILE_KEY, JSON\.stringify\(\{ age: st\.age, exp: st\.exp \}\)\)/);
+  assert.match(app, /setItem\(PROFILE_KEY, JSON\.stringify\(\{ age: st\.age, exp: st\.exp, course: st\.course, all: st\.all \}\)\)/);
+  for (const age of ['ado', 'adulte', 'senior']) assert.match(text('privacyKept', age), /réglages d’affichage/, age);
+  assert.match(text('privacyKept', 'enfant'), /tes réglages/);
   assert.doesNotMatch(scripts, /\b(?:sessionStorage|indexedDB|document\.cookie|showSaveFilePicker)\b/);
 });
 

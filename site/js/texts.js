@@ -4,7 +4,7 @@
  * @file Choisit et complète les textes : ton de l'âge, emplacements, pluriels, nombres.
  * Aucun texte ici : ils sont dans `texts/`, un fichier par langue (I18N-01, I18N-02).
  */
-import { AGES, toneStep } from './levels.js';
+import { AGES, usesTones } from './levels.js';
 import { cellSize } from './image.js';
 import { FR } from './texts/fr.js';
 
@@ -59,32 +59,44 @@ export function createTexts(lang) {
   /** Les pastilles de l'échelle de gris, numérotées à partir de 1 (NIV-07). */
   const scaleTexts = (age, levels) => scaleNames(age, levels).map((name, k) => text('scaleItem', age, { n: numbers.format(k + 1), name }));
 
+  /** Les textes d'une sous-étape à cet âge, prêts à lire ; sans titre, c'est le nom du ton à poser. */
+  const readSub = ({ id, tone }, age, levels) => {
+    const { title, act, why, stuck, check } = lang.subs[id];
+    return {
+      title: title ? pick(title, age) : scaleNames(age, levels)[tone],
+      act: pick(act, age), why: pick(why, age), stuck: stuck.map(tip => pick(tip, age)), check: pick(check, age)
+    };
+  };
+
   /**
-   * Les termes expliqués à cette étape : ceux qui y apparaissent pour la première fois dans la leçon (SEN-03).
+   * Les termes expliqués à cette sous-étape : ceux qui y apparaissent pour la première fois dans la leçon (SEN-03).
    * Pour les enfants et les ados, un mot difficile est remplacé, pas expliqué. Les noms de l'échelle de gris comptent aussi.
    */
-  const newTerms = (id, age, levels) => {
+  const newTerms = (lesson, at, age, levels) => {
     if (AGES[age].tu) return [];
-    const uses = (step, name) => {
-      const { title, tip, why } = lang.steps[step][age];
-      return words(`${title} ${tip} ${why} ${step === toneStep(age) ? scaleNames(age, levels).join(' ') : ''}`).includes(words(name));
-    };
+    const shown = lesson.slice(0, at + 1).map(sub => {
+      const { stuck, ...parts } = readSub(sub, age, levels);
+      return words([...Object.values(parts), ...stuck, ...(usesTones(sub) ? scaleNames(age, levels) : [])].join(' '));
+    });
     return Object.values(lang.terms)
       .map(({ name, meaning }) => ({ name: pick(name, age), meaning }))
-      .filter(({ name }) => AGES[age].steps.find(step => uses(step, name)) === id)
+      .filter(({ name }) => shown.findIndex(s => s.includes(words(name))) === at)
       .map(term => text('stepTerm', age, term));
   };
 
-  /** Une étape à cet âge, avec le nombre de tons choisi : titre, position dans la leçon, consigne, termes expliqués, pourquoi, astuce. */
-  const stepTexts = (id, index, age, levels = AGES[age].tones) => {
-    const { title, tip, why, extra } = lang.steps[id][age];
+  /**
+   * Une sous-étape de la leçon (ETA-17) : titre, position, geste, pourquoi, conseils, contrôle et termes expliqués.
+   * @param {{ id: string, tone: number, n: number, total: number, sub: number, of: number }[]} lesson de `lessonOf()`
+   * @param {number} at son rang dans la leçon
+   * @param {string} age
+   * @param {number} levels le nombre de tons choisi
+   */
+  const stepTexts = (lesson, at, age, levels) => {
+    const { n, total, sub, of } = lesson[at];
     return {
-      title,
-      tip: fill(tip, { levels: numbers.format(levels) }),
-      count: text('stepCount', age, { n: index + 1, total: AGES[age].steps.length }),
-      terms: newTerms(id, age, levels),
-      why: text('stepWhy', age, { why }),
-      extra: text('stepExtra', age, { extra })
+      ...readSub(lesson[at], age, levels),
+      count: of > 1 ? text('subCount', age, { n, total, sub, of }) : text('stepCount', age, { n, total }),
+      terms: newTerms(lesson, at, age, levels)
     };
   };
 
@@ -97,7 +109,7 @@ export function createTexts(lang) {
   /** Les étapes d'installation sur un type d'appareil. */
   const installSteps = (platform, age) => pick(lang.install[platform], age);
 
-  /** La durée conseillée d'une étape. */
+  /** La durée conseillée d'une sous-étape. */
   const durationText = age => text('duration', age, { minutes: count('minutes', AGES[age].min ?? 0) });
 
   /** La grille à tracer sur une feuille A4 : orientation, cases et taille d'une case. */
@@ -115,9 +127,9 @@ export function createTexts(lang) {
 
   return {
     text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText,
-    ageTexts: lang.ages, expTexts: lang.exps, exampleTexts: lang.examples
+    ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, stepNames: lang.steps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { text, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, exampleTexts } = createTexts(FR);
+export const { text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, stepNames, exampleTexts } = createTexts(FR);

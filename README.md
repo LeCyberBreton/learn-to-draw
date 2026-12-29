@@ -13,9 +13,9 @@ L'application permet déjà :
 - de choisir son niveau : l'âge règle le ton, la taille des textes et la durée des étapes ;
   l'expérience règle le nombre d'aides ;
 - de choisir une photo, ou d'essayer avec l'image d'exemple ;
-- de suivre trois ou quatre étapes guidées sur papier : la grille, les grandes formes, les
-  contours, les ombres (ou les couleurs pour les enfants), avec à chaque fois une consigne,
-  le « pourquoi » et un petit exemple dessiné ;
+- de construire son dessin sur papier en cinq étapes, découpées en petites sous-étapes : placer, tracer,
+  ombrer, affiner, nuancer. Les enfants en ont trois, jusqu'aux couleurs. Chaque sous-étape a une consigne,
+  le « pourquoi », de l'aide si ça coince et un petit exemple dessiné ;
 - de mettre l'image à l'envers, de masquer la grille, de régler le détail des contours ;
 - de l'installer sur l'écran d'accueil et de s'en servir sans connexion.
 

@@ -5,6 +5,7 @@
   --bg: #FBF6F1; --card: #FFFFFF; --ink: #2A2522; --mute: #6B625C; --line: #EADFD6; --soft: #F1E8E0;
   --edge: #857970; /* le bord des commandes : 3:1 au moins, contrairement à --line, qui décore */
   --accent: #AD5A4D; --accent-d: #9A4C40; --accent-ink: #FFFFFF; --tint: rgba(212, 133, 122, .18); --err: #A8432F;
+  --cool: #1F5FBF; --warm: #B85C00; /* la carte d'aide : foncer, éclaircir */
   --veil: rgba(251, 246, 241, .92); --shade: rgba(24, 14, 8, .46);
   --shadow: 0 1px 2px rgba(70, 45, 30, .06), 0 8px 22px rgba(70, 45, 30, .08);
   --fs: 16px; --tap: 44px;
@@ -32,6 +33,7 @@ body {
 [hidden] { display: none !important; }
 h1, h2, h3 { line-height: 1.25; }
 h2 { font-size: 1.3rem; margin: 1.4rem 0 .3rem; }
+#course h2 { margin-bottom: .7rem; }
 h3 { font-size: 1.1rem; margin: 0 0 .3rem; }
 
 .top {
@@ -124,6 +126,7 @@ canvas.flip { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { #cv, #goal-small { transition: none; } }
 
 /* Le rendu final à côté de l'étape : dessous en petit sur un téléphone, à droite sur un écran plus large (IMG-11). */
+.desk { margin-bottom: .6rem; }
 .goal { display: flex; flex-wrap: wrap; gap: 0 .8rem; align-items: center; }
 .goal .view { flex: 1 1 6rem; margin: .4rem 0; }
 .goal div { flex: 1.5 1 min-content; }
@@ -155,10 +158,25 @@ canvas.flip { transform: rotate(180deg); }
 .card { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem; margin: .8rem 0; }
 .tip { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; align-items: start; }
 .tip p { margin: 0 0 .5rem; }
-.tip #st-tip { font-size: 1.05rem; }
+.tip #st-act { font-size: 1.05rem; }
 .terms { margin: 0 0 .5rem; padding: .4rem .6rem; border-left: 3px solid var(--accent); list-style: none; }
-.why { color: var(--mute); }
-.extra { background: var(--tint); border-radius: 8px; padding: .4rem .6rem; }
+/* Les explications s'ouvrent d'un appui (ETA-17). */
+summary { display: flex; align-items: center; gap: .5rem; min-height: var(--tap); font-weight: 600; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; flex: none; width: 1em; color: var(--accent-d); font-size: 1.3rem; text-align: center; }
+[open] > summary::before { content: "−"; }
+.more { border-top: 1px solid var(--line); }
+.more + .more { margin-top: .5rem; }
+.tips { margin: 0 0 .5rem; padding-left: 1.2rem; }
+.tips li { margin-bottom: .4rem; }
+.more .chip { margin-bottom: .5rem; }
+#warm { padding-block: .3rem; }
+#set-course .note { margin: .8rem 0 .4rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .4rem 0 .8rem; padding: 0; list-style: none; font-size: var(--small); }
+.legend li { display: flex; align-items: center; gap: .4rem; }
+.legend svg { flex: none; width: 1.8rem; height: 1.8rem; border: 2px solid var(--edge); border-radius: 6px; fill: none; stroke-width: 3; stroke-linecap: round; }
+.darken { stroke: var(--cool); }
+.lighten { stroke: var(--warm); stroke-width: 5; }
 .ex { color: var(--mute); }
 .ex svg { width: 96px; height: 96px; }
 @media (max-width: 420px) { .tip { grid-template-columns: 1fr; } .ex { justify-self: center; } }

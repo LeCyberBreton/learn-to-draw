@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysis, prepareGreys } from '../../site/js/analysis.js';
-import { laidScale, lightness } from '../../site/js/image.js';
-import { AGES, TONE_COUNTS } from '../../site/js/levels.js';
+import { lightness } from '../../site/js/image.js';
+import { AGES, COURSES, TONE_COUNTS, courseOf, lessonOf } from '../../site/js/levels.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { pick } from '../../site/js/texts.js';
 import { crayon, pencil } from '../../site/js/target.js';
@@ -45,8 +45,11 @@ test('le papier blanc reste sans grain, et le noir reste celui d’un crayon (IM
 });
 
 test('pour les enfants, le rendu est en couleurs, comme leur dernière étape (IMG-11)', () => {
-  assert.deepEqual(Object.keys(AGES).filter(age => AGES[age].colored), ['enfant']);
-  assert.equal(AGES.enfant.steps.at(-1), 'couleurs');
+  for (const age of Object.keys(AGES)) for (const course of COURSES) {
+    const { short, tones } = courseOf(age, course);
+    assert.equal(lessonOf(short, tones).at(-1).step === 'couleurs', short, age);
+  }
+  assert.match(read('site/js/app.js'), /short: colored \} = courseOf\(st\.age, st\.course\)/);
   const image = BENCH.S15(), { w, h } = image, target = createAnalysis({ ...image, colored: true }).target();
   assert.equal(target.length, w * h * 3);
   assert.equal(createAnalysis(image).target().length, w * h);
@@ -57,13 +60,13 @@ test('pour les enfants, le rendu est en couleurs, comme leur dernière étape (I
   }
 });
 
-test('après les valeurs, au plus 5 % de la page reste à éclaircir (IMG-13)', () => {
+test('après les textures (5a), au plus 5 % de la page reste à éclaircir (IMG-13)', () => {
   // À éclaircir : un écart de clarté de 5 au moins, sur 100. En dessous, il se voit à peine.
   for (const name of DRAWN.filter(n => !TOO_FINE.includes(n))) {
     const analysis = createAnalysis(BENCH[name]()), light = Array.from(analysis.target(), lightness);
     for (const count of TONE_COUNTS) {
-      const laid = laidScale(count), tones = analysis.tones(count);
-      const share = 100 * light.filter((v, i) => v >= laid[tones[i]] + 5).length / light.length;
+      const { texture } = analysis.layers(count);
+      const share = 100 * light.filter((v, i) => v >= lightness(texture[i]) + 5).length / light.length;
       assert.ok(share <= 5, `${name}, ${count} tons : ${share.toFixed(1)} %`);
     }
   }
@@ -131,7 +134,7 @@ test('le rendu s’affiche avant la première étape, puis à côté de chacune,
   assert.match(body('analyse'), /paintGoal\([\s\S]*go\('s-modele'\)/);
   assert.match(app, /\$\('b-goal-go'\)\.addEventListener\('click', startLesson\)/);
   assert.match(screen('s-lecon'), /id="goal-small"[\s\S]*id="b-goal-big"/);
-  assert.doesNotMatch(body('renderStep'), /goal/, 'aucune étape ne le cache');
+  assert.doesNotMatch(body('renderStep'), /goal/, 'aucune sous-étape ne le cache');
   assert.match(app, /\$\('b-goal-big'\)[^\n]*showModal\(\); drawGoal\(\)/);
   assert.match(body('dropImage'), /goal-cv/, 'il est libéré avec la photo');
 });

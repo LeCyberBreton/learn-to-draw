@@ -79,10 +79,10 @@ initiales, regroupées selon ANA-08.
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | NIV-06 | Le nombre de tons dépend de l'âge. | La vue a au plus le nombre de tons du tableau, et exactement ce nombre quand l'image en contient assez. Pour les enfants, les tons servent dans « Les grandes formes » : leur parcours garde trois étapes. | Fait 0.1.16 |
-| NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées à partir de 1 et nommées en texte, à l'étape où les tons servent : les valeurs, ou « Les grandes formes » pour les enfants. Chaque ton de l'image a le gris de sa pastille, et son numéro s'écrit sur chaque tache assez grande pour le contenir. | Fait 0.1.17 |
+| NIV-07 | Une échelle de gris accompagne l'image. | Elle montre toujours autant de pastilles que de tons demandés, numérotées à partir de 1 et nommées en texte, aux sous-étapes où les tons servent : les ombres et l'affinage, ou « Le tour » des grandes formes pour les enfants. Chaque ton de l'image a le gris de sa pastille, et son numéro s'écrit sur chaque tache assez grande pour le contenir. | Fait 0.1.17 |
 | NIV-08 | Un guide de crayons est disponible. | « Mes crayons » présente les sept duretés de 2H à 6B avec leur usage ; il s'ouvre depuis les réglages et depuis les étapes 3 à 5 de la [leçon](methode_dessin.md#étapes-et-sous-étapes-eta). | Prévu 0.2 |
 | NIV-10 | La grille s'adapte. | Les colonnes partent de la valeur d'office et augmentent avec la complexité (CPX-05). La taille de case minimale l'emporte toujours, même s'il faut moins de colonnes que d'office : 2 colonnes pour un enfant sur une feuille A5 en hauteur. | Prévu 0.2 |
-| NIV-13 | Le nombre de tons est réglable. | À l'étape des valeurs, un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours, et une nouvelle image reprend le nombre de l'âge. Les enfants, sans étape des valeurs, gardent 3 tons (NIV-06). | Fait 0.1.17 |
+| NIV-13 | Le nombre de tons est réglable. | Aux étapes 3 et 4, un sélecteur propose 3, 4 ou 5 tons ; le choix vaut pour le projet en cours, et une nouvelle image reprend le nombre de l'âge. Il change le nombre de sous-étapes (ETA-07), et la leçon reste à la même place. Le parcours en trois étapes garde 3 tons (NIV-06). | Fait 0.1.17 |
 | NIV-14 | Dessiner avec un seul crayon. | « J'ai un seul crayon » reformule les consignes en pression et en couches, pour 3, 4 et 5 tons ; le choix est gardé sur l'appareil. | Prévu 0.2 |
 | NIV-15 | Ne citer aucune marque. | Seules les duretés sont nommées ; aucun lien commercial. | Prévu 0.2 |
 
@@ -159,7 +159,7 @@ La version 0.2 n'envoie rien. Elle complète
 | ------ | -------- | ----------- | ------------ | ---- |
 | Photo d'origine | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
 | Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
-| Choix « J'ai un seul crayon », « Tout afficher », parcours court, lecture automatique | Adapter les consignes (NIV-14, ETA-17, ETA-18, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Choix « J'ai un seul crayon » et lecture automatique | Adapter les consignes (NIV-14, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 | Texte des consignes lues | Lire à voix haute (VOI-01) | Aucune collecte : la voix est locale (VOI-02) | Le temps de la lecture | Synthèse vocale de l'appareil |
 
 ## Cas d'abus

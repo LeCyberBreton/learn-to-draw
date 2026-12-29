@@ -80,5 +80,29 @@ export const TUNING = {
     boost: 0.5,       // part de l'écart au voisinage qui est ajoutée, comme pour les tons
     grain: 4,         // écart de clarté le plus fort entre deux hachures
     paper: 0.25       // part du papier qui se voit au plus entre deux traits de crayon de couleur
+  },
+  /** Les repères de construction (ANA-22), en mm sur la feuille. */
+  guides: {
+    gap: 4,           // écart permis entre une ligne droite de l'enveloppe et la vraie limite
+    easy: 10,         // le même écart quand les points sont numérotés : il y en a moins
+    apart: 7,         // deux points plus proches n'en font qu'un
+    spaced: 24,       // le même écart entre deux points numérotés : leurs numéros ne se touchent pas
+    short: 35,        // longueur en dessous de laquelle une limite n'a pas de points numérotés
+    most: 16          // nombre de points numérotés à partir duquel aucune autre limite n'est ajoutée
+  },
+  /** Les couches de gris de la leçon (ETA-07) ; les tailles sont en mm sur la feuille, les écarts en clarté de 0 à 100. */
+  layers: {
+    round: 2.5,       // rayon qui arrondit les taches de l'étape 3
+    halves: 1 / 140,  // flou, en part du grand côté, avant de séparer les couleurs claires des foncées (parcours court)
+    patch: 9,         // taille minimale d'une de ces taches
+    near: 3,          // voisinage auquel une texture se compare
+    deep: 0.7,        // part de l'écart entre deux tons qu'un trait de texture fonce au plus
+    blend: 3,         // distance sur laquelle deux gris se fondent
+    model: 14,        // distance sur laquelle une grande ombre se modèle
+    light: 0.8,       // part de l'écart qui se fonce pendant le modelé : le reste vient avec les petites ombres (IMG-13)
+    hold: 0.6,        // poids d'un bord du modèle : plus haut, les gris le franchissent moins
+    grain: 8,         // écart de gris (0 à 255) entre deux hachures, qui n'est pas un bord
+    visible: 7,       // écart à partir duquel la carte d'aide se colore
+    accent: 9         // ce qui reste à foncer dans les noirs et à raviver dans les blancs pour la dernière sous-étape
   }
 };

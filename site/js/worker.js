@@ -16,8 +16,8 @@ self.addEventListener('message', ({ data: { image, id, view, setting } }) => {
     while (!(step = steps.next()).done) self.postMessage({ id, part: step.value });
     const { value } = step;
     // Les tableaux partent sans copie : ils n'existent jamais en double (ANA-16).
-    const arrays = [value, ...Object.values(value)].filter(v => ArrayBuffer.isView(v)).map(v => v.buffer);
-    self.postMessage({ id, value }, { transfer: arrays });
+    const arrays = new Set([value, ...Object.values(value), ...Object.values(value.layers ?? {}), ...Object.values(value.guides ?? {})].filter(v => ArrayBuffer.isView(v)).map(v => v.buffer));
+    self.postMessage({ id, value }, { transfer: [...arrays] });
     analysis.release();
   } catch (e) { // mémoire pleine, par exemple
     self.postMessage({ id, failed: true });

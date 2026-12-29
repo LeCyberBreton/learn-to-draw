@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { createAnalysis } from '../../site/js/analysis.js';
 import { example } from '../../site/js/examples.js';
 import { greyOf, laidScale, lightness, mergeSpecks, nearestTones, toneScale, toneSpots } from '../../site/js/image.js';
-import { AGES, TONE_COUNTS, toneStep } from '../../site/js/levels.js';
+import { AGES, TONE_COUNTS, courseOf, lessonOf } from '../../site/js/levels.js';
 import { openAnalysis } from '../../site/js/runner.js';
-import { scaleTexts, stepTexts } from '../../site/js/texts.js';
+import { scaleTexts } from '../../site/js/texts.js';
 import { TUNING } from '../../site/js/tuning.js';
 import { BENCH } from './bench.mjs';
 import { read } from './site_files.mjs';
@@ -18,22 +18,21 @@ const upTo = n => Array.from({ length: n }, (_, k) => k);
 
 /** Les taches d'une vue : leur surface et leur plus grand côté, en pixels. */
 function patches(tones, w, h) {
-  const seen = new Uint8Array(tones.length), found = [];
+  const seen = new Uint8Array(tones.length), queue = new Int32Array(tones.length), found = [];
   for (let s = 0; s < tones.length; s++) {
     if (seen[s]) continue;
-    const queue = [s], xs = [], ys = [];
-    seen[s] = 1;
-    while (queue.length) {
-      const i = queue.pop(), x = i % w, y = (i - x) / w;
-      xs.push(x); ys.push(y);
-      for (const [u, v] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
-        const j = v * w + u;
-        if (u < 0 || v < 0 || u >= w || v >= h || seen[j] || tones[j] !== tones[s]) continue;
-        seen[j] = 1; queue.push(j);
-      }
+    let end = 1, left = w, right = 0, top = h, bottom = 0;
+    const join = j => { if (!seen[j] && tones[j] === tones[s]) { seen[j] = 1; queue[end++] = j; } };
+    queue[0] = s; seen[s] = 1;
+    for (let k = 0; k < end; k++) {
+      const i = queue[k], x = i % w, y = (i - x) / w;
+      left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+      if (x) join(i - 1);
+      if (x + 1 < w) join(i + 1);
+      if (y) join(i - w);
+      if (y + 1 < h) join(i + w);
     }
-    const span = a => a.reduce((p, q) => Math.max(p, q)) - a.reduce((p, q) => Math.min(p, q)) + 1;
-    found.push({ area: xs.length, side: Math.max(span(xs), span(ys)) });
+    found.push({ area: end, side: Math.max(right - left, bottom - top) + 1 });
   }
   return found;
 }
@@ -42,7 +41,7 @@ test('le nombre de tons suit l’âge, et la vue en a exactement autant sur un d
   assert.deepEqual(Object.values(AGES).map(a => a.tones), [3, 4, 5, 4]);
   for (const levels of COUNTS) assert.deepEqual(used(createAnalysis({ ...BENCH.S01(), levels }).tones()), upTo(levels));
   // Les enfants n'ont pas l'étape des valeurs : leurs tons sont ceux des grandes formes.
-  assert.ok(!AGES.enfant.steps.includes('valeurs'));
+  assert.ok(courseOf('enfant').short);
   assert.equal(TUNING.forms.tones, AGES.enfant.tones);
   assert.deepEqual(used(createAnalysis(BENCH.S01()).forms()), upTo(AGES.enfant.tones));
 });
@@ -107,12 +106,13 @@ test('une tache de moins de 3 mm prend le ton de sa voisine, une plus grande res
 });
 
 test('sur le banc d’images, aucune tache ne mesure moins de 3 mm sur la feuille (ANA-11)', () => {
-  for (const name of ['S02', 'S04', 'S05', 'S13', 'S15']) for (const levels of COUNTS) {
-    const image = { ...BENCH[name](), levels }, { w, h, mm, forms, tones } = createAnalysis(image).result(3);
+  for (const name of ['S02', 'S04', 'S05', 'S13', 'S15']) {
+    const analysis = createAnalysis(BENCH[name]()), { w, h, mm, forms } = analysis.result(3); // une seule analyse : les autres tons en repartent
     assert.ok(Math.abs(mm - Math.max(w, h) / 277) < 1e-9);
-    for (const [view, found] of Object.entries({ forms: patches(forms, w, h), tones: patches(tones, w, h) })) {
+    for (const [view, zones] of [['formes', forms], ...COUNTS.map(count => [`${count} tons`, analysis.tones(count)])]) {
+      const found = patches(zones, w, h);
       if (found.length === 1) continue;
-      assert.ok(found.every(p => p.side >= 3 * mm && p.area >= Math.PI * (1.5 * mm) ** 2), `${name}, ${levels} tons, ${view}`);
+      assert.ok(found.every(p => p.side >= 3 * mm && p.area >= Math.PI * (1.5 * mm) ** 2), `${name}, ${view}`);
     }
   }
   // Une feuille plus petite garde moins de taches.
@@ -121,15 +121,15 @@ test('sur le banc d’images, aucune tache ne mesure moins de 3 mm sur la feuill
 });
 
 test('la leçon annonce, montre et peint le nombre de tons de l’âge (NIV-06)', () => {
-  for (const [age, { steps, tones }] of Object.entries(AGES)) {
-    const at = steps.indexOf('valeurs');
-    if (at < 0) continue;
-    assert.match(stepTexts('valeurs', at, age).tip, new RegExp(`${tones} (?:tons|valeurs)`), age);
-    const greys = new Set(example('valeurs', tones).match(/rgb\([^)]*\)/g));
-    assert.deepEqual([...greys].sort(), laidScale(tones).map(v => `rgb(${Array(3).fill(greyOf(v))})`).sort(), age);
+  for (const tones of TONE_COUNTS) {
+    // L'exemple de chaque sous-étape montre les gris déjà posés, puis tous à l'étape 4.
+    for (const sub of lessonOf(false, tones).filter(s => s.tone || s.id === 'affiner')) {
+      const greys = new Set(example(sub, tones).match(/rgb\([^)]*\)/g)), upTo = sub.tone || tones - 1;
+      assert.deepEqual([...greys].sort(), laidScale(tones).slice(0, upTo + 1).map(v => `rgb(${Array(3).fill(greyOf(v))})`).sort(), `${sub.id}, ${tones} tons`);
+    }
   }
   const app = read('site/js/app.js');
-  assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm, colored \}/g).length, 2, 'dans la leçon, et après un échec');
+  assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm, colored, cols, rows \}/g).length, 2, 'dans la leçon, et après un échec');
 });
 
 /** Le code d'une fonction de la page. */
@@ -142,17 +142,14 @@ test('l’échelle a une pastille numérotée et nommée par ton, à chaque âge
   for (const age of Object.keys(AGES)) {
     for (const n of age === 'enfant' ? [AGES.enfant.tones] : TONE_COUNTS) assert.equal(new Set(scaleTexts(age, n)).size, n, `${age}, ${n} tons`);
   }
-  // Elle est à l'étape où les tons servent : les valeurs, ou les grandes formes des enfants.
-  assert.deepEqual(Object.keys(AGES).map(toneStep), ['formes', 'valeurs', 'valeurs', 'valeurs']);
-  for (const [age, { steps }] of Object.entries(AGES)) assert.ok(steps.includes(toneStep(age)), age);
 });
 
 test('l’image et ses pastilles ont les mêmes gris, et le même nombre de tons (NIV-07)', () => {
   const app = read('site/js/app.js');
   assert.match(app, /const toneGreys = count => laidScale\(count\)\.map\(greyOf\);/);
   assert.match(body('showTones'), /greys = toneGreys\(tones\)[\s\S]*scaleTexts\(st\.age, tones\)/);
-  assert.match(body('view'), /'valeurs'\) \{\s*const tones = toneGreys\(count\);/);
-  assert.match(body('view'), /id === toneStep\(st\.age\) \? toneGreys\(count\)/, 'les grandes formes des enfants');
+  assert.match(body('view'), /usesTones\(now\(\)\)\) \{[^\n]*\n[^\n]*greys = toneGreys\(count\)/);
+  assert.match(body('view'), /'tour'\) \{\s*const tones = toneGreys\(count\)/, 'les grandes formes des enfants');
 });
 
 test('chaque tache a son numéro à l’endroit le plus dégagé (NIV-07)', () => {
@@ -172,7 +169,7 @@ test('chaque tache a son numéro à l’endroit le plus dégagé (NIV-07)', () =
     for (let v = y - room + 1; v < y + room; v++) for (let u = x - room + 1; u < x + room; u++) assert.equal(found[v * image.w + u], tone);
   }
   assert.deepEqual(toneSpots(new Uint8Array(1), 1, 1), [{ x: 0, y: 0, tone: 0, room: 1 }]);
-  assert.match(body('draw'), /drawFramed\([^\n]*, spots\);/);
+  assert.match(body('draw'), /drawFramed\([^\n]*, spots, over\);/);
   assert.match(body('drawFramed'), /drawNumbers\(ctx, M, spots\)/);
 });
 
@@ -188,10 +185,9 @@ test('un autre nombre de tons se calcule après coup, et chaque nombre est gard�
 test('le nombre de tons choisi vaut pour le projet en cours seulement (NIV-13)', () => {
   assert.deepEqual(TONE_COUNTS, COUNTS);
   for (const { tones } of Object.values(AGES)) assert.ok(TONE_COUNTS.includes(tones));
-  for (const n of TONE_COUNTS) assert.match(stepTexts('valeurs', 3, 'adulte', n).tip, new RegExp(`${n} valeurs`));
   assert.match(body('prepare'), /tones: levels,/, 'une nouvelle image reprend le nombre de l’âge');
-  assert.match(body('setTones'), /img\.tones = before/, 'un échec rend l’ancien nombre');
+  assert.match(body('setTones'), /countTones\(before\)/, 'un échec rend l’ancien nombre');
   assert.doesNotMatch(body('startLesson') + body('renderStep') + body('closeSettings'), /\.tones = /, 'les étapes et les réglages le gardent');
   // Revoir le niveau sans le changer ne ferme pas la leçon.
-  assert.match(body('boot'), /st\.img\.levels !== tones/);
+  assert.match(body('keepLevel'), /img\.levels !== tones/);
 });
