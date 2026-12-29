@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { files, nameFrom, read, root, site } from './site_files.mjs';
 
@@ -36,4 +37,13 @@ const sent = f => f.endsWith('.png') ? statSync(f).size : gzipSync(readFileSync(
 test('le premier chargement reste léger (NF-02, PERF-01 : moins de 300 Ko, compressés)', () => {
   const total = files(site).reduce((s, f) => s + sent(f), 0);
   assert.ok(total < 300 * 1024, `${Math.round(total / 1024)} Ko`);
+});
+
+test('les fichiers gardés dans le cache restent légers (OFF-06 : moins de 1 Mo, sans compression)', () => {
+  const list = read('site/sw.js').match(/const FILES = \[([\s\S]*?)\];/)[1];
+  const kept = [...list.matchAll(/'\.\/([^']*)'/g)].map(([, name]) => name || 'index.html');
+  assert.equal(new Set(kept).size, kept.length, 'aucun fichier en double');
+  assert.ok(kept.length > 30, 'la liste est lue en entier');
+  const total = kept.reduce((s, name) => s + statSync(join(site, name)).size, 0);
+  assert.ok(total < 1024 * 1024, `${Math.round(total / 1024)} Ko`);
 });

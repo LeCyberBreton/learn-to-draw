@@ -177,17 +177,31 @@ export function* blurSteps(src, w, h, r) {
   return a;
 }
 
-/** Un flou en boîte sur chaque ligne (step : pas entre deux pixels de la ligne, stride : entre deux lignes). */
+/**
+ * Un flou en boîte sur chaque ligne (step : pas entre deux pixels de la ligne, stride : entre deux lignes). Toutes les lignes
+ * avancent ensemble : une colonne se lit ainsi dans l'ordre de la mémoire, ce qui est bien plus rapide.
+ */
 function boxLine(src, dst, len, lines, r, step, stride) {
   const k = 2 * r + 1;
-  for (let l = 0; l < lines; l++) {
-    const o = l * stride;
-    const at = i => src[o + Math.min(len - 1, Math.max(0, i)) * step];
-    let s = 0;
-    for (let i = -r; i <= r; i++) s += at(i);
-    for (let i = 0; i < len; i++) {
-      dst[o + i * step] = s / k;
-      s += at(i + r + 1) - at(i - r);
+  if (step < stride) {
+    for (let l = 0; l < lines; l++) {
+      const o = l * stride, last = o + (len - 1) * step;
+      let s = 0;
+      for (let i = -r; i <= r; i++) s += src[Math.min(last, Math.max(o, o + i * step))];
+      for (let i = 0; i < len; i++) {
+        const at = o + i * step, next = at + (r + 1) * step, before = at - r * step;
+        dst[at] = s / k;
+        s += src[next < last ? next : last] - src[before > o ? before : o];
+      }
+    }
+    return;
+  }
+  const sums = new Float64Array(lines), row = i => Math.min(len - 1, Math.max(0, i)) * step;
+  for (let i = -r; i <= r; i++) for (let l = 0, o = row(i); l < lines; l++, o += stride) sums[l] += src[o];
+  for (let i = 0; i < len; i++) {
+    for (let l = 0, at = i * step, next = row(i + r + 1), before = row(i - r); l < lines; l++, at += stride, next += stride, before += stride) {
+      dst[at] = sums[l] / k;
+      sums[l] += src[next] - src[before];
     }
   }
 }
@@ -432,7 +446,7 @@ export function* mergeSpeckSteps(tones, w, h, levels, size, piece = Infinity) {
   // autre : il y en a toujours moins, et le dernier passage n'en trouve plus.
   let done = 0;
   for (let least = Math.min(size, 2); ;) {
-    const pass = mergeOnce(out, w, h, least, work, piece);
+    const pass = mergeOnce(out, w, h, least, size, work, piece);
     let turn;
     while (!(turn = pass.next()).done) yield done;
     const merged = turn.value;
@@ -442,34 +456,45 @@ export function* mergeSpeckSteps(tones, w, h, levels, size, piece = Infinity) {
   }
 }
 
-/** Un passage sur toute l'image ; rend le nombre de taches retirées. */
-function* mergeOnce(tones, w, h, size, { patch, seen, around }, piece) {
-  const least = Math.PI * size * size / 4;
+/** Un pixel d'une tache assez grande : les passages suivants ne la parcourent plus. */
+const LARGE = 2;
+
+/**
+ * Un passage sur toute l'image ; rend le nombre de taches retirées. Une tache d'au moins `enough` pixels de côté ne peut que
+ * grandir : elle est marquée une fois pour toutes, et ce qui la touche dans le même ton en fait partie au passage suivant.
+ */
+function* mergeOnce(tones, w, h, size, enough, { patch, seen, around }, piece) {
+  const least = Math.PI * size * size / 4, plenty = Math.PI * enough * enough / 4;
   let merged = 0, rest = piece;
-  seen.fill(0);
+  for (let i = 0; i < seen.length; i++) if (seen[i] !== LARGE) seen[i] = 0;
   for (let s = 0; s < tones.length; s++) {
     if (seen[s]) continue;
     const tone = tones[s];
-    let n = 1, left = w, right = 0, bottom = 0;
+    let n = 1, left = w, right = 0, bottom = 0, joins = false;
     const top = (s / w) | 0;
     around.fill(0);
     patch[0] = s; seen[s] = 1;
-    const visit = j => {
-      if (tones[j] !== tone) around[tones[j]]++;
-      else if (!seen[j]) { seen[j] = 1; patch[n++] = j; }
-    };
     for (let k = 0; k < n; k++) {
       if (--rest < 0) { rest = piece; yield; }
       const i = patch[k], y = (i / w) | 0, x = i - y * w;
       if (x < left) left = x;
       if (x > right) right = x;
       if (y > bottom) bottom = y;
-      if (x) visit(i - 1);
-      if (x + 1 < w) visit(i + 1);
-      if (y) visit(i - w);
-      if (y + 1 < h) visit(i + w);
+      for (let side = 0; side < 4; side++) {
+        let j = i;
+        if (side === 0) { if (!x) continue; j--; } else if (side === 1) { if (x + 1 === w) continue; j++; }
+        else if (side === 2) { if (!y) continue; j -= w; } else { if (y + 1 === h) continue; j += w; }
+        if (tones[j] !== tone) around[tones[j]]++;
+        else if (!seen[j]) { seen[j] = 1; patch[n++] = j; }
+        else if (seen[j] === LARGE) joins = true;
+      }
     }
-    if (n >= least && Math.max(right - left, bottom - top) + 1 >= size) continue;
+    const side = Math.max(right - left, bottom - top) + 1;
+    if (joins || (n >= plenty && side >= enough)) {
+      for (let k = 0; k < n; k++) seen[patch[k]] = LARGE;
+      continue;
+    }
+    if (n >= least && side >= size) continue;
     let most = tone;
     for (let t = 0; t < around.length; t++) if (around[t] > (most === tone ? 0 : around[most])) most = t;
     if (most === tone) continue; // la tache couvre toute l'image

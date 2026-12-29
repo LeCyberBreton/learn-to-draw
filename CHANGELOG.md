@@ -6,6 +6,18 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.31] - 2026-12-29
+
+### Modifié
+
+- Ouvrir une grande photo et valider le cadre ne figent plus l'écran : la photo est réduite hors du fil principal (PERF-05).
+- Ouvrir la leçon, passer à une autre étape et agrandir l'image répondent plus vite (PERF-05).
+- L'analyse calcule les tons de gris presque deux fois plus vite, pour le même résultat (ANA-15).
+
+### Ajouté
+
+- Un test limite à 1 Mo les fichiers gardés dans le cache, sans compression (OFF-06).
+
 ## [0.1.30] - 2026-12-29
 
 ### Modifié

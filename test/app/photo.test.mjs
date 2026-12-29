@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cropPhoto, cropPreview, drawTurned, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
+import { cropPhoto, cropPreview, drawAway, drawTurned, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
 import { FR } from '../../site/js/texts/fr.js';
 
 test('le plus grand côté est de 1 200 pixels sur téléphone, 1 600 sur tablette, dans les deux sens (ANA-01)', () => {
@@ -100,6 +100,53 @@ test('une photo tournée garde la même partie, dessinée dans le nouveau sens (
     assert.deepEqual([w, h], [40, 20], 'aucune déformation');
     assert.deepEqual([at(x, y), at(x + w, y + h)], expected, `${turns} quarts de tour`);
   });
+});
+
+/** Un faux worker, qui démarre puis répond ce que rend `reply`, ou échoue ; et le journal de ce qui se passe. */
+function reducer(reply, starts = true) {
+  const log = [];
+  const spawn = () => {
+    const worker = {
+      postMessage(data, given) {
+        log.push(['asked', data, given]);
+        setImmediate(() => { const answer = reply(); if (answer) worker.onmessage({ data: answer }); else worker.onerror({}); });
+      },
+      terminate: () => log.push(['terminate'])
+    };
+    setImmediate(() => { if (starts) worker.onmessage({ data: { ready: true } }); else worker.onerror({}); });
+    return worker;
+  };
+  const here = (image, w, h) => { log.push(['here', image, w, h]); return { getContext: () => ({ getImageData() { } }) }; };
+  return { log, options: { spawn, here } };
+}
+
+test('une grande photo est réduite dans un worker, à défaut dans la page (PERF-05, PLT-02)', async t => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas');
+  t.after(() => { if (had) Object.defineProperty(globalThis, 'OffscreenCanvas', had); else delete globalThis.OffscreenCanvas; });
+  const bitmap = { name: 'photo' }, part = { x: 0, y: 0, w: 6000, h: 4000 }, small = { width: 800, height: 1200, close() { this.closed = true; } };
+  const run = ({ options }) => drawAway(bitmap, 1200, 800, part, 1, options);
+  const steps = ({ log }) => log.map(([name]) => name);
+
+  globalThis.OffscreenCanvas = class { };
+  const good = reducer(() => ({ small }));
+  await run(good);
+  assert.deepEqual(steps(good), ['asked', 'here', 'terminate']);
+  assert.deepEqual(good.log[0].slice(1), [{ bitmap, w: 1200, h: 800, part, turns: 1 }, [bitmap]], 'l’image est donnée, sans copie');
+  assert.deepEqual(good.log[1].slice(1), [small, 800, 1200], 'la page recopie la petite image, déjà tournée');
+  assert.ok(small.closed);
+
+  const none = reducer(() => null, false);
+  await run(none);
+  assert.deepEqual(none.log, [['here', bitmap, 1200, 800], ['terminate']], 'le worker ne démarre pas');
+  for (const reply of [() => ({ failed: true }), () => null]) {
+    const broken = reducer(reply);
+    await assert.rejects(run(broken), Error, 'l’image est déjà partie : l’appelant choisit la suite');
+    assert.deepEqual(steps(broken), ['asked', 'terminate']);
+  }
+  delete globalThis.OffscreenCanvas;
+  const old = reducer(() => ({ small }));
+  await run(old);
+  assert.deepEqual(old.log, [['here', bitmap, 1200, 800]], 'un navigateur sans OffscreenCanvas');
 });
 
 test('chaque raison a son message (UX-05)', () => {

@@ -28,6 +28,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/runner.js`            | Le lancement de l'analyse, dans un worker ou par tranches : avancement, arrêt, vues gardées. |
 | `site/js/worker.js`            | L'analyse dans le worker, hors du fil principal.                                         |
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
+| `site/js/reducer.js`           | La réduction d'une grande photo dans un worker, hors du fil principal.                   |
+| `site/js/pause.js`             | La pause qui laisse la page répondre entre deux tâches.                                  |
 | `site/js/paint.js`             | L'image de chaque sous-étape, peinte par morceaux : fonctions pures, testées sans navigateur. |
 | `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
 | `site/js/viewer.js`            | Une image de la leçon à l'écran : grille, repères, numéros et gestes du zoom.             |
@@ -119,7 +121,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
 1. `openPhoto()` (`photo.js`) lit d'abord les dimensions, sans décoder l'image, et refuse celles qui ne
    conviennent pas (PERF-08). `createImageBitmap` décode ensuite le fichier, orientation comprise, et
    l'image de travail en est tirée : 1 200 pixels au plus grand côté, 1 600 à partir d'un écran de
-   600 px (ANA-01). L'image décodée est libérée aussitôt : à 24 mégapixels, elle occupe 96 Mo. Seul le
+   600 px (ANA-01). `drawAway()` la réduit dans un worker (`reducer.js`), ou dans la page si le navigateur ne sait pas le faire :
+   réduire 24 mégapixels fige un appareil lent (PERF-05). L'image décodée est libérée aussitôt : à 24 mégapixels, elle occupe 96 Mo. Seul le
    fichier choisi reste en mémoire vive, avec la leçon, pour relire une case ([Case par case](#case-par-case)). Rien n'est envoyé ni enregistré (PHO-04).
 2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
    `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
@@ -130,8 +133,7 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    seulement cet ajustement.
 4. « Continuer » lance `analyse()`, une seule fois par feuille. L'écran d'analyse montre l'avancement, avant le rendu final et la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
-   et rendu final 350 ms, une seule fois, puis tons et couches 810 ms, formes 160 ms, contours 310 ms ; à 1 600 × 1 067 : 580 ms, puis
-   1 370, 310 et 280 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
+   et rendu final 310 ms, une seule fois, puis tons et couches 460 ms, formes 80 ms, contours 260 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
 5. `paintSteps()` (`paint.js`) peint la vue, et `viewer.js` la montre avec sa marge, sa grille et ses numéros
    ([Le zoom de la leçon](#le-zoom-de-la-leçon)). « À l'envers » est une classe CSS qui tourne tout le canvas.
 
@@ -173,7 +175,7 @@ agrandissent toujours l'image, jamais la page.
 
 Peindre une vue de 1 600 pixels prend de 15 à 670 ms sur un ordinateur, selon l'étape. `inTurns()` (`runner.js`) enchaîne donc
 les morceaux de `paintSteps()` par tranches de 8 ms ; entre deux, la page répond, et l'ancienne vue reste affichée (PERF-05). Changer
-d'étape abandonne la vue en cours.
+d'étape abandonne la vue en cours. `drawSoon()` (`app.js`) remet l'image à la tâche suivante, après les textes et la mise en page.
 
 ## Case par case
 

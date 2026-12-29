@@ -48,11 +48,42 @@ cette note, puis passe `npm run check`.
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | En relecture |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | En relecture |
-| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
+| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | Commencé : mesures, réglages et liste d'essais. Restent les essais, le calibrage et la publication |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
 comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C.
 CPX-06 est reporté avec le lot 22.
+
+## Essais à faire à la main
+
+À faire sur la version en ligne, une fois les pull requests fusionnées. Noter ici ce qui échoue, sans photo ni nom.
+
+**Sur le téléphone de référence** (Samsung Galaxy A42 5G, PLT-01), avec une photo de l'appareil :
+
+1. Ouvrir la photo, valider un cadre, lancer l'analyse. L'écran répond toujours ; noter la durée du score (3 secondes au plus) et de
+   l'analyse (ANA-15, PERF-05).
+2. À l'étape des ombres, changer le nombre de gris : l'image suit en une seconde environ (ANA-15).
+3. Agrandir à deux doigts et déplacer : c'est fluide (PERF-04).
+4. Ouvrir cinq cases de suite : la page ne se ferme pas (PERF-06), les yeux ou une bouche se dessinent (ETA-16).
+5. Fermer l'application, couper le réseau, la rouvrir : utilisable en moins de 2 secondes (PERF-02). Écouter une étape (VOI-02).
+6. Avec TalkBack, puis avec le texte du système au plus grand : déplacer le cadre et suivre une étape (ACC-14, SEN-01).
+
+**Sur une tablette** :
+
+7. Dans la leçon, faire défiler au doigt à côté de l'image, puis dessus : l'image reste visible (UX-09).
+8. Tourner la tablette pendant une étape : l'étape et le zoom sont gardés.
+
+**Sur un iPhone ou un iPad**, si possible :
+
+9. Ouvrir une photo et finir une leçon dans Safari, puis déplacer le cadre avec VoiceOver (PLT-01, ACC-14).
+10. Installer l'application, puis suivre l'écran « Vie privée » pour tout effacer (PRV-05).
+
+**Sur papier** :
+
+11. Dessiner une photo simple sur une A4, du début à la fin : les gestes, les durées et l'ordre des paliers conviennent (ETA-07).
+12. Refaire les ombres avec les crayons conseillés, puis avec un seul HB : les gris se distinguent (NIV-08, NIV-14).
+
+**Sur un ordinateur** : calibrer le score avec `npm run calibrate` sur une vingtaine de photos de tous les jours (ANA-08).
 
 ## Décisions
 
@@ -153,13 +184,20 @@ CPX-06 est reporté avec le lot 22.
   des cases plus petites que si elles le sont.
 - Avec peu de colonnes, l'ajustement aux cases carrées coupe plus les bords. L'écran de la feuille montre l'image coupée.
 - Les poignées du cadre sont des boutons dans un SVG : à essayer avec TalkBack et VoiceOver (ACC-14, lot 24).
-- À 1 600 pixels, sur un ordinateur ralenti quatre fois, l'analyse entière prend environ 1,5 seconde dans le worker, et 5 par
-  tranches. À mesurer sur l'appareil de référence.
 - Le numéro d'un ton manque sur une tache trop petite pour le contenir : son gris et l'échelle suffisent. La case agrandie
   garde l'échelle et place ses numéros dans la case.
-- PERF-04 et PERF-05, sur un ordinateur ralenti quatre fois et à 1 600 pixels : pincer et déplacer donnent 60 images par seconde (médiane),
-  et au moins 30 pour 95 % d'entre elles. Dans la leçon, 13 sous-étapes sur 15 n'ont plus aucune tâche de plus de 50 ms.
-  Il en reste : ouvrir la leçon (70 à 85 ms), « Modeler » (jusqu'à 100 ms), le début d'un pincement (jusqu'à
-  75 ms), et avant la leçon, valider le cadre (75 à 85 ms). À mesurer sur l'appareil de référence (lot 24).
+- PERF-05, dans Chromium sans carte graphique, ralenti quatre fois, avec une photo de 24 mégapixels, au format téléphone : ouvrir la photo
+  prenait 257 ms d'une traite et valider le cadre 213 ms ; plus aucune tâche n'y dépasse 50 ms. Ouvrir la leçon passe de 68 à 50 ms, ouvrir une
+  case de 70 à moins de 50. Il reste : quitter le mode case par case (57 ms, 93 sur tablette) et, sur tablette, quelques images du zoom (50 à
+  60 ms), dont presque tout le temps est l'affichage par le navigateur. À mesurer sur l'appareil de référence.
+- PERF-04, mesuré au lot F sur un ordinateur ralenti quatre fois, à 1 600 pixels : 60 images par seconde (médiane), et au moins 30 pour 95 % d'entre
+  elles. À mesurer sur l'appareil de référence.
+- PERF-02, même machine que PERF-05, serveur coupé, cinq ouvertures : premier affichage en 40 ms au plus et application utilisable en 78 ms au plus ; ralentie quatre
+  fois, 128 et 293 ms.
+- PERF-06, même photo, mémoire ajoutée par l'application à celle de la page vide, d'après le système : 146 Mo à l'ouverture, 216 pendant
+  l'analyse, mais environ 320 en ouvrant une case (300 avant ce lot). **La limite de 250 Mo est donc dépassée dans ce cas** : la photo entière est décodée
+  une seconde fois, 96 Mo, pendant que la leçon est en mémoire. À mesurer sur l'appareil de référence avant de choisir une correction.
+- ANA-15, sur un ordinateur non ralenti, avec Node, à 1 200 × 800 : score en 80 ms au plus, un autre nombre de tons en 480 ms (870 avant), rendu final en
+  310 ms, et 620 pour un dessin. Un appareil plus de deux fois plus lent dépasserait donc une seconde pour les tons d'une photo.
 - Une image très longue, à une seule ligne de cases, s'agrandit quand même trois fois : sa case remplit déjà la hauteur.
 - Le zoom de la page à deux doigts ne marche plus au-dessus d'une image de la leçon, car il agrandit cette image. Il marche partout ailleurs.

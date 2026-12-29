@@ -103,7 +103,7 @@ Le niveau visé est WCAG 2.2 AA.
 | OFF-03 | Garder la liste complète. | Le test de HL-01 couvre aussi les nouveaux fichiers et dossiers du site. | Fait 0.1.2 |
 | OFF-04 | Mettre à jour sans interrompre. | Une page ouverte n'est jamais rechargée sans accord. Le bandeau de HL-03 apparaît à l'accueil et à l'écran de fin, jamais pendant le recadrage ou la leçon, ni sur les écrans de réglages et de niveau, car la photo ouverte serait perdue. L'ancien cache est supprimé après l'accord. | Fait 0.1.2 |
 | OFF-05 | Rassurer sans connexion. | « Hors connexion : tout fonctionne » s'affiche une fois par ouverture, sans bloquer, quand la connexion manque et que tous les fichiers sont gardés. Le message suit ACC-10 et ne s'affiche jamais avec le bandeau de mise à jour (SEN-06). | Fait 0.1.9 |
-| OFF-06 | Garder un cache léger. | Moins de 1 Mo pour les fichiers du site ; un test le mesure. | À confirmer 0.2 |
+| OFF-06 | Garder un cache léger. | Moins de 1 Mo pour les fichiers du site ; un test le mesure. | Fait 0.1.31 |
 
 ## Performance, plateformes et tests (PERF, PLT, TST)
 

@@ -5,10 +5,9 @@
  * n'en a pas (PLT-02), pour le même résultat. Il dit l'avancement et s'arrête à la demande (ANA-03).
  */
 import { createAnalysis } from './analysis.js';
+import { nextTask } from './pause.js';
 
 const spawnWorker = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-/** Laisse la page répondre avant la tranche suivante. */
-const nextTask = () => new Promise(resolve => setTimeout(resolve));
 
 /** La durée d'une tranche, en millisecondes : assez courte pour qu'un appareil lent réponde en moins de 50 ms (PERF-05). */
 const TURN_MS = 8;

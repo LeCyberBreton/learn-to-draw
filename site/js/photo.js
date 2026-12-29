@@ -4,6 +4,7 @@
  * @file L'ouverture d'une photo : ses dimensions d'abord, puis une image de travail réduite (PRJ-01, ANA-01).
  * Une photo refusée donne la raison, qui choisit le message (PERF-08). Rien n'est envoyé ni enregistré.
  */
+import { nextTask } from './pause.js';
 
 /** Le plus grand côté de l'image de travail, en pixels : sur téléphone, puis sur tablette et ordinateur (ANA-01). */
 const PHONE_SIDE = 1200;
@@ -78,6 +79,73 @@ export function drawTurned(ctx, image, part, place, turns) {
   ctx.drawImage(image, part.x, part.y, part.w, part.h, -w / 2, -h / 2, w, h);
 }
 
+/**
+ * Dessine une partie d'une image, réduite à `w` × `h`, sur du blanc, puis la tourne.
+ * @template {HTMLCanvasElement | OffscreenCanvas} T
+ * @param {T} canvas redimensionné
+ * @param {CanvasImageSource} image
+ * @param {number} w
+ * @param {number} h
+ * @param {{ x: number, y: number, w: number, h: number }} part
+ * @param {number} [turns]
+ * @returns {T}
+ */
+export function drawPart(canvas, image, w, h, part, turns = 0) {
+  [canvas.width, canvas.height] = turns % 2 ? [h, w] : [w, h];
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingQuality = 'high'; // sans cela, une forte réduction crée de faux traits
+  drawTurned(ctx, image, part, { x: 0, y: 0, w: canvas.width, h: canvas.height }, turns);
+  return canvas;
+}
+
+/** Le navigateur peut remettre un dessin à plus tard : lire un pixel le fait faire tout de suite. */
+export const settle = canvas => { canvas.getContext('2d').getImageData(0, 0, 1, 1); };
+
+/** `drawPart()` dans la page. */
+const drawHere = (image, ...how) => drawPart(document.createElement('canvas'), image, ...how);
+
+const spawnReducer = () => new Worker(new URL('./reducer.js', import.meta.url), { type: 'module' });
+
+/**
+ * Réduit une image décodée dans un worker, car réduire 24 mégapixels fige la page (PERF-05) ; dans la page si le navigateur
+ * ne sait pas le faire (PLT-02). L'image est donnée au worker, qui la libère.
+ * @param {ImageBitmap} bitmap
+ * @param {number} w
+ * @param {number} h
+ * @param {{ x: number, y: number, w: number, h: number }} part
+ * @param {number} [turns]
+ * @param {{ spawn?: () => Worker, here?: typeof drawHere }} [options]
+ * @returns {Promise<HTMLCanvasElement>}
+ */
+export async function drawAway(bitmap, w, h, part, turns = 0, { spawn = spawnReducer, here = drawHere } = {}) {
+  let worker;
+  /** La prochaine réponse du worker. */
+  const answer = () => new Promise((resolve, reject) => {
+    worker.onmessage = e => resolve(e.data);
+    worker.onerror = worker.onmessageerror = () => reject(new Error('worker'));
+  });
+  try {
+    try {
+      if (typeof OffscreenCanvas !== 'function') throw new Error('canvas');
+      worker = spawn();
+      await answer();
+    } catch (e) { return here(bitmap, w, h, part, turns); }
+    const found = answer();
+    worker.postMessage({ bitmap, w, h, part, turns }, [bitmap]);
+    const { small } = await found;
+    if (!small) throw new Error('reduce');
+    const canvas = here(small, small.width, small.height, { x: 0, y: 0, w: small.width, h: small.height });
+    small.close();
+    settle(canvas);
+    await nextTask(); // la suite lit cette image : c'est une autre tâche
+    return canvas;
+  } finally {
+    worker?.terminate();
+  }
+}
+
 /** Ce que fait le navigateur ; les tests donnent autre chose. */
 const browser = {
   /** Les dimensions du fichier, orientation comprise, avant de le décoder en entier. */
@@ -92,17 +160,7 @@ const browser = {
     }
   },
   decode: file => createImageBitmap(file, { imageOrientation: 'from-image' }),
-  /** Dessine une partie de l'image décodée, réduite à `w` × `h`, sur du blanc, puis la tourne. */
-  draw(bitmap, w, h, part, turns = 0) {
-    const canvas = document.createElement('canvas');
-    [canvas.width, canvas.height] = turns % 2 ? [h, w] : [w, h];
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.imageSmoothingQuality = 'high'; // sans cela, une forte réduction crée de faux traits
-    drawTurned(ctx, bitmap, part, { x: 0, y: 0, w: canvas.width, h: canvas.height }, turns);
-    return canvas;
-  }
+  draw: drawAway
 };
 
 /**
@@ -122,7 +180,8 @@ export async function openPhoto(file, side, { measure, decode, draw } = browser)
   try {
     bitmap = await decode(file);
     const { w, h } = workSize(bitmap.width, bitmap.height, side);
-    return { canvas: draw(bitmap, w, h, { x: 0, y: 0, w: bitmap.width, h: bitmap.height }), width: bitmap.width, height: bitmap.height };
+    const { width, height } = bitmap; // un worker peut prendre l'image, dont la taille devient nulle
+    return { canvas: await draw(bitmap, w, h, { x: 0, y: 0, w: width, h: height }), width, height };
   } catch (e) {
     throw new PhotoError(size.width * size.height > HEAVY_PIXELS ? 'large' : 'photo');
   } finally {
@@ -144,7 +203,7 @@ export async function cropPhoto(file, side, frame, turns, { decode, draw } = bro
   const bitmap = await decode(file);
   try {
     const { w, h } = workSize(frame.w, frame.h, side, least);
-    return draw(bitmap, w, h, frame, turns);
+    return await draw(bitmap, w, h, frame, turns);
   } finally {
     bitmap.close();
   }
@@ -160,7 +219,7 @@ export async function cropPhoto(file, side, frame, turns, { decode, draw } = bro
  * @param {number} [least] comme pour `workSize()`
  * @returns {HTMLCanvasElement}
  */
-export function cropPreview(preview, frame, size, turns, { draw } = browser, least = 0) {
+export function cropPreview(preview, frame, size, turns, { draw } = { draw: drawHere }, least = 0) {
   const k = preview.width / size.w;
   const part = { x: frame.x * k, y: frame.y * k, w: frame.w * k, h: frame.h * k };
   const { w, h } = workSize(part.w, part.h, Infinity, least);

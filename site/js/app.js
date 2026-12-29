@@ -11,6 +11,7 @@ import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
 import { cellArea, cellName, cellOf, cellViewSteps, closeViews, cropOutline, crossings, inPhoto, inPixels, neighbour, nextCell, passages, wideArea } from './cells.js';
 import { createCellViewer } from './cellviewer.js';
 import { inTurns, openAnalysis } from './runner.js';
+import { nextTask } from './pause.js';
 import { createViewer, turnKey } from './viewer.js';
 import { WHOLE, cellAt, keepIn, maxZoom } from './zoom.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
@@ -40,7 +41,7 @@ const st = {
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
   source: null,     // { canvas, width, height, file, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis`
+  img: null,        // { file, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height } : la photo à recadrer, gardée avec son cadre jusqu'à la leçon (CAD-06) ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -277,17 +278,10 @@ function newProject() {
   go('s-photo');
 }
 
-/** Les pixels du milieu d'une image, au rapport `ratio` (largeur sur hauteur), sur un fond blanc. */
+/** Les pixels du milieu d'une image opaque, au rapport `ratio` (largeur sur hauteur), lus sans la dessiner de nouveau (PERF-05). */
 function middle(source, ratio) {
-  const { width: sw, height: sh } = source, cw = Math.min(sw, sh * ratio), ch = Math.min(sh, sw / ratio);
-  const w = Math.round(cw), h = Math.round(ch);
-  const canvas = document.createElement('canvas');
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h);
-  return { w, h, rgba: ctx.getImageData(0, 0, w, h).data };
+  const { width: sw, height: sh } = source, w = Math.round(Math.min(sw, sh * ratio)), h = Math.round(Math.min(sh, sw / ratio));
+  return { w, h, rgba: source.getContext('2d', { willReadFrequently: true }).getImageData((sw - w) >> 1, (sh - h) >> 1, w, h).data };
 }
 
 /** Ouvre l'analyse de l'image de la leçon ; son score est déjà connu. */
@@ -444,6 +438,8 @@ async function rateImage(source) {
   st.source = source;
   showProgress(0);
   go('s-analyse');
+  await nextTask();
+  if (st.source !== source) return; // annulée entre-temps
   try {
     source.analysis = openAnalysis(middle(source.canvas, source.canvas.width / source.canvas.height));
     source.score = await source.analysis.view('score', undefined, part => { if (st.source === source) showProgress(part); });
@@ -471,6 +467,7 @@ async function analyse() {
   }
   if (st.img !== img) return;
   await paintGoal();
+  await nextTask();
   if (st.img !== img) return; // annulée entre-temps
   go('s-modele');
   draw();
@@ -569,7 +566,7 @@ function setupResult() {
 function fillSheet() {
   if (!st.img) prepare();
   $('sheet-now').textContent = sheetText(st.img, st.age);
-  draw();
+  drawSoon();
 }
 
 function setupSheet() {
@@ -682,7 +679,7 @@ function showTones() {
   $('scale-list').innerHTML = scaleTexts(st.age, tones).map((name, k) =>
     `<li>${swatch(greys[k])}<span>${name}</span></li>`).join('');
   for (const b of document.querySelectorAll('[data-tones]')) b.setAttribute('aria-pressed', String(Number(b.dataset.tones) === tones));
-  draw();
+  drawSoon();
 }
 
 /** Montre le premier conseil, ou tous (ERR-03). */
@@ -728,6 +725,15 @@ function draw() {
   for (const viewer of viewers) { viewer.fit(); viewer.draw(); }
 }
 
+/** `draw()` dans une autre tâche, une seule fois : les textes et la mise en page passent d'abord (PERF-05). */
+let soon = 0;
+function drawSoon() {
+  soon ||= setTimeout(() => {
+    soon = 0;
+    if (st.img && ['s-feuille', 's-lecon'].includes(st.screen)) draw(); // la personne a pu quitter l'écran
+  });
+}
+
 /** Le réglage dont dépend chaque vue : le détail des traits, ou le nombre de tons. */
 const setting = name => name === 'layers' ? st.img.tones : name === 'lines' ? st.detail : undefined;
 
@@ -759,6 +765,8 @@ async function paintView() {
   if (job.key === st.painted?.key) return;
   st.painting = job.key;
   const current = () => st.img === img && st.painting === job.key; // une autre photo ou une autre vue entre-temps
+  await nextTask(); // l'écran se met à jour d'abord
+  if (!current()) return;
   try {
     const done = await inTurns(paintSteps(job.sub, img, job.found, map), current);
     if (!done || !current()) return;
@@ -809,8 +817,7 @@ function goToCell(cell) {
   st.cell = cell;
   setLook(keepIn({ zoom: mostZoom(), x: (cell.c + 0.5) / cols, y: (cell.r + 0.5) / rows }, mostZoom()));
   openCell();
-  fillCell();
-  cellViewer.draw();
+  fillCell(); // l'image suit le regard, avec les autres
 }
 
 /** Écrit le nom de la case, l'avancement (ETA-15) et les aides de la case. */
@@ -837,7 +844,9 @@ function cellPasses() {
   const { img, cell, detail } = st, { cols, rows, analysis } = img, sub = now();
   if (st.orig) return [];
   const isLine = tracedRanks(sub, img.drawing), view = isLine ? analysis.peek('lines', detail) : sub.id === 'tour' ? analysis.peek('forms') : null;
-  return view ? passages(crossings(view, isLine, img), cell, cols, rows) : [];
+  if (!view) return [];
+  if (img.crossed?.view !== view || img.crossed.id !== sub.id) img.crossed = { view, id: sub.id, lines: crossings(view, isLine, img) }; // les mêmes pour toutes les cases
+  return passages(img.crossed.lines, cell, cols, rows);
 }
 
 /** La case et ses alentours, relus sur la photo d'origine ; à défaut, tirés de l'image de travail. */
