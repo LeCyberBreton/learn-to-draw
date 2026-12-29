@@ -6,6 +6,11 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+### Ajouté
+
+- Des tests lancent l'analyse sur des images dessinées par le code et signalent tout changement des tons ou des
+  contours conservés. Rien ne change dans l'application (TST-03, TST-05).
+
 ## [0.1.13] - 2026-12-29
 
 ### Ajouté
