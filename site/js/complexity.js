@@ -133,6 +133,25 @@ export function* measureSteps(image, tuning = TUNING) {
   };
 }
 
+/**
+ * Vrai si une case agrandie est chargée : elle reçoit alors une sous-grille (ETA-14). La part de contours et son seuil sont ceux du
+ * score, à la même échelle : agrandir la case n'y change presque rien.
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image la case et ses alentours
+ * @param {{ x: number, y: number, w: number, h: number }} cell la case, en pixels de cette image
+ * @param {number} ratio le grand côté de la page face à celui de cette image
+ * @param {{ mix: number[], low: number, range: number }} scale les gris de la page
+ * @param {typeof TUNING} [tuning]
+ */
+export function isBusyCell(image, cell, ratio, { mix, ...scale }, { greys, complexity: set } = TUNING) {
+  const { w, h, rgba } = reduce(image, set.grid / ratio), k = w / image.w;
+  const lines = contours(blur(stretch(toGray(rgba, mix), greys, scale), w, h, set.blur), w, h, set.slope);
+  let length = 0, area = 0;
+  for (let y = Math.round(cell.y * k); y < Math.min(h, Math.round((cell.y + cell.h) * k)); y++) {
+    for (let x = Math.round(cell.x * k); x < Math.min(w, Math.round((cell.x + cell.w) * k)); x++) { area++; length += lines[y * w + x]; }
+  }
+  return length >= set.full * area;
+}
+
 /** `measureSteps()` d'un trait. */
 export const measure = (image, tuning = TUNING) => finish(measureSteps(image, tuning));
 

@@ -7,13 +7,15 @@
  */
 import { WHOLE, ZOOM_STEP, hold, pointAt, seen, step, toggle, zoomBy } from './zoom.js';
 
+/** La couleur de la grille. */
+export const GRID = '#AD5A4D';
 /** La couleur des repères, qui ne restent pas sur le dessin (ANA-22). */
-const GUIDE = '#1F5FBF';
+export const GUIDE = '#1F5FBF';
 /** Un double appui : deux appuis courts, au même endroit. */
 const TAP_MS = 350, TAP_MOVE = 10, TAP_GAP = 30;
 /** Une taille assez grande pour que seule la CSS limite l'image, le temps de la mesurer. */
 const LARGE = 2048;
-const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+export const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /**
  * @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, look: { zoom: number, x: number, y: number }, most: number, margin?: boolean,
@@ -89,7 +91,7 @@ function drawLines(ctx, { left, top, scale, line }, { width, height }, cols, row
   ctx.beginPath();
   for (let i = 0; i <= cols; i++) { ctx.moveTo(left + i * w / cols, top); ctx.lineTo(left + i * w / cols, top + h); }
   for (let j = 0; j <= rows; j++) { ctx.moveTo(left, top + j * h / rows); ctx.lineTo(left + w, top + j * h / rows); }
-  for (const [color, thick] of [['#FFFFFF', line * 2], ['#AD5A4D', line]]) {
+  for (const [color, thick] of [['#FFFFFF', line * 2], [GRID, line]]) {
     ctx.strokeStyle = color;
     ctx.lineWidth = thick;
     ctx.stroke();
@@ -115,7 +117,7 @@ function drawNames(ctx, { left, top, scale, m, w, h, letter }, { width, height }
  * Les repères de construction (ANA-22), d'une couleur à part : lignes de l'enveloppe et ses points, ou carte des ombres en pointillé.
  * @param {{ points: Float32Array, ends: Uint32Array, dots?: Float32Array, dashed?: boolean, numbered?: boolean }} over
  */
-function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { points, ends, dots = [], dashed, numbered }) {
+export function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { points, ends, dots = [], dashed, numbered }) {
   ctx.beginPath();
   for (let k = 0, i = 0; k < ends.length; i = ends[k++]) {
     for (let p = i; p < ends[k]; p++) ctx[p === i ? 'moveTo' : 'lineTo'](left + points[2 * p] * scale, top + points[2 * p + 1] * scale);
@@ -145,7 +147,7 @@ function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { points, end
 }
 
 /** Le numéro de son ton sur chaque tache assez grande à l'écran, à la taille des lettres de la grille (NIV-07). */
-function drawNumbers(ctx, { left, top, scale, m, w, h, letter }, spots) {
+export function drawNumbers(ctx, { left, top, scale, m, w, h, letter }, spots) {
   ctx.font = `600 ${letter}px system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

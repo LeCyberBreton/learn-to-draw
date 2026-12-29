@@ -341,10 +341,29 @@
       <p class="dur" id="st-dur"></p>
       <div class="desk">
         <div>
-          <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
-            <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
-          </figure>
-          <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
+          <div id="page-view">
+            <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
+              <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
+            </figure>
+            <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
+          </div>
+          <div id="cell-view" hidden>
+            <figure class="view one" id="cell-box" tabindex="0" role="group" data-t-label="cellKeys">
+              <canvas id="cell-cv" role="img" data-t-label="cellLabel"></canvas>
+            </figure>
+            <p class="cell-now" id="cell-now" role="status"></p>
+            <div class="tools" role="group" data-t-label="cellTools">
+              <button class="chip" data-move="-1 0" data-t-label="cellLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+              <button class="chip" data-move="0 -1" data-t-label="cellUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+              <button class="chip" data-move="0 1" data-t-label="cellDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+              <button class="chip" data-move="1 0" data-t-label="cellRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+              <button class="chip" id="t-done" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="cellDone"></span></button>
+              <button class="chip" id="b-cell-next"><span data-t="cellNext"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
+            <p class="note" id="cell-passes" data-t="cellPasses" data-read hidden></p>
+            <p class="note" id="cell-busy" data-t="cellBusy" data-read hidden></p>
+            <p class="note" id="cell-state" role="status"></p>
+          </div>
         </div>
         <div class="goal" id="goal" hidden>
           <figure class="view">
@@ -365,6 +384,7 @@
         <ol class="scale" id="scale-list" role="list" aria-labelledby="scale-label"></ol>
       </div>
       <div class="tools">
+        <button class="chip" id="t-cells" aria-pressed="false" data-t="cellsButton"></button>
         <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
         <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
         <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>

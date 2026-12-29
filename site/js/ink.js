@@ -167,7 +167,7 @@ export function* inkSteps({ w, h, colors }, mm, set = TUNING.ink) {
 }
 
 /** Coupe une ligne en morceaux de même valeur, avec leurs premier et dernier points ; un morceau très court suit celui d'avant. */
-function* runs(points, value, least) {
+export function* runs(points, value, least) {
   const n = points.length / 2, values = Array.from({ length: n }, (_, k) => value(points[2 * k], points[2 * k + 1]));
   for (let k = 0, from = 0, now = values[0]; k <= n; k++) {
     if (k < n && values[k] === now) continue;

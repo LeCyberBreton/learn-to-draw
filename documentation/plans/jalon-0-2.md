@@ -45,14 +45,14 @@ cette note, puis passe `npm run check`.
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | En relecture |
 | 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | En relecture |
 | 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | En relecture |
-| D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | À faire |
+| D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | En relecture |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
 | 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
 comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C.
-Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est reporté avec le lot 22.
+CPX-06 est reporté avec le lot 22.
 
 ## Décisions
 
@@ -76,7 +76,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 16. Pour une photo, l'ancienne sous-étape « Nuances » devient quatre
     paliers, donc quinze sous-étapes ; un dessin en garde douze (ETA-07, ETA-19).
 17. La limite de 300 Ko porte sur le poids compressé, celui que l'hébergeur envoie (NF-02).
-18. « Une case remplit l'écran » veut dire qu'elle remplit le cadre de l'image, sans mode plein écran (UX-11).
+18. « Une case remplit l'écran » veut dire qu'elle remplit le cadre de l'image, sans mode plein écran (UX-11, ETA-12).
 
 ## Problèmes rencontrés
 
@@ -87,7 +87,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Avec 3 tons, un sujet gris clair peut se fondre dans un fond blanc à l'étape des valeurs (deuxième disque de S03) :
   c'est le prix du ton le plus proche (ANA-10). Aucun âge n'y a 3 tons d'office, mais le sélecteur de NIV-13 les propose.
 - Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
-  plus fins que 2 mm sur la feuille, disparaissent. La case agrandie les retrouvera (ETA-16, lot D).
+  plus fins que 2 mm sur la feuille, disparaissent. La case agrandie garde des détails deux fois et demie plus petits (ETA-16).
 - Le score du lot 18 est réglé sur le banc et une vingtaine d'images d'essai libres, hors du dépôt : une tasse de café obtient 47, un
   portrait devant un décor 71, une moto dans un atelier 89. Peu sont des photos de tous les jours : la page du
   lot 19 permet de vérifier les bornes, ce qui reste à faire sur de vraies photos. Le conseil du lot 20 suit ces bornes : les changer dans `tuning.js` suffit.
@@ -126,14 +126,17 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Le crayon de chaque gris, la pression et le nombre de couches viennent des specs et de l'usage courant : un essai sur papier
   reste à faire. Avec un seul HB, le ton le plus foncé reste plus clair qu'à l'écran ; le guide le dit.
 - Les photos d'essai du lot A sont des images libres, hors du dépôt. Un feuillage très contrasté garde des limites sinueuses, et
-  un visage de petite taille perd ses traits : la case agrandie les retrouvera (ETA-16, lot D).
+  un visage de petite taille perd ses traits : la case agrandie les retrouve (ETA-16).
 - Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).
 - Le prototype calcule en 5 à 10 secondes par photo sur un ordinateur, au-dessus des budgets
   d'ANA-15. Les budgets ne changent pas : le calcul est à optimiser (lots 13, 15, A et B).
 - Les petits éléments lointains, les yeux et la bouche se perdent à l'échelle de la page. La case
-  agrandie les retrouve (ETA-16, lot D).
-- Analyser chaque case à part peut décaler les traits d'une case à l'autre : les points de passage
-  doivent rester communs (ETA-13, lot D).
+  agrandie les retrouve (ETA-16).
+- Analyser chaque case à part décalerait les traits et les gris d'une case à l'autre : ce qui traverse les cases vient de la page (ETA-13).
+- Un petit trait trouvé dans une case n'est pas gardé pour la page, et n'a pas de point de passage s'il touche le bord.
+- La case agrandie n'a été essayée que sur des images dessinées par le code : à vérifier sur de vraies photos, au téléphone et sur papier. Relire une photo de
+  24 mégapixels à chaque case peut être lent, et occupe environ 96 Mo un instant (PERF-06, lot 24).
+- Le mode case par case n'a pas « + » ni « − » : la case remplit déjà le cadre.
 - Seule la taille de texte réglée dans le navigateur est suivie (SEN-01). La taille de texte du système,
   sur iPhone et Android, reste à essayer sur de vrais appareils, avec les lecteurs d'écran (ACC-14, lot 24).
 - Les données d'une application installée sur iPhone sont peut-être séparées de celles de Safari : l'effacement
@@ -141,19 +144,18 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Les rapports d'erreur réseau de Cloudflare ne semblent pas pouvoir être coupés sur une adresse `workers.dev`. Un
   domaine propre au site le permettrait : piste pour plus tard, sans lot (PRV-05).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : le lot 9 garde le fichier choisi, dans
-  `st.img.file`, plutôt que l'image décodée. Le recadrage le relit (`cropPhoto`), et la case agrandie (lot D) le relira.
-- Le cadre validé, son rapport et les quarts de tour sont gardés jusqu'à l'ouverture de la leçon, puis oubliés : on revient au recadrage depuis
+  `st.img.file`, plutôt que l'image décodée. Le recadrage et la case agrandie le relisent (`cropPhoto`).
+- Le cadre validé et son rapport sont gardés jusqu'à l'ouverture de la leçon, puis oubliés (la case agrandie garde sa propre copie du cadre et des quarts de tour) : on revient au recadrage depuis
   le résultat, pas depuis la leçon (CAD-06).
 - Le score passe avant la feuille, et le reste de l'analyse après : changer de feuille ou recadrer selon le conseil ne coûte pas une analyse entière.
 - La taille de case minimale l'emporte souvent : sur une A4 en hauteur, un enfant garde 3 colonnes même pour une image chargée. Le conseil n'annonce
   des cases plus petites que si elles le sont.
 - Avec peu de colonnes, l'ajustement aux cases carrées coupe plus les bords. L'écran de la feuille montre l'image coupée.
-- La case agrandie (lot D) relira le fichier d'origine, qui n'est pas tourné : elle aura besoin des quarts de tour.
 - Les poignées du cadre sont des boutons dans un SVG : à essayer avec TalkBack et VoiceOver (ACC-14, lot 24).
 - À 1 600 pixels, sur un ordinateur ralenti quatre fois, l'analyse entière prend environ 1,5 seconde dans le worker, et 5 par
   tranches. À mesurer sur l'appareil de référence.
 - Le numéro d'un ton manque sur une tache trop petite pour le contenir : son gris et l'échelle suffisent. La case agrandie
-  (lot D) devra garder l'échelle et les numéros.
+  garde l'échelle et place ses numéros dans la case.
 - PERF-04 et PERF-05, sur un ordinateur ralenti quatre fois et à 1 600 pixels : pincer et déplacer donnent 60 images par seconde (médiane),
   et au moins 30 pour 95 % d'entre elles. Dans la leçon, 13 sous-étapes sur 15 n'ont plus aucune tâche de plus de 50 ms.
   Il en reste : ouvrir la leçon (70 à 85 ms), « Modeler » (jusqu'à 100 ms), le début d'un pincement (jusqu'à

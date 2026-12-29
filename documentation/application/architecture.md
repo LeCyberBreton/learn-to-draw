@@ -31,6 +31,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/paint.js`             | L'image de chaque sous-étape, peinte par morceaux : fonctions pures, testées sans navigateur. |
 | `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
 | `site/js/viewer.js`            | Une image de la leçon à l'écran : grille, repères, numéros et gestes du zoom.             |
+| `site/js/cells.js`             | Le mode case par case : place d'une case, traits et taches de la page, points de passage : fonctions pures, testées sans navigateur. |
+| `site/js/cellviewer.js`        | La case agrandie à l'écran : voisines en pâle, points de passage, sous-grille et gestes.   |
 | `site/js/voice.js`             | La voix de l'appareil : son choix, les phrases et leur lecture, sans la page ; testé sans navigateur. |
 | `site/js/reader.js`            | La lecture à voix haute à l'écran : boutons, textes à lire, phrase surlignée.            |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
@@ -107,7 +109,7 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    conviennent pas (PERF-08). `createImageBitmap` décode ensuite le fichier, orientation comprise, et
    l'image de travail en est tirée : 1 200 pixels au plus grand côté, 1 600 à partir d'un écran de
    600 px (ANA-01). L'image décodée est libérée aussitôt : à 24 mégapixels, elle occupe 96 Mo. Seul le
-   fichier choisi reste en mémoire vive, avec la leçon. Rien n'est envoyé ni enregistré (PHO-04).
+   fichier choisi reste en mémoire vive, avec la leçon, pour relire une case ([Case par case](#case-par-case)). Rien n'est envoyé ni enregistré (PHO-04).
 2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
    `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
@@ -161,6 +163,29 @@ agrandissent toujours l'image, jamais la page.
 Peindre une vue de 1 600 pixels prend de 15 à 670 ms sur un ordinateur, selon l'étape. `inTurns()` (`runner.js`) enchaîne donc
 les morceaux de `paintSteps()` par tranches de 8 ms ; entre deux, la page répond, et l'ancienne vue reste affichée (PERF-05). Changer
 d'étape abandonne la vue en cours.
+
+## Case par case
+
+`goToCell()` (`app.js`) ouvre une case (ETA-12). `st.cells` garde le choix de la personne ; sans choix, `opensCells()` (`levels.js`) décide.
+
+1. **Tout de suite** : la case montre la page déjà peinte, agrandie. C'est aussi ce qui reste si la suite échoue (ANA-07).
+2. **Relire** : `inPhoto()` (`cells.js`) retrouve la case dans la photo d'origine, à partir du cadre et des quarts de tour gardés dans
+   `st.img.origin`, et `cropPhoto()` relit le fichier. L'image d'exemple, sans fichier, vient de l'image de travail.
+3. **Analyser** : la case a sa propre analyse, dans son propre worker, avec l'option `page` de `createAnalysis()`. Une seule est gardée à la fois ;
+   changer de case l'arrête. `closeTuning()` (`tuning.js`) y garde des détails plus petits.
+4. **Peindre** : `cellViewSteps()` réunit les vues, et `paintSteps()` les peint comme celles de la page.
+
+Deux analyses séparées décaleraient les traits et les gris d'une case à l'autre. Ce qui traverse les cases vient donc de la page :
+
+| Vue | Origine |
+| --- | ------- |
+| Traits | Ceux de la page (`cropOutline()`), redessinés nets. `addNear()` y ajoute ceux que la case est seule à montrer (`LINE.near`, ou `LINE.small` pour un dessin). |
+| Grandes formes, taches de l'étape 3, parties foncées, repères | La page, agrandie (`enlargeSteps()`). |
+| Tons de l'étape 4, textures, fondu, modelé, rendu final | La case, avec le mélange de gris et l'étendue de la page (vue `scale`). |
+| Points de passage (ETA-13) | La page : `crossings()` les cherche une fois par ligne de la grille, donc deux voisines ont les mêmes. |
+
+`isBusyCell()` (`complexity.js`) compte les contours de la case à l'échelle du score, pour la sous-grille (ETA-14). Sur un ordinateur, une case
+est prête environ une seconde après son ouverture.
 
 ## La lecture à voix haute
 

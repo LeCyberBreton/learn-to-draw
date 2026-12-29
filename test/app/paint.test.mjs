@@ -11,7 +11,7 @@ import { inTurns } from '../../site/js/runner.js';
 import { BENCH } from './bench.mjs';
 
 const NEW = '142,36,170', OLD = '120,112,106';
-const W = 120, H = 40, WHITE = new Uint8ClampedArray(W * H * 4).fill(255);
+const W = 140, H = 40, WHITE = new Uint8ClampedArray(W * H * 4).fill(255);
 /** Une image blanche et ses traits : une ligne verticale par rang de `LINE`, tous les 20 pixels. */
 const ranks = Object.values(LINE), lines = new Uint8Array(W * H);
 ranks.forEach((rank, k) => { for (let y = 0; y < H; y++) lines[y * W + 10 + 20 * k] = rank; });
@@ -36,12 +36,12 @@ test('les traits nouveaux ressortent par leur couleur et leur épaisseur (ETA-09
   // Une photo : les bords droits attendent l'étape 2.
   assert.deepEqual(shown('contours', false).fresh, ['border', 'ink', 'mass', 'surface']);
   assert.deepEqual(shown('contours', false).laid, []);
-  assert.deepEqual(shown('traits', false).fresh, ['straight']);
+  assert.deepEqual(shown('traits', false).fresh, ['near', 'straight']);
   assert.ok(shown('traits', false).laid.includes('mass'));
   assert.deepEqual(shown('carte', false).fresh, []);
   // Un dessin : l'encrage à l'étape 2, ses petits traits à l'étape 4 seulement (ANA-19).
   assert.deepEqual(shown('contours', true).fresh, ['border', 'mass', 'straight']);
-  assert.deepEqual(shown('encrage', true).fresh, ['border', 'ink', 'straight', 'surface']);
+  assert.deepEqual(shown('encrage', true).fresh, ['border', 'ink', 'near', 'straight', 'surface']);
   assert.deepEqual(shown('encrage', true).laid, ['mass']);
   assert.deepEqual(shown('petits', true).fresh, ['small']);
   for (const id of ['contours', 'traits', 'encrage', 'carte', 'dessin']) {

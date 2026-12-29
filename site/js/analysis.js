@@ -5,15 +5,16 @@
  * Sans navigateur ni hasard : la même image et les mêmes réglages donnent le même résultat (ANA-04).
  * Tout se calcule par morceaux, pour montrer l'avancement et pouvoir s'arrêter (ANA-03) ; `runner.js` les enchaîne.
  */
-import { finish, flatTones, greyMix, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
+import { finish, flatTones, greyMix, greyRange, lightCounts, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
 import { gridRows } from './grid.js';
 import { envelope, formBorders, massBorders, shadowMap } from './guides.js';
 import { inkOver, inkSteps } from './ink.js';
 import { coarseSteps, darkTone, finishSteps } from './layers.js';
-import { drawLines, outlineSteps, shrinkColors } from './outlines.js';
+import { LINE, drawLines, outlineSteps, shrinkColors } from './outlines.js';
 import { crayonSteps, pencilSteps } from './target.js';
-import { complexitySteps } from './complexity.js';
-import { TUNING } from './tuning.js';
+import { complexitySteps, isBusyCell } from './complexity.js';
+import { addNear } from './cells.js';
+import { TUNING, closeTuning } from './tuning.js';
 
 /** Le numéro du format rendu par `result()` : il augmente quand ce format change. */
 export const SCHEMA = 7;
@@ -23,7 +24,7 @@ export const SCHEMA = 7;
 const SHARES = { target: 0.23, layers: 0.45, forms: 0.1, lines: 0.2, guides: 0.02 };
 
 /** Ce que `release()` garde. */
-const KEPT = ['score', 'greys', 'colors', 'fine', 'outline', 'model'];
+const KEPT = ['score', 'greys', 'colors', 'fine', 'outline', 'model', 'scale', 'busy'];
 
 /**
  * Les gris de l'analyse : un mélange adapté aux couleurs, étiré sur toute l'étendue, puis lissé sans toucher aux bords (ANA-09).
@@ -33,26 +34,33 @@ const KEPT = ['score', 'greys', 'colors', 'fine', 'outline', 'model'];
  */
 export const prepareGreys = (image, tuning = TUNING) => smooth(finish(stretchedSteps(image, tuning)), image.w, image.h, tuning.smooth);
 
-/** Les gris étirés, avant le lissage : ils gardent les textures, dont le rendu final a besoin. */
-function* stretchedSteps({ w, h, rgba }, tuning) {
-  const mix = greyMix(rgba, w, h, tuning.greys);
+/**
+ * Les gris étirés, avant le lissage : ils gardent les textures, dont le rendu final a besoin. `keep` reçoit le mélange et l'étendue ;
+ * une case agrandie reprend ceux de la page, `scale`, pour que ses gris soient les mêmes (ETA-16).
+ */
+function* stretchedSteps({ w, h, rgba }, tuning, scale = null, keep = () => { }) {
+  const mix = scale?.mix ?? greyMix(rgba, w, h, tuning.greys);
   yield 0.5;
-  const greys = toGray(rgba, mix);
+  const greys = toGray(rgba, mix), { low, range } = scale ?? greyRange(greys, tuning.greys);
   yield 0.7;
-  return stretch(greys, tuning.greys);
+  keep({ mix, low, range });
+  return stretch(greys, tuning.greys, { low, range });
 }
 
 /**
  * Ouvre l'analyse d'une image. Rien n'est calculé avant la première demande ; un autre réglage demande une autre analyse.
- * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, drawing?: boolean, cols?: number, rows?: number, score?: object }} image `levels` : le
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, drawing?: boolean, cols?: number, rows?: number, score?: object, page?: object }} image `levels` : le
  *   nombre de tons (NIV-06) ; `mm` : un millimètre de la feuille, en pixels ; `colored` : le rendu final est en couleurs (IMG-11).
  *   `colored` vaut pour le parcours court, dont l'enveloppe suit les grandes formes ; `cols` et `rows` : la grille (ANA-22).
  *   `drawing` : un dessin et non une photo (PRJ-19) : ses traits suivent l'encre (ANA-19), ses tons ne sont pas accentués (ANA-20).
  *   `score` : celui de l'image avant l'ajustement à la grille, s'il est déjà connu (CPX-01).
+ *   `page` : l'image est une case agrandie et ses alentours (ETA-16) : `{ ratio, cell, scale, outline }`, le grand côté de la page face à
+ *   celui de cette image, la case en pixels, et les vues `scale` et `outline` de la page, celle-ci passée par `cropOutline()`.
  *   D'office : une photo, cinq tons, sur toute la longueur d'une feuille A4, au crayon gris, avec cinq colonnes.
  * @param {typeof TUNING} [tuning]
  */
-export function createAnalysis(image, tuning = TUNING) {
+export function createAnalysis(image, set = TUNING) {
+  const { page = null } = image, tuning = page ? closeTuning(set, page.ratio) : set;
   const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false, drawing = false, cols = 5, rows = gridRows(w, h, cols), score = null } = image, speck = tuning.tones.speck * mm, done = new Map(score ? [['score', score]] : []);
   /** Calcule par morceaux, ou reprend ce qui l'est déjà. */
   function* once(key, compute) {
@@ -66,18 +74,22 @@ export function createAnalysis(image, tuning = TUNING) {
    * même temps : il part des couleurs entières ou des gris non lissés, qui ne sont pas gardés (ANA-16).
    */
   const greys = () => once('greys', function* () {
-    yield* part(rating(), 0, 0.05);
+    if (page) done.set('busy', isBusyCell(image, page.cell, page.ratio, page.scale, tuning)); else yield* part(rating(), 0, 0.05);
     yield 0.05;
-    const raw = yield* part(stretchedSteps(image, tuning), 0.05, 0.15);
-    done.set('colors', shrinkColors(image, tuning));
-    if (drawing) done.set('fine', shrinkColors(image, { ...tuning, lines: { ...tuning.lines, grid: tuning.ink.grid } }));
+    let scale = page?.scale;
+    const raw = yield* part(stretchedSteps(image, tuning, scale, found => { scale ??= found; }), 0.05, 0.15);
+    const small = shrinkColors(image, tuning, page?.scale);
+    done.set('colors', small);
+    if (drawing) done.set('fine', shrinkColors(image, { ...tuning, lines: { ...tuning.lines, grid: tuning.ink.grid } }, page?.scale));
     if (colored) done.set('target', yield* part(crayonSteps(image.rgba, w, h, mm, tuning), 0.2, 0.4));
     image = null; // les couleurs entières ne servent plus
     if (!colored) {
       done.set('target', yield* part(pencilSteps(raw, w, h, mm, tuning), 0.2, 0.4));
       done.set('model', done.get('target').slice()); // la page reçoit l'autre ; les couches d'un autre nombre de tons en ont besoin
     }
-    return yield* part(smoothSteps(raw, w, h, tuning.smooth), 0.6, 0.4);
+    const smoothed = yield* part(smoothSteps(raw, w, h, tuning.smooth), 0.6, 0.4);
+    if (!page) done.set('scale', { ...scale, from: small.from, gain: small.gain, hist: drawing ? lightCounts(smoothed) : null });
+    return smoothed;
   });
 
   /** Les parties foncées du rendu en couleurs, coloriées en dernier : 1, sinon 0. */
@@ -91,17 +103,23 @@ export function createAnalysis(image, tuning = TUNING) {
   /** Les traits, avec le détail qui montre chacun. */
   const outline = () => once('outline', function* () {
     const small = done.get('colors'), fine = done.get('fine');
-    const found = yield* part(outlineSteps(small, mm * small.w / w, tuning.lines), 0, drawing ? 0.6 : 1);
+    const join = found => page ? addNear(page.outline, found, mm / w, drawing && !colored ? LINE.small : LINE.near, tuning) : found;
+    const found = yield* part(outlineSteps(small, mm / (page ? tuning.close.lines : 1) * small.w / w, tuning.lines), 0, drawing ? 0.6 : 1);
     done.delete('colors'); // les traits trouvés les remplacent (ANA-16)
-    if (!drawing) return found;
-    const size = mm * fine.w / w, ink = yield* part(inkSteps(fine, size, tuning.ink), 0.6, 0.4);
+    if (!drawing) return join(found);
+    const size = mm / (page ? tuning.close.finer : 1) * fine.w / w, ink = yield* part(inkSteps(fine, size, tuning.ink), 0.6, 0.4);
     done.delete('fine');
-    return inkOver(found, ink, size, tuning.ink);
+    return join(inkOver(found, ink, size, tuning.ink));
   });
 
   /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons. Un autre détail ne fait que redessiner. */
   const views = {
     score: rating,
+    /** Pour ouvrir une case agrandie : les gris de la page, et ses traits. */
+    *scale() { yield* greys(); return done.get('scale'); },
+    *outline() { yield* greys(); return yield* outline(); },
+    /** Dans une case agrandie : est-elle chargée (ETA-14) ? */
+    *busy() { yield* greys(); return done.get('busy'); },
     *target() {
       yield* greys();
       if (!done.has('target')) throw new Error('target'); // déjà donné à la page, qui le garde
@@ -123,7 +141,7 @@ export function createAnalysis(image, tuning = TUNING) {
     *tones(count = levels) {
       const g = yield* greys();
       return yield* once(`tones${count}`, function* () {
-        let found = drawing ? flatTones(g, count, tuning.tones) : yield* part(nearestToneSteps(g, w, h, count, tuning.tones), 0, 0.4);
+        let found = drawing ? flatTones(g, count, tuning.tones, page?.scale.hist) : yield* part(nearestToneSteps(g, w, h, count, tuning.tones), 0, 0.4);
         found = yield* part(settleSteps(found, w, h, count, tuning.tones.settle), 0.4, 0.4);
         return yield* part(mergeSpeckSteps(found, w, h, count, speck), 0.8, 0.2);
       });
@@ -133,6 +151,7 @@ export function createAnalysis(image, tuning = TUNING) {
       const tones = yield* part(views.tones(count), 0, colored ? 0.8 : 0.4);
       if (colored) return { tones, dark: yield* once('dark', () => part(darkSteps(views.target()), 0.8, 0.2)) };
       return yield* once(`layers${count}`, function* () {
+        if (page) return { tones, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, drawing, tuning), 0.4, 0.6) }; // les grandes taches sont celles de la page
         const coarse = yield* part(coarseSteps(tones, w, h, count, mm, tuning), 0.4, 0.25);
         const { points, ends } = shadowMap(coarse, w, h, darkTone(count), mm);
         return { tones, coarse, points, ends, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, drawing, tuning), 0.65, 0.35) };
@@ -159,7 +178,7 @@ export function createAnalysis(image, tuning = TUNING) {
   return {
     /**
      * Une vue, ou le résultat entier, par morceaux : chacun rend la part déjà faite, de 0 à 1.
-     * @param {'score'|'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'result'} view
+     * @param {'score'|'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'scale'|'outline'|'busy'|'result'} view
      * @param {number} [setting] le détail pour `lines` et `result`, le nombre de tons pour `tones` et `layers`
      */
     steps(view, setting) {

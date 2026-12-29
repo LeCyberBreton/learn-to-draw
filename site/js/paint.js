@@ -24,19 +24,35 @@ export const VIEWS = {
   points: ['guides'], tour: ['forms'], dessin: ['lines', 'forms'], claires: ['target', 'layers', 'lines'], foncees: ['target'], modele: ['target']
 };
 
+/** Un trait de la page qui attend une étape suivante (ETA-09), à la sous-étape des formes : les bords droits d'une photo, ou l'encrage d'un dessin. */
+const isLater = (rank, drawing) => rank === LINE.near || (drawing ? [LINE.surface, LINE.ink].includes(rank) : rank === LINE.straight);
+
+/** Les sous-étapes où l'on trace, donc où une case montre ses points de passage (ETA-13). */
+const TRACED = ['contours', 'traits', 'encrage', 'petits', 'dessin'];
+
+/**
+ * Les traits de la page que montre une sous-étape de tracé : de quoi placer les points de passage d'une case (ETA-13).
+ * @param {{ id: string }} sub
+ * @param {boolean} drawing
+ * @returns {((rank: number) => boolean) | null} `null` : rien ne se trace ici
+ */
+export const tracedRanks = ({ id }, drawing) => !TRACED.includes(id) ? null
+  : rank => rank > 0 && (rank !== LINE.small || id === 'petits') && (id !== 'contours' || !isLater(rank, drawing));
+
 /** Les gris de l'échelle, du plus clair au plus foncé : les mêmes dans l'image et dans les pastilles (NIV-07). */
 export const toneGreys = count => laidScale(count).map(greyOf);
 
 /**
  * Peint une image, par morceaux.
  * @param {{ id: string, tone?: number }} sub la sous-étape ; `photo` : la photo d'origine ; `tone` : le ton à poser
- * @param {{ w: number, h: number, rgba: Uint8ClampedArray, mm: number, tones: number, colored: boolean, drawing: boolean }} image
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray, mm: number, tones: number, colored: boolean, drawing: boolean, pen?: number, cell?: { x: number, y: number, w: number, h: number } }} image
+ *   `pen` : un millimètre pour l'épaisseur des traits, si l'image est agrandie ; `cell` : les numéros se placent dans cette partie seulement
  * @param {{ lines?: Uint8Array, layers?: object, guides?: object, forms?: Uint8Array, target?: Uint8Array }} found les vues de `VIEWS`
  * @param {boolean} [map] montrer la carte d'aide (ETA-19)
  * @returns {Generator<void, { data: Uint8ClampedArray, spots: object[], over: object | null }>} les pixels, où écrire les numéros
  *   des tons quand l'échelle accompagne l'image, et les repères à dessiner dessus
  */
-export function* paintSteps(sub, { w, h, rgba, mm, tones: count, colored, drawing }, found, map = true) {
+export function* paintSteps(sub, { w, h, rgba, mm, tones: count, colored, drawing, pen = mm, cell = null }, found, map = true) {
   const { id } = sub, { layers, guides, forms, target } = found, size = w * h;
   // Les petits traits d'un dessin attendent l'étape 4 (ANA-19) ; le parcours court s'en passe.
   const { lines } = found, hidden = ['petits', 'textures'].includes(id) ? 0 : LINE.small;
@@ -72,8 +88,15 @@ export function* paintSteps(sub, { w, h, rgba, mm, tones: count, colored, drawin
       if (!later(rank)) color(i, OLD);
       if (isNew(rank, i)) marks[i] = 1;
     });
-    const added = yield* widenSteps(marks, w, h, Math.max(1, Math.round(mm * 0.3)));
+    const added = yield* widenSteps(marks, w, h, Math.max(1, Math.round(pen * 0.3)));
     yield* each(i => { if (added[i]) color(i, NEW); });
+  }
+  /** Où écrire les numéros : dans une case agrandie, chaque tache est coupée à son bord, pour que son numéro y soit. */
+  function* numbers(zones) {
+    if (!cell) return yield* toneSpotSteps(zones, w, h);
+    const inside = new Uint8Array(cell.w * cell.h);
+    for (let y = 0; y < cell.h; y++) inside.set(zones.subarray((cell.y + y) * w + cell.x, (cell.y + y) * w + cell.x + cell.w), y * cell.w);
+    return (yield* toneSpotSteps(inside, cell.w, cell.h)).map(spot => ({ ...spot, x: spot.x + cell.x, y: spot.y + cell.y }));
   }
   let spots = [], over = null;
 
@@ -84,20 +107,19 @@ export function* paintSteps(sub, { w, h, rgba, mm, tones: count, colored, drawin
     over = { ...guides, numbered: id === 'points' };
   } else if (id === 'contours') {
     yield* pale(0.12);
-    // Ensuite viennent les bords droits d'une photo, ou l'encrage d'un dessin et ses limites sans encre.
-    const later = rank => drawing ? [LINE.surface, LINE.ink].includes(rank) : rank === LINE.straight;
+    const later = rank => isLater(rank, drawing);
     yield* drawLines(rank => !later(rank), later);
     over = { ...guides, dots: [], dashed: true };
   } else if (id === 'traits') {
     yield* pale(0.12);
-    yield* drawLines(rank => rank === LINE.straight);
+    yield* drawLines(rank => rank === LINE.straight || rank === LINE.near);
   } else if (id === 'encrage') { // l'encre repasse aussi sur le bord des grandes masses
     yield* pale(0.12);
     yield* drawLines(rank => rank !== LINE.mass);
   } else if (id === 'dessin') { // le tour des formes est déjà posé : un trait qui le suit de près n'est pas nouveau
     yield* pale(0.12);
     const laid = yield* widenSteps(yield* edges(forms), w, h, Math.round(mm * 3));
-    yield* drawLines((_, i) => !laid[i]);
+    yield* drawLines((rank, i) => rank === LINE.near || !laid[i]);
   } else if (id === 'carte') {
     yield* pale(0.12);
     yield* drawLines(() => false);
@@ -105,13 +127,13 @@ export function* paintSteps(sub, { w, h, rgba, mm, tones: count, colored, drawin
   } else if (id === 'tour') {
     const tones = toneGreys(count), edge = yield* edges(forms);
     yield* each(i => paint(i, edge[i] ? 40 : tones[forms[i]]));
-    spots = yield* toneSpotSteps(forms, w, h);
+    spots = yield* numbers(forms);
   } else if (usesTones(sub)) { // les gris déjà posés, jusqu'à celui de cette sous-étape
     const { tone } = sub, greys = toneGreys(count), laid = tone ? new Uint8Array(size) : layers.tones;
     if (tone) yield* each(i => { laid[i] = Math.min(layers.coarse[i], tone); });
     yield* each(i => paint(i, Math.min(greys[laid[i]], rankOf(i) ? OLD[0] : 255)));
     if (id === 'petits') yield* drawLines(rank => rank === LINE.small);
-    spots = yield* toneSpotSteps(laid, w, h);
+    spots = yield* numbers(laid);
   } else if (id === 'textures') {
     yield* each(i => paint(i, Math.min(layers.texture[i], rankOf(i) ? OLD[0] : 255)));
   } else if (id === 'modeler' && map) {

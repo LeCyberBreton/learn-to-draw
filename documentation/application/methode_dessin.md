@@ -94,7 +94,7 @@ sous-étapes en tout.
 | ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur : violets et épais, contre gris et fins. Les repères, qui ne restent pas, sont bleus (ANA-22). | Fait 0.1.20 |
 | ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 5 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Fait 0.1.20 |
 | ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 3, où le dessin se tient seul, puis après chaque sous-étape, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Fait 0.1.20 |
-| ETA-19 | Accompagner les derniers paliers d'une photo. | Avant 5b, un exercice facultatif propose un petit dégradé dans la marge. Pendant 5c, une carte d'aide montre en bleu où foncer et en orange où éclaircir à la gomme ; un motif et une légende doublent les couleurs. Pour 5d, le mode case par case (ETA-12) est proposé d'office ; jusqu'à ETA-12, la consigne demande d'avancer case par case, sur l'image entière. | Fait 0.1.20 |
+| ETA-19 | Accompagner les derniers paliers d'une photo. | Avant 5b, un exercice facultatif propose un petit dégradé dans la marge. Pendant 5c, une carte d'aide montre en bleu où foncer et en orange où éclaircir à la gomme ; un motif et une légende doublent les couleurs. Pour 5d, le mode case par case (ETA-12) s'ouvre d'office. | Fait 0.1.20 |
 | ETA-18 | Laisser un senior choisir le parcours court. | Un senior peut suivre les trois étapes des enfants, avec des textes écrits pour lui, qui le vouvoient. Le choix se fait sur l'écran de niveau et dans les réglages. Ce parcours a trois tons, et son rendu final est en couleurs. | Fait 0.1.20 |
 
 L'affichage d'office de la grille (NIV-05) est : à toutes les étapes pour « Jamais ou
@@ -124,11 +124,11 @@ ombres, au ton de l'adulte :
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-12 | Travailler une case à la fois. | La case choisie remplit l'écran, ses voisines restent visibles en pâle. Elle couvre sa part exacte de l'image. On change de case avec des boutons, au doigt ou au clavier (ACC-05). Le mode est facultatif à chaque étape, et proposé d'office à l'étape 2 et à la sous-étape 5d. | Prévu 0.2 |
-| ETA-13 | Donner des points de passage. | Des repères montrent où les traits principaux coupent les bords de la case ; deux cases voisines ont les mêmes repères sur leur bord commun. | Prévu 0.2 |
-| ETA-14 | Aider dans les cases chargées. | Une case chargée reçoit une sous-grille de 2 × 2. La taille minimale de NIV-10 vaut pour la case entière, pas pour la sous-grille. | Prévu 0.2 |
-| ETA-15 | Suivre l'avancement. | La personne marque une case comme faite ; « n cases sur N » est affiché en texte et gardé pendant la leçon, sans être enregistré. | Prévu 0.2 |
-| ETA-16 | Retrouver les petits éléments. | Une case ouverte est analysée de nouveau sur la photo d'origine, gardée en mémoire vive seulement (ANA-01) : un élément trop petit à l'échelle de la page y redevient lisible. | Prévu 0.2 |
+| ETA-12 | Travailler une case à la fois. | La case choisie remplit le cadre de l'image, avec un bord de ses voisines, en pâle. Elle couvre sa part exacte de l'image, et le petit rendu final montre le même endroit. On change de case avec des boutons, d'un appui sur une voisine, d'un doigt de côté ou avec les flèches du clavier (ACC-05). Le mode est facultatif à chaque sous-étape ; il s'ouvre d'office à l'étape 2 et à la sous-étape 5d, jusqu'à ce que la personne l'ouvre ou le ferme elle-même. | Fait 0.1.29 |
+| ETA-13 | Donner des points de passage. | Aux sous-étapes de tracé (1c, l'étape 2, « Affiner » d'un dessin, le tour des formes et les traits du parcours court), des points bleus montrent où les traits de la page coupent les bords de la case ; deux cases voisines ont les mêmes sur leur bord commun. Un trait qui longe le bord est marqué à ses deux bouts. | Fait 0.1.29 |
+| ETA-14 | Aider dans les cases chargées. | Une case chargée, selon la mesure du score (CPX-01), reçoit une sous-grille de 2 × 2 en pointillé, et un texte dit comment s'en servir. La taille minimale de NIV-10 vaut pour la case entière, pas pour la sous-grille. | Fait 0.1.29 |
+| ETA-15 | Suivre l'avancement. | La personne marque une case comme faite, à chaque sous-étape ; « Fait : n cases sur N » est affiché en texte et gardé pendant la leçon, sans être enregistré. « Case suivante » mène à la prochaine case qui n'est pas faite. | Fait 0.1.29 |
+| ETA-16 | Retrouver les petits éléments. | Une case ouverte est analysée de nouveau sur la photo d'origine, gardée en mémoire vive seulement (ANA-01) : un élément trop petit à l'échelle de la page y redevient lisible. Ses nouveaux traits se montrent à l'étape 2 d'une photo, à l'étape 4 d'un dessin, et aux traits du parcours court. Les traits, les grandes taches et les gris de la page n'y changent pas. En attendant, ou si la photo ne peut pas être relue, la case vient de l'image de travail. | Fait 0.1.29 |
 
 ## Mesure de la fidélité (TST)
 

@@ -127,14 +127,20 @@ progress::-moz-progress-bar { background: var(--accent); }
 .view canvas { display: block; width: 100%; height: auto; }
 /* L'image et les boutons tiennent sur l'écran de la feuille, même en hauteur. */
 .view #sheet-cv { width: auto; max-width: 100%; max-height: max(12rem, 50vh); margin: auto; }
-#cv, #goal-small, #goal-big { transition: transform .4s; }
+#cv, #cell-cv, #goal-small, #goal-big { transition: transform .4s; }
 /* Un doigt fait défiler la page tant que l'image est entière ; deux doigts l'agrandissent, elle et pas la page (UX-11). */
 .lens { touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .lens[data-zoomed] { touch-action: none; cursor: move; }
 .zoom .cell { margin: 0; }
+/* Une case agrandie : un doigt qui va de côté change de case, de haut en bas il fait défiler la page (ETA-12). */
+.one { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cell-now { margin: .4rem 0; font-weight: 600; }
+.chip[aria-disabled="true"] { opacity: .45; cursor: default; }
+#cell-view .note { margin: .5rem 0 0; }
+#cell-view .note:empty { display: none; }
 .desk > div { min-width: 0; }
 canvas.flip { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { #cv, #goal-small, #goal-big { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #cv, #cell-cv, #goal-small, #goal-big { transition: none; } }
 
 /* Le rendu final à côté de l'étape : dessous en petit sur un téléphone, à droite sur un écran plus large (IMG-11). */
 .desk { margin-bottom: .6rem; }

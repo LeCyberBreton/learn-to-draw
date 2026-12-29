@@ -122,6 +122,16 @@ export const TUNING = {
     visible: 7,       // écart à partir duquel la carte d'aide se colore
     accent: 9         // ce qui reste à foncer dans les noirs et à raviver dans les blancs pour la dernière sous-étape
   },
+  /** La case agrandie (ETA-14, ETA-16) : ses gris sont ceux de la page, seule la taille des détails gardés change. */
+  close: {
+    finer: 2.5,       // combien de fois plus petits sont les détails gardés, par rapport à la page
+    lines: 5,         // la même chose pour les traits : un œil ou une bouche se dessine
+    budget: 0.5,      // part de la longueur de traits permise sur la page, face à la taille de la partie agrandie
+    grid: 360,        // plus grand côté de l'image réduite où les traits de la case sont cherchés, en points
+    ink: 480,         // le même côté pour l'encrage d'un dessin
+    apart: 1.2,       // un trait plus proche d'un trait de la page n'est pas nouveau, en mm sur la feuille
+    least: 2          // longueur en dessous de laquelle un nouveau trait est retiré, en mm
+  },
   /** Le score de complexité (CPX-01, CPX-02). */
   complexity: {
     grid: 480,        // plus grand côté de l'image réduite où tout se mesure, en points
@@ -143,3 +153,20 @@ export const TUNING = {
     levels: [25, 50, 75] // le score le plus haut des trois premiers niveaux
   }
 };
+
+/**
+ * Les réglages d'une case agrandie : une taille en part du grand côté garde sa valeur sur la feuille, et les détails gardés sont
+ * plus petits (ETA-16).
+ * @param {typeof TUNING} tuning
+ * @param {number} ratio le grand côté de la page face à celui de la partie agrandie
+ */
+export function closeTuning(tuning, ratio) {
+  const { smooth, tones, lines, ink, close } = tuning, finer = ratio / close.finer, less = list => list.map(v => v * close.budget);
+  return {
+    ...tuning,
+    smooth: { ...smooth, radius: smooth.radius * finer },
+    lines: { ...lines, grid: close.grid, budget: less(lines.budget), extra: less(lines.extra) },
+    ink: { ...ink, grid: close.ink, budget: less(ink.budget), extra: less(ink.extra) },
+    tones: { ...tones, local: { ...tones.local, radius: tones.local.radius * ratio }, settle: tones.settle * finer, speck: tones.speck / close.finer }
+  };
+}
