@@ -69,6 +69,9 @@ export function lessonOf(short, tones, drawing = false) {
 /** L'étape où les tons servent, avec l'échelle de gris (NIV-07) : les ombres, ou les grandes formes du parcours court. */
 export const usesTones = ({ id, tone }) => tone > 0 || ['affiner', 'petits', 'tour'].includes(id);
 
+/** Les âges à qui l'écran de niveau propose la lecture de chaque sous-étape (VOI-05) ; les autres l'ont dans les réglages. */
+export const offersReading = age => ['enfant', 'senior'].includes(age);
+
 /**
  * L'expérience : jusqu'à quelle étape la grille s'affiche d'office, et le niveau de détail des traits (1 : très simple, 5 : très détaillé).
  */

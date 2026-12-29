@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.23] - 2026-12-29
+
+### Ajouté
+
+- « Écouter » lit à voix haute le geste, puis les autres textes ouverts de la sous-étape. La phrase lue est surlignée et
+  soulignée (VOI-01, VOI-04).
+- « Pause », « Reprendre », « Réécouter » et « Plus lentement » commandent la lecture. Elle s'arrête quand on change de
+  sous-étape ou d'écran (VOI-03).
+- « Lire chaque étape », dans les réglages, lit chaque nouvelle sous-étape sans toucher l'écran. L'écran de niveau le propose
+  aussi aux enfants et aux seniors (VOI-05).
+- Seule une voix française de l'appareil est utilisée. S'il n'y en a pas, une aide explique comment en ajouter une
+  (VOI-02, VOI-06).
+
 ## [0.1.22] - 2026-12-29
 
 ### Ajouté

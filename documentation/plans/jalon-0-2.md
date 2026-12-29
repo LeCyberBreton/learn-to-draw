@@ -39,7 +39,7 @@ cette note, puis passe `npm run check`.
 | C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | Fait |
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | Fait |
 | F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05, NF-02 | En relecture |
-| G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
+| G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | En relecture |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
@@ -114,7 +114,10 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - À partir de 600 px de large, le rendu final prend un tiers de la largeur à côté de l'étape, dont l'image est donc plus petite
   qu'avant. Le lot 23 réglera cette répartition.
 - La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
-  référence, réseau coupé (lot G).
+  référence, réseau coupé, avec la lecture de chaque étape et un lecteur d'écran (ACC-14, lot 24).
+- Chrome sur Android déclare locales toutes les voix du système (VOI-02) : si le moteur vocal du téléphone lit en ligne, le site ne
+  peut pas le savoir. Il ne reçoit que les consignes affichées.
+- L'aide pour ajouter une voix fait chercher « synthèse vocale » dans les réglages : les chemins exacts changent selon l'appareil.
 - Les photos d'essai du lot A sont des images libres, hors du dépôt. Un feuillage très contrasté garde des limites sinueuses, et
   un visage de petite taille perd ses traits : la case agrandie les retrouvera (ETA-16, lot D).
 - Une détection automatique confond certains dessins avec des photos : elle est écartée (PRJ-19).

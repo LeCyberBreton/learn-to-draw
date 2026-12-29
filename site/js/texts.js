@@ -126,10 +126,10 @@ export function createTexts(lang) {
   };
 
   return {
-    text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText,
+    locale: lang.locale, text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, stepNames: lang.steps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);
+export const { locale, text, count, stepTexts, scaleTexts, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);

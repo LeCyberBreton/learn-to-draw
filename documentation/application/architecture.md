@@ -29,6 +29,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/paint.js`             | L'image de chaque sous-étape, peinte par morceaux : fonctions pures, testées sans navigateur. |
 | `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
 | `site/js/viewer.js`            | Une image de la leçon à l'écran : grille, repères, numéros et gestes du zoom.             |
+| `site/js/voice.js`             | La voix de l'appareil : son choix, les phrases et leur lecture, sans la page ; testé sans navigateur. |
+| `site/js/reader.js`            | La lecture à voix haute à l'écran : boutons, textes à lire, phrase surlignée.            |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
 | `site/js/examples.js`          | Les exemples dessinés de chaque sous-étape, en SVG dans le code.                         |
@@ -53,7 +55,7 @@ contrastées des seniors. `test/app/accessibility.test.mjs` calcule contrastes e
 variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-06, ACC-07). Les textes
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
-Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours et « Tout afficher ». C'est la
+Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours, « Tout afficher » et « Lire chaque étape ». C'est la
 seule donnée gardée.
 
 ## La leçon
@@ -147,6 +149,17 @@ agrandissent toujours l'image, jamais la page.
 Peindre une vue de 1 600 pixels prend de 15 à 670 ms sur un ordinateur, selon l'étape. `inTurns()` (`runner.js`) enchaîne donc
 les morceaux de `paintSteps()` par tranches de 8 ms ; entre deux, la page répond, et l'ancienne vue reste affichée (PERF-05). Changer
 d'étape abandonne la vue en cours.
+
+## La lecture à voix haute
+
+Un texte à lire porte `data-read` dans `index.html`. `reader.js` prend ceux qui sont ouverts, le geste d'abord, et `voice.js` les
+dit phrase par phrase, avec la synthèse vocale du navigateur (VOI-01). La phrase lue est mise dans un `<mark>`, retiré ensuite (VOI-04).
+
+- **Pourquoi phrase par phrase** : Chrome sur Android n'annonce pas les mots lus, et sa pause arrête tout. « Pause » arrête donc la
+  voix et retient la phrase ; « Reprendre » la relit depuis son début, partout de la même façon (VOI-03).
+- **Le choix de la voix** : `pickVoice()` écarte toute voix qui n'est pas déclarée locale (VOI-02). Les voix arrivent parfois
+  après la page : `sync()` refait le choix quand elles changent et à chaque écran, et montre les commandes ou l'aide (VOI-06).
+- **La lecture automatique** part dans le geste qui change de sous-étape : certains navigateurs refusent de parler sans lui (VOI-05).
 
 ## L'analyse hors du fil principal
 

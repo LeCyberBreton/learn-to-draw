@@ -38,7 +38,7 @@ function contrast(a, b) {
 
 /** Chaque couleur de texte, et les fonds où elle est écrite. « --tint sur --bg » : un fond transparent sur un autre. */
 const TEXT = {
-  '--ink': ['--bg', '--card', '--soft', '--tint sur --bg', '--tint sur --card', '--veil sur --bg'],
+  '--ink': ['--bg', '--card', '--soft', '--tint sur --bg', '--tint sur --card', '--tint sur --soft', '--veil sur --bg'],
   '--mute': ['--bg', '--card', '--soft', '--tint sur --bg'],
   '--accent-d': ['--bg', '--card', '--veil sur --bg', '--tint sur --bg', '--tint sur --card'],
   '--accent-ink': ['--accent', '--accent-d'],
@@ -47,7 +47,7 @@ const TEXT = {
 /** Les bords et les repères utiles ; --line ne fait que décorer. */
 const GRAPHIC = {
   '--edge': ['--bg', '--card'],
-  '--accent': ['--bg', '--card', '--tint sur --bg', '--tint sur --card'],
+  '--accent': ['--bg', '--card', '--tint sur --bg', '--tint sur --card', '--tint sur --soft'],
   '--ink': ['--bg', '--card', '--tint sur --bg']
 };
 
