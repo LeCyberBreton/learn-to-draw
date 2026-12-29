@@ -8,7 +8,7 @@ import { toGray } from '../../site/js/image.js';
 import { openPhoto, refusal } from '../../site/js/photo.js';
 import { BENCH, DISCS, TWINS, large, shrink } from './bench.mjs';
 import { fidelity, keptShare, tolerance, visibleContours } from './fidelity.mjs';
-import { FIDELITY, PRINTS } from './references.mjs';
+import { FIDELITY, PRINTS, SCORES } from './references.mjs';
 import { read } from './site_files.mjs';
 
 /** L'analyse de l'application, au détail moyen. */
@@ -26,13 +26,15 @@ const first = name => {
 const print = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 const has = (values, wanted) => values.some(v => v === wanted);
 
-test('chaque image et ses tons sont ceux de la référence (TST-03)', () => {
-  const prints = {};
+test('chaque image, ses tons et son score sont ceux de la référence (TST-03)', () => {
+  const prints = {}, scores = {};
   for (const [name, draw] of Object.entries(BENCH)) {
-    const image = draw(), { forms, tones } = first(name);
+    const image = draw(), { forms, tones, score } = first(name);
+    scores[name] = score.score;
     prints[name] = [image.rgba, forms, tones].map(print).join(' ');
   }
   assert.deepEqual(prints, PRINTS);
+  assert.deepEqual(scores, SCORES);
 });
 
 test('deux analyses de la même image sont identiques, et ne la modifient pas (ANA-04)', () => {
@@ -41,7 +43,7 @@ test('deux analyses de la même image sont identiques, et ne la modifient pas (A
     assert.deepEqual(analyse(image), first(name), name);
     assert.deepEqual(image, draw(), name);
   }
-  for (const file of ['image', 'analysis', 'tuning']) assert.doesNotMatch(read(`site/js/${file}.js`), /Math\.random|crypto|Date\b|performance/, 'ni hasard ni horloge');
+  for (const file of ['image', 'analysis', 'complexity', 'tuning']) assert.doesNotMatch(read(`site/js/${file}.js`), /Math\.random|crypto|Date\b|performance/, 'ni hasard ni horloge');
 });
 
 test('S03 : chaque disque se détache du fond', () => {

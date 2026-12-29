@@ -46,8 +46,8 @@ function brush({ w, h, rgba }) {
   };
 }
 
-/** S05 : une affiche chargée, avec un dégradé, des formes superposées et des blocs de traits. */
-function poster(w, h) {
+/** S05 : une affiche chargée, de la taille voulue, avec un dégradé, des formes superposées et des blocs de traits. */
+export function poster(w, h) {
   const image = paint(w, h, (x, y) => [70 + 150 * x / w, 90 + 130 * y / h, 190 - 120 * x / w]);
   const { rect, disc, peak } = brush(image), next = random(5);
   const between = (a, b) => a + (b - a) * next();

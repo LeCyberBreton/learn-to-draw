@@ -11,17 +11,18 @@ import { inkOver, inkSteps } from './ink.js';
 import { coarseSteps, darkTone, finishSteps } from './layers.js';
 import { drawLines, outlineSteps, shrinkColors } from './outlines.js';
 import { crayonSteps, pencilSteps } from './target.js';
+import { complexityOf } from './complexity.js';
 import { TUNING } from './tuning.js';
 
 /** Le numéro du format rendu par `result()` : il augmente quand ce format change. */
-export const SCHEMA = 6;
+export const SCHEMA = 7;
 
 /** La part de chaque calcul dans la durée d'une analyse, mesurée à 1 200 pixels : la barre avance à peu près régulièrement.
     Les tons, qui prennent le plus de mémoire, passent avant les autres vues (ANA-16). */
 const SHARES = { target: 0.23, layers: 0.45, forms: 0.1, lines: 0.2, guides: 0.02 };
 
 /** Ce que `release()` garde. */
-const KEPT = ['greys', 'colors', 'fine', 'outline', 'model'];
+const KEPT = ['score', 'greys', 'colors', 'fine', 'outline', 'model'];
 
 /**
  * Les gris de l'analyse : un mélange adapté aux couleurs, étiré sur toute l'étendue, puis lissé sans toucher aux bords (ANA-09).
@@ -57,11 +58,13 @@ export function createAnalysis(image, tuning = TUNING) {
     return done.get(key);
   }
   /**
-   * Ce qui reste d'une demande à l'autre : les gris, et les couleurs en petit pour les traits. Le rendu final se calcule en
+   * Ce qui reste d'une demande à l'autre : le score, les gris, et les couleurs en petit pour les traits. Le rendu final se calcule en
    * même temps : il part des couleurs entières ou des gris non lissés, qui ne sont pas gardés (ANA-16).
    */
   const greys = () => once('greys', function* () {
-    const raw = yield* part(stretchedSteps(image, tuning), 0, 0.2);
+    done.set('score', complexityOf(image, tuning));
+    yield 0.05;
+    const raw = yield* part(stretchedSteps(image, tuning), 0.05, 0.15);
     done.set('colors', shrinkColors(image, tuning));
     if (drawing) done.set('fine', shrinkColors(image, { ...tuning, lines: { ...tuning.lines, grid: tuning.ink.grid } }));
     if (colored) done.set('target', yield* part(crayonSteps(image.rgba, w, h, mm, tuning), 0.2, 0.4));
@@ -94,6 +97,10 @@ export function createAnalysis(image, tuning = TUNING) {
 
   /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons. Un autre détail ne fait que redessiner. */
   const views = {
+    *score() {
+      yield* greys();
+      return done.get('score');
+    },
     *target() {
       yield* greys();
       if (!done.has('target')) throw new Error('target'); // déjà donné à la page, qui le garde
@@ -143,7 +150,7 @@ export function createAnalysis(image, tuning = TUNING) {
         yield from += share;
       }
       const { forms, lines, layers, guides, target } = found;
-      return { schema: SCHEMA, tuning: structuredClone(tuning), w, h, levels, mm, colored, drawing, cols, rows, detail, forms, lines, tones: layers.tones, layers, guides, target };
+      return { schema: SCHEMA, tuning: structuredClone(tuning), w, h, levels, mm, colored, drawing, cols, rows, detail, score: done.get('score'), forms, lines, tones: layers.tones, layers, guides, target };
     }
   };
   const byName = new Map(Object.entries(views));
@@ -151,7 +158,7 @@ export function createAnalysis(image, tuning = TUNING) {
   return {
     /**
      * Une vue, ou le résultat entier, par morceaux : chacun rend la part déjà faite, de 0 à 1.
-     * @param {'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'result'} view
+     * @param {'score'|'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'result'} view
      * @param {number} [setting] le détail pour `lines` et `result`, le nombre de tons pour `tones` et `layers`
      */
     steps(view, setting) {
@@ -159,6 +166,8 @@ export function createAnalysis(image, tuning = TUNING) {
       if (typeof compute !== 'function') throw new Error('view');
       return compute(setting);
     },
+    /** Le score de complexité, son niveau et ses mesures (`complexityOf()`). */
+    score: () => finish(views.score()),
     /** Le rendu final (IMG-11) : un gris par pixel, ou trois octets de couleur avec `colored`. Rendu avant `release()` seulement. */
     target: () => finish(views.target()),
     /** Les grandes formes : le ton de chaque pixel, de 0 (le plus clair) au plus foncé. */

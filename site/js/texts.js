@@ -113,6 +113,12 @@ export function createTexts(lang) {
     };
   };
 
+  /** Le nom et la description d'un niveau de complexité : ils parlent de l'image, jamais de la personne (CPX-02, CPX-07). */
+  const complexityText = (level, age) => {
+    const { name, about } = lang.complexity[level];
+    return { name: pick(name, age), about: pick(about, age) };
+  };
+
   /** Un message d'erreur : ce qui s'est passé, pourquoi, et quoi faire (UX-05). */
   const errorText = (id, age) => {
     const { what, why, fix } = lang.errors[id][age];
@@ -139,10 +145,10 @@ export function createTexts(lang) {
   };
 
   return {
-    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, errorText, installSteps, durationText, paperText, offlineText,
+    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, stepNames: lang.steps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);
+export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);

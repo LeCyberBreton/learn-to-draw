@@ -110,7 +110,7 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
     return (await engine)(view, setting, onPart);
   };
   /** Les traits dépendent du détail, les valeurs et les couches du nombre de tons ; les autres vues, de rien. */
-  const key = (view, setting) => ['forms', 'target', 'guides'].includes(view) ? view : `${view}${setting}`;
+  const key = (view, setting) => ['score', 'forms', 'target', 'guides'].includes(view) ? view : `${view}${setting}`;
 
   return {
     /**
@@ -121,7 +121,7 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
      */
     async result(detail, onProgress) {
       const found = await ask('result', detail, onProgress);
-      for (const [view, setting] of [['target'], ['forms'], ['guides'], ['lines', detail], ['tones', found.levels], ['layers', found.levels]]) kept.set(key(view, setting), found[view]);
+      for (const [view, setting] of [['score'], ['target'], ['forms'], ['guides'], ['lines', detail], ['tones', found.levels], ['layers', found.levels]]) kept.set(key(view, setting), found[view]);
       return found;
     },
     /** Une vue déjà calculée, sinon rien (ANA-17). `setting` : le détail pour `lines`, le nombre de tons pour `tones` et `layers`. */

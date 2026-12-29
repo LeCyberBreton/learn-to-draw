@@ -23,6 +23,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/target.js`            | Le rendu final, au crayon gris ou en couleurs : fonctions pures, testées sans navigateur. |
 | `site/js/tuning.js`            | Les réglages de l'analyse, chacun expliqué par une ligne (ANA-08).                       |
 | `site/js/analysis.js`          | L'analyse d'une image : gris préparés, vues calculées une seule fois, résultat à copier. |
+| `site/js/complexity.js`        | Le score de complexité, ses cinq mesures et son niveau : fonctions pures, testées sans navigateur. |
 | `site/js/runner.js`            | Le lancement de l'analyse, dans un worker ou par tranches : avancement, arrêt, vues gardées. |
 | `site/js/worker.js`            | L'analyse dans le worker, hors du fil principal.                                         |
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
@@ -225,6 +226,19 @@ affichée en attendant, et revient avec son nombre si le calcul échoue. Le choi
 qui se réunissent parfois en une tache assez grande, et s'arrête quand il n'en reste plus. La taille de 3 mm devient des
 pixels avec `cellSize()`, la taille des cases à tracer sur la feuille.
 
+## Le score de complexité (`complexity.js`)
+
+`complexityOf()` rend un score, son niveau et ses cinq mesures (CPX-01). Il se calcule en premier, avant que les couleurs entières
+soient libérées, et `release()` le garde. Aucun écran ne le montre avant CPX-03.
+
+- **Taille fixe** : `reduce()` ramène l'image à 480 points de grand côté, avec la moyenne exacte de chaque surface. `shrinkColors()`
+  arrondit au pixel : une image à peine plus grande que la trame y changerait trop. Le mélange de gris et l'étirement sont refaits
+  sur cette petite image, pour ne pas dépendre de la taille non plus.
+- **Contours** : la pente d'un gris à peine flouté, avec un seuil fixe, amincie à un point. Les traits de la leçon ne
+  conviennent pas : ils sont déjà triés pour rester peu nombreux.
+- **Petite image** : elle n'est pas agrandie. Ses contours et ses textures sont ramenés à la trame, car une même longueur de trait
+  y couvre une plus grande part des points.
+
 ## Les traits (`outlines.js`)
 
 Les traits viennent des couleurs, pas des gris. `shrinkColors()` réduit l'image à 480 points de grand côté, soit 0,6 mm
@@ -309,7 +323,7 @@ Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclair
 `test/app/bench.mjs` dessine les images de test (S01 à S15) à partir d'une graine fixe : aucun fichier image n'est
 versionné. `bench.test.mjs` y lance les vues de la leçon et les compare à `references.mjs` :
 
-- **Empreintes** (TST-03) : celles de l'image, des « Grandes formes » et des « Valeurs ». Les contours n'en ont pas :
+- **Empreintes** (TST-03) : celles de l'image, des « Grandes formes » et des « Valeurs », avec le score de complexité. Les contours n'en ont pas :
   ils passent par des racines et des moyennes, dont l'arrondi peut changer d'une version de Node à l'autre.
 - **Contours conservés** (TST-05) : `fidelity.mjs` cherche les contours visibles dans les couleurs de l'image, sans
   employer `image.js`. Il compte ceux qui ont, à moins de 1/200 du grand côté (1,5 mm sur une feuille A4), un trait ou
