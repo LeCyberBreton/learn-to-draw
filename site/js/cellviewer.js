@@ -5,7 +5,7 @@
  * (ETA-14). On change de case au doigt ou avec les flèches du clavier. Les calculs sont dans `cells.js`.
  */
 import { AROUND } from './cells.js';
-import { ARROWS, GRID, GUIDE, drawGuides, drawNumbers } from './viewer.js';
+import { ARROWS, GRID, GUIDE, drawGuides, drawNumbers, smoothingFor } from './viewer.js';
 
 /** Un appui ne bouge pas de plus que cela, et un glissement change de case à partir de là, en pixels CSS. */
 const TAP_MOVE = 10, SWIPE = 40;
@@ -56,7 +56,7 @@ export function createCellViewer(canvas, getScene, { box, onMove }) {
     const x0 = Math.max(area.x, (c - AROUND) / cols), y0 = Math.max(area.y, (r - AROUND) / rows);
     const x1 = Math.min(area.x + area.w, (c + 1 + AROUND) / cols), y1 = Math.min(area.y + area.h, (r + 1 + AROUND) / rows);
     const kx = source.width / area.w, ky = source.height / area.h;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = smoothingFor(cols * one / kx * dots);
     ctx.drawImage(source, (x0 - area.x) * kx, (y0 - area.y) * ky, (x1 - x0) * kx, (y1 - y0) * ky, X(x0), Y(y0), X(x1) - X(x0), Y(y1) - Y(y0));
     const line = Math.max(side / 350, 1.5), place = { left: X(area.x), top: Y(area.y), scale: cols * one / kx, m, w: side, h: side, line, letter: m / 1.4 };
     if (over) drawGuides(ctx, place, over);

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toGray, blur, quantile, posterize } from '../../site/js/image.js';
+import { toGray, blur, quantile, posterize, arraysIn, free, scratch } from '../../site/js/image.js';
 
 /** Une image 60 × 40 : moitié gauche noire, moitié droite blanche. */
 const W = 60, H = 40;
@@ -30,4 +30,23 @@ test('posterize : un sujet de ton moyen reste séparé du fond', () => {
   const g = new Float32Array(100).map((_, i) => i < 70 ? 220 : i < 90 ? 60 : 150);
   const p = posterize(g, 3);
   assert.deepEqual([p[0], p[95], p[80]], [0, 1, 2], 'du plus clair au plus foncé');
+});
+
+test('un tableau de travail ressert, puis sa mémoire est rendue tout de suite (PERF-06)', () => {
+  const room = scratch(4), a = room.take(), b = room.take();
+  assert.notEqual(a, b);
+  room.give(a, b);
+  assert.equal(room.take(), b);
+  room.give(b);
+  room.clear(1);
+  assert.equal(room.take(), a);
+  assert.equal(b.length, 0);
+  assert.doesNotThrow(() => free(b), 'déjà rendue');
+});
+
+test('les tableaux d’une vue se trouvent sans parcourir leurs valeurs (ANA-16, PERF-06)', () => {
+  const a = new Uint8Array(3), b = new Float32Array(2);
+  assert.deepEqual(arraysIn({ a, more: { b, mm: 3, none: null }, list: [new Uint8Array(1)] }), [a, b]);
+  assert.deepEqual(arraysIn(a), [a]);
+  assert.deepEqual(arraysIn(undefined), []);
 });

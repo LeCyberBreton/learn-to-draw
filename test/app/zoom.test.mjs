@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createViewer, turnKey } from '../../site/js/viewer.js';
+import { createViewer, smoothingFor, turnKey } from '../../site/js/viewer.js';
 import { TAP_ZOOM, WHOLE, ZOOM_STEP, cellAt, hold, keepIn, maxZoom, pointAt, seen, step, toggle, zoomBy } from '../../site/js/zoom.js';
 import { read } from './site_files.mjs';
 
@@ -162,4 +162,14 @@ test('chaque image qui s’agrandit a ses boutons, et la leçon garde l’endroi
   // La page défile sous un doigt tant que l'image est entière.
   assert.match(css, /\.lens \{ touch-action: pan-x pan-y;/);
   assert.match(css, /\.lens\[data-zoomed\] \{ touch-action: none;/);
+});
+
+test('le lissage le plus lourd est réservé aux fortes réductions (PERF-04, PERF-05)', () => {
+  assert.deepEqual([0.2, 0.49, 0.5, 1, 4].map(smoothingFor), ['medium', 'medium', 'low', 'low', 'low']);
+});
+
+test('plusieurs changements de suite ne coûtent qu’un dessin (PERF-05)', () => {
+  const app = read('site/js/app.js');
+  assert.equal(app.match(/iewer\.draw\(\)/g).length, 1, 'seule `redraw()` dessine');
+  assert.match(app, /function redraw\(\) \{\s*frame \|\|= requestAnimationFrame/);
 });

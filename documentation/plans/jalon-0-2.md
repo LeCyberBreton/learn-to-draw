@@ -168,8 +168,8 @@ CPX-06 est reporté avec le lot 22.
   agrandie les retrouve (ETA-16).
 - Analyser chaque case à part décalerait les traits et les gris d'une case à l'autre : ce qui traverse les cases vient de la page (ETA-13).
 - Un petit trait trouvé dans une case n'est pas gardé pour la page, et n'a pas de point de passage s'il touche le bord.
-- La case agrandie n'a été essayée que sur des images dessinées par le code : à vérifier sur de vraies photos, au téléphone et sur papier. Relire une photo de
-  24 mégapixels à chaque case peut être lent, et occupe environ 96 Mo un instant (PERF-06, lot 24).
+- La case agrandie n'a été essayée que sur des images dessinées par le code : à vérifier sur de vraies photos, au téléphone et sur papier. Une grande
+  photo est relue par morceaux compressés, sans être décodée en entier (PERF-06).
 - Le mode case par case n'a pas « + » ni « − » : la case remplit déjà le cadre.
 - Seule la taille de texte réglée dans le navigateur est suivie (SEN-01). La taille de texte du système,
   sur iPhone et Android, reste à essayer sur de vrais appareils, avec les lecteurs d'écran (ACC-14, lot 24).
@@ -178,7 +178,8 @@ CPX-06 est reporté avec le lot 22.
 - Les rapports d'erreur réseau de Cloudflare ne semblent pas pouvoir être coupés sur une adresse `workers.dev`. Un
   domaine propre au site le permettrait : piste pour plus tard, sans lot (PRV-05).
 - Une photo de 24 mégapixels décodée occupe environ 96 Mo : le lot 9 garde le fichier choisi, dans
-  `st.img.file`, plutôt que l'image décodée. Le recadrage et la case agrandie le relisent (`cropPhoto`).
+  `st.img.file`, plutôt que l'image décodée. Le recadrage le relit (`cropPhoto`) ; la case agrandie lit ses morceaux
+  compressés (`cropPieces`).
 - Le cadre validé et son rapport sont gardés jusqu'à l'ouverture de la leçon, puis oubliés (la case agrandie garde sa propre copie du cadre et des quarts de tour) : on revient au recadrage depuis
   le résultat, pas depuis la leçon (CAD-06).
 - Le score passe avant la feuille, et le reste de l'analyse après : changer de feuille ou recadrer selon le conseil ne coûte pas une analyse entière.
@@ -189,16 +190,21 @@ CPX-06 est reporté avec le lot 22.
 - Le numéro d'un ton manque sur une tache trop petite pour le contenir : son gris et l'échelle suffisent. La case agrandie
   garde l'échelle et place ses numéros dans la case.
 - PERF-05, dans Chromium sans carte graphique, ralenti quatre fois, avec une photo de 24 mégapixels, au format téléphone : ouvrir la photo
-  prenait 257 ms d'une traite et valider le cadre 213 ms ; plus aucune tâche n'y dépasse 50 ms. Ouvrir la leçon passe de 68 à 50 ms, ouvrir une
-  case de 70 à moins de 50. Il reste : quitter le mode case par case (57 ms, 93 sur tablette) et, sur tablette, quelques images du zoom (50 à
-  60 ms), dont presque tout le temps est l'affichage par le navigateur. À mesurer sur l'appareil de référence.
+  prenait 257 ms d'une traite et valider le cadre 213 ms ; plus aucune tâche n'y dépasse 50 ms. Restaient quitter le mode case par case (57 ms, 93 sur
+  tablette) et quelques images du zoom sur tablette (50 à 60 ms). Le lissage et des dessins en double en étaient la cause. Sur une autre machine, deux fois
+  plus lente, quitter le mode passe de 120 à environ 50 ms, et de 200 à 80 sur tablette ; une image du zoom sur tablette, de 86 à 40 ms (médiane).
+  Le reste est l'affichage par le navigateur, sans carte graphique ici. À mesurer sur l'appareil de référence.
 - PERF-04, mesuré au lot F sur un ordinateur ralenti quatre fois, à 1 600 pixels : 60 images par seconde (médiane), et au moins 30 pour 95 % d'entre
   elles. À mesurer sur l'appareil de référence.
 - PERF-02, même machine que PERF-05, serveur coupé, cinq ouvertures : premier affichage en 40 ms au plus et application utilisable en 78 ms au plus ; ralentie quatre
   fois, 128 et 293 ms.
-- PERF-06, même photo, mémoire ajoutée par l'application à celle de la page vide, d'après le système : 146 Mo à l'ouverture, 216 pendant
-  l'analyse, mais environ 320 en ouvrant une case (300 avant ce lot). **La limite de 250 Mo est donc dépassée dans ce cas** : la photo entière est décodée
-  une seconde fois, 96 Mo, pendant que la leçon est en mémoire. À mesurer sur l'appareil de référence avant de choisir une correction.
+- PERF-06, même photo, mémoire ajoutée par l'application à celle de la page vide, d'après le système. Ouvrir cinq cases de suite prenait 297 Mo sur la machine de
+  mesure (320 au premier relevé) ; il en faut 207. Sur une leçon entière, case ouverte à chaque étape, le plus haut passe d'environ 350 à 225 Mo au format
+  téléphone, et l'ouverture d'une case de 370 à 260 au format tablette : la limite de 250 Mo y reste un peu dépassée.
+- La photo décodée une seconde fois n'était qu'une partie du problème. Le reste venait de l'analyse de la case : des tableaux de travail jamais réutilisés, des
+  workers au repos, et une copie valeur par valeur de chaque vue avant son envoi. Environ 50 Mo de cette mesure sont le code du navigateur lui-même.
+- La case tirée des morceaux compressés a été comparée à celle du fichier, sur une photo et un dessin fabriqués : sur vingt cases, tous les traits se retrouvent
+  au détail le plus fin (98,6 % dans la moins bonne), et moins de 0,1 % des tons changent.
 - ANA-15, sur un ordinateur non ralenti, avec Node, à 1 200 × 800 : score en 80 ms au plus, un autre nombre de tons en 480 ms (870 avant), rendu final en
   310 ms, et 620 pour un dessin. Un appareil plus de deux fois plus lent dépasserait donc une seconde pour les tons d'une photo.
 - Une image très longue, à une seule ligne de cases, s'agrandit quand même trois fois : sa case remplit déjà la hauteur.

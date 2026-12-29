@@ -6,6 +6,14 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.33] - 2026-12-29
+
+### Modifié
+
+- « Case par case » prend moins de mémoire avec une grande photo : environ un tiers de moins pendant la leçon, avec les mêmes détails dans la
+  case (PERF-06, ETA-16).
+- Quitter « Case par case », ouvrir une case et agrandir l'image répondent environ deux fois plus vite (PERF-04, PERF-05).
+
 ## [0.1.32] - 2026-12-29
 
 ### Modifié

@@ -29,6 +29,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/worker.js`            | L'analyse dans le worker, hors du fil principal.                                         |
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
 | `site/js/reducer.js`           | La réduction d'une grande photo dans un worker, hors du fil principal.                   |
+| `site/js/pieces.js`            | La grande photo gardée en morceaux compressés, pour relire une case sans tout décoder.    |
 | `site/js/pause.js`             | La pause qui laisse la page répondre entre deux tâches.                                  |
 | `site/js/paint.js`             | L'image de chaque sous-étape, peinte par morceaux : fonctions pures, testées sans navigateur. |
 | `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
@@ -122,8 +123,9 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    conviennent pas (PERF-08). `createImageBitmap` décode ensuite le fichier, orientation comprise, et
    l'image de travail en est tirée : 1 200 pixels au plus grand côté, 1 600 à partir d'un écran de
    600 px (ANA-01). `drawAway()` la réduit dans un worker (`reducer.js`), ou dans la page si le navigateur ne sait pas le faire :
-   réduire 24 mégapixels fige un appareil lent (PERF-05). L'image décodée est libérée aussitôt : à 24 mégapixels, elle occupe 96 Mo. Seul le
-   fichier choisi reste en mémoire vive, avec la leçon, pour relire une case ([Case par case](#case-par-case)). Rien n'est envoyé ni enregistré (PHO-04).
+   réduire 24 mégapixels fige un appareil lent (PERF-05). À 24 mégapixels, l'image décodée occupe 96 Mo.
+   Au-delà de 4 mégapixels, le même worker en tire donc des morceaux de 1 024 pixels de côté, en JPEG de la meilleure qualité (`pieces.js`), puis la libère et s'arrête ; sinon, elle est libérée aussitôt.
+   Le découpage continue pendant le recadrage, et l'analyse attend sa fin. Le fichier choisi et ses morceaux, environ 10 Mo, restent en mémoire vive avec la leçon, pour relire une case ([Case par case](#case-par-case)). Rien n'est envoyé ni enregistré (PHO-04).
 2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
    `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
@@ -163,7 +165,8 @@ personne n'en a qu'un. `shadeText()` (`texts.js`) en fait une phrase, la même d
 
 Chaque vue est peinte une fois, à la taille de l'image de travail, sur un canvas hors de la page (`sheets`). Un `viewer`
 en recopie la partie montrée, puis dessine par-dessus la grille, les repères et les numéros, dont les traits et les lettres
-gardent leur taille. Agrandir ne recalcule donc rien (PERF-04), et la marge garde le nom de chaque case visible.
+gardent leur taille. Agrandir ne recalcule donc rien (PERF-04), et la marge garde le nom de chaque case visible. `redraw()` (`app.js`) dessine une seule fois
+par image de l'écran, et `smoothingFor()` garde le lissage lourd aux fortes réductions : ces deux points faisaient l'essentiel des blocages (PERF-05).
 
 Le regard, `st.look`, vaut pour toutes les images : l'agrandissement et le point du centre, en parts de l'image. L'étape, le petit
 rendu final et sa version en grand montrent ainsi le même endroit (UX-13). Seuls une nouvelle image et le début d'une leçon le
@@ -183,7 +186,8 @@ d'étape abandonne la vue en cours. `drawSoon()` (`app.js`) remet l'image à la 
 
 1. **Tout de suite** : la case montre la page déjà peinte, agrandie. C'est aussi ce qui reste si la suite échoue (ANA-07).
 2. **Relire** : `inPhoto()` (`cells.js`) retrouve la case dans la photo d'origine, à partir du cadre et des quarts de tour gardés dans
-   `st.img.origin`, et `cropPhoto()` relit le fichier. L'image d'exemple, sans fichier, vient de l'image de travail.
+   `st.img.origin`. `cropPieces()` décode seulement les morceaux de la photo qu'elle touche (PERF-06). Pour une petite photo, ou si cela échoue,
+   `cropPhoto()` relit le fichier. L'image d'exemple, sans fichier, vient de l'image de travail.
 3. **Analyser** : la case a sa propre analyse, dans son propre worker, avec l'option `page` de `createAnalysis()`. Une seule est gardée à la fois ;
    changer de case l'arrête. `closeTuning()` (`tuning.js`) y garde des détails plus petits.
 4. **Peindre** : `cellViewSteps()` réunit les vues, et `paintSteps()` les peint comme celles de la page.
@@ -229,6 +233,10 @@ rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance 
 - **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et la vue peinte,
   gardées par la page, en ajoutent 2 : 8 en tout (ANA-16). Les tons et leurs couches, qui en prennent le plus, passent en premier. Le
   worker garde une copie du rendu au crayon, un octet par pixel, pour refaire les couches avec un autre nombre de tons.
+- **Sommeil** : un worker sans calcul retient des dizaines de Mo que le navigateur ne libère pas. Il rend donc à la page ce qu'il garde (`save()`) et s'arrête,
+  dès la fin de l'analyse entière, puis une seconde après chaque demande. La demande suivante ouvre un autre worker, qui reprend la suite (PERF-06).
+- **Tableaux de travail** : `scratch()` (`image.js`) les fait resservir d'un calcul à l'autre, et `free()` rend leur mémoire sans attendre le
+  navigateur. Un navigateur sans `ArrayBuffer.prototype.transfer` attend, pour le même résultat.
 
 ## Le traitement d'image (`image.js`)
 

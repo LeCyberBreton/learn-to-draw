@@ -5,7 +5,7 @@
  * Sans navigateur ni hasard : la même image et les mêmes réglages donnent le même résultat (ANA-04).
  * Tout se calcule par morceaux, pour montrer l'avancement et pouvoir s'arrêter (ANA-03) ; `runner.js` les enchaîne.
  */
-import { finish, flatTones, greyMix, greyRange, lightCounts, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
+import { finish, flatTones, free, greyMix, greyRange, lightCounts, mergeSpeckSteps, nearestToneSteps, part, scratch, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
 import { gridRows } from './grid.js';
 import { envelope, formBorders, massBorders, shadowMap } from './guides.js';
 import { inkOver, inkSteps } from './ink.js';
@@ -44,24 +44,27 @@ function* stretchedSteps({ w, h, rgba }, tuning, scale = null, keep = () => { })
   const greys = toGray(rgba, mix), { low, range } = scale ?? greyRange(greys, tuning.greys);
   yield 0.7;
   keep({ mix, low, range });
-  return stretch(greys, tuning.greys, { low, range });
+  return stretch(greys, tuning.greys, { low, range }, greys);
 }
 
 /**
  * Ouvre l'analyse d'une image. Rien n'est calculé avant la première demande ; un autre réglage demande une autre analyse.
- * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, drawing?: boolean, cols?: number, rows?: number, score?: object, page?: object }} image `levels` : le
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, drawing?: boolean, cols?: number, rows?: number, score?: object, page?: object, own?: boolean }} image `levels` : le
  *   nombre de tons (NIV-06) ; `mm` : un millimètre de la feuille, en pixels ; `colored` : le rendu final est en couleurs (IMG-11).
  *   `colored` vaut pour le parcours court, dont l'enveloppe suit les grandes formes ; `cols` et `rows` : la grille (ANA-22).
  *   `drawing` : un dessin et non une photo (PRJ-19) : ses traits suivent l'encre (ANA-19), ses tons ne sont pas accentués (ANA-20).
  *   `score` : celui de l'image avant l'ajustement à la grille, s'il est déjà connu (CPX-01).
  *   `page` : l'image est une case agrandie et ses alentours (ETA-16) : `{ ratio, cell, scale, outline }`, le grand côté de la page face à
  *   celui de cette image, la case en pixels, et les vues `scale` et `outline` de la page, celle-ci passée par `cropOutline()`.
+ *   `own` : les pixels ne servent qu'à cette analyse, qui les efface dès qu'elle n'en a plus besoin (PERF-06).
  *   D'office : une photo, cinq tons, sur toute la longueur d'une feuille A4, au crayon gris, avec cinq colonnes.
  * @param {typeof TUNING} [tuning]
+ * @param {[string, object][]} [kept] ce que `save()` a rendu, pour reprendre l'analyse de la même image ; avec les gris, `rgba` ne sert plus
  */
-export function createAnalysis(image, set = TUNING) {
-  const { page = null } = image, tuning = page ? closeTuning(set, page.ratio) : set;
-  const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false, drawing = false, cols = 5, rows = gridRows(w, h, cols), score = null } = image, speck = tuning.tones.speck * mm, done = new Map(score ? [['score', score]] : []);
+export function createAnalysis(image, set = TUNING, kept = []) {
+  const { page = null, own = false } = image, tuning = page ? closeTuning(set, page.ratio) : set;
+  const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false, drawing = false, cols = 5, rows = gridRows(w, h, cols), score = null } = image, speck = tuning.tones.speck * mm, done = new Map([...score ? [['score', score]] : [], ...kept]);
+  const room = scratch(w * h); // vidé dès que la suite n'en a plus besoin, et à la fin de chaque demande
   /** Calcule par morceaux, ou reprend ce qui l'est déjà. */
   function* once(key, compute) {
     if (!done.has(key)) done.set(key, yield* compute());
@@ -81,13 +84,16 @@ export function createAnalysis(image, set = TUNING) {
     const small = shrinkColors(image, tuning, page?.scale);
     done.set('colors', small);
     if (drawing) done.set('fine', shrinkColors(image, { ...tuning, lines: { ...tuning.lines, grid: tuning.ink.grid } }, page?.scale));
-    if (colored) done.set('target', yield* part(crayonSteps(image.rgba, w, h, mm, tuning), 0.2, 0.4));
+    if (colored) done.set('target', yield* part(crayonSteps(image.rgba, w, h, mm, tuning, room), 0.2, 0.4));
+    if (own) free(image.rgba);
     image = null; // les couleurs entières ne servent plus
     if (!colored) {
-      done.set('target', yield* part(pencilSteps(raw, w, h, mm, tuning), 0.2, 0.4));
+      done.set('target', yield* part(pencilSteps(raw, w, h, mm, tuning, room), 0.2, 0.4));
       done.set('model', done.get('target').slice()); // la page reçoit l'autre ; les couches d'un autre nombre de tons en ont besoin
     }
-    const smoothed = yield* part(smoothSteps(raw, w, h, tuning.smooth), 0.6, 0.4);
+    const smoothed = yield* part(smoothSteps(raw, w, h, tuning.smooth, room), 0.6, 0.4);
+    room.give(raw);
+    room.clear();
     if (!page) done.set('scale', { ...scale, from: small.from, gain: small.gain, hist: drawing ? lightCounts(smoothed) : null });
     return smoothed;
   });
@@ -141,8 +147,10 @@ export function createAnalysis(image, set = TUNING) {
     *tones(count = levels) {
       const g = yield* greys();
       return yield* once(`tones${count}`, function* () {
-        let found = drawing ? flatTones(g, count, tuning.tones, page?.scale.hist) : yield* part(nearestToneSteps(g, w, h, count, tuning.tones), 0, 0.4);
-        found = yield* part(settleSteps(found, w, h, count, tuning.tones.settle), 0.4, 0.4);
+        let found = drawing ? flatTones(g, count, tuning.tones, page?.scale.hist) : yield* part(nearestToneSteps(g, w, h, count, tuning.tones, room), 0, 0.4);
+        room.clear(2); // le calcul suivant en prend deux
+        found = yield* part(settleSteps(found, w, h, count, tuning.tones.settle, room), 0.4, 0.4);
+        room.clear();
         return yield* part(mergeSpeckSteps(found, w, h, count, speck), 0.8, 0.2);
       });
     },
@@ -151,10 +159,10 @@ export function createAnalysis(image, set = TUNING) {
       const tones = yield* part(views.tones(count), 0, colored ? 0.8 : 0.4);
       if (colored) return { tones, dark: yield* once('dark', () => part(darkSteps(views.target()), 0.8, 0.2)) };
       return yield* once(`layers${count}`, function* () {
-        if (page) return { tones, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, drawing, tuning), 0.4, 0.6) }; // les grandes taches sont celles de la page
-        const coarse = yield* part(coarseSteps(tones, w, h, count, mm, tuning), 0.4, 0.25);
+        if (page) return { tones, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, drawing, tuning, room), 0.4, 0.6) }; // les grandes taches sont celles de la page
+        const coarse = yield* part(coarseSteps(tones, w, h, count, mm, tuning, room), 0.4, 0.25);
         const { points, ends } = shadowMap(coarse, w, h, darkTone(count), mm);
-        return { tones, coarse, points, ends, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, drawing, tuning), 0.65, 0.35) };
+        return { tones, coarse, points, ends, ...yield* part(finishSteps(tones, done.get('model'), w, h, count, mm, drawing, tuning, room), 0.65, 0.35) };
       });
     },
     *guides() {
@@ -174,6 +182,8 @@ export function createAnalysis(image, set = TUNING) {
     }
   };
   const byName = new Map(Object.entries(views));
+  /** Un calcul, puis les tableaux de travail libérés : ils ne restent pas pendant la leçon (PERF-06). */
+  function* emptied(steps) { const found = yield* steps; room.clear(); return found; }
 
   return {
     /**
@@ -184,7 +194,7 @@ export function createAnalysis(image, set = TUNING) {
     steps(view, setting) {
       const compute = byName.get(view); // le nom peut venir d'un message : seules ces vues existent
       if (typeof compute !== 'function') throw new Error('view');
-      return compute(setting);
+      return emptied(compute(setting));
     },
     /** Le score de complexité, son niveau et ses mesures (`complexityOf()`). */
     score: () => finish(views.score()),
@@ -202,6 +212,8 @@ export function createAnalysis(image, set = TUNING) {
     guides: () => finish(views.guides()),
     /** Le résultat entier, sans fonction : il peut se copier vers un autre fil ou s'enregistrer. */
     result: detail => finish(views.result(detail)),
+    /** Ce que `release()` garde, pour une autre analyse de la même image. */
+    save: () => [...done].filter(([key]) => KEPT.includes(key)),
     /** Oublie les vues, données à la page ; les gris et la liste des traits restent, pour en calculer d'autres. */
     release() {
       for (const key of [...done.keys()]) if (!KEPT.includes(key)) done.delete(key);

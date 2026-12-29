@@ -68,6 +68,37 @@ test('dans un worker ou par tranches, le résultat est le même (ANA-02, PLT-02)
   assert.equal(image.rgba.length, image.w * image.h * 4, 'la page garde son image');
 });
 
+test('un worker sans demande s’arrête ; un autre reprend la suite, avec le même résultat (PERF-06)', async () => {
+  for (const more of [{}, { drawing: true }]) {
+    const workers = [], once = createAnalysis({ ...image, ...more });
+    const analysis = openAnalysis({ ...image, ...more }, {
+      rest: 0,
+      spawn: () => {
+        const worker = spawn(), { postMessage, terminate } = worker, seen = { images: [], ended: false };
+        workers.push(seen);
+        worker.postMessage = data => { if (data.image) seen.images.push(data.image.rgba); postMessage(data); };
+        worker.terminate = () => { seen.ended = true; return terminate(); };
+        return worker;
+      }
+    });
+    const asleep = async () => { while (!workers.at(-1).ended) await new Promise(resolve => setTimeout(resolve, 5)); };
+    await analysis.result(3, () => { });
+    await asleep();
+    assert.ok((await analysis.view('outline')).strokes.length);
+    assert.ok((await analysis.view('scale')).mix);
+    assert.equal(workers.length, 1, 'ce qu’il a rendu suffit pour ouvrir une case');
+    assert.deepEqual(await analysis.view('lines', 5), once.lines(5));
+    await asleep();
+    assert.deepEqual(await analysis.view('layers', 3), once.layers(3));
+    assert.equal(workers.length, 3);
+    const { tones } = await analysis.view('layers', 3);
+    assert.deepEqual(workers.slice(1).map(w => w.images), [[null], [null]], 'l’image n’est plus copiée');
+    await asleep();
+    analysis.close();
+    assert.equal(tones.length, 0, 'la mémoire des vues est rendue tout de suite');
+  }
+});
+
 test('la barre avance à chaque étape du calcul, sans reculer, jusqu’au bout (ANA-03)', () => {
   for (const name of ['S01', 'S03', 'S05']) for (const detail of [1, 5]) {
     const parts = [...createAnalysis(BENCH[name]()).steps('result', detail)];
