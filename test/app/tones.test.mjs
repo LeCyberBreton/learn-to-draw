@@ -105,6 +105,43 @@ test('une tache de moins de 3 mm prend le ton de sa voisine, une plus grande res
   assert.deepEqual(mergeSpecks(new Uint8Array(4), 2, 2, 3, 6), new Uint8Array(4), 'une image plus petite qu’une tache');
 });
 
+/** La règle des petites taches, écrite sans raccourci : chaque passage parcourt toutes les taches de l'image. */
+function slowMerge(tones, w, h, levels, size) {
+  const out = tones.slice();
+  const beside = i => [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter(j => j >= 0 && j < out.length);
+  for (let least = Math.min(size, 2); ;) {
+    const seen = new Set();
+    let merged = 0;
+    for (let s = 0; s < out.length; s++) {
+      if (seen.has(s)) continue;
+      const patch = [s], around = Array(levels).fill(0), tone = out[s];
+      seen.add(s);
+      for (const i of patch) for (const j of beside(i)) {
+        if (out[j] !== tone) around[out[j]]++; else if (!seen.has(j)) { seen.add(j); patch.push(j); }
+      }
+      const side = of => Math.max(...patch.map(of)) - Math.min(...patch.map(of)) + 1;
+      if (patch.length >= Math.PI * least * least / 4 && Math.max(side(i => i % w), side(i => Math.floor(i / w))) >= least) continue;
+      const most = Math.max(...around);
+      if (!most) continue;
+      for (const i of patch) out[i] = around.indexOf(most);
+      merged++;
+    }
+    if (least < size) least = Math.min(size, least * 2); else if (!merged) return out;
+  }
+}
+
+test('ne plus parcourir les grandes taches ne change pas le résultat (ANA-04, ANA-11, ANA-15)', () => {
+  const w = 40, h = 31;
+  let seed = 7;
+  const next = () => (seed = Math.imul(seed, 1103515245) + 12345 >>> 0) / 2 ** 32;
+  for (let turn = 0; turn < 40; turn++) {
+    const levels = 3 + turn % 3, size = 2 + turn % 6, block = 1 + turn % 4; // des blocs de plusieurs tailles, et du bruit
+    const base = Array.from({ length: w * h }, () => Math.floor(next() * levels));
+    const tones = Uint8Array.from(base, (_, i) => next() < 0.15 ? Math.floor(next() * levels) : base[Math.floor(Math.floor(i / w) / block) * w + Math.floor(i % w / block)]);
+    assert.deepEqual(mergeSpecks(tones, w, h, levels, size), slowMerge(tones, w, h, levels, size), `essai ${turn}`);
+  }
+});
+
 test('sur le banc d’images, aucune tache ne mesure moins de 3 mm sur la feuille (ANA-11)', () => {
   for (const name of ['S02', 'S04', 'S05', 'S13', 'S15']) {
     const analysis = createAnalysis(BENCH[name]()), { w, h, mm, forms } = analysis.result(3); // une seule analyse : les autres tons en repartent

@@ -67,7 +67,7 @@ export function createViewer(canvas, getScene, control) {
     ctx.setTransform(dots, 0, 0, dots, 0, 0);
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, wide, m + h + 1);
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'medium'; // « high » prend deux fois plus de temps à chaque image du zoom, sans différence visible (PERF-04)
     ctx.drawImage(source, part.x * source.width, part.y * source.height, part.w * source.width, part.h * source.height, m, m, w, h);
     const place = { left, top, scale, m, w, h, line: Math.max(w / 350, 1.5), letter: m / 1.4 }; // au moins 1,5 px (GRI-04)
     ctx.save();
@@ -120,7 +120,12 @@ function drawNames(ctx, { left, top, scale, m, w, h, letter }, { width, height }
 export function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { points, ends, dots = [], dashed, numbered }) {
   ctx.beginPath();
   for (let k = 0, i = 0; k < ends.length; i = ends[k++]) {
-    for (let p = i; p < ends[k]; p++) ctx[p === i ? 'moveTo' : 'lineTo'](left + points[2 * p] * scale, top + points[2 * p + 1] * scale);
+    let u = 0, v = 0;
+    for (let p = i; p < ends[k]; p++) {
+      const x = left + points[2 * p] * scale, y = top + points[2 * p + 1] * scale;
+      if (p > i && p < ends[k] - 1 && Math.abs(x - u) < 2 && Math.abs(y - v) < 2) continue; // trop près pour se voir, et long à dessiner
+      ctx[p === i ? 'moveTo' : 'lineTo'](u = x, v = y);
+    }
   }
   ctx.lineJoin = ctx.lineCap = 'round';
   ctx.strokeStyle = GUIDE;
