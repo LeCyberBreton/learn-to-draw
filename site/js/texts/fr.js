@@ -48,6 +48,31 @@ export const FR = {
       v: 'Pendant la leçon, « Pourquoi ? », « Si ça coince » et « Avant de continuer » s’ouvrent quand vous les touchez.'
     },
     helpAll: 'Tout afficher',
+
+    // Lecture à voix haute
+    readTitle: 'Lecture à voix haute',
+    readText: {
+      enfant: 'L’appli peut te lire chaque étape. Tu gardes les yeux sur ton dessin.',
+      t: 'L’application peut te lire chaque nouvelle étape, avec la voix de ton appareil. Tu gardes les yeux sur ta feuille.',
+      v: 'L’application peut vous lire chaque nouvelle étape, avec la voix de votre appareil. Vous gardez les yeux sur la feuille.'
+    },
+    readAuto: 'Lire chaque étape',
+    readScreen: {
+      enfant: 'Un lecteur d’écran te parle déjà ? Laisse ce choix éteint.',
+      t: 'Si tu utilises déjà un lecteur d’écran, laisse ce choix éteint : les deux voix parleraient en même temps.',
+      v: 'Si vous utilisez déjà un lecteur d’écran, laissez ce choix éteint : les deux voix parleraient en même temps.'
+    },
+    voiceMissing: 'Pour écouter, il manque une voix française',
+    voiceHelp: {
+      enfant: 'Demande à un adulte. Il cherche « synthèse vocale » dans les réglages de l’appareil.',
+      t: 'Ouvre les réglages de ton appareil et cherche « synthèse vocale ». Ajoute une voix française qui marche sans connexion, puis rouvre l’application. S’il n’y en a toujours pas, essaie un autre navigateur. La leçon fonctionne aussi sans voix.',
+      v: 'Ouvrez les réglages de votre appareil et cherchez « synthèse vocale ». Ajoutez une voix française qui fonctionne sans connexion, puis rouvrez l’application. S’il n’y en a toujours pas, essayez un autre navigateur. La leçon fonctionne aussi sans voix.'
+    },
+    listen: 'Écouter',
+    listenPause: 'Pause',
+    listenResume: 'Reprendre',
+    listenAgain: 'Réécouter',
+    listenSlow: 'Plus lentement',
     offlineTitle: 'Hors connexion',
     offlineYes: 'Prêt hors connexion : oui.',
     offlineNo: 'Prêt hors connexion : non ({files} sur {total}).',
@@ -67,8 +92,8 @@ export const FR = {
     privacyKeptTitle: 'Ce qui est gardé',
     privacyKept: {
       enfant: 'L’appli retient ton âge et tes réglages. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
-      t: 'Deux choses : ton niveau (tranche d’âge et expérience) et tes réglages d’affichage, et les fichiers de l’application, pour marcher sans connexion.',
-      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours) et vos réglages d’affichage, et les fichiers de l’application, pour fonctionner sans connexion.'
+      t: 'Deux choses : ton niveau (tranche d’âge et expérience) et tes réglages d’affichage et de lecture, et les fichiers de l’application, pour marcher sans connexion.',
+      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours) et vos réglages d’affichage et de lecture, et les fichiers de l’application, pour fonctionner sans connexion.'
     },
     privacyWhereTitle: 'Où',
     privacyWhere: {

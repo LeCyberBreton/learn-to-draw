@@ -54,16 +54,17 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 
 La voix est celle de l'appareil : aucun fichier audio ni bibliothèque n'est ajouté. Certains
 navigateurs proposent aussi des voix distantes, qui envoient le texte à un serveur. Elles sont
-exclues.
+exclues. Sur Android, Chrome déclare locales toutes les voix du système : c'est alors le moteur vocal choisi
+dans les réglages de l'appareil qui décide. Seules les consignes affichées lui sont confiées, jamais la photo.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| VOI-01 | Écouter les explications. | « Écouter » lit le geste, puis les autres textes ouverts. Le texte lu est le texte affiché, qui reste toujours complet. | Prévu 0.2 |
-| VOI-02 | Une voix locale seulement. | Seule une voix française dont `localService` est vrai est utilisée ; un test vérifie qu'une voix distante n'est jamais choisie, même si elle est la seule. | Prévu 0.2 |
-| VOI-03 | Commander la lecture. | « Pause », « Réécouter » et « Plus lentement » apparaissent pendant la lecture. Elle s'arrête quand on change de sous-étape ou d'écran. | Prévu 0.2 |
-| VOI-04 | Suivre en lisant. | La phrase lue est surlignée, et pas seulement par la couleur. | Prévu 0.2 |
-| VOI-05 | Lire sans toucher l'écran. | Une option lit chaque nouvelle sous-étape. Elle est éteinte d'office, et proposée au premier lancement aux enfants et aux seniors, avec un rappel pour qui utilise déjà un lecteur d'écran (ACC-08). | Prévu 0.2 |
-| VOI-06 | Aider si la voix manque. | Sans voix française locale, une aide pour en installer une remplace « Écouter » ; la leçon fonctionne sans. | Prévu 0.2 |
+| VOI-01 | Écouter les explications. | « Écouter » lit le geste, puis les autres textes ouverts, dont la grille à tracer (GRI-02). Le texte lu est le texte affiché, qui reste toujours complet. | Fait 0.1.23 |
+| VOI-02 | Une voix locale seulement. | Seule une voix française dont `localService` est vrai est utilisée ; un test vérifie qu'une voix distante n'est jamais choisie, même si elle est la seule. | Fait 0.1.23 |
+| VOI-03 | Commander la lecture. | « Pause », « Réécouter » et « Plus lentement » apparaissent pendant la lecture. Après une pause, « Reprendre » relit la phrase depuis son début. La lecture s'arrête quand on change de sous-étape ou d'écran. | Fait 0.1.23 |
+| VOI-04 | Suivre en lisant. | La phrase lue est surlignée, et pas seulement par la couleur. | Fait 0.1.23 |
+| VOI-05 | Lire sans toucher l'écran. | Une option lit chaque nouvelle sous-étape. Elle est éteinte d'office et se trouve dans les réglages. L'écran de niveau la propose aussi aux enfants et aux seniors, dès le premier lancement, si une voix est là. Un rappel l'accompagne pour qui utilise déjà un lecteur d'écran (ACC-08). | Fait 0.1.23 |
+| VOI-06 | Aider si la voix manque. | Sans voix française locale, une aide pour en installer une remplace « Écouter » ; la leçon fonctionne sans. | Fait 0.1.23 |
 
 ## Accessibilité (ACC)
 

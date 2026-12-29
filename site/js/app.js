@@ -3,8 +3,8 @@
 /**
  * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, COURSES, EXPS, KINDS, TONE_COUNTS, courseOf, lessonOf, usesTones } from './levels.js';
-import { text, count, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
+import { AGES, COURSES, EXPS, KINDS, TONE_COUNTS, courseOf, lessonOf, offersReading, usesTones } from './levels.js';
+import { locale, text, count, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
 import { cellSize, gridRows } from './image.js';
 import { VIEWS, paintSteps, toneGreys } from './paint.js';
 import { inTurns, openAnalysis } from './runner.js';
@@ -17,6 +17,7 @@ import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
+import { setupReader } from './reader.js';
 import { offlineStatus } from './offline.js';
 import { afterLevel, afterSettings, beforeAnalysis, firstScreen, showsSettingsButton } from './screens.js';
 
@@ -30,6 +31,7 @@ const st = {
   course: 'long',   // le parcours choisi par un senior, une valeur de `COURSES` (ETA-18)
   kind: 'photo',    // ce que montre l'image à ouvrir, une valeur de `KINDS` (PRJ-19)
   all: false,       // toutes les explications sont ouvertes (ETA-17)
+  read: false,      // chaque nouvelle sous-étape est lue à voix haute (VOI-05)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
   img: null,        // { file, rgba, w, h, cols, rows, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
@@ -50,8 +52,13 @@ const st = {
 
 // ---------- Écrans ----------
 
+/** La lecture à voix haute, préparée au démarrage. */
+let reader;
+
 /** Affiche un seul écran. */
 function show(id) {
+  reader.stop();
+  reader.sync();
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   $('b-settings').hidden = !showsSettingsButton(id);
   st.screen = id;
@@ -85,12 +92,14 @@ function fillTexts() {
 
 // ---------- Réglages ----------
 
-/** Affiche les choix gardés : le parcours, pour les seniors seulement (ETA-18), et les explications. */
+/** Affiche les choix gardés : le parcours, pour les seniors seulement (ETA-18), les explications et la lecture (VOI-05). */
 function fillSettings() {
   for (const id of ['course', 'set-course']) $(id).hidden = st.age !== 'senior';
   for (const b of document.querySelectorAll('[data-course]')) b.setAttribute('aria-pressed', String(b.dataset.course === st.course));
   for (const input of document.querySelectorAll('[name="course"]')) input.checked = input.value === st.course;
   $('t-all').setAttribute('aria-pressed', String(st.all));
+  $('read').hidden = !offersReading(st.age);
+  for (const b of document.querySelectorAll('[data-auto]')) b.setAttribute('aria-pressed', String(st.read));
 }
 
 /** Garde le niveau. Si la grille, les tons ou le parcours changent, la photo est à recharger. */
@@ -105,6 +114,11 @@ function setupSettings() {
   $('course-list').innerHTML = COURSES.map(c => `<button class="chip" data-course="${c}" aria-pressed="false">${courseTexts[c].label}</button>`).join('');
   for (const b of document.querySelectorAll('[data-course]')) b.addEventListener('click', () => { st.course = b.dataset.course; keepLevel(); });
   $('t-all').addEventListener('click', () => { st.all = !st.all; saveProfile(); fillSettings(); });
+  for (const b of document.querySelectorAll('[data-auto]')) b.addEventListener('click', () => {
+    st.read = !st.read;
+    if (st.known) saveProfile(); // au premier lancement, tout est gardé avec « Continuer »
+    fillSettings();
+  });
 }
 
 function openSettings() {
@@ -179,6 +193,7 @@ function loadProfile() {
       st.age = p.age; st.exp = p.exp;
       if (COURSES.includes(p.course)) st.course = p.course;
       st.all = p.all === true;
+      st.read = p.read === true;
       return true;
     }
   } catch (e) { /* profil illisible : on le redemande */ }
@@ -186,7 +201,7 @@ function loadProfile() {
 }
 
 function saveProfile() {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all })); } catch (e) { /* stockage plein ou bloqué */ }
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all, read: st.read })); } catch (e) { /* stockage plein ou bloqué */ }
 }
 
 /** Une liste de choix à une seule réponse : des boutons radio du navigateur, avec leurs touches fléchées (ACC-11). */
@@ -466,10 +481,12 @@ function renderStep() {
   for (const more of document.querySelectorAll('.more')) more.open = st.all;
   showTones();
   focusTitle();
+  if (st.read) reader.start(); // dans le même geste : certains navigateurs l'exigent
 }
 
 /** Affiche ce qui dépend du nombre de tons : position, textes, exemple, échelle de gris, choix et image. */
 function showTones() {
+  reader.stop(); // les textes changent
   const { tones } = st.img, { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, st.age, tones);
   const items = list => list.map(t => Object.assign(document.createElement('li'), { textContent: t }));
   $('b-stop').hidden = !now().canStop || st.at === st.lesson.length - 1;
@@ -661,11 +678,13 @@ function boot() {
   choices($('c-exp'), expTexts, 'exp', resetDetail);
   choices($('c-kind'), kindTexts, 'kind');
   choices($('c-course'), courseTexts, 'course', fillSettings);
+  reader = setupReader(locale);
   setupSettings();
   setupZoom();
   fillTexts();
 
   $('b-go').addEventListener('click', () => {
+    if (!st.known && !offersReading(st.age)) st.read = false; // choisi pour un autre âge, puis caché
     keepLevel();
     const next = afterLevel(st.known);
     st.known = true;
