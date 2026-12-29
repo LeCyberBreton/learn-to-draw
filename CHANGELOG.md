@@ -6,6 +6,17 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.16] - 2026-12-29
+
+### Modifié
+
+- L'étape des ombres a 5 tons de gris pour les adultes, 4 pour les ados et les seniors, au lieu de 3. Le plus foncé
+  est presque noir, et une image claire reste claire (NIV-06, ANA-10).
+- Les ombres montrent plus de détails, et les petits écarts de gris ressortent mieux (ANA-10).
+- Une tache de moins de 3 mm sur la feuille A4 disparaît dans sa voisine, dans les grandes formes et dans les ombres :
+  tout ce qui reste peut se tracer au crayon (ANA-11).
+- La consigne et l'exemple de cette étape suivent le nombre de tons (NIV-06).
+
 ## [0.1.15] - 2026-12-29
 
 ### Ajouté

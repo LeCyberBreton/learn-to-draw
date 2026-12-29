@@ -82,7 +82,8 @@ test('les points isolés prennent le ton voisin, un bord droit ne bouge pas (IMG
 });
 
 test('le résultat se copie, porte son format et ses réglages (ANA-06)', () => {
-  const result = createAnalysis(pear).result(3);
+  const result = createAnalysis({ ...pear, levels: 4, mm: 2 }).result(3);
+  assert.deepEqual([result.levels, result.mm], [4, 2]);
   assert.deepEqual(structuredClone(result), result);
   assert.equal(result.schema, SCHEMA);
   assert.deepEqual(result.tuning, TUNING);
@@ -103,9 +104,11 @@ test('une vue déjà calculée n’est pas recalculée (ANA-17)', () => {
 });
 
 test('changer un réglage suffit à changer le résultat (ANA-08)', () => {
-  const ramp = BENCH.S01(), tuning = { ...TUNING, tones: { ...TUNING.tones, count: 5 }, forms: { ...TUNING.forms, tones: 4 } };
+  const ramp = BENCH.S01(), tuning = { ...TUNING, tones: { ...TUNING.tones, shadows: 0.3 }, forms: { ...TUNING.forms, tones: 4 } };
   const { forms, tones } = createAnalysis(ramp, tuning).result(3);
-  assert.deepEqual([new Set(forms).size, new Set(tones).size], [4, 5]);
+  assert.equal(new Set(forms).size, 4);
+  const dark = a => a.filter(tone => tone === 4).length;
+  assert.ok(dark(tones) < dark(createAnalysis(ramp).tones()) / 2, 'des ombres plus éclaircies');
 });
 
 test('étirer ne modifie pas l’image reçue (ANA-05)', () => {

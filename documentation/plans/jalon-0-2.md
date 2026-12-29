@@ -31,8 +31,8 @@ cette note, puis passe `npm run check`.
 | 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | Fait |
 | 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | Fait |
 | 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | Fait |
-| 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PLT-02 | En relecture |
-| 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
+| 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PLT-02 | Fait |
+| 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | En relecture |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
 | B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
@@ -80,7 +80,12 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 
 - Sur le banc d'images, la leçon 0.1 garde 50 % des contours de l'affiche chargée (S05), 64 % du dessin (S15) et aucun
   entre deux couleurs de même clarté (S14). Le lot 13 passe à 70 %, 83 % et 100 %.
-  La longueur à tracer de S05 augmente de 18 % : le tri des petites taches vient au lot 15, celui des traits au lot A.
+  La longueur à tracer de S05 augmente de 18 % : le lot 15 retire les petites taches, mais passe
+  à 5 tons ; le tri des traits vient au lot A.
+- Avec 3 tons, un sujet gris clair peut se fondre dans un fond blanc à l'étape des valeurs (deuxième disque de S03) :
+  c'est le prix du ton le plus proche (ANA-10). Aucun âge n'y a 3 tons d'office, mais le sélecteur du lot 16 les propose.
+- Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
+  plus fins que 2 mm sur la feuille, disparaissent. La case agrandie les retrouvera (ETA-16, lot D).
 - TST-03, TST-05 et ANA-06 restent « Prévu » : le score et son empreinte viennent au lot 18, la mesure avec « Dessin »
   au lot E.
 - Le mélange de gris est choisi pour l'image entière : deux couleurs peuvent encore se confondre si d'autres, plus

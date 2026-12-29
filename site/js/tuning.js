@@ -37,9 +37,14 @@ export const TUNING = {
     speck: 1 / 75,    // longueur d'un trait isolé retiré, pour chaque cran de détail en moins à partir de 6
     width: 1 / 450    // épaisseur ajoutée de chaque côté du trait, pour l'écran
   },
-  /** Les valeurs (IMG-03). */
+  /** Les tons de gris (ANA-10, ANA-11) ; leur nombre dépend de l'âge (NIV-06). Une clarté va de 0 (noir) à 100 (blanc). */
   tones: {
-    count: 3,         // nombre de tons
-    settle: 1 / 250   // rayon du voisinage dont chaque pixel prend le ton le plus fréquent, contre les points isolés
+    lightest: 95,     // clarté du ton le plus clair ; les autres sont espacés également (NIV-07)
+    darkest: 15,      // clarté du ton le plus foncé
+    shadows: 0.8,     // éclaircissement des ombres : 1 n'y change rien, plus bas les éclaircit davantage
+    local: { radius: 1 / 40, texture: 10 }, // contraste local : rayon du voisinage, et écart de clarté au-delà duquel c'est un bord
+    boost: 0.5,       // part de l'écart au voisinage qui est ajoutée
+    settle: 1 / 250,  // rayon du voisinage dont chaque pixel prend le ton le plus fréquent, contre les points isolés
+    speck: 3          // taille minimale d'une tache sur la feuille, en millimètres
   }
 };

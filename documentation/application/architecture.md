@@ -88,8 +88,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    (PHO-03).
 4. L'écran d'analyse montre l'avancement, puis la leçon s'ouvre ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
-   100 ms, une seule fois, puis formes 50 ms, contours 105 ms, valeurs 65 ms ; à 1 600 × 1 067 : 165 ms, puis 90,
-   165 et 110 ms.
+   100 ms, une seule fois, puis formes 115 ms, contours 105 ms, valeurs 245 ms ; à 1 600 × 1 067 : 170 ms, puis 240,
+   175 et 500 ms.
 5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
    quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
@@ -144,12 +144,21 @@ Les gris sont d'abord préparés, une fois par image (`prepareGreys()`, ANA-09) 
 | Vue             | Traitement                                                                                                      |
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
 | Grille          | La photo en gris pâle, en clarté naturelle, comme le fond des contours.                                         |
-| Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons ; frontières soulignées. |
+| Grandes formes  | Flou en boîte (3 passes, proche d'un flou gaussien), rayon 1/70 de l'image, puis 3 tons et retrait des petites taches ; frontières soulignées. |
 | Contours        | Flou selon le détail, gradient de Sobel, affinage des traits (suppression des non-maxima), double seuil, retrait des petits traits, épaississement pour l'écran. C'est la méthode de Canny, simplifiée. |
-| Valeurs         | 3 tons, puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`), contre les points isolés.   |
+| Valeurs         | 3 à 5 tons selon l'âge (`nearestTones()`), puis chaque pixel prend le ton le plus fréquent autour de lui (`settle()`) et les petites taches sont retirées (`mergeSpecks()`). |
 
-Les tons sont choisis par **k-moyennes sur l'histogramme**, et non à surfaces égales : un
-sujet de ton moyen ne se fond pas dans un grand fond clair (IMG-01).
+Les tons sont numérotés du plus clair, 0, au plus foncé. Ils sont choisis de deux façons :
+
+- **Grandes formes** : par k-moyennes sur l'histogramme, et non à surfaces égales. Un sujet de ton moyen ne se fond pas
+  dans un grand fond clair (IMG-01).
+- **Valeurs** : `toneScale()` espace les tons également en clarté perçue, L\* (NIV-07). Les ombres sont éclaircies par une
+  courbe, puis l'écart de chaque pixel à son voisinage est augmenté. Ce voisinage vient de `smooth()`, qui garde les bords
+  nets : presque aucun halo ne les suit. Chaque pixel prend ensuite le ton le plus proche (ANA-10).
+
+`mergeSpecks()` donne à une tache trop petite le ton qui la borde le plus (ANA-11). Il commence par les plus petites,
+qui se réunissent parfois en une tache assez grande, et s'arrête quand il n'en reste plus. La taille de 3 mm devient des
+pixels avec `cellSize()`, la taille des cases à tracer sur la feuille.
 
 ## Le banc d'images
 

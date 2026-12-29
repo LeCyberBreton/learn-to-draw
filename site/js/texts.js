@@ -5,6 +5,7 @@
  * Aucun texte ici : ils sont dans `texts/`, un fichier par langue (I18N-01, I18N-02).
  */
 import { AGES } from './levels.js';
+import { cellSize } from './image.js';
 import { FR } from './texts/fr.js';
 
 /**
@@ -72,7 +73,8 @@ export function createTexts(lang) {
   const stepTexts = (id, index, age) => {
     const { title, tip, why, extra } = lang.steps[id][age];
     return {
-      title, tip,
+      title,
+      tip: fill(tip, { levels: numbers.format(AGES[age].tones) }),
       count: text('stepCount', age, { n: index + 1, total: AGES[age].steps.length }),
       terms: newTerms(id, age),
       why: text('stepWhy', age, { why }),
@@ -94,11 +96,8 @@ export function createTexts(lang) {
 
   /** La grille à tracer sur une feuille A4 : orientation, cases et taille d'une case. */
   const paperText = (cols, rows, age) => {
-    const land = cols > rows;
-    const W = land ? 27.7 : 19, H = land ? 19 : 27.7; // A4 moins 1 cm de marge de chaque côté
-    const size = numbers.format(Math.floor(Math.min(W / cols, H / rows) * 2) / 2);
-    const values = { columns: count('columns', cols), rows: count('rows', rows), size };
-    return land ? text('paperLandscape', age, values) : text('paperPortrait', age, values);
+    const values = { columns: count('columns', cols), rows: count('rows', rows), size: numbers.format(cellSize(cols, rows)) };
+    return cols > rows ? text('paperLandscape', age, values) : text('paperPortrait', age, values);
   };
 
   /** L'état hors connexion : oui, ou non avec le nombre de fichiers gardés, s'il est connu (OFF-02). */
