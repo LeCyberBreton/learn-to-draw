@@ -37,8 +37,8 @@ cette note, puis passe `npm run check`.
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | Fait |
 | B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | Fait |
 | C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | Fait |
-| E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | En relecture |
-| F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05 | À faire |
+| E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | Fait |
+| F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05, NF-02 | En relecture |
 | G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
@@ -48,7 +48,7 @@ cette note, puis passe `npm run check`.
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | À faire |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
-| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
+| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
 comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C.
@@ -75,6 +75,8 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 15. Le zoom (lot F) et la lecture à voix haute (lot G) entrent dans la 0.2.
 16. Pour une photo, l'ancienne sous-étape « Nuances » devient quatre
     paliers, donc quinze sous-étapes ; un dessin en garde douze (ETA-07, ETA-19).
+17. La limite de 300 Ko porte sur le poids compressé, celui que l'hébergeur envoie (NF-02).
+18. « Une case remplit l'écran » veut dire qu'elle remplit le cadre de l'image, sans mode plein écran (UX-11).
 
 ## Problèmes rencontrés
 
@@ -105,9 +107,8 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Dans l'application, mesurée après 5a, au plus 2,7 % de la page reste à éclaircir sur le banc, et au plus 4,9 % sur huit images
   d'essai libres, hors du dépôt. Deux images du banc en sont exclues, car leurs textures sont plus fines que 3 mm : S02 (50 %)
   et S04 (14 %).
-- Le site pèse 292 Ko après le lot E, pour une limite de 300 Ko (NF-02) : il reste environ 8 Ko, trop peu pour les lots suivants. Les
-  icônes sont déjà passées à 64 couleurs, et les textes français prennent 47 Ko. Le même site compressé (gzip) pèse environ 110 Ko : la façon
-  de compter est à décider avant le lot F.
+- Après le lot F, le site pèse 117 Ko compressé, pour une limite de 300 Ko (NF-02), et 313 Ko brut. OFF-06 (lot 24) limitera
+  aussi le poids brut, gardé dans le cache.
 - L'enveloppe d'une image chargée (feuillage, foule) reste difficile à lire : recadrer aide (CPX-03).
 - Les gestes, l'ordre des paliers et les durées par sous-étape viennent des specs : un essai sur papier reste à faire.
 - À partir de 600 px de large, le rendu final prend un tiers de la largeur à côté de l'étape, dont l'image est donc plus petite
@@ -141,5 +142,9 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   tranches. À mesurer sur l'appareil de référence.
 - Le numéro d'un ton manque sur une tache trop petite pour le contenir : son gris et l'échelle suffisent. La case agrandie
   (lot D) devra garder l'échelle et les numéros.
-- PERF-05 passe au lot F : l'analyse ne bloque plus la page, mais peindre une vue à 1 600 pixels prend encore 80 à
-  140 ms sur le même ordinateur ralenti. Le zoom demande le même travail.
+- PERF-04 et PERF-05, sur un ordinateur ralenti quatre fois et à 1 600 pixels : pincer et déplacer donnent 60 images par seconde (médiane),
+  et au moins 30 pour 95 % d'entre elles. Dans la leçon, 13 sous-étapes sur 15 n'ont plus aucune tâche de plus de 50 ms.
+  Il en reste : ouvrir la leçon (70 à 85 ms), « Modeler » (jusqu'à 100 ms), le début d'un pincement (jusqu'à
+  75 ms), et avant la leçon, valider le cadre (75 à 85 ms). À mesurer sur l'appareil de référence (lot 24).
+- Une image très longue, à une seule ligne de cases, s'agrandit quand même trois fois : sa case remplit déjà la hauteur.
+- Le zoom de la page à deux doigts ne marche plus au-dessus d'une image de la leçon, car il agrandit cette image. Il marche partout ailleurs.

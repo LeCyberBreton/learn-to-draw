@@ -135,6 +135,6 @@ test('le rendu s’affiche avant la première étape, puis à côté de chacune,
   assert.match(app, /\$\('b-goal-go'\)\.addEventListener\('click', startLesson\)/);
   assert.match(screen('s-lecon'), /id="goal-small"[\s\S]*id="b-goal-big"/);
   assert.doesNotMatch(body('renderStep'), /goal/, 'aucune sous-étape ne le cache');
-  assert.match(app, /\$\('b-goal-big'\)[^\n]*showModal\(\); drawGoal\(\)/);
-  assert.match(body('dropImage'), /goal-cv/, 'il est libéré avec la photo');
+  assert.match(app, /\$\('b-goal-big'\)[^\n]*showModal\(\); draw\(\)/);
+  assert.match(body('dropImage'), /\.\.\.Object\.values\(sheets\)[^\n]*goal-cv[^\n]*cv\.width = 0/, 'il est libéré avec la photo');
 });

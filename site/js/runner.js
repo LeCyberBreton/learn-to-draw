@@ -10,6 +10,29 @@ const spawnWorker = () => new Worker(new URL('./worker.js', import.meta.url), { 
 /** Laisse la page répondre avant la tranche suivante. */
 const nextTask = () => new Promise(resolve => setTimeout(resolve));
 
+/** La durée d'une tranche, en millisecondes : assez courte pour qu'un appareil lent réponde en moins de 50 ms (PERF-05). */
+const TURN_MS = 8;
+
+/**
+ * Fait dans la page un calcul par morceaux courts, en la laissant répondre toutes les quelques millisecondes.
+ * @template T
+ * @param {Generator<unknown, T>} steps
+ * @param {() => boolean} isWanted faux : le calcul s'arrête
+ * @param {{ pause?: () => Promise<void>, clock?: () => number }} [options]
+ * @returns {Promise<T | null>} rien s'il a été arrêté
+ */
+export async function inTurns(steps, isWanted, { pause = nextTask, clock = () => performance.now() } = {}) {
+  for (;;) {
+    const start = clock();
+    do {
+      const { done, value } = steps.next();
+      if (done) return value;
+    } while (clock() - start < TURN_MS);
+    await pause();
+    if (!isWanted()) return null;
+  }
+}
+
 /**
  * Confie l'image à un worker. La promesse échoue s'il ne démarre pas.
  * @returns {Promise<(view: string, setting: number, onPart: (part: number) => void) => Promise<object>>} la fonction qui demande une vue

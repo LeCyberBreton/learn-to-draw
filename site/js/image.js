@@ -20,7 +20,7 @@ export function finish(steps) {
 }
 
 /** La clarté naturelle : la part du rouge, du vert et du bleu dans le gris que l'œil perçoit. */
-const LUMA = [0.299, 0.587, 0.114];
+export const LUMA = [0.299, 0.587, 0.114];
 
 /**
  * Les niveaux de gris d'une image RGBA.
@@ -244,6 +244,9 @@ export function* posterizeSteps(g, levels) {
   return out;
 }
 
+/** Le nombre de lignes traitées d'un trait, pour les calculs faits pendant la leçon. */
+const ROWS = 24;
+
 /**
  * L'endroit le plus dégagé de chaque tache, pour y écrire le numéro de son ton (NIV-07).
  * @param {Uint8Array} tones le ton de chaque pixel
@@ -251,20 +254,30 @@ export function* posterizeSteps(g, levels) {
  * @param {number} h
  * @returns {{ x: number, y: number, tone: number, room: number }[]} `room` : la distance de ce point au bord de la tache, en pixels
  */
-export function toneSpots(tones, w, h) {
+export const toneSpots = (tones, w, h) => finish(toneSpotSteps(tones, w, h));
+
+/** `toneSpots()` par morceaux courts, sans dire leur part : la page les enchaîne pendant la leçon (PERF-05). */
+export function* toneSpotSteps(tones, w, h) {
   // La distance au bord, en deux passages : du haut à gauche vers le bas à droite, puis retour.
   const room = new Uint16Array(tones.length), inside = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1;
-  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
-    const t = tones[i];
-    const edge = !inside(x, y) || tones[i - 1] !== t || tones[i + 1] !== t || tones[i - w] !== t || tones[i + w] !== t ||
-      tones[i - w - 1] !== t || tones[i - w + 1] !== t || tones[i + w - 1] !== t || tones[i + w + 1] !== t;
-    room[i] = edge ? 1 : 1 + Math.min(room[i - 1], room[i - w - 1], room[i - w], room[i - w + 1]);
+  for (let y = 0, i = 0; y < h; y++) {
+    if (y % ROWS === 0) yield;
+    for (let x = 0; x < w; x++, i++) {
+      const t = tones[i];
+      const edge = !inside(x, y) || tones[i - 1] !== t || tones[i + 1] !== t || tones[i - w] !== t || tones[i + w] !== t ||
+        tones[i - w - 1] !== t || tones[i - w + 1] !== t || tones[i + w - 1] !== t || tones[i + w + 1] !== t;
+      room[i] = edge ? 1 : 1 + Math.min(room[i - 1], room[i - w - 1], room[i - w], room[i - w + 1]);
+    }
   }
-  for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) {
-    const i = y * w + x;
-    room[i] = Math.min(room[i], 1 + Math.min(room[i + 1], room[i + w - 1], room[i + w], room[i + w + 1]));
+  for (let y = h - 2; y > 0; y--) {
+    if (y % ROWS === 0) yield;
+    for (let x = w - 2; x > 0; x--) {
+      const i = y * w + x;
+      room[i] = Math.min(room[i], 1 + Math.min(room[i + 1], room[i + w - 1], room[i + w], room[i + w + 1]));
+    }
   }
   const spots = [], seen = new Uint8Array(tones.length), queue = new Int32Array(tones.length);
+  let visited = 0;
   for (let s = 0; s < tones.length; s++) {
     if (seen[s]) continue;
     const tone = tones[s];
@@ -272,6 +285,7 @@ export function toneSpots(tones, w, h) {
     const visit = j => { if (!seen[j] && tones[j] === tone) { seen[j] = 1; queue[last++] = j; } };
     visit(s);
     for (let at = 0; at < last; at++) {
+      if (++visited % (ROWS * w) === 0) yield;
       const i = queue[at], x = i % w;
       if (room[i] > room[best]) best = i;
       if (x > 0) visit(i - 1);
@@ -388,14 +402,20 @@ export function flatTones(g, count, set = TUNING.tones) {
  */
 export const mergeSpecks = (tones, w, h, levels, size) => finish(mergeSpeckSteps(tones, w, h, levels, size));
 
-/** `mergeSpecks()` par morceaux. */
-export function* mergeSpeckSteps(tones, w, h, levels, size) {
+/**
+ * `mergeSpecks()` par morceaux : un par passage sur l'image, ou plus courts, de `piece` pixels, si la page les enchaîne
+ * pendant la leçon (PERF-05).
+ */
+export function* mergeSpeckSteps(tones, w, h, levels, size, piece = Infinity) {
   const out = tones.slice(), work = { patch: new Int32Array(out.length), seen: new Uint8Array(out.length), around: new Uint32Array(levels) };
   // Les plus petites d'abord : elles se réunissent parfois en une tache assez grande. Chaque tache retirée en rejoint une
   // autre : il y en a toujours moins, et le dernier passage n'en trouve plus.
   let done = 0;
   for (let least = Math.min(size, 2); ;) {
-    const merged = mergeOnce(out, w, h, least, work);
+    const pass = mergeOnce(out, w, h, least, work, piece);
+    let turn;
+    while (!(turn = pass.next()).done) yield done;
+    const merged = turn.value;
     yield done += (1 - done) / 4;
     if (least < size) least = Math.min(size, least * 2);
     else if (!merged) return out;
@@ -403,9 +423,9 @@ export function* mergeSpeckSteps(tones, w, h, levels, size) {
 }
 
 /** Un passage sur toute l'image ; rend le nombre de taches retirées. */
-function mergeOnce(tones, w, h, size, { patch, seen, around }) {
+function* mergeOnce(tones, w, h, size, { patch, seen, around }, piece) {
   const least = Math.PI * size * size / 4;
-  let merged = 0;
+  let merged = 0, rest = piece;
   seen.fill(0);
   for (let s = 0; s < tones.length; s++) {
     if (seen[s]) continue;
@@ -419,6 +439,7 @@ function mergeOnce(tones, w, h, size, { patch, seen, around }) {
       else if (!seen[j]) { seen[j] = 1; patch[n++] = j; }
     };
     for (let k = 0; k < n; k++) {
+      if (--rest < 0) { rest = piece; yield; }
       const i = patch[k], y = (i / w) | 0, x = i - y * w;
       if (x < left) left = x;
       if (x > right) right = x;

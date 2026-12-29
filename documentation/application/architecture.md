@@ -11,7 +11,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
 | `site/index.html`              | La page unique : onze écrans (niveau, accueil, réglages, vie privée, photo, recadrage, analyse, analyse impossible, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
-| `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
+| `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
@@ -26,6 +26,9 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/runner.js`            | Le lancement de l'analyse, dans un worker ou par tranches : avancement, arrêt, vues gardées. |
 | `site/js/worker.js`            | L'analyse dans le worker, hors du fil principal.                                         |
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
+| `site/js/paint.js`             | L'image de chaque sous-étape, peinte par morceaux : fonctions pures, testées sans navigateur. |
+| `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
+| `site/js/viewer.js`            | Une image de la leçon à l'écran : grille, repères, numéros et gestes du zoom.             |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
 | `site/js/examples.js`          | Les exemples dessinés de chaque sous-étape, en SVG dans le code.                         |
@@ -37,7 +40,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/manifest.webmanifest`    | Le manifeste de l'application installable.                                               |
 | `site/_headers`                | Les en-têtes HTTP servis par Cloudflare (le fichier lui-même n'est pas publié).          |
 | `test/app/`                    | Les tests de l'application (`npm test`). `test/privacy`, `test/docs` et `test/github` sont ceux du modèle. |
-| `tools/make_icons.mjs`         | Les icônes PNG, tirées de `site/icons/icon.svg`, en 64 couleurs : le site reste ainsi sous 300 Ko (NF-02). |
+| `tools/make_icons.mjs`         | Les icônes PNG, tirées de `site/icons/icon.svg`, en 64 couleurs, pour rester légères (NF-02). |
 
 Pas de bibliothèque ni d'étape de construction (NF-01) : des modules JavaScript standards,
 servis tels quels.
@@ -57,7 +60,7 @@ seule donnée gardée.
 
 `lessonOf()` (`levels.js`) rend la liste des sous-étapes, du début à la fin, selon le parcours, le nombre de tons et le type d'image (ETA-07).
 Chacune porte sa place, le ton à poser et si l'on peut s'arrêter là (ETA-11). `app.js` ne garde que ce rang : `renderStep()`
-remplit l'écran avec `stepTexts()`, et `VIEWS` dit quelles vues du calcul l'image demande. Un autre nombre de tons refait la
+remplit l'écran avec `stepTexts()`, et `VIEWS` (`paint.js`) dit quelles vues du calcul l'image demande. Un autre nombre de tons refait la
 liste et garde la place : la même sous-étape, ou la plus proche.
 
 « Pourquoi ? », « Si ça coince » et « Avant de continuer » sont des `<details>`, ouverts d'office avec « Tout afficher »
@@ -108,9 +111,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
    et rendu final 350 ms, une seule fois, puis tons et couches 810 ms, formes 160 ms, contours 310 ms ; à 1 600 × 1 067 : 580 ms, puis
    1 370, 310 et 280 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
-5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
-   la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
-   quand la fenêtre change. « À l'envers » est une classe CSS qui tourne tout le canvas.
+5. `paintSteps()` (`paint.js`) peint la vue, et `viewer.js` la montre avec sa marge, sa grille et ses numéros
+   ([Le zoom de la leçon](#le-zoom-de-la-leçon)). « À l'envers » est une classe CSS qui tourne tout le canvas.
 
 ## Le cadre de recadrage
 
@@ -128,6 +130,24 @@ d'origine avant de la relire (CAD-04).
 car les styles en ligne sont interdits. Le cadre et ses quatre poignées sont cinq boutons, nommés pour les
 lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées ; un trait les relie au coin.
 
+## Le zoom de la leçon
+
+Chaque vue est peinte une fois, à la taille de l'image de travail, sur un canvas hors de la page (`sheets`). Un `viewer`
+en recopie la partie montrée, puis dessine par-dessus la grille, les repères et les numéros, dont les traits et les lettres
+gardent leur taille. Agrandir ne recalcule donc rien (PERF-04), et la marge garde le nom de chaque case visible.
+
+Le regard, `st.look`, vaut pour toutes les images : l'agrandissement et le point du centre, en parts de l'image. L'étape, le petit
+rendu final et sa version en grand montrent ainsi le même endroit (UX-13). Seuls une nouvelle image et le début d'une leçon le
+remettent à zéro. Les doigts, la souris, le clavier et les boutons passent par les fonctions de `zoom.js` (ACC-05). `turnKey()`
+sert aux touches comme aux boutons, recopiés sous chaque image depuis un `<template>`. À l'envers, elle inverse les flèches.
+
+La CSS laisse le navigateur faire défiler la page sous un doigt tant que l'image est entière (`touch-action`). Deux doigts
+agrandissent toujours l'image, jamais la page.
+
+Peindre une vue de 1 600 pixels prend de 15 à 670 ms sur un ordinateur, selon l'étape. `inTurns()` (`runner.js`) enchaîne donc
+les morceaux de `paintSteps()` par tranches de 8 ms ; entre deux, la page répond, et l'ancienne vue reste affichée (PERF-05). Changer
+d'étape abandonne la vue en cours.
+
 ## L'analyse hors du fil principal
 
 `openAnalysis()` (`runner.js`) copie l'image de travail vers un worker de module (`worker.js`), puis lui demande le
@@ -143,8 +163,8 @@ rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance 
 - **Échec** : l'écran « Analyse impossible » propose la suite. « Commencer quand même » calcule chaque vue à son étape,
   dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07). La leçon s'ouvre alors sans l'écran du rendu final,
   qui s'affiche à côté des étapes dès qu'il est calculé.
-- **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et ses gris,
-  gardés par la page, en ajoutent 2 : 8 en tout (ANA-16). Les tons et leurs couches, qui en prennent le plus, passent en premier. Le
+- **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et la vue peinte,
+  gardées par la page, en ajoutent 2 : 8 en tout (ANA-16). Les tons et leurs couches, qui en prennent le plus, passent en premier. Le
   worker garde une copie du rendu au crayon, un octet par pixel, pour refaire les couches avec un autre nombre de tons.
 
 ## Le traitement d'image (`image.js`)
@@ -176,9 +196,9 @@ Les tons sont numérotés du plus clair, 0, au plus foncé. Ils sont choisis de 
   courbe, puis l'écart de chaque pixel à son voisinage est augmenté. Ce voisinage vient de `smooth()`, qui garde les bords
   nets : presque aucun halo ne les suit. Chaque pixel prend ensuite le ton le plus proche (ANA-10).
 
-L'échelle de gris (NIV-07) peint ses pastilles avec les gris de l'image, par la même fonction, `toneGreys()` (`app.js`).
-`toneSpots()` cherche le point de chaque tache le plus loin de son bord : `draw()` y écrit le numéro du ton, si la tache est
-assez grande. Un autre nombre de tons (NIV-13) est demandé au worker, qui part des gris déjà préparés ; l'ancienne vue reste
+L'échelle de gris (NIV-07) peint ses pastilles avec les gris de l'image, par la même fonction, `toneGreys()` (`paint.js`).
+`toneSpots()` cherche le point de chaque tache le plus loin de son bord : `viewer.js` y écrit le numéro du ton, si la tache est
+assez grande à l'écran : agrandir en montre donc plus. Un autre nombre de tons (NIV-13) est demandé au worker, qui part des gris déjà préparés ; l'ancienne vue reste
 affichée en attendant, et revient avec son nombre si le calcul échoue. Le choix est dans `st.img`, oublié avec l'image.
 
 `mergeSpecks()` donne à une tache trop petite le ton qui la borde le plus (ANA-11). Il commence par les plus petites,
@@ -258,8 +278,8 @@ encore lissés, ou les couleurs entières pour le parcours court (`colored`).
    la feuille (IMG-14). Le rendu en couleurs commence ici.
 3. **Hachures** (`hatching()`) : un grain en biais, sans hasard (ANA-04). Il disparaît sur le papier blanc.
 
-`paintGoal()` (`app.js`) peint le résultat une seule fois, sur l'écran qui précède la leçon. La petite image à côté de l'étape et
-« Agrandir » en sont des copies. Le grand dessin suit la grille et le sens de l'étape. Tout est libéré avec la photo.
+`paintGoal()` (`app.js`) peint le résultat une seule fois. L'écran qui précède la leçon, la petite image à côté de l'étape et
+« Agrandir » en montrent des copies. Le grand dessin suit la grille et le sens de l'étape. Tout est libéré avec la photo.
 
 Les gris à poser (`laidScale()`) sont plus clairs que les tons d'un quart de l'écart entre deux tons (`lift`), sauf le blanc.
 Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclaircir après 5a.

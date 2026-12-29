@@ -31,8 +31,8 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | UX-01 | Un écran d'accueil. | Il propose « Nouveau projet » et « Réglages », sans bouton inactif. Au premier lancement, l'écran de niveau s'ouvre d'abord, puis l'accueil. | Fait 0.1.8 |
 | UX-05 | Des messages d'erreur utiles. | Chaque message dit ce qui s'est passé, pourquoi si c'est utile, et quoi faire, au ton de l'âge et sans code technique. | Fait 0.1.6 |
 | UX-09 | Téléphone et tablette. | Moins de 600 px : une colonne. De 600 à 767 px : image à gauche, consigne à droite. À partir de 768 px : image sur 60 % de la largeur, consigne et outils sur 40 %. Vérifié à 360, 600, 768 et 1 024 px, dans les deux sens. | Prévu 0.2 |
-| UX-11 | Agrandir le modèle. | Dans chaque sous-étape et sur le rendu final, l'image s'agrandit avec deux doigts, un double appui, les boutons « + », « − » et « Recentrer », ou le clavier. Elle se déplace aussi avec des boutons fléchés (ACC-05). Au maximum, une case remplit l'écran ; l'image ne sort jamais de la vue. | Prévu 0.2 |
-| UX-13 | Comparer le même endroit. | Le zoom et la position sont gardés d'une sous-étape à l'autre et vers le rendu final. Le nom de la case au centre, comme « C3 », reste affiché. | Prévu 0.2 |
+| UX-11 | Agrandir le modèle. | Dans chaque sous-étape et sur le rendu final, l'image s'agrandit avec deux doigts, un double appui, les boutons « + », « − » et « Recentrer », ou le clavier. Elle se déplace aussi avec des boutons fléchés (ACC-05). Au maximum, une case entière remplit le cadre de l'image, en largeur ou en hauteur ; l'image ne laisse jamais de vide dans son cadre. Tant qu'elle est entière, un doigt fait défiler la page. | Fait 0.1.22 |
+| UX-13 | Comparer le même endroit. | Le zoom et la position sont gardés d'une sous-étape à l'autre et vers le rendu final. Le petit rendu final, à côté de l'étape, montre le même endroit. Le nom de la case au centre, comme « C3 », reste affiché, avec les lettres et les numéros de la grille. Une nouvelle leçon repart de l'image entière. | Fait 0.1.22 |
 | UX-12 | Rien hors de l'écran. | Aucun défilement horizontal à 320 px de large ni avec un zoom de 200 %. Sur un petit écran, l'en-tête passe à la ligne et défile avec la page. | Fait 0.1.7 |
 
 ## Textes par âge (ENF, SEN, NIV)
@@ -47,7 +47,7 @@ Le parcours devient : accueil, import, recadrage, analyse, résultat, feuille, r
 | NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Fait 0.1.6 |
 | SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans, sans texte plus petit ; dans les dessins, 21 px dès que la largeur le permet. Une taille de texte plus grande, réglée dans le navigateur, est respectée à tout âge. | Fait 0.1.7 |
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |
-| SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton. Le zoom de la leçon suivra la même règle (UX-11). | Fait 0.1.11 |
+| SEN-05 | Moins de gestes. | Aucune fonction n'exige un double appui, un appui long ou deux doigts : chacune a un bouton, zoom de la leçon compris (UX-11). | Fait 0.1.11 |
 | SEN-06 | Peu de choix. | Au plus quatre boutons principaux par écran, bandeau de mise à jour ou message hors connexion compris ; un test les compte. L'en-tête, les choix du niveau et les outils du recadrage et de la leçon sont à part. | Fait 0.1.8 |
 
 ## Lecture à voix haute (VOI)
@@ -71,7 +71,7 @@ Le niveau visé est WCAG 2.2 AA.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ACC-05 | Une alternative à chaque glissement. | Le cadre et ses poignées se déplacent aussi avec des boutons fléchés et les flèches du clavier, pour le même résultat ; un test compare. Toucher une poignée la choisit, et un texte dit ce que les flèches déplacent. Le zoom de la leçon suivra la même règle (UX-11). | Fait 0.1.11 |
+| ACC-05 | Une alternative à chaque glissement. | Le cadre et ses poignées se déplacent aussi avec des boutons fléchés et les flèches du clavier, pour le même résultat ; un test compare. Toucher une poignée la choisit, et un texte dit ce que les flèches déplacent. Le zoom de la leçon suit la même règle (UX-11). | Fait 0.1.11 |
 | ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons compris ; 8 px entre deux cibles ; un test lit la CSS. Les poignées du cadre suivent la même règle (CAD-02). | Fait 0.1.7 |
 | ACC-07 | Contraste (étend ACC-02). | 4,5:1 pour le texte, 7:1 pour les seniors, 3:1 pour les éléments graphiques ; un test les calcule depuis la CSS. | Fait 0.1.7 |
 | ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape ou d'écran place le focus sur le titre, qui contient « Étape n sur N » pendant la leçon. L'avancement de l'analyse est annoncé tous les quarts (ANA-03). | Fait 0.1.7 |
@@ -108,10 +108,10 @@ Le niveau visé est WCAG 2.2 AA.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| PERF-01 | Rester léger. | La limite de 300 Ko pour tout le site (NF-02) est maintenue. | Prévu 0.2 |
+| PERF-01 | Rester léger. | La limite de 300 Ko pour tout le site (NF-02) est maintenue ; elle vaut pour le poids compressé. | Prévu 0.2 |
 | PERF-02 | Démarrer vite. | Depuis le cache, premier affichage en moins de 1 seconde et application utilisable en moins de 2 secondes. | À confirmer 0.2 |
-| PERF-04 | Un zoom fluide. | Au moins 30 images par seconde pendant le zoom et le déplacement, sans recalculer l'image. | À confirmer 0.2 |
-| PERF-05 | Ne pas figer l'interface. | Aucune tâche de plus de 50 ms sur le fil principal pendant une interaction. | Prévu 0.2 |
+| PERF-04 | Un zoom fluide. | Au moins 30 images par seconde pendant le zoom et le déplacement, sans recalculer l'image ; à mesurer sur l'appareil de référence (PLT-01). | À confirmer 0.2 |
+| PERF-05 | Ne pas figer l'interface. | Aucune tâche de plus de 50 ms sur le fil principal pendant une interaction ; à mesurer sur l'appareil de référence (PLT-01). | À confirmer 0.2 |
 | PERF-06 | Maîtriser la mémoire. | Moins de 250 Mo pour une image de 24 mégapixels, image d'origine comprise (ANA-01). | À confirmer 0.2 |
 | PERF-08 | Accepter les grandes images. | 24 mégapixels sont lus en réduction ; si le navigateur refuse, ou au-delà de 70 mégapixels, un message propose une image plus petite. Une image de moins de 100 pixels de côté, ou plus de 10 fois plus longue que large, est refusée avec un message. | Fait 0.1.10 |
 | PLT-01 | Appareil et navigateurs de référence. | Les durées se mesurent sur un Samsung Galaxy A42 5G. Navigateurs : les deux dernières versions majeures de Safari, Chrome, Edge et Firefox. | Prévu 0.2 |

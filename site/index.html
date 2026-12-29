@@ -37,6 +37,19 @@
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   </svg>
 
+  <!-- Les boutons du zoom, recopiés sous chaque image qui s'agrandit (UX-11) -->
+  <template id="zoom-tools">
+    <button class="chip" data-key="-" data-t-label="cropOut"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <button class="chip" data-key="+" data-t-label="cropIn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <button class="chip" data-key="0" data-t="zoomReset"></button>
+    <div class="tools pan" hidden>
+      <button class="chip" data-key="ArrowLeft" data-t-label="cropLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <button class="chip" data-key="ArrowUp" data-t-label="cropUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+      <button class="chip" data-key="ArrowDown" data-t-label="cropDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <button class="chip" data-key="ArrowRight" data-t-label="cropRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </template>
+
   <header class="top">
     <h1 class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"> <span data-t="appName"></span></h1>
     <div class="top-b">
@@ -228,9 +241,12 @@
     <section id="s-modele" class="screen" hidden>
       <h2 tabindex="-1" data-t="goalTitle"></h2>
       <p data-t="goalText"></p>
-      <figure class="view">
-        <canvas id="goal-cv" role="img" data-t-label="goalLabel"></canvas>
-      </figure>
+      <div>
+        <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
+          <canvas id="goal-cv" role="img" data-t-label="goalLabel"></canvas>
+        </figure>
+        <div class="tools zoom" role="group" data-t-label="zoomTools"></div>
+      </div>
       <div class="nav">
         <button class="btn ghost" id="b-goal-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="otherPhoto"></span></button>
         <button class="btn" id="b-goal-go"><span data-t="goalStart"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -243,9 +259,12 @@
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
       <p class="dur" id="st-dur"></p>
       <div class="desk">
-        <figure class="view">
-          <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
-        </figure>
+        <div>
+          <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
+            <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
+          </figure>
+          <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
+        </div>
         <div class="goal" id="goal" hidden>
           <figure class="view">
             <canvas id="goal-small" role="img" data-t-label="goalLabel"></canvas>
@@ -332,7 +351,10 @@
   <!-- Le rendu final en grand, avec la grille de l'étape -->
   <dialog class="wide" id="d-goal" aria-labelledby="goal-name">
     <form method="dialog"><h2 id="goal-name" data-t="goalTitle"></h2><button class="btn"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="goalClose"></span></button></form>
-    <canvas id="goal-big" role="img" data-t-label="goalLabel"></canvas>
+    <div class="lens" tabindex="0" role="group" data-t-label="zoomKeys">
+      <canvas id="goal-big" role="img" data-t-label="goalLabel"></canvas>
+    </div>
+    <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
   </dialog>
 
   <dialog id="d-install" aria-labelledby="d-title">

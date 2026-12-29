@@ -2,11 +2,11 @@
    Réseau d'abord (toujours la dernière version en ligne), cache en secours.
    VERSION suit package.json ; la changer à chaque version (voir CHANGELOG.md).
    SPDX-License-Identifier: AGPL-3.0-only */
-const VERSION = '0.1.21';
+const VERSION = '0.1.22';
 const CACHE = 'dessin-' + VERSION;
 const FILES = [
   './', './manifest.webmanifest', './css/app.css',
-  './js/app.js', './js/levels.js', './js/texts.js', './js/texts/fr.js', './js/image.js', './js/outlines.js', './js/ink.js', './js/target.js', './js/layers.js', './js/guides.js', './js/tuning.js', './js/analysis.js', './js/runner.js', './js/worker.js', './js/photo.js', './js/crop.js', './js/cropper.js', './js/examples.js', './js/sample.js', './js/install.js', './js/update.js', './js/offline.js', './js/screens.js',
+  './js/app.js', './js/levels.js', './js/texts.js', './js/texts/fr.js', './js/image.js', './js/outlines.js', './js/ink.js', './js/target.js', './js/layers.js', './js/guides.js', './js/tuning.js', './js/analysis.js', './js/runner.js', './js/worker.js', './js/photo.js', './js/crop.js', './js/cropper.js', './js/paint.js', './js/viewer.js', './js/zoom.js', './js/examples.js', './js/sample.js', './js/install.js', './js/update.js', './js/offline.js', './js/screens.js',
   './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'
 ];
 // Une nouvelle version attend l'accord de la personne (OFF-04) : la page envoie alors « activate ».

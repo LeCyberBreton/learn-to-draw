@@ -135,18 +135,6 @@ test('l’échelle de gris est là où les tons se posent (NIV-07)', () => {
   assert.deepEqual(at(true, 3), ['tour']);
 });
 
-test('les traits nouveaux ressortent par leur couleur et leur épaisseur (ETA-09)', () => {
-  const view = body('view');
-  assert.match(view, /if \(lines\[i\] && !later\(lines\[i\]\)\) color\(i, OLD\)/);
-  assert.match(view, /widen\([\s\S]*?color\(i, NEW\)/);
-  assert.match(view, /'contours'\) \{[\s\S]*?: rank === LINE\.straight;\s*drawLines\(rank => !later\(rank\), later\)/);
-  assert.match(view, /'traits'\) \{[\s\S]*?drawLines\(rank => rank === LINE\.straight\)/);
-  // Un dessin : l'encrage à l'étape 2, ses petits traits à l'étape 4 seulement (ANA-19).
-  assert.match(view, /'encrage'\) \{[^\n]*\n[^\n]*\n\s*drawLines\(rank => rank !== LINE\.mass\)/);
-  assert.match(view, /'petits'\) drawLines\(rank => rank === LINE\.small\)/);
-  assert.match(view, /\['petits', 'textures'\]\.includes\(id\) \? found\.lines : [^\n]*LINE\.small \? 0/);
-});
-
 test('les derniers paliers ont un exercice et une carte d’aide, avec motifs et légende (ETA-19)', () => {
   assert.match(body('renderStep'), /\$\('warm'\)\.hidden = id !== 'fondre'/);
   assert.match(body('renderStep'), /\$\('t-map'\)\.hidden = id !== 'modeler'/);
@@ -154,7 +142,7 @@ test('les derniers paliers ont un exercice et une carte d’aide, avec motifs et
   // Les couleurs du dessin sont celles de la légende.
   const css = read('site/css/app.css');
   for (const [name, variable] of [['DARKEN', '--cool'], ['LIGHTEN', '--warm']]) {
-    const [r, g, b] = app.match(new RegExp(`${name} = \\[(\\d+), (\\d+), (\\d+)\\]`)).slice(1).map(Number);
+    const [r, g, b] = read('site/js/paint.js').match(new RegExp(`${name} = \\[(\\d+), (\\d+), (\\d+)\\]`)).slice(1).map(Number);
     assert.ok(css.includes(`${variable}: #${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`), name);
   }
 });
