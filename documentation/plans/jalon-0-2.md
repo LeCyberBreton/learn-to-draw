@@ -34,8 +34,8 @@ cette note, puis passe `npm run check`.
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PLT-02 | Fait |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | Fait |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | Fait |
-| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | En relecture |
-| B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
+| A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | Fait |
+| B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | En relecture |
 | C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | À faire |
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
 | F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05 | À faire |
@@ -101,6 +101,11 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Sur les photos d'essai, passer de 5a au rendu final demandait d'éclaircir 55 % de la page, ce
   qu'un crayon ne sait pas faire. Avec des gris de départ plus clairs, il en reste environ 2 %
   (IMG-13).
+- Dans l'application, cette mesure se fait pour l'instant après les valeurs : au plus 2,7 % de la page reste à éclaircir sur le banc
+  et 3,8 % sur six photos d'essai libres, hors du dépôt. Le lot C la refera après 5a. Deux images du banc en sont exclues,
+  car leurs textures sont plus fines que 3 mm : S02 (50 %) et S04 (14 %).
+- À partir de 600 px de large, le rendu final prend un tiers de la largeur à côté de l'étape, dont l'image est donc plus petite
+  qu'avant. Le lot 23 réglera cette répartition.
 - La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
   référence, réseau coupé (lot G).
 - Les photos d'essai du lot A sont des images libres, hors du dépôt. Un feuillage très contrasté garde des limites sinueuses, et

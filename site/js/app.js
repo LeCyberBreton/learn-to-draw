@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, EXPS, TONE_COUNTS, toneStep } from './levels.js';
 import { text, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
-import { cellSize, greyOf, gridRows, toGray, toneScale, toneSpots } from './image.js';
+import { cellSize, greyOf, gridRows, laidScale, toGray, toneSpots } from './image.js';
 import { openAnalysis } from './runner.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
@@ -19,13 +19,14 @@ import { afterLevel, afterSettings, beforeAnalysis, firstScreen, showsSettingsBu
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
+const SMALL = 640; // largeur du petit rendu final, en pixels : assez pour un écran très fin
 const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 
 /** L'état de l'appli. */
 const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
-  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, tones, mm, analysis } ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, colored, tones, mm, analysis } ; colored : rendu final en couleurs (IMG-11) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
@@ -171,7 +172,7 @@ function choices(box, texts, key, onChange = () => { }) {
  */
 function prepare(source, { width, height } = source, file = null) {
   const { width: sw, height: sh } = source;
-  const { cols, tones: levels } = AGES[st.age];
+  const { cols, tones: levels, colored } = AGES[st.age];
   const rows = gridRows(width, height, cols);
   // Recadrage au rapport cols / rows
   let cw = sw, ch = sw * rows / cols;
@@ -186,7 +187,7 @@ function prepare(source, { width, height } = source, file = null) {
   const rgba = ctx.getImageData(0, 0, w, h).data;
   dropImage();
   const mm = w / (cols * cellSize(cols, rows) * 10);
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm }) };
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, colored, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm, colored }) };
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
@@ -194,6 +195,8 @@ function dropImage() {
   st.img?.analysis.close();
   st.img = null;
   st.painted = null;
+  $('goal').hidden = true;
+  for (const id of ['goal-cv', 'goal-small', 'goal-big']) $(id).width = 0; // libère le rendu final (PHO-04)
 }
 
 /** Ouvre une photo choisie par la personne, puis l'écran de recadrage (CAD-01). */
@@ -318,7 +321,10 @@ async function analyse() {
     go('s-echec');
     return;
   }
-  if (st.img === img) openLesson();
+  if (st.img !== img) return;
+  closePhoto();
+  paintGoal(img.analysis.peek('target'));
+  go('s-modele');
 }
 
 /** Avance la barre ; le texte, lu par les lecteurs d'écran, change seulement tous les quarts (ACC-08). */
@@ -335,17 +341,14 @@ function leaveAnalysis() {
   if (st.photo) cropper.resize();
 }
 
-/** Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). */
+/** Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). Le rendu final s'affiche s'il est prêt. */
 function skipAnalysis() {
-  const { w, h, rgba, levels, mm, analysis } = st.img;
-  analysis.close();
-  st.img.analysis = openAnalysis({ w, h, rgba, levels, mm }, { spawn: null });
-  openLesson();
-}
-
-function openLesson() {
+  const { img } = st, { w, h, rgba, levels, mm, colored } = img;
+  img.analysis.close();
+  img.analysis = openAnalysis({ w, h, rgba, levels, mm, colored }, { spawn: null });
   closePhoto();
   startLesson();
+  img.analysis.view('target').then(target => { if (st.img === img) paintGoal(target); }, () => { });
 }
 
 function setupAnalysis() {
@@ -353,6 +356,41 @@ function setupAnalysis() {
   $('b-fail-crop').addEventListener('click', leaveAnalysis);
   $('b-fail-photo').addEventListener('click', () => { dropImage(); closePhoto(); go('s-photo'); });
   $('b-fail-go').addEventListener('click', skipAnalysis);
+}
+
+// ---------- Rendu final ----------
+
+/** Peint une fois le dessin à atteindre (IMG-11) : en grand avant la première étape, et en petit à côté de chacune. */
+function paintGoal(target) {
+  const { w, h, colored } = st.img, full = $('goal-cv'), small = $('goal-small');
+  const image = new ImageData(w, h), d = image.data;
+  for (let i = 0; i < w * h; i++) {
+    for (let c = 0; c < 3; c++) d[i * 4 + c] = target[colored ? i * 3 + c : i];
+    d[i * 4 + 3] = 255;
+  }
+  full.width = w; full.height = h;
+  full.getContext('2d').putImageData(image, 0, 0);
+  small.width = Math.min(w, SMALL); small.height = Math.round(h * small.width / w);
+  const ctx = small.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(full, 0, 0, small.width, small.height);
+  $('goal').hidden = false;
+  if (st.screen === 's-lecon') draw(); // il prend de la place à côté de l'étape
+}
+
+/** Dessine le rendu final en grand, avec la grille si l'étape la montre, et dans le même sens qu'elle. */
+function drawGoal() {
+  const cv = $('goal-big'), { w, h } = st.img;
+  cv.width = w; cv.height = h; // ses proportions fixent sa largeur à l'écran, lue ensuite par `drawFramed()`
+  if (st.grid) drawFramed(cv, (ctx, M) => ctx.drawImage($('goal-cv'), M, M));
+  else cv.getContext('2d').drawImage($('goal-cv'), 0, 0);
+  cv.classList.toggle('flip', st.flip);
+}
+
+function setupGoal() {
+  $('b-goal-back').addEventListener('click', () => go('s-photo'));
+  $('b-goal-go').addEventListener('click', startLesson);
+  $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); drawGoal(); });
 }
 
 // ---------- Leçon ----------
@@ -429,9 +467,15 @@ async function setTones(count) {
 
 /** Dessine la vue de l'étape, puis la grille. */
 function draw() {
+  const { data, spots } = view(st.orig ? 'photo' : steps()[st.step]);
+  drawFramed($('cv'), (ctx, M) => ctx.putImageData(data, M, M), spots);
+  for (const b of ['t-grid', 't-flip', 't-orig']) $(b).setAttribute('aria-pressed', String({ 't-grid': st.grid, 't-flip': st.flip, 't-orig': st.orig }[b]));
+  for (const id of ['cv', 'goal-small']) $(id).classList.toggle('flip', st.flip);
+}
+
+/** Dessine une image dans sa marge, puis la grille si elle est affichée et les numéros des tons. */
+function drawFramed(cv, paint, spots = []) {
   const { w, h, cols, rows } = st.img;
-  const id = st.orig ? 'photo' : steps()[st.step];
-  const cv = $('cv');
   // Les lettres et les numéros ont à l'écran la taille du texte (SEN-01) : la marge en dépend.
   const letter = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const shown = cv.clientWidth || cv.width; // la largeur de l'image à l'écran, marge comprise ; 0 dans une fenêtre réduite à rien
@@ -441,10 +485,7 @@ function draw() {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, cv.width, cv.height);
-  const { data, spots } = view(id);
-  ctx.putImageData(data, M, M);
-  for (const b of ['t-grid', 't-flip', 't-orig']) $(b).setAttribute('aria-pressed', String({ 't-grid': st.grid, 't-flip': st.flip, 't-orig': st.orig }[b]));
-  cv.classList.toggle('flip', st.flip);
+  paint(ctx, M);
   const line = Math.max(w / 350, 1.5 * M / margin); // au moins 1,5 px à l'écran
   if (st.grid) drawGrid(ctx, M, line, w, h, cols, rows);
   drawNumbers(ctx, M, spots);
@@ -492,7 +533,7 @@ const VIEWS = { formes: 'forms', contours: 'lines', valeurs: 'tones' };
 const setting = name => name === 'tones' ? st.img.tones : st.detail;
 
 /** Les gris de l'échelle, du plus clair au plus foncé : les mêmes dans l'image et dans les pastilles (NIV-07). */
-const toneGreys = count => toneScale(count).map(greyOf);
+const toneGreys = count => laidScale(count).map(greyOf);
 
 /** Demande une vue qui manque, puis redessine. Si elle échoue, la leçon continue avec ce qui est affiché (ANA-07). */
 function fetchView(name) {
@@ -590,6 +631,7 @@ function boot() {
 
   setupCrop();
   setupAnalysis();
+  setupGoal();
 
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });
@@ -606,7 +648,7 @@ function boot() {
   $('b-again').addEventListener('click', () => startLesson());
   $('b-new').addEventListener('click', () => go('s-photo'));
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
-  addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); if (st.screen === 's-cadre') cropper.resize(); });
+  addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); if ($('d-goal').open) drawGoal(); if (st.screen === 's-cadre') cropper.resize(); });
 
   show(firstScreen(st.known));
   setupInstall(() => st.age);

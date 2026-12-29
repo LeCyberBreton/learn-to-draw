@@ -66,10 +66,19 @@ export const TUNING = {
   tones: {
     lightest: 95,     // clarté du ton le plus clair ; les autres sont espacés également (NIV-07)
     darkest: 15,      // clarté du ton le plus foncé
+    lift: 0.25,       // éclaircissement des gris à poser, sauf le blanc, en part de l'écart entre deux tons : il reste à foncer, pas à gommer (IMG-13)
     shadows: 0.8,     // éclaircissement des ombres : 1 n'y change rien, plus bas les éclaircit davantage
     local: { radius: 1 / 40, texture: 10 }, // contraste local : rayon du voisinage, et écart de clarté au-delà duquel c'est un bord
     boost: 0.5,       // part de l'écart au voisinage qui est ajoutée
     settle: 1 / 250,  // rayon du voisinage dont chaque pixel prend le ton le plus fréquent, contre les points isolés
     speck: 3          // taille minimale d'une tache sur la feuille, en millimètres
+  },
+  /** Le rendu final : le dessin à atteindre (IMG-11, IMG-13, IMG-14). */
+  target: {
+    pen: 0.7,         // largeur d'un trait de crayon sur la feuille, en mm : rien n'est plus fin
+    long: 5,          // longueur d'une hachure, en largeurs de trait
+    boost: 0.5,       // part de l'écart au voisinage qui est ajoutée, comme pour les tons
+    grain: 4,         // écart de clarté le plus fort entre deux hachures
+    paper: 0.25       // part du papier qui se voit au plus entre deux traits de crayon de couleur
   }
 };

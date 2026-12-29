@@ -66,7 +66,7 @@ function bySlices(image, pause, isClosed) {
 
 /**
  * Ouvre l'analyse d'une image. Rien n'est calculé avant la première demande.
- * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean }} image comme `createAnalysis()`
  * @param {{ spawn?: (() => Worker) | null, pause?: () => Promise<void> }} [options] `spawn` crée le worker ; `null` : dans la page
  */
 export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = {}) {
@@ -86,8 +86,8 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
     engine ??= start();
     return (await engine)(view, setting, onPart);
   };
-  /** Les traits dépendent du détail, les valeurs du nombre de tons ; les grandes formes, de rien. */
-  const key = (view, setting) => view === 'forms' ? view : `${view}${setting}`;
+  /** Les traits dépendent du détail, les valeurs du nombre de tons ; les grandes formes et le rendu final, de rien. */
+  const key = (view, setting) => ['forms', 'target'].includes(view) ? view : `${view}${setting}`;
 
   return {
     /**
@@ -98,7 +98,7 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
      */
     async result(detail, onProgress) {
       const found = await ask('result', detail, onProgress);
-      for (const [view, setting] of [['forms'], ['lines', detail], ['tones', found.levels]]) kept.set(key(view, setting), found[view]);
+      for (const [view, setting] of [['target'], ['forms'], ['lines', detail], ['tones', found.levels]]) kept.set(key(view, setting), found[view]);
       return found;
     },
     /** Une vue déjà calculée, sinon rien (ANA-17). `setting` : le détail pour `lines`, le nombre de tons pour `tones`. */

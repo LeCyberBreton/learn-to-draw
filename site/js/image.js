@@ -306,6 +306,16 @@ export const toneScale = (count, { lightest, darkest } = TUNING.tones) =>
   Array.from({ length: count }, (_, k) => lightest - (lightest - darkest) * k / (count - 1));
 
 /**
+ * La clarté des gris à poser sur la feuille, du plus clair au plus foncé : ceux de l'image et des pastilles (NIV-07). Le
+ * blanc reste celui du papier ; les autres sont un peu plus clairs que leur ton, car un crayon fonce mieux qu'il n'éclaircit (IMG-13).
+ * @param {number} count - le nombre de tons, 2 au moins
+ * @param {typeof TUNING.tones} [set]
+ * @returns {number[]}
+ */
+export const laidScale = (count, set = TUNING.tones) =>
+  toneScale(count, set).map((light, k) => k ? light + set.lift * (set.lightest - set.darkest) / (count - 1) : light);
+
+/**
  * Réduit l'image à quelques tons (ANA-10) : les ombres sont éclaircies, le contraste local renforcé, puis chaque pixel prend
  * le ton de l'échelle le plus proche de sa clarté. Une image claire reste donc claire : aucun ton n'est donné par rang.
  * @param {Float32Array} g
@@ -413,8 +423,9 @@ export const settle = (tones, w, h, levels, radius = TUNING.tones.settle) => fin
 export function* settleSteps(tones, w, h, levels, radius = TUNING.tones.settle) {
   const r = Math.round(Math.max(w, h) * radius);
   if (!r) return tones.slice();
-  const n = tones.length, more = 0.5 / (2 * r + 1) ** 2; // moins d'un pixel d'écart : une égalité, aux arrondis près
-  const share = new Float32Array(n), spare = new Float32Array(n), own = new Float32Array(n), most = new Float32Array(n);
+  // Des nombres entiers de pixels : une égalité est exacte, et deux octets suffisent (ANA-16).
+  const n = tones.length, around = (2 * r + 1) ** 2;
+  const share = new Float32Array(n), spare = new Float32Array(n), own = new Uint16Array(n), most = new Uint16Array(n);
   const out = new Uint8Array(n);
   for (let tone = 0; tone < levels; tone++) {
     for (let i = 0; i < n; i++) share[i] = tones[i] === tone ? 1 : 0;
@@ -423,11 +434,12 @@ export function* settleSteps(tones, w, h, levels, radius = TUNING.tones.settle) 
     boxLine(spare, share, h, w, r, w, 1);
     yield (tone + 0.8) / levels;
     for (let i = 0; i < n; i++) {
-      if (tones[i] === tone) own[i] = share[i];
-      if (share[i] > most[i] + more) { most[i] = share[i]; out[i] = tone; }
+      const count = Math.round(share[i] * around);
+      if (tones[i] === tone) own[i] = count;
+      if (count > most[i]) { most[i] = count; out[i] = tone; }
     }
   }
-  for (let i = 0; i < n; i++) if (most[i] <= own[i] + more) out[i] = tones[i];
+  for (let i = 0; i < n; i++) if (most[i] === own[i]) out[i] = tones[i];
   return out;
 }
 

@@ -33,6 +33,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
     <symbol id="i-steps" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6h1M4 12h1M4 18h1"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7v6M7 10h6"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   </svg>
 
@@ -208,14 +209,38 @@
       <button class="btn big ghost" id="b-fail-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="otherPhoto"></span></button>
     </section>
 
-    <!-- 9. Leçon -->
+    <!-- 9. Rendu final, avant la première étape -->
+    <section id="s-modele" class="screen" hidden>
+      <h2 tabindex="-1" data-t="goalTitle"></h2>
+      <p data-t="goalText"></p>
+      <figure class="view">
+        <canvas id="goal-cv" role="img" data-t-label="goalLabel"></canvas>
+      </figure>
+      <div class="nav">
+        <button class="btn ghost" id="b-goal-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="otherPhoto"></span></button>
+        <button class="btn" id="b-goal-go"><span data-t="goalStart"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+    </section>
+
+    <!-- 10. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
       <p class="dur" id="st-dur"></p>
-      <figure class="view">
-        <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
-      </figure>
+      <div class="desk">
+        <figure class="view">
+          <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
+        </figure>
+        <div class="goal" id="goal" hidden>
+          <figure class="view">
+            <canvas id="goal-small" role="img" data-t-label="goalLabel"></canvas>
+          </figure>
+          <div>
+            <p class="note" data-t="goalTitle"></p>
+            <button class="chip" id="b-goal-big"><svg class="ico" aria-hidden="true"><use href="#i-zoom"/></svg><span data-t="goalEnlarge"></span></button>
+          </div>
+        </div>
+      </div>
       <div id="scale">
         <p class="note" id="scale-label" data-t="scaleLabel"></p>
         <ol class="scale" id="scale-list" role="list" aria-labelledby="scale-label"></ol>
@@ -248,7 +273,7 @@
       </div>
     </section>
 
-    <!-- 10. Fin -->
+    <!-- 11. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>
@@ -266,6 +291,12 @@
       </div>
     </div>
   </main>
+
+  <!-- Le rendu final en grand, avec la grille de l'étape -->
+  <dialog class="wide" id="d-goal" aria-labelledby="goal-name">
+    <form method="dialog"><h2 id="goal-name" data-t="goalTitle"></h2><button class="btn"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="goalClose"></span></button></form>
+    <canvas id="goal-big" role="img" data-t-label="goalLabel"></canvas>
+  </dialog>
 
   <dialog id="d-install" aria-labelledby="d-title">
     <h2 id="d-title" data-t="installTitle"></h2>

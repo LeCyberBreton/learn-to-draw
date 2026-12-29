@@ -25,9 +25,9 @@ test('l’accueil propose « Nouveau projet » et « Réglages », sans bouton i
 
 test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-03)', () => {
   assert.equal(afterLevel(true), 's-reglages');
-  for (const from of ['s-accueil', 's-photo', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
+  for (const from of ['s-accueil', 's-photo', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
   // Un nouvel âge a changé la grille : la photo est à choisir de nouveau.
-  for (const from of ['s-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
+  for (const from of ['s-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
   for (const from of ['s-accueil', 's-photo', 's-cadre']) assert.equal(afterSettings(from, false), from);
 });
 
@@ -38,7 +38,7 @@ test('« Annuler » ramène au recadrage, ou au choix de photo pour l’image d�
 
 test('« Réglages » est accessible depuis chaque écran, sans doublon, sauf pendant l’analyse', () => {
   const shown = Object.keys(screens).filter(showsSettingsButton);
-  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-lecon', 's-fin']);
+  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-modele', 's-lecon', 's-fin']);
 });
 
 test('chaque écran cité par le code existe', () => {

@@ -124,14 +124,16 @@ test('l’application propose une suite après un échec, et revient en arrière
   assert.match(body('analyse'), /catch[\s\S]*errorText\('analysis'[\s\S]*go\('s-echec'\)/);
   assert.match(body('leaveAnalysis'), /dropImage\(\);\s*go\(beforeAnalysis\(/);
   assert.match(body('dropImage'), /analysis\.close\(\)/);
-  assert.match(body('skipAnalysis'), /spawn: null[\s\S]*openLesson\(\)/);
+  assert.match(body('skipAnalysis'), /spawn: null[\s\S]*startLesson\(\)[\s\S]*view\('target'\)/);
   for (const id of ['b-cancel', 'b-fail-crop', 'b-fail-photo', 'b-fail-go']) assert.ok(app.includes(`$('${id}').addEventListener`), id);
   assert.doesNotMatch(app, /createAnalysis/, 'la page ne calcule jamais d’un trait');
 });
 
 test('l’analyse garde au plus 6 images de travail en mémoire, et la page 2 (ANA-16)', () => {
   const script = fileURLToPath(new URL('memory.mjs', import.meta.url));
-  const { most, left } = JSON.parse(execFileSync(process.execPath, ['--expose-gc', '--single-threaded-gc', script], { encoding: 'utf8' }));
-  assert.ok(most > 2 && most < 6.1, `${most} images pendant le calcul`);
-  assert.ok(left < 1.1, `il reste seulement les gris : ${left} images`);
+  for (const target of ['grey', 'colored']) {
+    const { most, left } = JSON.parse(execFileSync(process.execPath, ['--expose-gc', '--single-threaded-gc', script, target], { encoding: 'utf8' }));
+    assert.ok(most > 2 && most < 6.1, `${target} : ${most} images pendant le calcul`);
+    assert.ok(left < 1.1, `${target} : il reste seulement les gris : ${left} images`);
+  }
 });
