@@ -1,22 +1,110 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file Traitement d'image classique, sans IA : niveaux de gris, flou, contours (Sobel), posterisation.
+ * @file Traitement d'image classique, sans IA : niveaux de gris, flou, lissage, contours (Sobel), posterisation.
  * Fonctions pures sur des tableaux, testables sans navigateur. Une image en gris est un Float32Array (0 à 255).
  */
+import { TUNING } from './tuning.js';
+
+/** La clarté naturelle : la part du rouge, du vert et du bleu dans le gris que l'œil perçoit. */
+const LUMA = [0.299, 0.587, 0.114];
 
 /**
- * Les niveaux de gris d'une image RGBA (luminance).
+ * Les niveaux de gris d'une image RGBA.
  * @param {Uint8ClampedArray} rgba
+ * @param {number[]} [mix] - la part du rouge, du vert et du bleu, de somme 1 ; la clarté naturelle d'office
  * @returns {Float32Array}
  */
-export function toGray(rgba) {
+export function toGray(rgba, [red, green, blue] = LUMA) {
   const n = rgba.length >> 2, g = new Float32Array(n);
   for (let i = 0, j = 0; i < n; i++, j += 4) {
     const a = rgba[j + 3] / 255; // un pixel transparent compte comme blanc
-    g[i] = (0.299 * rgba[j] + 0.587 * rgba[j + 1] + 0.114 * rgba[j + 2]) * a + 255 * (1 - a);
+    g[i] = (red * rgba[j] + green * rgba[j + 1] + blue * rgba[j + 2]) * a + 255 * (1 - a);
   }
   return g;
+}
+
+/**
+ * Le mélange de gris qui sépare le mieux les couleurs voisines de l'image (ANA-09). Des points proches sont comparés deux
+ * à deux : un mélange gagne quand leur écart de couleur reste visible en gris, et perd quand il s'éloigne de la clarté
+ * naturelle. Un mélange qui rendrait plus foncé le plus clair des deux points ne gagne rien : les ombres restent des ombres.
+ * @param {Uint8ClampedArray} rgba
+ * @param {number} w
+ * @param {number} h
+ * @param {typeof TUNING.greys} [set]
+ * @returns {number[]} la part du rouge, du vert et du bleu, de somme 1
+ */
+export function greyMix(rgba, w, h, set = TUNING.greys) {
+  const gap = Math.max(1, Math.round(Math.max(w, h) * set.spacing));
+  const pairs = []; // à la suite : écarts de rouge, de vert, de bleu et de clarté, puis l'écart de gris espéré
+  let hoped = 0;
+  const compare = (i, j) => {
+    const r = rgba[i] - rgba[j], g = rgba[i + 1] - rgba[j + 1], b = rgba[i + 2] - rgba[j + 2];
+    const most = Math.max(Math.abs(r), Math.abs(g), Math.abs(b));
+    if (most < set.ignored) return;
+    pairs.push(r, g, b, LUMA[0] * r + LUMA[1] * g + LUMA[2] * b, Math.min(most, set.enough));
+    hoped += Math.min(most, set.enough);
+  };
+  for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap) {
+    const i = (y * w + x) * 4;
+    if (x + gap < w) compare(i, i + gap * 4);
+    if (y + gap < h) compare(i, i + gap * w * 4);
+  }
+  if (!hoped) return LUMA;
+
+  const score = mix => {
+    let kept = 0;
+    for (let k = 0; k < pairs.length; k += 5) {
+      const grey = mix[0] * pairs[k] + mix[1] * pairs[k + 1] + mix[2] * pairs[k + 2], natural = pairs[k + 3];
+      if (Math.abs(natural) >= set.ignored && grey * natural < 0) continue; // clair et foncé échangés
+      kept += Math.min(Math.abs(grey), pairs[k + 4]);
+    }
+    const away = (Math.abs(mix[0] - LUMA[0]) + Math.abs(mix[1] - LUMA[1]) + Math.abs(mix[2] - LUMA[2])) / 2;
+    return kept / hoped - set.natural * away;
+  };
+  let best = LUMA, most = score(LUMA);
+  for (let r = 0; r <= set.parts; r++) for (let g = 0; g <= set.parts - r; g++) {
+    const mix = [r / set.parts, g / set.parts, (set.parts - r - g) / set.parts], s = score(mix);
+    if (s > most) { best = mix; most = s; }
+  }
+  return best;
+}
+
+/**
+ * Étire les gris pour utiliser toute l'étendue, du noir au blanc (ANA-09). Une image unie reste telle quelle.
+ * @param {Float32Array} g
+ * @param {typeof TUNING.greys} [set]
+ * @returns {Float32Array}
+ */
+export function stretch(g, set = TUNING.greys) {
+  const low = quantile(g, set.low), range = quantile(g, set.high) - low;
+  if (range < set.range) return g.slice();
+  return g.map(v => Math.min(255, Math.max(0, (v - low) * 255 / range)));
+}
+
+/**
+ * Un lissage qui garde les bords (filtre guidé par l'image elle-même) : autour de chaque pixel, une zone presque unie prend
+ * son gris moyen, et une zone qui contient un bord net garde ses gris (ANA-09).
+ * @param {Float32Array} g
+ * @param {number} w
+ * @param {number} h
+ * @param {typeof TUNING.smooth} [set]
+ * @returns {Float32Array}
+ */
+export function smooth(g, w, h, set = TUNING.smooth) {
+  const r = Math.round(Math.max(w, h) * set.radius);
+  if (!r) return g.slice();
+  const spare = new Float32Array(g.length), flat = set.texture * set.texture;
+  const mean = a => { boxLine(a, spare, w, h, r, 1, w); boxLine(spare, a, h, w, r, w, 1); return a; };
+  const base = mean(g.slice()), keep = mean(g.map(v => v * v));
+  for (let i = 0; i < g.length; i++) {
+    const spread = Math.max(0, keep[i] - base[i] * base[i]); // la variance : grande sur un bord, petite ailleurs
+    keep[i] = spread / (spread + flat);
+    base[i] *= 1 - keep[i];
+  }
+  mean(keep);
+  mean(base);
+  return base.map((v, i) => v + keep[i] * g[i]);
 }
 
 /**
@@ -117,12 +205,13 @@ export function quantile(a, q, skipZero = false) {
  * @param {number} w
  * @param {number} h
  * @param {number} detail - de 1 (très simple) à 5 (très détaillé)
+ * @param {typeof TUNING.lines} [set]
  * @returns {Uint8Array} 1 sur un trait, 0 ailleurs
  */
-export function edges(g, w, h, detail) {
+export function edges(g, w, h, detail, set = TUNING.lines) {
   const size = Math.max(w, h);
-  const t = thin(sobel(blur(g, w, h, size / 500 * (7 - detail)), w, h), w, h);
-  const hi = Math.max(4, quantile(t, 1 - (0.08 + detail * 0.07), true)), lo = hi * 0.45;
+  const t = thin(sobel(blur(g, w, h, size * set.blur * (7 - detail)), w, h), w, h);
+  const hi = Math.max(set.least, quantile(t, 1 - (set.share + detail * set.perDetail), true)), lo = hi * set.weak;
   // Double seuil : un pixel faible est gardé s'il touche un trait fort.
   const out = new Uint8Array(w * h), stack = [];
   for (let i = 0; i < t.length; i++) if (t[i] >= hi && !out[i]) { out[i] = 1; stack.push(i); }
@@ -133,8 +222,8 @@ export function edges(g, w, h, detail) {
       if (j >= 0 && j < t.length && !out[j] && t[j] >= lo) { out[j] = 1; stack.push(j); }
     }
   }
-  dropSpecks(out, w, h, Math.round(size / 25 * (6 - detail) / 3));
-  return dilate(out, w, h, Math.max(0, Math.round(size / 450)));
+  dropSpecks(out, w, h, Math.round(size * set.speck * (6 - detail)));
+  return dilate(out, w, h, Math.max(0, Math.round(size * set.width)));
 }
 
 /** Épaissit les traits de r pixels. */
@@ -214,15 +303,45 @@ export function posterize(g, levels) {
 }
 
 /**
+ * Donne à chaque pixel le ton le plus fréquent autour de lui : les points isolés disparaissent, les bords droits ne bougent
+ * pas. À égalité, le pixel garde son ton.
+ * @param {Uint8Array} tones
+ * @param {number} w
+ * @param {number} h
+ * @param {number} levels - le nombre de tons
+ * @param {number} [radius] - rayon du voisinage, en part du grand côté
+ * @returns {Uint8Array}
+ */
+export function settle(tones, w, h, levels, radius = TUNING.tones.settle) {
+  const r = Math.round(Math.max(w, h) * radius);
+  if (!r) return tones.slice();
+  const n = tones.length, more = 0.5 / (2 * r + 1) ** 2; // moins d'un pixel d'écart : une égalité, aux arrondis près
+  const share = new Float32Array(n), spare = new Float32Array(n), own = new Float32Array(n), most = new Float32Array(n);
+  const out = new Uint8Array(n);
+  for (let tone = 0; tone < levels; tone++) {
+    for (let i = 0; i < n; i++) share[i] = tones[i] === tone ? 1 : 0;
+    boxLine(share, spare, w, h, r, 1, w);
+    boxLine(spare, share, h, w, r, w, 1);
+    for (let i = 0; i < n; i++) {
+      if (tones[i] === tone) own[i] = share[i];
+      if (share[i] > most[i] + more) { most[i] = share[i]; out[i] = tone; }
+    }
+  }
+  for (let i = 0; i < n; i++) if (most[i] <= own[i] + more) out[i] = tones[i];
+  return out;
+}
+
+/**
  * Les grandes formes : un flou fort, puis deux ou trois tons.
  * @param {Float32Array} g
  * @param {number} w
  * @param {number} h
  * @param {number} levels
+ * @param {number} [radius] - rayon du flou, en part du grand côté
  * @returns {Uint8Array}
  */
-export function shapes(g, w, h, levels) {
-  return posterize(blur(g, w, h, Math.max(w, h) / 70), levels);
+export function shapes(g, w, h, levels, radius = TUNING.forms.blur) {
+  return posterize(blur(g, w, h, Math.max(w, h) * radius), levels);
 }
 
 /**

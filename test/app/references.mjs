@@ -4,28 +4,27 @@
 
 /** Les empreintes de chaque image, de ses « Grandes formes » et de ses « Valeurs » : des nombres entiers seulement. */
 export const PRINTS = {
-  S01: 'ac07de3e1618fabe 4e35fea2471091ce 4e35fea2471091ce',
-  S02: 'e3d991243d16beec 029a3bad961dd6ae 8071a339b58a9d20',
-  S03: '0fc35d912cd86cdc 84def68d6673c63e a1827b6db68f1c90',
-  S04: '34787403b8b716c9 5c7a83d7fb06e984 347b5b7ccc7fc841',
-  S05: '1d87f6486ea4cb25 158399aa8f47117b a194bcc6379a33c2',
+  S01: 'ac07de3e1618fabe a4db8b21b40d2a35 98c74db408e5d141',
+  S02: 'e3d991243d16beec 16e103b4130f5dbc 314c753d382e31cf',
+  S03: '0fc35d912cd86cdc d14f84aefed1cf39 64de88ebbfe2cce9',
+  S04: '34787403b8b716c9 a2ca384c9e5db886 11672ac949711c2d',
+  S05: '1d87f6486ea4cb25 c9de73ca78cd387f f04fcdc66cba26df',
   S11_white: 'c984ee3cffb73bfe 53853188f83a941e 53853188f83a941e',
   S11_black: '3db4a4d2563a556f 53853188f83a941e 53853188f83a941e',
   S11_dot: '79dfad351f79ef0e 6e340b9cffb37a98 6e340b9cffb37a98',
-  S11_strip: 'c669e441d80f2379 b9b6febba6a25bdc 6b34879e1af5a8a0',
-  S13: 'c1cc683d33572e08 574cfc005d0ae0b5 18c5a5bebdfb5386',
-  S14: 'cd5419ef28e213ec 53853188f83a941e 53853188f83a941e',
-  S15: '457faa1be228a6b9 2de7609115238856 f4576fd351224163'
+  S11_strip: 'c669e441d80f2379 b9b6febba6a25bdc f0d3c483c0736786',
+  S13: 'c1cc683d33572e08 9b2a281d25a74997 2e82e053f2501606',
+  S14: 'cd5419ef28e213ec acc04d8a41ca4053 d0114c690cc122d8',
+  S15: '457faa1be228a6b9 1ddf7b1400fce6f0 d37ae44bd8b43f52'
 };
 
 /**
- * La leçon au détail moyen : la part des contours gardée, en pour cent, et la longueur à tracer, en grands côtés de
- * l'image. S14 est à 0 : deux couleurs de même clarté se confondent encore (ANA-09, ANA-12).
+ * La leçon au détail moyen : la part des contours gardée, en pour cent, et la longueur à tracer, en grands côtés de l'image.
  */
 export const FIDELITY = {
-  S03: { kept: 100, length: 5.5 },
-  S05: { kept: 50.4, length: 29.8 },
-  S13: { kept: 54, length: 18.6 },
-  S14: { kept: 0, length: 0 },
-  S15: { kept: 63.7, length: 15.2 }
+  S03: { kept: 100, length: 3.7 },
+  S05: { kept: 69.9, length: 35.3 },
+  S13: { kept: 82.4, length: 22.1 },
+  S14: { kept: 100, length: 2.3 },
+  S15: { kept: 83, length: 10.5 }
 };

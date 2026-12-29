@@ -54,18 +54,18 @@ initiales, regroupées selon ANA-08.
 | ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels, ou 1 600 si le petit côté de l'écran fait au moins 600 px (tablette, ordinateur). Une petite image n'est pas agrandie. L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Fait 0.1.10 |
 | ANA-02 | Garder l'interface disponible. | Le calcul se fait hors du fil principal ; défilement et boutons répondent pendant toute l'analyse. | Prévu 0.2 |
 | ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; les lecteurs d'écran l'annoncent (ACC-08) ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent. | Prévu 0.2 |
-| ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Prévu 0.2 |
-| ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Prévu 0.2 |
-| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. | Prévu 0.2 |
+| ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Fait 0.1.14 |
+| ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Fait 0.1.14 |
+| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. Le score s'y ajoute avec CPX-01. | Prévu 0.2 |
 | ANA-07 | Ne jamais bloquer sur un échec. | Si l'analyse échoue, un message propose de recadrer, de changer d'image ou de suivre la leçon sans score ni conseil. | Prévu 0.2 |
-| ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Prévu 0.2 |
-| ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Prévu 0.2 |
+| ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Fait 0.1.14 |
+| ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image, sans échanger le clair et le foncé : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Fait 0.1.14 |
 | ANA-10 | Réduire l'image à quelques tons. | Les ombres sont éclaircies et le contraste local renforcé, puis chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté ainsi préparée, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. | Prévu 0.2 |
 | ANA-11 | Retirer la poussière. | Une tache qui mesurerait moins de 3 mm sur la feuille choisie prend le ton de sa voisine : tout ce qui reste peut se tracer au crayon. Les tons sont recalculés si la feuille change (PRJ-06). | Prévu 0.2 |
 | ANA-20 | Garder les tons d'un dessin. | Avec « Dessin » (PRJ-19), chaque surface prend le ton le plus proche de sa clarté réelle, sans éclaircir les ombres ni renforcer le contraste (ANA-10), et un aplat de couleur n'est jamais coupé en deux tons. La limite de 3 mm (ANA-11) reste. | Prévu 0.2 |
 | ANA-15 | Être rapide sur l'appareil de référence (PLT-01). | Pour 1 200 pixels : score en moins de 3 secondes, puis chaque vue en moins d'une seconde. | À confirmer 0.2 |
 | ANA-16 | Ménager la mémoire. | Au plus 8 tableaux de la taille de l'image de travail à la fois ; ils sont libérés après usage. | À confirmer 0.2 |
-| ANA-17 | Ne pas recalculer. | Une vue déjà calculée est gardée tant que l'image et les réglages ne changent pas (IMG-06). | Prévu 0.2 |
+| ANA-17 | Ne pas recalculer. | Une vue déjà calculée est gardée tant que l'image et les réglages ne changent pas (IMG-06). | Fait 0.1.14 |
 
 ## Tons, grille et crayons (NIV)
 

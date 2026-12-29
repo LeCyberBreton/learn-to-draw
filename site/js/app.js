@@ -5,7 +5,8 @@
  */
 import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
-import { toGray, edges, shapes, posterize, blur, gridRows } from './image.js';
+import { gridRows, toGray } from './image.js';
+import { createAnalysis } from './analysis.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
@@ -24,11 +25,11 @@ const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
-  img: null,        // { file, rgba, gray, w, h, cols, rows } ; file : la photo d'origine, en mémoire vive seulement (ANA-01)
+  img: null,        // { file, rgba, gray, w, h, cols, rows, analysis } ; file : la photo d'origine, en mémoire vive seulement (ANA-01)
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
-  cache: {},        // les vues déjà calculées
+  painted: null,    // { key, data } : la dernière vue peinte ; `analysis` garde les vues calculées (ANA-17)
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
@@ -183,8 +184,8 @@ function prepare(source, { width, height } = source, file = null) {
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h);
   const rgba = ctx.getImageData(0, 0, w, h).data;
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows };
-  st.cache = {};
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, analysis: createAnalysis({ w, h, rgba }) };
+  st.painted = null;
 }
 
 /** Ouvre une photo choisie par la personne, puis l'écran de recadrage (CAD-01). */
@@ -194,7 +195,7 @@ async function openFile(file) {
   setOpening(file);
   st.img = null; // la photo précédente est libérée avant d'ouvrir la suivante (ANA-01)
   closePhoto();
-  st.cache = {};
+  st.painted = null;
   try {
     const photo = await openPhoto(file, maxSide(screen.width, screen.height));
     if (st.opening !== file) return; // une autre photo ou un autre écran a été choisi entre-temps
@@ -378,11 +379,11 @@ function drawGrid(ctx, M, line, w, h, cols, rows) {
   for (let j = 0; j < rows; j++) ctx.fillText(String(j + 1), M / 2, M + (j + 0.5) * h / rows);
 }
 
-/** Les pixels d'une vue, calculés une fois. */
+/** Les pixels d'une vue. */
 function view(id) {
   const key = id === 'contours' ? `contours${st.detail}` : id;
-  if (st.cache[key]) return st.cache[key];
-  const { w, h, gray, rgba } = st.img;
+  if (st.painted?.key === key) return st.painted.data;
+  const { w, h, gray, rgba, analysis } = st.img;
   const out = new ImageData(w, h);
   const d = out.data;
   const paint = (i, v) => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; };
@@ -390,7 +391,7 @@ function view(id) {
   else if (id === 'grille') { // la grille se trace sur la photo, en gris pâle
     for (let i = 0; i < gray.length; i++) paint(i, Math.round(255 - (255 - gray[i]) * 0.45));
   } else if (id === 'formes') {
-    const s = shapes(gray, w, h, 3);
+    const s = analysis.forms();
     const tones = [140, 205, 255];
     for (let i = 0; i < s.length; i++) {
       const x = i % w;
@@ -398,14 +399,15 @@ function view(id) {
       paint(i, edge ? 40 : tones[s[i]]);
     }
   } else if (id === 'contours') {
-    const e = edges(gray, w, h, st.detail);
+    const e = analysis.lines(st.detail);
     for (let i = 0; i < e.length; i++) paint(i, e[i] ? 42 : Math.round(255 - (255 - gray[i]) * 0.12));
   } else if (id === 'valeurs') {
-    const p = posterize(blur(gray, w, h, Math.max(w, h) / 250), 3);
+    const p = analysis.tones();
     const tones = [110, 181, 255];
     for (let i = 0; i < p.length; i++) paint(i, tones[p[i]]);
   }
-  return (st.cache[key] = out);
+  st.painted = { key, data: out };
+  return out;
 }
 
 // ---------- Mise à jour ----------

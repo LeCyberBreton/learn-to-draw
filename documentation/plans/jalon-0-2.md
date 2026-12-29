@@ -29,8 +29,8 @@ cette note, puis passe `npm run check`.
 | 9 | Image de travail | `feat/working-image` | PRJ-01, ANA-01, PERF-08 | Fait |
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | Fait |
 | 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | Fait |
-| 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | En relecture |
-| 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | À faire |
+| 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | Fait |
+| 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | En relecture |
 | 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PERF-05, PLT-02 | À faire |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
@@ -79,11 +79,12 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 ## Problèmes rencontrés
 
 - Sur le banc d'images, la leçon 0.1 garde 50 % des contours de l'affiche chargée (S05), 64 % du dessin (S15) et aucun
-  entre deux couleurs de même clarté (S14). Ces valeurs sont le point de départ des lots 13, 15, A et E.
-- TST-03, TST-05 et ANA-04 restent « Prévu » : l'empreinte du score vient au lot 18, la mesure avec « Dessin » au lot E,
-  et ANA-04 se vérifie sur l'analyse complète (lot 13).
-- `bench.test.mjs` répète les réglages des vues écrits dans `app.js` (flou des « Valeurs », nombre de tons). Le lot 13,
-  qui regroupe les réglages, les fera lire au même endroit (ANA-08).
+  entre deux couleurs de même clarté (S14). Le lot 13 passe à 70 %, 83 % et 100 %.
+  La longueur à tracer de S05 augmente de 18 % : le tri des petites taches vient au lot 15, celui des traits au lot A.
+- TST-03, TST-05 et ANA-06 restent « Prévu » : le score et son empreinte viennent au lot 18, la mesure avec « Dessin »
+  au lot E.
+- Le mélange de gris est choisi pour l'image entière : deux couleurs peuvent encore se confondre si d'autres, plus
+  nombreuses, demandent un autre mélange. Les limites par la couleur (ANA-12, lot A) compléteront.
 - Sur six photos d'essai et sans réglage par photo, la leçon 0.1 recopiée parfaitement garde
   43 % des contours en moyenne ; les cinq tons à tracer de la nouvelle méthode en gardent 69 %.
   Un essai sur papier reste à faire.
