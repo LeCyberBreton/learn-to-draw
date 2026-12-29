@@ -54,7 +54,7 @@ test('réduire donne la moyenne exacte de chaque surface, et laisse une petite i
 
 test('les niveaux changent aux bornes, et les bornes sont des réglages (CPX-02, ANA-08)', () => {
   const at = score => LEVELS[levelOf(score)];
-  assert.deepEqual([0, 25, 26, 50, 51, 75, 76, 100].map(at), ['simple', 'simple', 'medium', 'medium', 'busy', 'busy', 'crowded', 'crowded']);
+  assert.deepEqual([0, 25, 26, 40, 41, 75, 76, 100].map(at), ['simple', 'simple', 'medium', 'medium', 'busy', 'busy', 'crowded', 'crowded']);
   const strict = { ...TUNING, complexity: { ...TUNING.complexity, levels: [0, 1, 2] } };
   assert.equal(complexityOf(BENCH.S01(), strict).level, 'crowded');
 });

@@ -150,7 +150,7 @@ export const TUNING = {
       texture: { weight: 20, from: 1, to: 8 },        // écart moyen d'un point avec ses voisins
       spread: { weight: 15, from: 0.1, to: 0.8 }      // part des cases chargées
     },
-    levels: [25, 50, 75] // le score le plus haut des trois premiers niveaux
+    levels: [25, 40, 75] // le score le plus haut des trois premiers niveaux ; le deuxième sépare « continuer » de « recadrer » (CPX-03)
   }
 };
 

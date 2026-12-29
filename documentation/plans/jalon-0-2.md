@@ -48,7 +48,7 @@ cette note, puis passe `npm run check`.
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | En relecture |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | En relecture |
-| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | Commencé : mesures, réglages et liste d'essais. Restent les essais, le calibrage et la publication |
+| 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | Commencé : mesures, réglages et liste d'essais. Restent les essais et la publication |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
 comme les lots 18, 20, 21 et D. Les lots F et G suivent le lot C.
@@ -82,8 +82,6 @@ CPX-06 est reporté avec le lot 22.
 
 11. Dessiner une photo simple sur une A4, du début à la fin : les gestes, les durées et l'ordre des paliers conviennent (ETA-07).
 12. Refaire les ombres avec les crayons conseillés, puis avec un seul HB : les gris se distinguent (NIV-08, NIV-14).
-
-**Sur un ordinateur** : calibrer le score avec `npm run calibrate` sur une vingtaine de photos de tous les jours (ANA-08).
 
 ## Décisions
 
@@ -120,8 +118,12 @@ CPX-06 est reporté avec le lot 22.
 - Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
   plus fins que 2 mm sur la feuille, disparaissent. La case agrandie garde des détails deux fois et demie plus petits (ETA-16).
 - Le score du lot 18 est réglé sur le banc et une vingtaine d'images d'essai libres, hors du dépôt : une tasse de café obtient 47, un
-  portrait devant un décor 71, une moto dans un atelier 89. Peu sont des photos de tous les jours : la page du
-  lot 19 permet de vérifier les bornes, ce qui reste à faire sur de vraies photos. Le conseil du lot 20 suit ces bornes : les changer dans `tuning.js` suffit.
+  portrait devant un décor 71, une moto dans un atelier 89. Peu sont des photos de tous les jours.
+- Le calibrage sur 30 photos, avec l'avis d'une seule personne, a déplacé une seule borne : « Chargé » commence à 41 au lieu de 51. Le conseil
+  (continuer ou recadrer) suit l'avis pour 27 photos au lieu de 23, et le niveau exact pour 19 au lieu de 17. En réglant sur 29
+  photos et en vérifiant sur la trentième, à tour de rôle, le conseil reste juste 26 fois sur 30.
+- Aucune de ces 30 photos n'est jugée « Simple » : la borne de 25 n'est pas vérifiée. « Chargé » et « Très chargé » se recouvrent beaucoup dans
+  les avis, et aucune borne ne les sépare mieux que 75. Les poids ne changent pas : 30 photos ne suffisent pas à les régler.
 - Une photo floue ou une texture sans sujet (herbe, gravier) est mesurée comme telle : l'herbe obtient 100. Le score ne sait pas ce
   que l'image représente.
 - Une image de moins de 480 pixels a un score un peu plus bas que la même en grand : l'affiche passe de 80 à 62 à 300 pixels.

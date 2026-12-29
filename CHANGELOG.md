@@ -6,6 +6,13 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.32] - 2026-12-29
+
+### Modifié
+
+- Le conseil de recadrer apparaît un peu plus tôt : une image est dite « Chargée » à partir de 41 sur 100, au lieu de 51 (CPX-02,
+  CPX-03). La grille peut alors avoir une colonne de plus (CPX-05). Cette borne suit un avis donné sur 30 photos.
+
 ## [0.1.31] - 2026-12-29
 
 ### Modifié
