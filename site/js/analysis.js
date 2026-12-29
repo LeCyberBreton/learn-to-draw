@@ -5,13 +5,14 @@
  * Sans navigateur ni hasard : la même image et les mêmes réglages donnent le même résultat (ANA-04).
  * Tout se calcule par morceaux, pour montrer l'avancement et pouvoir s'arrêter (ANA-03) ; `runner.js` les enchaîne.
  */
-import { finish, flatTones, greyMix, gridRows, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
+import { finish, flatTones, greyMix, mergeSpeckSteps, nearestToneSteps, part, settleSteps, shapeSteps, smooth, smoothSteps, stretch, toGray } from './image.js';
+import { gridRows } from './grid.js';
 import { envelope, formBorders, massBorders, shadowMap } from './guides.js';
 import { inkOver, inkSteps } from './ink.js';
 import { coarseSteps, darkTone, finishSteps } from './layers.js';
 import { drawLines, outlineSteps, shrinkColors } from './outlines.js';
 import { crayonSteps, pencilSteps } from './target.js';
-import { complexityOf } from './complexity.js';
+import { complexitySteps } from './complexity.js';
 import { TUNING } from './tuning.js';
 
 /** Le numéro du format rendu par `result()` : il augmente quand ce format change. */
@@ -43,26 +44,29 @@ function* stretchedSteps({ w, h, rgba }, tuning) {
 
 /**
  * Ouvre l'analyse d'une image. Rien n'est calculé avant la première demande ; un autre réglage demande une autre analyse.
- * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, drawing?: boolean, cols?: number, rows?: number }} image `levels` : le
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray, levels?: number, mm?: number, colored?: boolean, drawing?: boolean, cols?: number, rows?: number, score?: object }} image `levels` : le
  *   nombre de tons (NIV-06) ; `mm` : un millimètre de la feuille, en pixels ; `colored` : le rendu final est en couleurs (IMG-11).
  *   `colored` vaut pour le parcours court, dont l'enveloppe suit les grandes formes ; `cols` et `rows` : la grille (ANA-22).
  *   `drawing` : un dessin et non une photo (PRJ-19) : ses traits suivent l'encre (ANA-19), ses tons ne sont pas accentués (ANA-20).
+ *   `score` : celui de l'image avant l'ajustement à la grille, s'il est déjà connu (CPX-01).
  *   D'office : une photo, cinq tons, sur toute la longueur d'une feuille A4, au crayon gris, avec cinq colonnes.
  * @param {typeof TUNING} [tuning]
  */
 export function createAnalysis(image, tuning = TUNING) {
-  const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false, drawing = false, cols = 5, rows = gridRows(w, h, cols) } = image, speck = tuning.tones.speck * mm, done = new Map();
+  const { w, h, levels = 5, mm = Math.max(w, h) / 277, colored = false, drawing = false, cols = 5, rows = gridRows(w, h, cols), score = null } = image, speck = tuning.tones.speck * mm, done = new Map(score ? [['score', score]] : []);
   /** Calcule par morceaux, ou reprend ce qui l'est déjà. */
   function* once(key, compute) {
     if (!done.has(key)) done.set(key, yield* compute());
     return done.get(key);
   }
+  /** Le score se calcule seul : la grille en dépend (CPX-05), donc aussi le reste de l'analyse. */
+  const rating = () => once('score', () => complexitySteps(image, tuning));
   /**
    * Ce qui reste d'une demande à l'autre : le score, les gris, et les couleurs en petit pour les traits. Le rendu final se calcule en
    * même temps : il part des couleurs entières ou des gris non lissés, qui ne sont pas gardés (ANA-16).
    */
   const greys = () => once('greys', function* () {
-    done.set('score', complexityOf(image, tuning));
+    yield* part(rating(), 0, 0.05);
     yield 0.05;
     const raw = yield* part(stretchedSteps(image, tuning), 0.05, 0.15);
     done.set('colors', shrinkColors(image, tuning));
@@ -97,10 +101,7 @@ export function createAnalysis(image, tuning = TUNING) {
 
   /** Les vues par morceaux. Les traits dépendent du détail, les valeurs du nombre de tons. Un autre détail ne fait que redessiner. */
   const views = {
-    *score() {
-      yield* greys();
-      return done.get('score');
-    },
+    score: rating,
     *target() {
       yield* greys();
       if (!done.has('target')) throw new Error('target'); // déjà donné à la page, qui le garde

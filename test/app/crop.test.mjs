@@ -306,9 +306,10 @@ test('la leçon ne s’ouvre qu’après « Valider le cadre » ou « Garder tou
   const app = read('site/js/app.js');
   const body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
   assert.match(body('openFile'), /go\('s-cadre'\)/);
-  assert.doesNotMatch(body('openFile'), /startLesson|s-modele|analyse|prepare\(/);
-  assert.match(body('keepFrame'), /analyse\(\)/);
-  assert.match(body('analyse'), /go\('s-resultat'\)/, 'l’analyse ouvre le résultat, puis le rendu final et la leçon');
+  assert.doesNotMatch(body('openFile'), /startLesson|s-modele|analyse|rateImage|prepare\(/);
+  assert.match(body('keepFrame'), /rateImage\(/);
+  assert.match(body('rateImage'), /go\('s-resultat'\)/, 'le score ouvre le résultat, puis la feuille, le rendu final et la leçon');
+  assert.doesNotMatch(body('rateImage'), /startLesson|s-lecon/);
   assert.doesNotMatch(body('analyse'), /startLesson|s-lecon/);
   assert.equal(app.match(/keepFrame\(/g).length, 3, 'sa définition et les deux boutons');
 });

@@ -65,7 +65,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------- |
 | NIV-01 | Choisir son âge parmi quatre tranches.                                   | Au premier lancement, l'écran de niveau s'ouvre ; un seul âge est sélectionné à la fois.                    | Fait 0.1.0 |
 | NIV-02 | Choisir son expérience parmi trois niveaux.                              | Un seul niveau d'expérience est sélectionné à la fois.                                                      | Fait 0.1.0 |
-| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouveau niveau change la grille ou le parcours pendant une leçon, la photo est à choisir de nouveau. | Fait 0.1.0 |
+| NIV-03 | Le niveau est gardé sur l'appareil et reste modifiable.                  | Au lancement suivant, l'accueil s'ouvre directement (UX-01) ; le niveau se change dans les réglages, qui ramènent ensuite à l'écran d'où ils ont été ouverts. Si le nouveau niveau change la grille ou le parcours, la feuille est à revoir avant la leçon ; pendant une leçon, la photo est à choisir de nouveau. | Fait 0.1.0 |
 | NIV-04 | L'âge règle le ton, la taille de l'interface, la grille et la durée.     | Les valeurs du tableau du § 3 sont appliquées dès que l'âge est choisi.                                      | Fait 0.1.0 |
 | NIV-05 | L'expérience règle les aides.                                            | Grille d'office et détail suivent le tableau du § 3.                                                | Fait 0.1.0 |
 
@@ -75,7 +75,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
 | PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG, PNG et WebP sont lus, jusqu'à 24 mégapixels au moins (PRJ-01), l'orientation de la photo est respectée. La personne dit d'abord si c'est une photo ou un dessin (PRJ-19). | Fait 0.1.0 |
 | PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
-| PHO-03 | Cases carrées.                                                        | La partie gardée (PHO-06) est ajustée au centre pour que les cases de la grille soient carrées.          | Fait 0.1.0 |
+| PHO-03 | Cases carrées.                                                        | La partie gardée (PHO-06) est ajustée au centre pour que les cases de la grille soient carrées, sur la feuille choisie (PRJ-06).          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
 | PHO-05 | Une image illisible est signalée.                                     | Un message dit ce qui s'est passé, pourquoi, et propose une autre photo, au ton de l'âge (UX-05) ; l'application reste utilisable.                           | Fait 0.1.0 |
 | PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01, CAD-02), avec un rapport au choix et des quarts de tour (CAD-03, CAD-04). Le résultat de l'analyse permet d'y revenir (CAD-06). | Fait 0.1.11 |
@@ -85,7 +85,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | Code   | Exigence                                         | Critère d'acceptation                                                                                    | État       |
 | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------- |
 | GRI-01 | Grille numérotée sur l'image.                    | Colonnes repérées par des lettres (A, B…), lignes par des numéros (1, 2…), dans une marge hors de l'image. | Fait 0.1.0 |
-| GRI-02 | La grille à tracer sur papier est indiquée.      | À la première sous-étape : orientation de la feuille A4, nombre de colonnes et de lignes, taille d'une case au demi-centimètre, avec 1 cm de marge. | Fait 0.1.0 |
+| GRI-02 | La grille à tracer sur papier est indiquée.      | À la première sous-étape : orientation de la feuille choisie, A5, A4 ou A3 (PRJ-06), nombre de colonnes et de lignes, taille d'une case au demi-centimètre, avec 1 cm de marge. | Fait 0.1.0 |
 | GRI-03 | Afficher ou masquer la grille.                   | Le bouton « Grille » bascule l'affichage ; la valeur d'office revient à chaque étape (NIV-05).           | Fait 0.1.0 |
 | GRI-04 | Grille lisible sur toute image.                  | Traits de couleur d'accent bordés de blanc, d'au moins 1,5 px à l'écran ; lettres et numéros à la taille du texte (SEN-01).                                          | Fait 0.1.0 |
 | GRI-05 | Imprimer la grille et l'image à l'échelle A4.    | Une page imprimable reprend l'image de l'étape et sa grille aux dimensions de GRI-02.                    | Prévu      |
@@ -166,8 +166,6 @@ vraies jusqu'au lot concerné :
 
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
-| PHO-03 | L'ajustement aux cases carrées suit la feuille choisie (PRJ-06). |
-| GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
 | IMG-02 | Les contours suivent la couleur et la texture, sur deux niveaux, avec les bords droits (ANA-12, ANA-13, ANA-18), et les traits inutiles sont retirés (ANA-21). |
 
 ## 8. Données personnelles

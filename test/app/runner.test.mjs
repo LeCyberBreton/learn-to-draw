@@ -121,9 +121,11 @@ test('un échec est signalé, et la leçon peut calculer dans la page (ANA-07)',
 test('l’application propose une suite après un échec, et revient en arrière après « Annuler » (ANA-03, ANA-07)', () => {
   const app = read('site/js/app.js');
   const body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
-  assert.match(body('analyse'), /catch[\s\S]*errorText\('analysis'[\s\S]*go\('s-echec'\)/);
-  assert.match(body('leaveAnalysis'), /dropImage\(\);\s*go\(beforeAnalysis\(/);
+  for (const name of ['rateImage', 'analyse']) assert.match(body(name), /catch[\s\S]*failAnalysis\(\)/, name);
+  assert.match(body('failAnalysis'), /errorText\('analysis'[\s\S]*go\('s-echec'\)/);
+  assert.match(body('leaveAnalysis'), /beforeAnalysis\([\s\S]*dropImage\(\);\s*go\(next\)[\s\S]*dropSource\(\)/);
   assert.match(body('dropImage'), /analysis\.close\(\)/);
+  assert.match(body('dropSource'), /analysis\?\.close\(\)/);
   assert.match(body('skipAnalysis'), /spawn: null[\s\S]*startLesson\(\)[\s\S]*view\('target'\)/);
   for (const id of ['b-cancel', 'b-fail-crop', 'b-fail-photo', 'b-fail-go']) assert.ok(app.includes(`$('${id}').addEventListener`), id);
   assert.doesNotMatch(app, /createAnalysis/, 'la page ne calcule jamais d’un trait');

@@ -121,8 +121,8 @@ test('« Photo » est le choix d’office, avant l’import, et vaut pour tout l
   assert.match(app, /kind: 'photo',/);
   assert.match(body('newProject'), /\[st\.kind\] = KINDS/);
   for (const id of ['b-project', 'b-new']) assert.match(app, new RegExp(`\\$\\('${id}'\\)\\.addEventListener\\('click', newProject\\)`));
-  assert.match(body('keepFrame'), /prepare\([^\n]*st\.kind === 'dessin'\)/);
-  assert.match(app, /prepare\(sampleCanvas\(\)\)/, 'l’image d’exemple reste une photo');
+  assert.match(body('keepFrame'), /rateImage\([^\n]*drawing: st\.kind === 'dessin' \}\)/);
+  assert.match(app, /sampleCanvas\(\)[\s\S]{0,120}drawing: false \}\)/, 'l’image d’exemple reste une photo');
   assert.match(body('startLesson') + body('countTones'), /img\.drawing\)[\s\S]*img\.drawing\)/);
   assert.doesNotMatch(body('saveProfile'), /kind|drawing/, 'le choix n’est pas gardé');
 });

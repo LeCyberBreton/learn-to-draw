@@ -259,6 +259,17 @@ export const FR = {
     resultPart: 'Recadrer sur une partie',
     resultSimpler: 'Choisir une image plus simple',
 
+    // Feuille
+    sheetTitle: { t: 'Choisis ta feuille', v: 'Choisissez votre feuille' },
+    sheetTip: {
+      enfant: 'Regarde les cases sur ton image. Sur une grande feuille, les détails sont plus faciles.',
+      t: 'Prends le format que tu as. Les cases à tracer s’adaptent à la feuille et à l’image.',
+      v: 'Prenez le format que vous avez. Les cases à tracer s’adaptent à la feuille et à l’image.'
+    },
+    sheetLandscape: 'Feuille {sheet} en largeur : {columns} et {rows}. Chaque case fait {size} cm.',
+    sheetPortrait: 'Feuille {sheet} en hauteur : {columns} et {rows}. Chaque case fait {size} cm.',
+    sheetView: { t: 'Ton image, avec les cases à tracer', v: 'Votre image, avec les cases à tracer' },
+
     // Rendu final
     goalTitle: 'Le dessin à atteindre',
     goalText: {
@@ -301,14 +312,14 @@ export const FR = {
     stepTerm: '{name} : {meaning}',
     duration: { t: '⏱ Environ {minutes}', adulte: '⏱ Environ {minutes}, pauses comprises', senior: 'À votre rythme, sans chronomètre' },
     paperLandscape: {
-      enfant: 'Pose ta feuille A4 en largeur. Trace {columns} et {rows}, en cases de {size} cm.',
-      t: 'Sur une feuille A4 à l’horizontale, trace {columns} et {rows}, avec des cases de {size} cm.',
-      v: 'Sur une feuille A4 à l’horizontale, tracez {columns} et {rows}, avec des cases de {size} cm.'
+      enfant: 'Pose ta feuille {sheet} en largeur. Trace {columns} et {rows}, en cases de {size} cm.',
+      t: 'Sur une feuille {sheet} à l’horizontale, trace {columns} et {rows}, avec des cases de {size} cm.',
+      v: 'Sur une feuille {sheet} à l’horizontale, tracez {columns} et {rows}, avec des cases de {size} cm.'
     },
     paperPortrait: {
-      enfant: 'Pose ta feuille A4 en hauteur. Trace {columns} et {rows}, en cases de {size} cm.',
-      t: 'Sur une feuille A4 à la verticale, trace {columns} et {rows}, avec des cases de {size} cm.',
-      v: 'Sur une feuille A4 à la verticale, tracez {columns} et {rows}, avec des cases de {size} cm.'
+      enfant: 'Pose ta feuille {sheet} en hauteur. Trace {columns} et {rows}, en cases de {size} cm.',
+      t: 'Sur une feuille {sheet} à la verticale, trace {columns} et {rows}, avec des cases de {size} cm.',
+      v: 'Sur une feuille {sheet} à la verticale, tracez {columns} et {rows}, avec des cases de {size} cm.'
     },
     viewLabel: { t: 'Ta photo, transformée pour cette étape', v: 'Votre photo, transformée pour cette étape' },
     gridButton: { enfant: 'Cases', t: 'Grille', v: 'Grille' },
@@ -481,7 +492,12 @@ export const FR = {
     medium: {
       name: 'Moyen',
       about: { enfant: 'Cette image a quelques détails.', t: 'Quelques détails, et des formes qui se distinguent bien.', v: 'Quelques détails, et des formes qui se distinguent bien.' },
-      advice: 'Elle se dessine bien telle quelle.'
+      advice: 'Elle se dessine bien telle quelle.',
+      finer: {
+        enfant: 'Sur une feuille {sheet}, tu auras des cases plus petites. Elles aident pour les détails.',
+        t: 'Sur une feuille {sheet}, les cases à tracer seront un peu plus petites, pour bien placer les détails.',
+        v: 'Sur une feuille {sheet}, les cases à tracer seront un peu plus petites, pour bien placer les détails.'
+      }
     },
     busy: {
       name: 'Chargé',
@@ -550,6 +566,13 @@ export const FR = {
   kinds: {
     photo: { label: 'Photo', sub: 'Un animal, un objet, un paysage' },
     dessin: { label: 'Dessin', sub: 'Un manga, une BD, un dessin animé' }
+  },
+
+  /** Les feuilles proposées (PRJ-06). */
+  sheets: {
+    A5: { label: 'A5', sub: 'Petite : 14,8\u00a0×\u00a021\u00a0cm' },
+    A4: { label: 'A4', sub: 'La plus courante : 21\u00a0×\u00a029,7\u00a0cm' },
+    A3: { label: 'A3', sub: 'Grande : 29,7\u00a0×\u00a042\u00a0cm' }
   },
 
   /** Les niveaux d'expérience. */

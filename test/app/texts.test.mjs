@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, lessonOf } from '../../site/js/levels.js';
-import { createTexts, errorText, fill, installSteps, paperText, durationText, pick, stepTexts } from '../../site/js/texts.js';
+import { createTexts, errorText, fill, installSteps, paperText, sheetText, durationText, pick, stepTexts } from '../../site/js/texts.js';
+import { gridFor } from '../../site/js/grid.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { pseudoLanguage, pseudoText } from './pseudo.mjs';
 import { files, nameFrom, read, site } from './site_files.mjs';
@@ -117,11 +118,16 @@ test('la durée suit l’âge', () => {
     '⏱ Environ 10 minutes, pauses comprises', 'À votre rythme, sans chronomètre']);
 });
 
-test('la grille tient sur une A4', () => {
-  assert.match(paperText(4, 3, 'ado'), /à l’horizontale, trace 4 colonnes et 3 lignes, avec des cases de 6 cm/);
-  assert.match(paperText(3, 4, 'adulte'), /à la verticale, tracez 3 colonnes et 4 lignes, avec des cases de 6 cm/);
-  assert.match(paperText(5, 4, 'adulte'), /des cases de 4,5 cm/);
-  assert.match(paperText(3, 1, 'enfant'), /3 colonnes et 1 ligne,/);
+/** Les grilles de l'image d'un âge, en largeur puis en hauteur, sur chaque feuille. */
+const grids = age => Object.keys(FR.sheets).flatMap(sheet => [[4, 3], [3, 4]].map(([width, height]) => gridFor({ width, height }, AGES[age], 'simple', sheet)));
+
+test('la grille à tracer dit la feuille, son sens et ses cases, avant et pendant la leçon (GRI-02, PRJ-06)', () => {
+  assert.match(paperText({ sheet: 'A4', cols: 4, rows: 3, cell: 6 }, 'ado'), /feuille A4 à l’horizontale, trace 4 colonnes et 3 lignes, avec des cases de 6 cm/);
+  assert.match(paperText({ sheet: 'A3', cols: 3, rows: 4, cell: 9 }, 'adulte'), /feuille A3 à la verticale, tracez 3 colonnes et 4 lignes, avec des cases de 9 cm/);
+  assert.match(paperText({ sheet: 'A4', cols: 5, rows: 4, cell: 4.5 }, 'adulte'), /des cases de 4,5 cm/);
+  assert.match(paperText({ sheet: 'A4', cols: 3, rows: 1, cell: 9 }, 'enfant'), /3 colonnes et 1 ligne,/);
+  assert.equal(sheetText({ sheet: 'A5', cols: 2, rows: 3, cell: 6 }, 'enfant'), 'Feuille A5 en hauteur : 2 colonnes et 3 lignes. Chaque case fait 6 cm.');
+  assert.match(sheetText({ sheet: 'A5', cols: 3, rows: 2, cell: 6 }, 'senior'), /^Feuille A5 en largeur : 3 colonnes et 2 lignes/);
 });
 
 test('la pseudo-langue a les mêmes clés et emplacements, en plus long (I18N-05)', () => {
@@ -130,10 +136,10 @@ test('la pseudo-langue a les mêmes clés et emplacements, en plus long (I18N-05
   assert.deepEqual(long.map(([path, s]) => [path, slots(s)]), french.map(([path, s]) => [path, slots(s)]));
   long.forEach(([path, s], i) => assert.ok(s.length >= french[i][1].length * 1.3, path));
   // Le code affiche cette langue sans rien connaître du français.
-  const { text, stepTexts: step, durationText: duration, paperText: paper } = createTexts(pseudo);
+  const { text, stepTexts: step, durationText: duration, paperText: paper, sheetText: sheet } = createTexts(pseudo);
   for (const age of Object.keys(AGES)) {
     const steps = lessons(age).flatMap(({ count, lesson }) => lesson.flatMap((_, at) => Object.values(step(lesson, at, age, count)).flat()));
-    const shown = [text('photoTitle', age), duration(age), paper(3, 4, age), paper(4, 3, age), ...steps];
+    const shown = [text('photoTitle', age), duration(age), ...grids(age).flatMap(grid => [paper(grid, age), sheet(grid, age)]), ...steps];
     for (const s of shown) assert.match(s, /^\[[^{}]*\]$/, s);
   }
 });
@@ -186,7 +192,7 @@ test('le ton suit l’âge : tutoyer ou vouvoyer, jamais les deux (NIV-04)', () 
 });
 
 test('les phrases des enfants sont courtes (ENF-01)', () => {
-  const paper = [paperText(3, 2, 'enfant'), paperText(3, 4, 'enfant')].map(s => ['papier', s]);
+  const paper = grids('enfant').flatMap(grid => [paperText(grid, 'enfant'), sheetText(grid, 'enfant')]).map(s => ['papier', s]);
   // Un message d'erreur a trois parties (UX-05) : chacune est lue seule ici.
   for (const [path, s] of [...shownAt('enfant'), ...paper]) assert.ok(!tooLong(s), `${path} : ${s}`);
 });

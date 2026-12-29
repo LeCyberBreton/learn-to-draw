@@ -6,6 +6,20 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.28] - 2026-12-29
+
+### Ajouté
+
+- Un écran propose la feuille : A5, A4 ou A3, A4 d'office. Il montre l'image avec ses cases, leur nombre et leur taille (PRJ-06).
+- La grille suit l'image : une ou deux colonnes de plus si elle a plus de détails (CPX-05), sans que les cases deviennent
+  trop petites pour l'âge (NIV-10). Le conseil d'une image moyenne l'annonce.
+
+### Modifié
+
+- Le résultat et son conseil s'affichent plus tôt : le reste de l'analyse attend le choix de la feuille.
+- Les cases peuvent être moins nombreuses qu'avant, par exemple 2 colonnes pour un enfant sur une feuille A5 en hauteur (NIV-10).
+- Changer d'âge avant la leçon ramène à la feuille au lieu de demander une autre photo (NIV-03).
+
 ## [0.1.27] - 2026-12-29
 
 ### Ajouté

@@ -44,7 +44,7 @@ cette note, puis passe `npm run check`.
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | En relecture |
 | 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | En relecture |
 | 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | En relecture |
-| 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | À faire |
+| 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | En relecture |
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | À faire |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
 | 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
@@ -144,7 +144,10 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   `st.img.file`, plutôt que l'image décodée. Le recadrage le relit (`cropPhoto`), et la case agrandie (lot D) le relira.
 - Le cadre validé, son rapport et les quarts de tour sont gardés jusqu'à l'ouverture de la leçon, puis oubliés : on revient au recadrage depuis
   le résultat, pas depuis la leçon (CAD-06).
-- Le conseil « Moyen » n'annonce pas encore de grille plus fine : le lot 21 l'ajoutera avec CPX-05.
+- Le score passe avant la feuille, et le reste de l'analyse après : changer de feuille ou recadrer selon le conseil ne coûte pas une analyse entière.
+- La taille de case minimale l'emporte souvent : sur une A4 en hauteur, un enfant garde 3 colonnes même pour une image chargée. Le conseil n'annonce
+  des cases plus petites que si elles le sont.
+- Avec peu de colonnes, l'ajustement aux cases carrées coupe plus les bords. L'écran de la feuille montre l'image coupée.
 - La case agrandie (lot D) relira le fichier d'origine, qui n'est pas tourné : elle aura besoin des quarts de tour.
 - Les poignées du cadre sont des boutons dans un SVG : à essayer avec TalkBack et VoiceOver (ACC-14, lot 24).
 - À 1 600 pixels, sur un ordinateur ralenti quatre fois, l'analyse entière prend environ 1,5 seconde dans le worker, et 5 par

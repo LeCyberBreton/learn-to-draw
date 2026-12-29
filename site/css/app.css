@@ -125,6 +125,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 .view { margin: .8rem 0 .4rem; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: .4rem; }
 .view canvas { display: block; width: 100%; height: auto; }
+/* L'image et les boutons tiennent sur l'écran de la feuille, même en hauteur. */
+.view #sheet-cv { width: auto; max-width: 100%; max-height: max(12rem, 50vh); margin: auto; }
 #cv, #goal-small, #goal-big { transition: transform .4s; }
 /* Un doigt fait défiler la page tant que l'image est entière ; deux doigts l'agrandissent, elle et pas la page (UX-11). */
 .lens { touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

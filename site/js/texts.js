@@ -5,7 +5,6 @@
  * Aucun texte ici : ils sont dans `texts/`, un fichier par langue (I18N-01, I18N-02).
  */
 import { AGES, shadeOf, usesTones } from './levels.js';
-import { cellSize } from './image.js';
 import { FR } from './texts/fr.js';
 
 /**
@@ -113,10 +112,13 @@ export function createTexts(lang) {
     };
   };
 
-  /** Le nom et la description d'un niveau de complexité, qui parlent de l'image, jamais de la personne (CPX-02, CPX-07), et son conseil, s'il y en a un (CPX-03). */
-  const complexityText = (level, age) => {
-    const { name, about, advice } = lang.complexity[level];
-    return { name: pick(name, age), about: pick(about, age), advice: advice ? pick(advice, age) : '' };
+  /**
+   * Le nom et la description d'un niveau de complexité, qui parlent de l'image, jamais de la personne (CPX-02, CPX-07), son conseil
+   * (CPX-03), et ce que devient la grille quand elle est plus fine (CPX-05) ; les deux derniers sont vides s'il n'y a rien à dire.
+   */
+  const complexityText = (level, age, sheet = '') => {
+    const { name, about, advice, finer } = lang.complexity[level];
+    return { name: pick(name, age), about: pick(about, age), advice: advice ? pick(advice, age) : '', finer: finer ? fill(pick(finer, age), { sheet }) : '' };
   };
 
   /** Un message d'erreur : ce qui s'est passé, pourquoi, et quoi faire (UX-05). */
@@ -131,11 +133,14 @@ export function createTexts(lang) {
   /** La durée conseillée d'une sous-étape. */
   const durationText = age => text('duration', age, { minutes: count('minutes', AGES[age].min ?? 0) });
 
-  /** La grille à tracer sur une feuille A4 : orientation, cases et taille d'une case. */
-  const paperText = (cols, rows, age) => {
-    const values = { columns: count('columns', cols), rows: count('rows', rows), size: numbers.format(cellSize(cols, rows)) };
-    return cols > rows ? text('paperLandscape', age, values) : text('paperPortrait', age, values);
-  };
+  /** Ce qu'une grille de `gridFor()` donne à écrire. */
+  const gridValues = ({ sheet, cols, rows, cell }) => ({ sheet, columns: count('columns', cols), rows: count('rows', rows), size: numbers.format(cell) });
+
+  /** La grille à tracer : la feuille et son sens, les cases et leur taille. */
+  const paperText = (grid, age) => grid.cols > grid.rows ? text('paperLandscape', age, gridValues(grid)) : text('paperPortrait', age, gridValues(grid));
+
+  /** La même grille, décrite avant la leçon : rien n'est encore à tracer (PRJ-06). */
+  const sheetText = (grid, age) => grid.cols > grid.rows ? text('sheetLandscape', age, gridValues(grid)) : text('sheetPortrait', age, gridValues(grid));
 
   /** L'état hors connexion : oui, ou non avec le nombre de fichiers gardés, s'il est connu (OFF-02). */
   const offlineText = (status, age) => {
@@ -145,10 +150,10 @@ export function createTexts(lang) {
   };
 
   return {
-    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, offlineText,
-    ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, stepNames: lang.steps, exampleTexts: lang.examples
+    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, sheetText, offlineText,
+    ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, sheetTexts: lang.sheets, stepNames: lang.steps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames, exampleTexts } = createTexts(FR);
+export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts } = createTexts(FR);

@@ -45,7 +45,7 @@ coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 | IMG-11 | Montrer le dessin à atteindre. | Un rendu au crayon, nuancé et proche de la photo, s'affiche avant la première étape, puis à côté de chaque sous-étape ; sur un petit écran, un bouton l'agrandit. Il est calculé sur l'appareil, sans IA. Pour les enfants, il est en couleurs, comme leur dernière étape. | Fait 0.1.19 |
 | IMG-12 | Le présenter comme un modèle. | Le texte dit que c'est un modèle à viser, pas le résultat promis, au ton de l'âge. | Fait 0.1.19 |
 | IMG-13 | Finir en ajoutant du crayon. | Avec « Photo », les gris des étapes 3 et 4 sont un peu plus clairs que le rendu final. Après 5a, au plus 5 % de la page reste à éclaircir à la gomme ; un test le mesure sur le banc d'images, sauf S02 et S04, aux textures plus fines que la plus petite tache à tracer (ANA-11). Un écart de clarté de moins de 5 sur 100 ne compte pas : il se voit à peine. La mesure se fait avec 3, 4 et 5 tons. | Fait 0.1.19 |
-| IMG-14 | Montrer un rendu faisable. | Avec « Photo », le rendu final n'a aucun détail plus fin qu'un trait de crayon, environ 0,7 mm sur la feuille choisie : un point devient une tache de cette largeur, et un test le mesure. Jusqu'à PRJ-06, la feuille est une A4. | Fait 0.1.19 |
+| IMG-14 | Montrer un rendu faisable. | Avec « Photo », le rendu final n'a aucun détail plus fin qu'un trait de crayon, environ 0,7 mm sur la feuille choisie : un point devient une tache de cette largeur, et un test le mesure. | Fait 0.1.19 |
 
 ## Étapes et sous-étapes (ETA)
 

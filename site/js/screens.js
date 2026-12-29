@@ -19,25 +19,30 @@ export const firstScreen = known => known ? 's-accueil' : 's-profil';
 export const afterLevel = known => known ? 's-reglages' : 's-accueil';
 
 /**
- * L'écran où ramènent les réglages : celui d'où ils ont été ouverts. Si un nouvel âge a changé la grille,
- * la photo est à choisir de nouveau.
+ * L'écran où ramènent les réglages : celui d'où ils ont été ouverts. Si un nouvel âge a changé la grille, elle est à revoir
+ * avant la leçon ; ensuite, la photo est à choisir de nouveau.
  * @param {string} from l'écran d'où les réglages ont été ouverts
- * @param {boolean} hasPhoto une photo est ouverte
+ * @param {boolean} hasImage l'image de la leçon est encore là
  * @returns {string}
  */
-export const afterSettings = (from, hasPhoto) => ['s-resultat', 's-modele', 's-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
+export const afterSettings = (from, hasImage) => {
+  if (hasImage) return from;
+  return { 's-modele': 's-feuille', 's-lecon': 's-photo', 's-fin': 's-photo' }[from] ?? from;
+};
 
 /**
- * L'écran où ramène l'arrêt de l'analyse : le recadrage, ou le choix de photo pour l'image d'exemple (ANA-03).
+ * L'écran où ramène l'arrêt de l'analyse : la feuille si elle est choisie, sinon le recadrage, ou le choix de photo pour l'image
+ * d'exemple (ANA-03).
  * @param {boolean} cropping une photo est en cours de recadrage
+ * @param {boolean} onSheet la feuille est choisie : le score est déjà calculé
  * @returns {string}
  */
-export const beforeAnalysis = cropping => cropping ? 's-cadre' : 's-photo';
+export const beforeAnalysis = (cropping, onSheet) => onSheet ? 's-feuille' : cropping ? 's-cadre' : 's-photo';
 
 /**
  * L'écran où ramène « Retour » depuis le recadrage : le résultat, si la personne en venait et que rien n'a changé (CAD-06),
  * sinon le choix de photo.
- * @param {boolean} analysed l'image de la leçon est encore là
+ * @param {boolean} analysed le score de ce cadre est encore là
  * @returns {string}
  */
 export const beforeCrop = analysed => analysed ? 's-resultat' : 's-photo';

@@ -126,12 +126,12 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask } = 
     },
     /** Une vue déjà calculée, sinon rien (ANA-17). `setting` : le détail pour `lines`, le nombre de tons pour `tones` et `layers`. */
     peek: (view, setting) => kept.get(key(view, setting)),
-    /** Calcule une vue qui manque ; la même demande n'est faite qu'une fois. */
-    view(view, setting) {
+    /** Calcule une vue qui manque ; la même demande n'est faite qu'une fois. `onProgress` : comme pour `result()`. */
+    view(view, setting, onProgress) {
       const k = key(view, setting);
       if (kept.has(k)) return Promise.resolve(kept.get(k));
       if (!asked.has(k)) {
-        asked.set(k, ask(view, setting).then(found => { kept.set(k, found); return found; }).finally(() => asked.delete(k)));
+        asked.set(k, ask(view, setting, onProgress).then(found => { kept.set(k, found); return found; }).finally(() => asked.delete(k)));
       }
       return asked.get(k);
     },

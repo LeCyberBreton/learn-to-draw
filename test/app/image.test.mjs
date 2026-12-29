@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toGray, blur, quantile, posterize, gridRows, cellSize } from '../../site/js/image.js';
+import { toGray, blur, quantile, posterize } from '../../site/js/image.js';
 
 /** Une image 60 × 40 : moitié gauche noire, moitié droite blanche. */
 const W = 60, H = 40;
@@ -30,16 +30,4 @@ test('posterize : un sujet de ton moyen reste séparé du fond', () => {
   const g = new Float32Array(100).map((_, i) => i < 70 ? 220 : i < 90 ? 60 : 150);
   const p = posterize(g, 3);
   assert.deepEqual([p[0], p[95], p[80]], [0, 1, 2], 'du plus clair au plus foncé');
-});
-
-test('gridRows : cases carrées', () => {
-  assert.equal(gridRows(800, 600, 4), 3);
-  assert.equal(gridRows(600, 800, 3), 4);
-});
-
-test('cellSize : la grille tient sur une A4, même très allongée (GRI-02)', () => {
-  for (const [cols, rows] of [[3, 4], [4, 3], [5, 4], [5, 1], [3, 24]]) {
-    const cell = cellSize(cols, rows), [across, down] = cols > rows ? [27.7, 19] : [19, 27.7];
-    assert.ok(cell >= 0.5 && cell * cols <= across && cell * rows <= down, `${cols} × ${rows} : ${cell}`);
-  }
 });
