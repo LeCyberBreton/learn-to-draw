@@ -19,6 +19,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
 | `site/js/layers.js`            | Les couches de gris, de la première ombre au rendu final, et la carte d'aide : fonctions pures, testées sans navigateur. |
 | `site/js/guides.js`            | Les repères de l'enveloppe et la carte des ombres : fonctions pures, testées sans navigateur. |
+| `site/js/ink.js`               | L'encrage d'un dessin, et sa réunion avec les limites des surfaces : fonctions pures, testées sans navigateur. |
 | `site/js/target.js`            | Le rendu final, au crayon gris ou en couleurs : fonctions pures, testées sans navigateur. |
 | `site/js/tuning.js`            | Les réglages de l'analyse, chacun expliqué par une ligne (ANA-08).                       |
 | `site/js/analysis.js`          | L'analyse d'une image : gris préparés, vues calculées une seule fois, résultat à copier. |
@@ -54,7 +55,7 @@ seule donnée gardée.
 
 ## La leçon
 
-`lessonOf()` (`levels.js`) rend la liste des sous-étapes, du début à la fin, selon le parcours et le nombre de tons (ETA-07).
+`lessonOf()` (`levels.js`) rend la liste des sous-étapes, du début à la fin, selon le parcours, le nombre de tons et le type d'image (ETA-07).
 Chacune porte sa place, le ton à poser et si l'on peut s'arrêter là (ETA-11). `app.js` ne garde que ce rang : `renderStep()`
 remplit l'écran avec `stepTexts()`, et `VIEWS` dit quelles vues du calcul l'image demande. Un autre nombre de tons refait la
 liste et garde la place : la même sous-étape, ou la plus proche.
@@ -130,7 +131,7 @@ lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées
 ## L'analyse hors du fil principal
 
 `openAnalysis()` (`runner.js`) copie l'image de travail vers un worker de module (`worker.js`), puis lui demande le
-résultat entier. Les longs calculs d'`image.js`, d'`outlines.js`, de `target.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
+résultat entier. Les longs calculs d'`image.js`, d'`outlines.js`, d'`ink.js`, de `target.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
 rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance (ANA-02, ANA-03).
 
 - **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo en recadrage reste ouverte
@@ -205,6 +206,22 @@ sur une feuille A4 : c'est assez fin pour un crayon, et la même image donne les
 `drawLines()` dessine ensuite les traits d'un détail à la taille de l'image de travail. Chaque pixel garde le rang de son
 trait (`LINE`) : grande masse, surface voisine ou bord droit. Les deux premiers se tracent à la sous-étape 1c, les bords droits
 à l'étape 2.
+
+## L'encrage d'un dessin (`ink.js`)
+
+Avec « Dessin » (PRJ-19), `st.img.drawing` passe à l'analyse. Les surfaces se cherchent comme pour une photo, puis l'encre s'y ajoute (ANA-19) :
+
+1. **Lignes sombres** (`darkLines()`) : un point ressort s'il est plus foncé que ce qui reste une fois effacé tout ce qui est plus
+   étroit que 2,4 mm. La recherche se fait sur 960 points de grand côté : une ligne est plus fine qu'une surface.
+2. **Milieu** (`thin()`, `pieces()`, `strokesOf()`) : les lignes sont amincies à un point, suivies, puis chaque morceau continue avec
+   celui qui le prolonge le mieux à un croisement. On retrouve ainsi les traits de plume.
+3. **Tri** (`inkSteps()`) : sous 2 mm, un trait est retiré ; sous 12 mm, il attend l'étape 4 (`LINE.small`).
+4. **Réunion** (`inkOver()`) : une limite à moins de 2 mm d'une ligne d'encre est remplacée par elle. L'encre qui borde une grande masse
+   (`LINE.border`) se montre dès 1c, puis se repasse à l'étape 2. L'enveloppe garde les masses entières.
+
+Les tons viennent de `flatTones()` (`image.js`, ANA-20) : les clartés proches de la même bosse de l'histogramme prennent le même ton, celui
+de leur sommet. Un aplat un peu bruité n'est donc pas coupé, même si sa clarté est entre deux tons. Les couches `blend` et `model` ne sont
+pas calculées : après les textures vient le rendu final.
 
 ## Les repères (`guides.js`)
 

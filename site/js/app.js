@@ -3,8 +3,8 @@
 /**
  * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, lessonOf, usesTones } from './levels.js';
-import { text, count, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, stepNames } from './texts.js';
+import { AGES, COURSES, EXPS, KINDS, TONE_COUNTS, courseOf, lessonOf, usesTones } from './levels.js';
+import { text, count, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
 import { cellSize, greyOf, gridRows, laidScale, toGray, toneSpots } from './image.js';
 import { HELP, helpMap, preciseGreys, widen } from './layers.js';
 import { LINE } from './outlines.js';
@@ -28,10 +28,11 @@ const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 const st = {
   age: 'adulte', exp: 'debutant',
   course: 'long',   // le parcours choisi par un senior, une valeur de `COURSES` (ETA-18)
+  kind: 'photo',    // ce que montre l'image à ouvrir, une valeur de `KINDS` (PRJ-19)
   all: false,       // toutes les explications sont ouvertes (ETA-17)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
-  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, colored, tones, mm, analysis } ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -199,11 +200,18 @@ function choices(box, texts, key, onChange = () => { }) {
 
 // ---------- Photo ----------
 
+/** Ouvre l'écran photo pour un nouveau projet : l'image est une photo d'office (PRJ-19). */
+function newProject() {
+  [st.kind] = KINDS;
+  document.querySelector(`[name="kind"][value="${st.kind}"]`).checked = true;
+  go('s-photo');
+}
+
 /**
  * Prépare l'image de la leçon : recadrée au centre pour que les cases de la grille soient carrées.
  * Les lignes se comptent sur les dimensions d'origine : le même nombre sur téléphone et sur tablette.
  */
-function prepare(source, { width, height } = source, file = null) {
+function prepare(source, { width, height } = source, file = null, drawing = false) {
   const { width: sw, height: sh } = source;
   const { cols } = AGES[st.age], { tones: levels, short: colored } = courseOf(st.age, st.course);
   const rows = gridRows(width, height, cols);
@@ -220,7 +228,7 @@ function prepare(source, { width, height } = source, file = null) {
   const rgba = ctx.getImageData(0, 0, w, h).data;
   dropImage();
   const mm = w / (cols * cellSize(cols, rows) * 10);
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, colored, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm, colored, cols, rows }) };
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, colored, drawing, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }) };
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
@@ -315,7 +323,7 @@ async function keepFrame(frame) {
     }
     if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
   }
-  prepare(source, { width: frame.w, height: frame.h }, file);
+  prepare(source, { width: frame.w, height: frame.h }, file, st.kind === 'dessin');
   analyse();
 }
 
@@ -376,9 +384,9 @@ function leaveAnalysis() {
 
 /** Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). Le rendu final s'affiche s'il est prêt. */
 function skipAnalysis() {
-  const { img } = st, { w, h, rgba, levels, mm, colored, cols, rows } = img;
+  const { img } = st, { w, h, rgba, levels, mm, colored, drawing, cols, rows } = img;
   img.analysis.close();
-  img.analysis = openAnalysis({ w, h, rgba, levels, mm, colored, cols, rows }, { spawn: null });
+  img.analysis = openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }, { spawn: null });
   closePhoto();
   startLesson();
   img.analysis.view('target').then(target => { if (st.img === img) paintGoal(target); }, () => { });
@@ -438,7 +446,7 @@ function resetDetail() {
 }
 
 function startLesson() {
-  st.lesson = lessonOf(st.img.colored, st.img.tones);
+  st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
   resetDetail();
   show('s-lecon');
@@ -456,7 +464,7 @@ function renderStep() {
   $('st-dur').textContent = durationText(st.age);
   $('st-paper').textContent = paperText(st.img.cols, st.img.rows, st.age);
   $('st-paper').hidden = st.at > 0;
-  $('t-detail-w').hidden = !['contours', 'traits', 'dessin'].includes(id);
+  $('t-detail-w').hidden = !['contours', 'traits', 'encrage', 'petits', 'dessin'].includes(id);
   $('t-map').hidden = id !== 'modeler';
   $('warm').hidden = id !== 'fondre';
   $('warm').open = false;
@@ -503,7 +511,7 @@ function showTips(all) {
 function countTones(count) {
   const { step, sub } = now();
   st.img.tones = count;
-  st.lesson = lessonOf(st.img.colored, count);
+  st.lesson = lessonOf(st.img.colored, count, st.img.drawing);
   st.at = st.lesson.findIndex(s => s.step === step && s.sub === Math.min(sub, s.of));
   if (st.screen === 's-lecon') showTones();
 }
@@ -624,9 +632,9 @@ const DARKEN = [31, 95, 191], LIGHTEN = [184, 92, 0];
 
 /** Les vues de l'analyse qui servent à chaque sous-étape. */
 const VIEWS = {
-  reperes: ['guides'], contours: ['lines', 'guides'], traits: ['lines'], carte: ['lines', 'layers'],
-  clair: ['layers', 'lines'], moyen: ['layers', 'lines'], fonce: ['layers', 'lines'], noir: ['layers', 'lines'], affiner: ['layers', 'lines'],
-  textures: ['layers', 'lines'], fondre: ['layers'], modeler: ['layers'], preciser: ['layers', 'target'], accents: ['target'],
+  reperes: ['guides'], contours: ['lines', 'guides'], traits: ['lines'], encrage: ['lines'], carte: ['lines', 'layers'],
+  clair: ['layers', 'lines'], moyen: ['layers', 'lines'], fonce: ['layers', 'lines'], noir: ['layers', 'lines'], affiner: ['layers', 'lines'], petits: ['layers', 'lines'],
+  textures: ['layers', 'lines'], fondre: ['layers'], modeler: ['layers'], preciser: ['layers', 'target'], accents: ['target'], nuances: ['target'],
   points: ['guides'], tour: ['forms'], dessin: ['lines', 'forms'], claires: ['target', 'layers', 'lines'], foncees: ['target']
 };
 
@@ -656,7 +664,9 @@ function view(id) {
     return st.painted?.id === id ? st.painted : view('grille');
   }
   const found = Object.fromEntries(needs.map(name => [name, analysis.peek(name, setting(name))]));
-  const { lines, layers, guides, forms, target } = found;
+  const { layers, guides, forms, target } = found;
+  // Les petits traits d'un dessin attendent l'étape 4 (ANA-19) ; le parcours court s'en passe.
+  const lines = ['petits', 'textures'].includes(id) ? found.lines : found.lines?.map(rank => rank === LINE.small ? 0 : rank);
   const out = new ImageData(w, h), d = out.data;
   const pixels = new Uint32Array(d.buffer); // un gris opaque s'écrit d'un coup, au lieu de quatre
   const paint = (i, v) => { pixels[i] = 0xFF000000 | v * 0x010101; };
@@ -677,11 +687,16 @@ function view(id) {
     over = { ...guides, numbered: id === 'points' };
   } else if (id === 'contours') {
     pale(0.12);
-    drawLines(rank => rank !== LINE.straight, rank => rank === LINE.straight); // les bords droits viennent ensuite
+    // Ensuite viennent les bords droits d'une photo, ou l'encrage d'un dessin et ses limites sans encre.
+    const later = rank => st.img.drawing ? [LINE.surface, LINE.ink].includes(rank) : rank === LINE.straight;
+    drawLines(rank => !later(rank), later);
     over = { ...guides, dots: [], dashed: true };
   } else if (id === 'traits') {
     pale(0.12);
     drawLines(rank => rank === LINE.straight);
+  } else if (id === 'encrage') { // l'encre repasse aussi sur le bord des grandes masses
+    pale(0.12);
+    drawLines(rank => rank !== LINE.mass);
   } else if (id === 'dessin') { // le tour des formes est déjà posé : un trait qui le suit de près n'est pas nouveau
     pale(0.12);
     const laid = widen(edges(forms, w, h), w, h, Math.round(mm * 3));
@@ -697,6 +712,7 @@ function view(id) {
   } else if (usesTones(now())) { // les gris déjà posés, jusqu'à celui de cette sous-étape
     const { tone } = now(), greys = toneGreys(count), laid = tone ? layers.coarse.map(t => Math.min(t, tone)) : layers.tones;
     for (let i = 0; i < laid.length; i++) paint(i, Math.min(greys[laid[i]], lines[i] ? OLD[0] : 255));
+    if (id === 'petits') drawLines(rank => rank === LINE.small);
     spots = toneSpots(laid, w, h);
   } else if (id === 'textures') {
     for (let i = 0; i < lines.length; i++) paint(i, Math.min(layers.texture[i], lines[i] ? OLD[0] : 255));
@@ -714,7 +730,7 @@ function view(id) {
       else color(i, [target[i * 3], target[i * 3 + 1], target[i * 3 + 2]]);
     }
   } else {
-    const greys = { fondre: () => layers.blend, modeler: () => layers.model, preciser: () => preciseGreys(layers.model, target), accents: () => target }[id]();
+    const greys = { fondre: () => layers.blend, modeler: () => layers.model, preciser: () => preciseGreys(layers.model, target), accents: () => target, nuances: () => target }[id]();
     for (let i = 0; i < greys.length; i++) paint(i, greys[i]);
   }
   st.painted = { key, id, data: out, spots, over };
@@ -758,6 +774,7 @@ function boot() {
   document.documentElement.dataset.age = st.age;
   choices($('c-age'), ageTexts, 'age', fillTexts); // le ton change dès que l'âge est choisi (NIV-04)
   choices($('c-exp'), expTexts, 'exp', resetDetail);
+  choices($('c-kind'), kindTexts, 'kind');
   choices($('c-course'), courseTexts, 'course', fillSettings);
   setupSettings();
   fillTexts();
@@ -768,7 +785,7 @@ function boot() {
     st.known = true;
     go(next);
   });
-  $('b-project').addEventListener('click', () => go('s-photo'));
+  $('b-project').addEventListener('click', newProject);
   for (const b of ['b-settings', 'b-home-settings']) $(b).addEventListener('click', openSettings);
   $('b-level').addEventListener('click', () => go('s-profil'));
   $('b-settings-back').addEventListener('click', closeSettings);
@@ -798,7 +815,7 @@ function boot() {
   });
   $('b-stop').addEventListener('click', () => go('s-fin'));
   $('b-again').addEventListener('click', () => startLesson());
-  $('b-new').addEventListener('click', () => go('s-photo'));
+  $('b-new').addEventListener('click', newProject);
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
   addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); if ($('d-goal').open) drawGoal(); if (st.screen === 's-cadre') cropper.resize(); });
 

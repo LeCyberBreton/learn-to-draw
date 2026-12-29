@@ -36,8 +36,8 @@ cette note, puis passe `npm run check`.
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | Fait |
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | Fait |
 | B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | Fait |
-| C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | En relecture |
-| E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
+| C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | Fait |
+| E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | En relecture |
 | F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05 | À faire |
 | G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
@@ -73,7 +73,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 14. Les traits sont triés et des repères de construction s'ajoutent ; chaque sous-étape a quatre
     explications, de 7 à 80 ans (ANA-21, ANA-22, ETA-17).
 15. Le zoom (lot F) et la lecture à voix haute (lot G) entrent dans la 0.2.
-16. À confirmer à la relecture : pour une photo, l'ancienne sous-étape « Nuances » devient quatre
+16. Pour une photo, l'ancienne sous-étape « Nuances » devient quatre
     paliers, donc quinze sous-étapes ; un dessin en garde douze (ETA-07, ETA-19).
 
 ## Problèmes rencontrés
@@ -86,8 +86,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   c'est le prix du ton le plus proche (ANA-10). Aucun âge n'y a 3 tons d'office, mais le sélecteur de NIV-13 les propose.
 - Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
   plus fins que 2 mm sur la feuille, disparaissent. La case agrandie les retrouvera (ETA-16, lot D).
-- TST-03, TST-05 et ANA-06 restent « Prévu » : le score et son empreinte viennent au lot 18, la mesure avec « Dessin »
-  au lot E.
+- TST-03 et ANA-06 restent « Prévu » : le score et son empreinte viennent au lot 18.
 - Le mélange de gris est choisi pour l'image entière : deux couleurs peuvent encore se confondre si d'autres, plus
   nombreuses, demandent un autre mélange. Les limites par la couleur (ANA-12) complètent à l'étape des contours.
 - Sur six photos d'essai et sans réglage par photo, la leçon 0.1 recopiée parfaitement garde
@@ -95,6 +94,8 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
   Un essai sur papier reste à faire.
 - Sur dix dessins d'essai, le réglage « Dessin » garde 96 % des contours dans les tons à tracer,
   contre 79 % avec le réglage « Photo ». Le gain porte sur les traits, pas sur la justesse des tons.
+- Dans l'application, au détail moyen et avec cinq gris, les dix dessins d'essai gardent 91 % de leurs contours en moyenne avec « Dessin »,
+  contre 80 % avec « Photo ». Un dessin peint, très chargé, donne encore beaucoup de traits : « Détails » les réduit.
 - Le tri des traits retire 45 % de leur longueur sur les photos et 39 % sur les dessins. La part des
   contours conservés, mesurée à l'étape 4, passe de 69 % à 63 % et de 96 % à 90 % : c'est le prix
   d'un dessin plus simple à construire. Les foules et les feuillages en fleurs restent chargés.
@@ -104,8 +105,9 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Dans l'application, mesurée après 5a, au plus 2,7 % de la page reste à éclaircir sur le banc, et au plus 4,9 % sur huit images
   d'essai libres, hors du dépôt. Deux images du banc en sont exclues, car leurs textures sont plus fines que 3 mm : S02 (50 %)
   et S04 (14 %).
-- Le site pèse 271 Ko, pour une limite de 300 Ko (NF-02) : environ 29 Ko restent pour les lots suivants. Les icônes sont
-  passées à 64 couleurs pour y arriver. Les textes français en prennent 42.
+- Le site pèse 292 Ko après le lot E, pour une limite de 300 Ko (NF-02) : il reste environ 8 Ko, trop peu pour les lots suivants. Les
+  icônes sont déjà passées à 64 couleurs, et les textes français prennent 47 Ko. Le même site compressé (gzip) pèse environ 110 Ko : la façon
+  de compter est à décider avant le lot F.
 - L'enveloppe d'une image chargée (feuillage, foule) reste difficile à lire : recadrer aide (CPX-03).
 - Les gestes, l'ordre des paliers et les durées par sous-étape viennent des specs : un essai sur papier reste à faire.
 - À partir de 600 px de large, le rendu final prend un tiers de la largeur à côté de l'étape, dont l'image est donc plus petite

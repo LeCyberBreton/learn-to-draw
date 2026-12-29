@@ -72,6 +72,7 @@ const DRAWINGS = {
 const EXAMPLE = {
   grille: 'grille', reperes: 'points', contours: 'formes', traits: 'traits', carte: 'carte', affiner: 'lumiere', textures: 'textures',
   fondre: 'fondre', modeler: 'modeler', preciser: 'preciser', accents: 'lumiere',
+  encrage: 'traits', petits: 'lumiere', nuances: 'fondre',
   cases: 'grille', points: 'points', tour: 'formes', dessin: 'traits', claires: 'couleurs', foncees: 'couleurs'
 };
 

@@ -13,6 +13,8 @@ import { read } from './site_files.mjs';
 
 /** L'analyse de l'application, au détail moyen. */
 const analyse = image => createAnalysis(image).result(3);
+/** La même, pour un dessin (PRJ-19). */
+const analyseDrawing = image => createAnalysis({ ...image, drawing: true }).result(3);
 /** La première analyse de chaque image du banc, faite une seule fois pour tous les tests. */
 const results = new Map();
 const first = name => {
@@ -112,7 +114,8 @@ test('la longueur à tracer est celle des traits et des limites entre les tons (
 test('la leçon garde autant de contours que la référence, pour la même longueur à tracer (TST-05)', () => {
   const now = {};
   for (const name of Object.keys(FIDELITY)) {
-    const image = BENCH[name](), { lines, tones } = first(name), { kept, length } = fidelity(image, lines, tones);
+    const [id, drawing] = name.split(' '), image = BENCH[id]();
+    const { lines, tones } = drawing ? analyseDrawing(image) : first(id), { kept, length } = fidelity(image, lines, tones);
     now[name] = { kept: Math.round(kept * 10) / 10, length: Math.round(length * 10) / 10 };
   }
   // Un petit écart est permis : les traits passent par des angles, que chaque version de Node peut arrondir autrement.

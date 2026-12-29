@@ -16,9 +16,9 @@ const code = scripts.filter(f => !f.name.startsWith('js/texts/'));
 /** Tous les textes d'une langue : [chemin, texte]. */
 const leaves = (v, path = '') => typeof v === 'string' ? [[path, v]] : Object.entries(v).flatMap(([k, x]) => leaves(x, path ? `${path}.${k}` : k));
 const french = leaves(FR).filter(([path]) => path !== 'locale');
-/** Les leçons d'un âge : chaque parcours, avec chaque nombre de tons. */
+/** Les leçons d'un âge : chaque parcours, avec chaque nombre de tons, pour une photo et pour un dessin. */
 const lessons = age => [...new Set(COURSES.map(c => courseOf(age, c).short))].flatMap(short =>
-  (short ? [3] : TONE_COUNTS).map(count => ({ count, lesson: lessonOf(short, count) })));
+  (short ? [3] : TONE_COUNTS).flatMap(count => (short ? [false] : [false, true]).map(drawing => ({ count, lesson: lessonOf(short, count, drawing) }))));
 const slots = s => (s.match(/\{\w+\}/g) ?? []).sort();
 
 // ---------- Règles ----------

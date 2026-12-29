@@ -1,6 +1,6 @@
 # Spécifications
 
-Version des spécifications : 0.1.20 (application 0.1.20). Ce document dit **ce que fait
+Version des spécifications : 0.1.21 (application 0.1.21). Ce document dit **ce que fait
 l'application**, exigence par exigence ; l'[architecture](architecture.md) dit comment.
 
 La version 0.2, en préparation, est décrite dans trois fichiers :
@@ -73,7 +73,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 
 | Code   | Exigence                                                              | Critère d'acceptation                                                                                   | État       |
 | ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
-| PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG, PNG et WebP sont lus, jusqu'à 24 mégapixels au moins (PRJ-01), l'orientation de la photo est respectée. | Fait 0.1.0 |
+| PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG, PNG et WebP sont lus, jusqu'à 24 mégapixels au moins (PRJ-01), l'orientation de la photo est respectée. La personne dit d'abord si c'est une photo ou un dessin (PRJ-19). | Fait 0.1.0 |
 | PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
 | PHO-03 | Cases carrées.                                                        | La partie gardée (PHO-06) est ajustée au centre pour que les cases de la grille soient carrées.          | Fait 0.1.0 |
 | PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
@@ -166,7 +166,6 @@ vraies jusqu'au lot concerné :
 
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
-| PHO-01 | La personne dit si c'est une photo ou un dessin (PRJ-19). |
 | PHO-03 | L'ajustement aux cases carrées suit la feuille choisie (PRJ-06). |
 | GRI-02 | La feuille peut être A5, A4 ou A3 (PRJ-06), et la grille suit la complexité (NIV-10). |
 | IMG-02 | Les contours suivent la couleur et la texture, sur deux niveaux, avec les bords droits (ANA-12, ANA-13, ANA-18), et les traits inutiles sont retirés (ANA-21). |

@@ -346,6 +346,37 @@ export function* nearestToneSteps(g, w, h, count, set = TUNING.tones) {
 }
 
 /**
+ * Les tons d'un dessin (ANA-20) : la clarté de chaque surface donne son ton, sans rien éclaircir ni renforcer. Les clartés les
+ * plus fréquentes sont celles des aplats : celles qui les entourent de près prennent le même ton, et aucun aplat n'est coupé.
+ * @param {Float32Array} g
+ * @param {number} count - le nombre de tons
+ * @param {typeof TUNING.tones} [set]
+ * @returns {Uint8Array} 0 (le plus clair) à count - 1 (le plus foncé)
+ */
+export function flatTones(g, count, set = TUNING.tones) {
+  const parts = 4, table = Uint16Array.from({ length: 256 }, (_, v) => Math.round(parts * lightness(v))), most = 100 * parts;
+  const hist = new Float64Array(most + 1), wide = new Float64Array(most + 1), scale = toneScale(count, set);
+  for (let i = 0; i < g.length; i++) hist[table[Math.round(g[i])]]++;
+  // Un flou : un aplat un peu bruité ne donne qu'une bosse.
+  const reach = Math.round(set.flat * parts / 2);
+  for (let k = 0; k <= most; k++) for (let d = 1 - reach; d < reach; d++) wide[k] += (reach - Math.abs(d)) * (hist[k + d] ?? 0);
+  // De chaque clarté, monter pas à pas vers la plus fréquente toute proche : celle de son aplat.
+  const climb = k => {
+    let top = k;
+    for (let d = -parts; d <= parts; d++) if (wide[k + d] > wide[top]) top = k + d;
+    return top === k ? k : climb(top);
+  };
+  const tones = Uint8Array.from(wide, (_, k) => {
+    let top = climb(k);
+    if (Math.abs(top - k) > set.flat * parts) top = k; // un dégradé n'est pas un aplat
+    let tone = 0;
+    while (tone < count - 1 && top / parts < (scale[tone] + scale[tone + 1]) / 2) tone++;
+    return tone;
+  });
+  return new Uint8Array(g.length).map((_, i) => tones[table[Math.round(g[i])]]);
+}
+
+/**
  * Retire les taches trop petites pour un crayon (ANA-11) : chacune prend le ton qui la borde le plus. Une tache est trop
  * petite si elle tient dans un carré de moins de `size` pixels de côté, ou si elle couvre moins qu'un disque de ce diamètre.
  * @param {Uint8Array} tones

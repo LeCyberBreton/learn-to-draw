@@ -62,6 +62,22 @@ export const TUNING = {
     join: 4,          // passages de lissage entre un bord droit et la suite du trait
     pen: 1 / 450      // épaisseur ajoutée de chaque côté du trait, pour l'écran
   },
+  /** L'encrage d'un dessin (ANA-19), en mm sur la feuille ; un écart de clarté va de 0 à 255. */
+  ink: {
+    grid: 960,        // plus grand côté de l'image réduite où l'encre est cherchée, en points : une ligne est plus fine qu'une surface
+    width: 2.4,       // largeur la plus grande d'une ligne ; au-delà, c'est une surface
+    dark: 50,         // écart avec le fond qui commence une ligne
+    faint: 25,        // écart où elle continue
+    spur: 1.5,        // longueur en dessous de laquelle un bout accroché à une ligne est retiré
+    speck: 2,         // longueur en dessous de laquelle un trait est retiré
+    long: 12,         // longueur en dessous de laquelle un trait attend l'étape 4
+    smooth: 0.5,      // lissage
+    near: 2,          // distance en dessous de laquelle une limite et une ligne d'encre n'en font qu'une
+    strong: [2400, 1200, 600, 200, 0], // longueur en mm fois écart, minimale pour chaque détail
+    budget: [6, 9, 13, 20, 30],        // longueur la plus grande de l'encrage, pour chaque détail, en grands côtés de l'image
+    fine: [900, 500, 250, 100, 0],     // la force minimale d'un petit trait, comme une bouche ou un pli
+    extra: [1, 2, 4, 7, 12]            // la longueur la plus grande des petits traits
+  },
   /** Les tons de gris (ANA-10, ANA-11) ; leur nombre dépend de l'âge (NIV-06). Une clarté va de 0 (noir) à 100 (blanc). */
   tones: {
     lightest: 95,     // clarté du ton le plus clair ; les autres sont espacés également (NIV-07)
@@ -71,7 +87,8 @@ export const TUNING = {
     local: { radius: 1 / 40, texture: 10 }, // contraste local : rayon du voisinage, et écart de clarté au-delà duquel c'est un bord
     boost: 0.5,       // part de l'écart au voisinage qui est ajoutée
     settle: 1 / 250,  // rayon du voisinage dont chaque pixel prend le ton le plus fréquent, contre les points isolés
-    speck: 3          // taille minimale d'une tache sur la feuille, en millimètres
+    speck: 3,         // taille minimale d'une tache sur la feuille, en millimètres
+    flat: 5           // dessin : écart de clarté autour d'un aplat qui en fait encore partie (ANA-20)
   },
   /** Le rendu final : le dessin à atteindre (IMG-11, IMG-13, IMG-14). */
   target: {

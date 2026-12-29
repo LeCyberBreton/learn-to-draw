@@ -15,6 +15,9 @@ export const AGES = {
 /** Les nombres de tons proposés pendant la leçon (NIV-13). */
 export const TONE_COUNTS = [3, 4, 5];
 
+/** Ce que montre l'image : une photo, d'office, ou un dessin (PRJ-19). */
+export const KINDS = ['photo', 'dessin'];
+
 /** Les parcours : cinq étapes, ou trois, en couleurs (ETA-18). */
 export const COURSES = ['long', 'court'];
 
@@ -33,25 +36,29 @@ export function courseOf(age, course = 'long') {
 /** Les sous-étapes de chaque étape du parcours court. */
 const SHORT = { formes: ['cases', 'points', 'tour'], dessin: ['dessin'], couleurs: ['claires', 'foncees'] };
 
-/** Celles du parcours long, pour une photo : après la carte des ombres, une par ton, sauf le blanc du papier (ETA-07). */
-const long = tones => ({
+/**
+ * Celles du parcours long : après la carte des ombres, une par ton, sauf le blanc du papier (ETA-07). Un dessin suit son encrage,
+ * et n'a que deux sous-étapes à la fin (ANA-19).
+ */
+const long = (tones, drawing) => ({
   placer: ['grille', 'reperes', 'contours'],
-  traits: ['traits'],
+  traits: [drawing ? 'encrage' : 'traits'],
   ombres: ['carte', ...{ 3: ['clair', 'fonce'], 4: ['clair', 'fonce', 'noir'], 5: ['clair', 'moyen', 'fonce', 'noir'] }[tones]],
-  affiner: ['affiner'],
-  nuancer: ['textures', 'fondre', 'modeler', 'preciser', 'accents']
+  affiner: [drawing ? 'petits' : 'affiner'],
+  nuancer: drawing ? ['textures', 'nuances'] : ['textures', 'fondre', 'modeler', 'preciser', 'accents']
 });
 
 /**
  * Toutes les sous-étapes d'une leçon, dans l'ordre (ETA-07).
  * @param {boolean} short le parcours court
  * @param {number} tones le nombre de tons de gris
+ * @param {boolean} [drawing] l'image est un dessin (PRJ-19) ; le parcours court ne change pas
  * @returns {{ id: string, step: string, n: number, total: number, sub: number, of: number, tone: number, canStop: boolean }[]}
  *   `n` sur `total` : le rang de l'étape ; `sub` sur `of` : celui de la sous-étape ; `tone` : le ton à poser, 0 s'il n'y en a pas ;
  *   `canStop` : le dessin se tient seul, on peut s'arrêter là (ETA-11)
  */
-export function lessonOf(short, tones) {
-  const steps = Object.entries(short ? SHORT : long(tones));
+export function lessonOf(short, tones, drawing = false) {
+  const steps = Object.entries(short ? SHORT : long(tones, drawing));
   return steps.flatMap(([step, ids], n) => ids.map((id, sub) => ({
     id, step, n: n + 1, total: steps.length, sub: sub + 1, of: ids.length,
     tone: step === 'ombres' ? sub : 0,
@@ -60,7 +67,7 @@ export function lessonOf(short, tones) {
 }
 
 /** L'étape où les tons servent, avec l'échelle de gris (NIV-07) : les ombres, ou les grandes formes du parcours court. */
-export const usesTones = ({ id, tone }) => tone > 0 || ['affiner', 'tour'].includes(id);
+export const usesTones = ({ id, tone }) => tone > 0 || ['affiner', 'petits', 'tour'].includes(id);
 
 /**
  * L'expérience : jusqu'à quelle étape la grille s'affiche d'office, et le niveau de détail des traits (1 : très simple, 5 : très détaillé).

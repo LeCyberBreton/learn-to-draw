@@ -121,6 +121,6 @@ function inOrder(lines, dots) {
 /** Les limites des « Grandes formes », pour l'enveloppe du parcours court. */
 export const formBorders = (forms, w, h, mm) => borders(i => forms[i], w, h, mm);
 
-/** Les limites des grandes masses, en pixels de l'image de travail (ANA-13). */
-export const massBorders = (outline, w, h) => outline.strokes.filter(s => s.kind === LINE.mass)
+/** Les limites des grandes masses, en pixels de l'image de travail (ANA-13) : entières, même là où l'encre d'un dessin les remplace. */
+export const massBorders = (outline, w, h) => (outline.masses ?? outline.strokes.filter(s => s.kind === LINE.mass))
   .map(({ points }) => points.map((v, k) => v * (k % 2 ? h / outline.h : w / outline.w)));
