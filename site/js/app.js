@@ -22,7 +22,7 @@ import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
 import { setupReader } from './reader.js';
 import { offlineStatus } from './offline.js';
-import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, firstScreen, showsSettingsButton } from './screens.js';
+import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, firstScreen, putFirst, showsSettingsButton } from './screens.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -611,6 +611,15 @@ function resetDetail() {
   $('t-detail').value = String(st.detail);
 }
 
+/**
+ * À côté de l'image, la consigne passe avant les outils ; sur un téléphone, les outils restent sous l'image (UX-09). La page
+ * elle-même change d'ordre, et pas seulement l'écran : le clavier suit ce que l'on voit (ACC-11).
+ */
+function arrangeLesson(wide) {
+  const tools = $('lesson-tools'), say = $('lesson-say');
+  if (wide) putFirst(say, tools, document.activeElement); else putFirst(tools, say, document.activeElement);
+}
+
 function startLesson() {
   closePhoto();
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
@@ -1050,6 +1059,10 @@ function boot() {
   setupResult();
   setupSheet();
   setupGoal();
+
+  const wide = matchMedia('(min-width: 600px)'); // la même largeur que dans la CSS
+  wide.addEventListener('change', () => arrangeLesson(wide.matches));
+  arrangeLesson(wide.matches);
 
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });
