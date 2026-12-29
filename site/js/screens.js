@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur (UX-01).
+ * @file Le passage d'un écran à l'autre : fonctions testées sans navigateur (UX-01).
  */
 
 /**
@@ -54,3 +54,13 @@ export const beforeCrop = analysed => analysed ? 's-resultat' : 's-photo';
  * @returns {boolean}
  */
 export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec'].includes(screen);
+
+/**
+ * Met deux parties voisines dans cet ordre. Celle qui a le focus ne bouge pas : elle le perdrait, par exemple quand on tourne l'appareil (UX-09).
+ * @param {Element} first
+ * @param {Element} second
+ * @param {Element | null} focused l'élément qui a le focus
+ */
+export function putFirst(first, second, focused) {
+  if (first.contains(focused)) first.after(second); else second.before(first);
+}

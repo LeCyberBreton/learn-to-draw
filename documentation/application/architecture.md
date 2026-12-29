@@ -87,6 +87,17 @@ consignes, car le choix du crayon a pu changer, et garde la sous-étape, le zoom
 Les icônes sont des `<symbol>` SVG en tête de `index.html`, repris par `<use>` dans chaque bouton. Elles
 prennent la couleur du texte et sont cachées aux lecteurs d'écran : le mot suffit (ENF-02).
 
+### Une ou deux colonnes
+
+Les écrans qui montrent l'image ont la classe `split` (UX-09). Leurs parties directes sont `.head`, le titre, `.pane`, l'image, et une ou
+deux autres, qui vont à droite. En dessous de 600 px, la page se lit dans l'ordre du fichier.
+
+- **L'image reste visible** : `.pane` est collée en haut de l'écran et sa hauteur est limitée. `--head` est la place de l'en-tête, et
+  `--under` celle des boutons sous l'image. Si elle est trop haute, elle défile à part.
+- **Téléphone couché** : sous 480 px de haut, le titre passe à droite et l'en-tête défile avec la page.
+- **Ordre de la leçon** : `arrangeLesson()` (`app.js`) place la consigne avant les outils quand il y a deux colonnes. Elle change la page, et
+  pas seulement l'écran, pour que le clavier suive l'ordre visible (ACC-11). `putFirst()` (`screens.js`) ne déplace jamais la partie qui a le focus.
+
 ## Les textes
 
 `site/js/texts/fr.js` contient tous les textes, et rien d'autre (I18N-01). `index.html` n'en a aucun :

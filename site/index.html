@@ -217,52 +217,58 @@
     </section>
 
     <!-- 7. Recadrage -->
-    <section id="s-cadre" class="screen" hidden>
-      <h2 tabindex="-1" data-t="cropTitle"></h2>
-      <p data-t="cropTip"></p>
-      <div class="stage" id="crop">
-        <canvas aria-hidden="true"></canvas>
-        <svg role="group" data-t-label="cropLabel">
-          <path class="shade" fill-rule="evenodd"/>
-          <g class="part" data-part="all" role="button" tabindex="0" aria-pressed="true" data-t-label="cropPartAll"><rect class="hit"/><rect class="edge under"/><rect class="edge"/></g>
-          <g class="part" data-part="nw" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartNw"><line/><rect class="hit"/><circle/></g>
-          <g class="part" data-part="ne" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartNe"><line/><rect class="hit"/><circle/></g>
-          <g class="part" data-part="sw" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartSw"><line/><rect class="hit"/><circle/></g>
-          <g class="part" data-part="se" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartSe"><line/><rect class="hit"/><circle/></g>
-        </svg>
+    <section id="s-cadre" class="screen split" hidden>
+      <div class="head">
+        <h2 tabindex="-1" data-t="cropTitle"></h2>
+        <p data-t="cropTip"></p>
       </div>
-      <p class="note" id="crop-part"></p>
-      <div class="tools">
-        <button class="chip" id="t-left" data-t-label="cropLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
-        <button class="chip" id="t-up" data-t-label="cropUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
-        <button class="chip" id="t-down" data-t-label="cropDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
-        <button class="chip" id="t-right" data-t-label="cropRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <div class="pane">
+        <div class="stage" id="crop">
+          <canvas aria-hidden="true"></canvas>
+          <svg role="group" data-t-label="cropLabel">
+            <path class="shade" fill-rule="evenodd"/>
+            <g class="part" data-part="all" role="button" tabindex="0" aria-pressed="true" data-t-label="cropPartAll"><rect class="hit"/><rect class="edge under"/><rect class="edge"/></g>
+            <g class="part" data-part="nw" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartNw"><line/><rect class="hit"/><circle/></g>
+            <g class="part" data-part="ne" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartNe"><line/><rect class="hit"/><circle/></g>
+            <g class="part" data-part="sw" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartSw"><line/><rect class="hit"/><circle/></g>
+            <g class="part" data-part="se" role="button" tabindex="0" aria-pressed="false" data-t-label="cropPartSe"><line/><rect class="hit"/><circle/></g>
+          </svg>
+        </div>
       </div>
-      <div class="tools">
-        <button class="chip" id="t-out" data-t-label="cropOut"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
-        <button class="chip" id="t-in" data-t-label="cropIn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
-        <button class="chip" id="t-turn-left" data-t-label="cropTurnLeft"><svg class="ico" aria-hidden="true"><use href="#i-turnleft"/></svg></button>
-        <button class="chip" id="t-turn-right" data-t-label="cropTurnRight"><svg class="ico" aria-hidden="true"><use href="#i-turnright"/></svg></button>
-        <button class="chip" id="t-reset" data-t="cropReset"></button>
-      </div>
-      <p class="note" id="crop-format" data-t="cropFormat"></p>
-      <div class="tools" role="group" aria-labelledby="crop-format">
-        <button class="chip" data-format="free" aria-pressed="true" data-t="cropFree"></button>
-        <button class="chip" data-format="sheet" aria-pressed="false" data-t="cropSheet"></button>
-        <button class="chip" data-format="square" aria-pressed="false" data-t="cropSquare"></button>
-        <button class="chip" data-format="photo" aria-pressed="false" data-t="cropPhoto"></button>
-        <button class="chip" data-format="wide" aria-pressed="false" data-t="cropWide"></button>
-      </div>
-      <div class="tools" role="group" aria-labelledby="crop-format">
-        <button class="chip" id="t-wide" aria-pressed="false" data-t="cropAcross" hidden></button>
-        <button class="chip" id="t-tall" aria-pressed="false" data-t="cropTall" hidden></button>
-      </div>
-      <p class="note" id="crop-now" role="status"></p>
-      <button class="btn big" id="b-crop"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="cropDone"></span></button>
-      <button class="btn big ghost" id="b-whole"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="cropWhole"></span></button>
-      <p class="note wait" role="status"></p>
-      <div class="nav">
-        <button class="btn ghost" id="b-crop-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      <div>
+        <p class="note" id="crop-part"></p>
+        <div class="tools">
+          <button class="chip" id="t-left" data-t-label="cropLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+          <button class="chip" id="t-up" data-t-label="cropUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+          <button class="chip" id="t-down" data-t-label="cropDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="chip" id="t-right" data-t-label="cropRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+        <div class="tools">
+          <button class="chip" id="t-out" data-t-label="cropOut"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <button class="chip" id="t-in" data-t-label="cropIn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button class="chip" id="t-turn-left" data-t-label="cropTurnLeft"><svg class="ico" aria-hidden="true"><use href="#i-turnleft"/></svg></button>
+          <button class="chip" id="t-turn-right" data-t-label="cropTurnRight"><svg class="ico" aria-hidden="true"><use href="#i-turnright"/></svg></button>
+          <button class="chip" id="t-reset" data-t="cropReset"></button>
+        </div>
+        <p class="note" id="crop-format" data-t="cropFormat"></p>
+        <div class="tools" role="group" aria-labelledby="crop-format">
+          <button class="chip" data-format="free" aria-pressed="true" data-t="cropFree"></button>
+          <button class="chip" data-format="sheet" aria-pressed="false" data-t="cropSheet"></button>
+          <button class="chip" data-format="square" aria-pressed="false" data-t="cropSquare"></button>
+          <button class="chip" data-format="photo" aria-pressed="false" data-t="cropPhoto"></button>
+          <button class="chip" data-format="wide" aria-pressed="false" data-t="cropWide"></button>
+        </div>
+        <div class="tools" role="group" aria-labelledby="crop-format">
+          <button class="chip" id="t-wide" aria-pressed="false" data-t="cropAcross" hidden></button>
+          <button class="chip" id="t-tall" aria-pressed="false" data-t="cropTall" hidden></button>
+        </div>
+        <p class="note" id="crop-now" role="status"></p>
+        <button class="btn big" id="b-crop"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="cropDone"></span></button>
+        <button class="btn big ghost" id="b-whole"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="cropWhole"></span></button>
+        <p class="note wait" role="status"></p>
+        <div class="nav">
+          <button class="btn ghost" id="b-crop-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+        </div>
       </div>
     </section>
 
@@ -304,14 +310,20 @@
     </section>
 
     <!-- 11. Feuille et grille -->
-    <section id="s-feuille" class="screen" hidden>
-      <h2 tabindex="-1" data-t="sheetTitle"></h2>
-      <p data-t="sheetTip"></p>
-      <div class="choices" id="c-sheet" role="radiogroup" data-t-label="sheetTitle"></div>
-      <p class="paper" id="sheet-now" role="status"></p>
-      <figure class="view">
-        <canvas id="sheet-cv" role="img" data-t-label="sheetView"></canvas>
-      </figure>
+    <section id="s-feuille" class="screen split" hidden>
+      <div class="head">
+        <h2 tabindex="-1" data-t="sheetTitle"></h2>
+        <p data-t="sheetTip"></p>
+      </div>
+      <div>
+        <div class="choices" id="c-sheet" role="radiogroup" data-t-label="sheetTitle"></div>
+        <p class="paper" id="sheet-now" role="status"></p>
+      </div>
+      <div class="pane">
+        <figure class="view">
+          <canvas id="sheet-cv" role="img" data-t-label="sheetView"></canvas>
+        </figure>
+      </div>
       <div class="nav">
         <button class="btn ghost" id="b-sheet-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
         <button class="btn" id="b-sheet-go"><span data-t="resultGo"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -319,10 +331,12 @@
     </section>
 
     <!-- 12. Rendu final, avant la première étape -->
-    <section id="s-modele" class="screen" hidden>
-      <h2 tabindex="-1" data-t="goalTitle"></h2>
+    <section id="s-modele" class="screen split" hidden>
+      <div class="head">
+        <h2 tabindex="-1" data-t="goalTitle"></h2>
+      </div>
       <p data-t="goalText"></p>
-      <div>
+      <div class="pane">
         <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
           <canvas id="goal-cv" role="img" data-t-label="goalLabel"></canvas>
         </figure>
@@ -335,36 +349,38 @@
     </section>
 
     <!-- 13. Leçon -->
-    <section id="s-lecon" class="screen" hidden>
-      <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
-      <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
-      <p class="dur" id="st-dur"></p>
-      <div class="desk">
-        <div>
-          <div id="page-view">
-            <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
-              <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
-            </figure>
-            <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
-          </div>
-          <div id="cell-view" hidden>
-            <figure class="view one" id="cell-box" tabindex="0" role="group" data-t-label="cellKeys">
-              <canvas id="cell-cv" role="img" data-t-label="cellLabel"></canvas>
-            </figure>
-            <p class="cell-now" id="cell-now" role="status"></p>
-            <div class="tools" role="group" data-t-label="cellTools">
-              <button class="chip" data-move="-1 0" data-t-label="cellLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
-              <button class="chip" data-move="0 -1" data-t-label="cellUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
-              <button class="chip" data-move="0 1" data-t-label="cellDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
-              <button class="chip" data-move="1 0" data-t-label="cellRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
-              <button class="chip" id="t-done" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="cellDone"></span></button>
-              <button class="chip" id="b-cell-next"><span data-t="cellNext"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
-            </div>
-            <p class="note" id="cell-passes" data-t="cellPasses" data-read hidden></p>
-            <p class="note" id="cell-busy" data-t="cellBusy" data-read hidden></p>
-            <p class="note" id="cell-state" role="status"></p>
-          </div>
+    <section id="s-lecon" class="screen split" hidden>
+      <div class="head">
+        <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
+        <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
+        <p class="dur" id="st-dur"></p>
+      </div>
+      <div class="pane">
+        <div id="page-view">
+          <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
+            <canvas id="cv" role="img" data-t-label="viewLabel"></canvas>
+          </figure>
+          <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
         </div>
+        <div id="cell-view" hidden>
+          <figure class="view one" id="cell-box" tabindex="0" role="group" data-t-label="cellKeys">
+            <canvas id="cell-cv" role="img" data-t-label="cellLabel"></canvas>
+          </figure>
+          <p class="cell-now" id="cell-now" role="status"></p>
+          <div class="tools" role="group" data-t-label="cellTools">
+            <button class="chip" data-move="-1 0" data-t-label="cellLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+            <button class="chip" data-move="0 -1" data-t-label="cellUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+            <button class="chip" data-move="0 1" data-t-label="cellDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+            <button class="chip" data-move="1 0" data-t-label="cellRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button class="chip" id="t-done" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="cellDone"></span></button>
+            <button class="chip" id="b-cell-next"><span data-t="cellNext"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+          <p class="note" id="cell-passes" data-t="cellPasses" data-read hidden></p>
+          <p class="note" id="cell-busy" data-t="cellBusy" data-read hidden></p>
+          <p class="note" id="cell-state" role="status"></p>
+        </div>
+      </div>
+      <div>
         <div class="goal" id="goal" hidden>
           <figure class="view">
             <canvas id="goal-small" role="img" data-t-label="goalLabel"></canvas>
@@ -374,74 +390,79 @@
             <button class="chip" id="b-goal-big"><svg class="ico" aria-hidden="true"><use href="#i-zoom"/></svg><span data-t="goalEnlarge"></span></button>
           </div>
         </div>
-      </div>
-      <ul class="legend" id="legend" role="list">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="darken" d="M2 14L14 2M4 22L22 4M14 22L22 14"/></svg><span data-t="mapDarken"></span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lighten" d="M6 6h0M18 6h0M12 12h0M6 18h0M18 18h0"/></svg><span data-t="mapLighten"></span></li>
-      </ul>
-      <div id="scale">
-        <p class="note" id="scale-label" data-t="scaleLabel"></p>
-        <ol class="scale" id="scale-list" role="list" aria-labelledby="scale-label"></ol>
-      </div>
-      <div class="tools">
-        <button class="chip" id="t-cells" aria-pressed="false" data-t="cellsButton"></button>
-        <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
-        <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
-        <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>
-        <button class="chip" id="t-map" aria-pressed="true" data-t="mapButton"></button>
-        <label class="detail" id="t-detail-w"><span data-t="detailLabel"></span>
-          <input type="range" id="t-detail" min="1" max="5" step="1" value="3">
-        </label>
-      </div>
-      <div id="tones">
-        <p class="note" id="tones-label" data-t="toneLabel"></p>
-        <div class="tools" id="tones-list" role="group" aria-labelledby="tones-label"></div>
-      </div>
-      <p class="paper" id="st-paper" data-read></p>
-      <details class="card" id="warm">
-        <summary data-t="warmTitle" data-read></summary>
-        <p data-t="warmText" data-read></p>
-      </details>
-      <div class="tools" id="voice" role="group" data-t-label="readTitle" data-voice="yes" hidden>
-        <button class="chip" id="b-listen"><svg class="ico" aria-hidden="true"><use href="#i-listen"/></svg><span data-t="listen"></span></button>
-        <div class="tools" id="voice-tools" hidden>
-          <button class="chip" id="b-pause"><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span data-t="listenPause"></span></button>
-          <button class="chip" id="b-resume" hidden><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-t="listenResume"></span></button>
-          <button class="chip" id="b-again-voice"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg><span data-t="listenAgain"></span></button>
-          <button class="chip" id="b-slow" aria-pressed="false" data-t="listenSlow"></button>
+        <!-- À côté de l’image, le code place la consigne avant les outils (UX-09) -->
+        <div id="lesson-tools">
+          <ul class="legend" id="legend" role="list">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="darken" d="M2 14L14 2M4 22L22 4M14 22L22 14"/></svg><span data-t="mapDarken"></span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lighten" d="M6 6h0M18 6h0M12 12h0M6 18h0M18 18h0"/></svg><span data-t="mapLighten"></span></li>
+          </ul>
+          <div id="scale">
+            <p class="note" id="scale-label" data-t="scaleLabel"></p>
+            <ol class="scale" id="scale-list" role="list" aria-labelledby="scale-label"></ol>
+          </div>
+          <div class="tools">
+            <button class="chip" id="t-cells" aria-pressed="false" data-t="cellsButton"></button>
+            <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
+            <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
+            <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>
+            <button class="chip" id="t-map" aria-pressed="true" data-t="mapButton"></button>
+            <label class="detail" id="t-detail-w"><span data-t="detailLabel"></span>
+              <input type="range" id="t-detail" min="1" max="5" step="1" value="3">
+            </label>
+          </div>
+          <div id="tones">
+            <p class="note" id="tones-label" data-t="toneLabel"></p>
+            <div class="tools" id="tones-list" role="group" aria-labelledby="tones-label"></div>
+          </div>
         </div>
-      </div>
-      <details class="card" id="voice-help" data-voice="no">
-        <summary data-t="voiceMissing"></summary>
-        <p data-t="voiceHelp"></p>
-      </details>
-      <div class="card tip">
-        <div class="ex" id="st-ex"></div>
-        <div>
-          <p id="st-act" data-read></p>
-          <p id="st-pencil" data-read hidden></p>
-          <button class="chip" id="b-pencils" data-pencils><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="pencilsTitle"></span></button>
-          <ul class="terms" id="st-terms" data-read hidden></ul>
-          <details class="more">
-            <summary data-t="whyTitle" data-read></summary>
-            <p id="st-why" data-read></p>
+        <div id="lesson-say">
+          <p class="paper" id="st-paper" data-read></p>
+          <details class="card" id="warm">
+            <summary data-t="warmTitle" data-read></summary>
+            <p data-t="warmText" data-read></p>
           </details>
-          <details class="more">
-            <summary data-t="stuckTitle" data-read></summary>
-            <ul class="tips" id="st-stuck" data-read tabindex="-1"></ul>
-            <button class="chip" id="b-tips"><span id="tips-more"></span></button>
-            <p data-t="stuckCalm" data-read></p>
+          <div class="tools" id="voice" role="group" data-t-label="readTitle" data-voice="yes" hidden>
+            <button class="chip" id="b-listen"><svg class="ico" aria-hidden="true"><use href="#i-listen"/></svg><span data-t="listen"></span></button>
+            <div class="tools" id="voice-tools" hidden>
+              <button class="chip" id="b-pause"><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span data-t="listenPause"></span></button>
+              <button class="chip" id="b-resume" hidden><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-t="listenResume"></span></button>
+              <button class="chip" id="b-again-voice"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg><span data-t="listenAgain"></span></button>
+              <button class="chip" id="b-slow" aria-pressed="false" data-t="listenSlow"></button>
+            </div>
+          </div>
+          <details class="card" id="voice-help" data-voice="no">
+            <summary data-t="voiceMissing"></summary>
+            <p data-t="voiceHelp"></p>
           </details>
-          <details class="more">
-            <summary data-t="checkTitle" data-read></summary>
-            <p id="st-check" data-read></p>
-          </details>
+          <div class="card tip">
+            <div class="ex" id="st-ex"></div>
+            <div>
+              <p id="st-act" data-read></p>
+              <p id="st-pencil" data-read hidden></p>
+              <button class="chip" id="b-pencils" data-pencils><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="pencilsTitle"></span></button>
+              <ul class="terms" id="st-terms" data-read hidden></ul>
+              <details class="more">
+                <summary data-t="whyTitle" data-read></summary>
+                <p id="st-why" data-read></p>
+              </details>
+              <details class="more">
+                <summary data-t="stuckTitle" data-read></summary>
+                <ul class="tips" id="st-stuck" data-read tabindex="-1"></ul>
+                <button class="chip" id="b-tips"><span id="tips-more"></span></button>
+                <p data-t="stuckCalm" data-read></p>
+              </details>
+              <details class="more">
+                <summary data-t="checkTitle" data-read></summary>
+                <p id="st-check" data-read></p>
+              </details>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="nav">
-        <button class="btn ghost" id="b-prev"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span id="prev-name"></span></button>
-        <button class="btn ghost" id="b-stop"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="stopHere"></span></button>
-        <button class="btn" id="b-next"><span id="next-name"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <div class="nav">
+          <button class="btn ghost" id="b-prev"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span id="prev-name"></span></button>
+          <button class="btn ghost" id="b-stop"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="stopHere"></span></button>
+          <button class="btn" id="b-next"><span id="next-name"></span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
       </div>
     </section>
 

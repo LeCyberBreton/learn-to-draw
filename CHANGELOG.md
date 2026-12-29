@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.30] - 2026-12-29
+
+### Modifié
+
+- Sur une tablette ou un téléphone couché, le recadrage, la feuille, le dessin à atteindre et la leçon montrent l'image à gauche, la
+  consigne et les outils à droite. À partir de 768 pixels de large, l'image prend 60 % de la largeur (UX-09).
+- L'image reste à l'écran pendant que la colonne de droite défile. Dans cette colonne, la consigne passe avant les outils.
+- Le petit dessin à atteindre est en haut de la colonne de droite : l'image de l'étape est plus grande.
+
+### Corrigé
+
+- Pour les seniors, le texte des feuilles A5, A4 et A3 ne sort plus de son cadre sur un téléphone étroit.
+
 ## [0.1.29] - 2026-12-29
 
 ### Ajouté

@@ -47,7 +47,7 @@ cette note, puis passe `npm run check`.
 | 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | En relecture |
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | En relecture |
 | 22 | Score pendant le recadrage | `feat/live-crop-score` | CAD-05 | Reporté après la 0.2 |
-| 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | À faire |
+| 23 | Disposition tablette | `feat/tablet-layout` | UX-09 | En relecture |
 | 24 | Version 0.2.0 | `chore/release-0-2-0` | ANA-15, PERF-01, PERF-02, PERF-04 à PERF-06, OFF-06, PLT-01, ACC-14, ARC-02 | À faire |
 
 TST-04 vaut pour tous les lots. Les lots 13 à 16, A, B, C et E se suivent strictement,
@@ -116,8 +116,9 @@ CPX-06 est reporté avec le lot 22.
   aussi le poids brut, gardé dans le cache.
 - L'enveloppe d'une image chargée (feuillage, foule) reste difficile à lire : recadrer aide (CPX-03).
 - Les gestes, l'ordre des paliers et les durées par sous-étape viennent des specs : un essai sur papier reste à faire.
-- À partir de 600 px de large, le rendu final prend un tiers de la largeur à côté de l'étape, dont l'image est donc plus petite
-  qu'avant. Le lot 23 réglera cette répartition.
+- La disposition en deux colonnes n'a été essayée que dans Chromium, à la taille d'une tablette : le défilement au doigt, à côté de l'image et
+  dessus, reste à essayer sur une vraie tablette (ACC-14, lot 24).
+- Entre 600 et 767 px de large, l'image d'une photo en largeur est petite, car elle partage l'écran en deux : « Case par case » et le zoom aident.
 - La qualité des voix locales dépend de l'appareil : elle reste à essayer sur le téléphone de
   référence, réseau coupé, avec la lecture de chaque étape et un lecteur d'écran (ACC-14, lot 24).
 - Chrome sur Android déclare locales toutes les voix du système (VOI-02) : si le moteur vocal du téléphone lit en ligne, le site ne
