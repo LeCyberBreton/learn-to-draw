@@ -6,6 +6,19 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.27] - 2026-12-29
+
+### Ajouté
+
+- Après l'analyse, un écran dit si l'image est simple, moyenne, chargée ou très chargée, et donne un conseil au ton de l'âge. Si elle est
+  chargée, il propose d'abord de recadrer sur une partie ; on peut toujours continuer (CPX-03).
+- « Recadrer » rouvre la photo avec le même cadre, son format et son sens, sans la choisir de nouveau (CAD-06).
+- Les enfants sont invités à prendre une image simple, et l'écran rappelle qu'un adulte doit être d'accord (ENF-04).
+
+### Modifié
+
+- Sur l'écran du dessin à atteindre, « Retour » ramène au résultat de l'analyse, et non plus au choix de la photo.
+
 ## [0.1.26] - 2026-12-29
 
 ### Ajouté

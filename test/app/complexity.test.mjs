@@ -1,13 +1,14 @@
-// Le score de complexité : ses niveaux, son indépendance de la taille et ses textes (CPX-01, CPX-02, CPX-07).
+// Le score de complexité : ses niveaux, son indépendance de la taille et ses textes (CPX-01, CPX-02, CPX-07), et son conseil (CPX-03, CAD-06).
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysis } from '../../site/js/analysis.js';
-import { LEVELS, complexityOf, levelOf, measure, reduce } from '../../site/js/complexity.js';
+import { LEVELS, adviceFor, complexityOf, levelOf, measure, reduce } from '../../site/js/complexity.js';
 import { AGES } from '../../site/js/levels.js';
 import { complexityText } from '../../site/js/texts.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { TUNING } from '../../site/js/tuning.js';
+import { read } from './site_files.mjs';
 import { BENCH, crop, poster, shrink } from './bench.mjs';
 
 const found = Object.fromEntries(Object.entries(BENCH).map(([name, draw]) => [name, complexityOf(draw())]));
@@ -78,4 +79,44 @@ test('un niveau décrit l’image, sans chiffre et sans s’adresser à la perso
     const { name, about } = complexityText(level, age);
     assert.doesNotMatch(`${name}. ${about}`, /\d|(?<!\p{L})(?:tu|toi|ton|ta|tes|vous|votre|vos|score|note|niveau|réussi\p{L}*|difficile|facile pour)(?!\p{L})/iu, `${level}/${age}`);
   }
+});
+
+test('le conseil met en premier « Recadrer sur une partie » dès que l’image est chargée (CPX-03)', () => {
+  const plain = { part: false, anyway: false, simpler: false };
+  assert.deepEqual(LEVELS.map(level => adviceFor(level, true)), [plain, plain,
+    { part: true, anyway: false, simpler: true }, { part: true, anyway: true, simpler: true }]);
+  // L'image d'exemple ne se recadre pas : continuer reste l'action par défaut.
+  for (const level of LEVELS) assert.equal(adviceFor(level, false).part, false, level);
+  assert.ok(adviceFor(found.S05.level, true).part, 'l’affiche chargée');
+});
+
+test('le conseil a un texte à chaque âge, sauf pour une image simple, et ne juge jamais la personne (CPX-03, CPX-07)', () => {
+  for (const age of Object.keys(AGES)) {
+    const advice = Object.fromEntries(LEVELS.map(level => [level, complexityText(level, age).advice]));
+    assert.equal(advice.simple, '');
+    for (const level of ['medium', 'busy', 'crowded']) {
+      assert.ok(advice[level], `${level}/${age}`);
+      assert.doesNotMatch(advice[level], /\d|(?<!\p{L})(?:tu|toi|vous|score|note|niveau|réussi\p{L}*|capable)(?!\p{L})/iu, `${level}/${age}`);
+    }
+    for (const level of ['busy', 'crowded']) {
+      assert.match(advice[level], /partie/, `${level}/${age}`);
+      assert.equal(/image plus simple/.test(advice[level]), age === 'enfant', `${level}/${age}`);
+    }
+  }
+});
+
+test('le résultat s’ouvre avant le rendu final, sans montrer le score, et la photo reste ouverte pour la recadrer (CPX-03, CPX-07, CAD-06)', () => {
+  const app = read('site/js/app.js'), body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
+  assert.match(body('analyse'), /fillResult\(\);\s+go\('s-resultat'\)/);
+  assert.doesNotMatch(body('analyse'), /closePhoto/, 'le cadre est gardé');
+  assert.match(body('startLesson'), /closePhoto\(\)/, 'la photo est libérée quand la leçon s’ouvre');
+  assert.doesNotMatch(body('fillResult'), /\bscore\b(?!'\))/);
+  assert.match(body('setupResult'), /'b-result-go'[^\n]*go\('s-modele'\)[\s\S]*'b-result-crop'[^\n]*go\('s-cadre'\); cropper\.resize\(\)/);
+});
+
+test('les enfants sont invités à prendre une image simple, avec l’accord d’un adulte (ENF-04)', () => {
+  assert.match(FR.ui.photoTip.enfant, /image simple/);
+  assert.match(FR.ui.photoAdult, /adulte/);
+  assert.match(read('site/index.html'), /id="photo-adult" data-t="photoAdult" hidden/);
+  assert.match(read('site/js/app.js'), /\$\('photo-adult'\)\.hidden = st\.age !== 'enfant'/);
 });

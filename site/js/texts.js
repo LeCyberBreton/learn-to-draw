@@ -113,10 +113,10 @@ export function createTexts(lang) {
     };
   };
 
-  /** Le nom et la description d'un niveau de complexité : ils parlent de l'image, jamais de la personne (CPX-02, CPX-07). */
+  /** Le nom et la description d'un niveau de complexité, qui parlent de l'image, jamais de la personne (CPX-02, CPX-07), et son conseil, s'il y en a un (CPX-03). */
   const complexityText = (level, age) => {
-    const { name, about } = lang.complexity[level];
-    return { name: pick(name, age), about: pick(about, age) };
+    const { name, about, advice } = lang.complexity[level];
+    return { name: pick(name, age), about: pick(about, age), advice: advice ? pick(advice, age) : '' };
   };
 
   /** Un message d'erreur : ce qui s'est passé, pourquoi, et quoi faire (UX-05). */

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterLevel, afterSettings, beforeAnalysis, firstScreen, showsSettingsButton } from '../../site/js/screens.js';
+import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, firstScreen, showsSettingsButton } from '../../site/js/screens.js';
 import { canOffer } from '../../site/js/update.js';
 import { read } from './site_files.mjs';
 
@@ -25,9 +25,9 @@ test('l’accueil propose « Nouveau projet » et « Réglages », sans bouton i
 
 test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-03)', () => {
   assert.equal(afterLevel(true), 's-reglages');
-  for (const from of ['s-accueil', 's-photo', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
+  for (const from of ['s-accueil', 's-photo', 's-resultat', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
   // Un nouvel âge a changé la grille : la photo est à choisir de nouveau.
-  for (const from of ['s-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
+  for (const from of ['s-resultat', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
   for (const from of ['s-accueil', 's-photo', 's-cadre']) assert.equal(afterSettings(from, false), from);
 });
 
@@ -36,9 +36,14 @@ test('« Annuler » ramène au recadrage, ou au choix de photo pour l’image d�
   assert.equal(beforeAnalysis(false), 's-photo');
 });
 
+test('« Retour », depuis le recadrage, ramène au résultat si l’on en vient, sinon au choix de photo (CAD-06)', () => {
+  assert.equal(beforeCrop(true), 's-resultat');
+  assert.equal(beforeCrop(false), 's-photo');
+});
+
 test('« Réglages » est accessible depuis chaque écran, sans doublon, sauf pendant l’analyse', () => {
   const shown = Object.keys(screens).filter(showsSettingsButton);
-  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-modele', 's-lecon', 's-fin']);
+  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-resultat', 's-modele', 's-lecon', 's-fin']);
 });
 
 test('chaque écran cité par le code existe', () => {

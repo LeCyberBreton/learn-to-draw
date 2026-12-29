@@ -110,6 +110,10 @@ progress::-webkit-progress-bar { background: var(--card); }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
 
+/* Résultat de l'analyse */
+#s-resultat .card p { margin: .3rem 0 0; }
+#result-advice { font-weight: 600; }
+
 /* Étapes */
 .dots { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .8rem 0 0; list-style: none; }
 .dots li { display: flex; align-items: center; gap: .35rem; position: relative; min-width: 0; font-size: var(--tiny); color: var(--mute); }

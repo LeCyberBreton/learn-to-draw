@@ -137,6 +137,18 @@ export function measure(image, tuning = TUNING) {
 export const levelOf = (score, { levels } = TUNING.complexity) => levels.filter(last => score > last).length;
 
 /**
+ * Ce que l'écran du résultat propose pour un niveau (CPX-03). La personne peut toujours continuer.
+ * @param {string} level une valeur de `LEVELS`
+ * @param {boolean} canCrop la photo peut être recadrée ; l'image d'exemple, non (CAD-01)
+ * @returns {{ part: boolean, anyway: boolean, simpler: boolean }} `part` : garder une partie est l'action par défaut ;
+ *   `anyway` : continuer se dit « quand même » ; `simpler` : une image plus simple aiderait
+ */
+export function adviceFor(level, canCrop) {
+  const simpler = LEVELS.indexOf(level) >= LEVELS.indexOf('busy');
+  return { part: simpler && canCrop, anyway: level === 'crowded', simpler };
+}
+
+/**
  * Les points que chaque mesure apporte au score : de 0 à son poids.
  * @param {ReturnType<typeof measure>} measures
  * @param {typeof TUNING.complexity} [set]

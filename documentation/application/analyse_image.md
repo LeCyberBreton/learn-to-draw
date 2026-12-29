@@ -45,7 +45,7 @@ initiales, regroupées selon ANA-08.
 | CAD-03 | Des rapports sont proposés. | Libre, feuille, carré, 3:2 et 2:1, dans les deux sens. « Feuille » convient aux trois formats de PRJ-06, qui ont le même rapport. Le cadre garde son rapport, au pixel près, quand il est déplacé, redimensionné ou resserré. Un rapport qui ne tient pas dans une photo petite ou très allongée n'est pas proposé. Pour les enfants, 3:2 et 2:1 se nomment « Allongé » et « Très allongé ». | Fait 0.1.13 |
 | CAD-04 | Tourner par quarts de tour. | Deux boutons tournent l'image de 90° dans chaque sens et le cadre suit ; quatre rotations rendent le cadre de départ. Un texte dit de combien l'image est tournée (ACC-08), et la leçon s'ouvre sur l'image tournée, même gardée en entier. | Fait 0.1.13 |
 | CAD-05 | Score approché pendant le recadrage. | Un score calculé sur une miniature s'affiche en moins de 300 ms, marqué « approximatif », à 10 points au plus du score complet sur le banc d'images. L'analyse complète le remplace. | Reporté |
-| CAD-06 | Revenir au recadrage. | Depuis le résultat, « Recadrer sur une partie » rouvre l'image d'origine avec le cadre précédent, puis relance l'analyse. | Prévu 0.2 |
+| CAD-06 | Revenir au recadrage. | Depuis le résultat, « Recadrer », ou « Recadrer sur une partie » si l'image est chargée, rouvre l'image d'origine avec le cadre précédent, son format et son sens. Valider relance l'analyse ; « Retour » ramène au résultat. L'image d'exemple ne se recadre pas (CAD-01). | Fait 0.1.27 |
 
 ## Analyse (ANA)
 
@@ -118,8 +118,8 @@ Poids et bornes sont des valeurs initiales, dans `tuning.js` (ANA-08). La [page 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | CPX-01 | Calculer un score de 0 à 100. | Le score est un entier. La même image à 600 et à 2 400 pixels donne le même score à 3 points près. Les contours sont mesurés à taille fixe avec un seuil absolu, à part de la vue « Contours », dont le flou et les seuils varient avec l'image. | Fait 0.1.25 |
-| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. L'écran qui les montre vient avec CPX-03. | Fait 0.1.25 |
-| CPX-03 | Donner un conseil avant la leçon. | Le conseil suit le tableau ci-dessous, au ton de l'âge ; la personne peut toujours continuer. | Prévu 0.2 |
+| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. L'écran du résultat les montre (CPX-03). | Fait 0.1.25 |
+| CPX-03 | Donner un conseil avant la leçon. | Après l'analyse, l'écran du résultat montre le niveau et le conseil du tableau ci-dessous, au ton de l'âge, jamais le score (CPX-07). L'action par défaut est la première ; la personne peut toujours continuer. L'image d'exemple n'a pas le conseil de recadrer (CAD-01). | Fait 0.1.27 |
 | CPX-05 | Affiner la grille. | Colonnes d'office + 0 (Simple), + 1 (Moyen), + 2 (Chargé et Très chargé), dans la limite de NIV-10. | Prévu 0.2 |
 | CPX-06 | Montrer où l'image est chargée. | Une vue teinte en gris les cases selon leur quantité de détails, avec une description en texte. | Reporté |
 | CPX-07 | Ne jamais noter la personne. | Les textes parlent de l'image, jamais de la personne ; le score n'est pas présenté comme un résultat à battre. Les noms et les descriptions des niveaux n'ont aucun chiffre. | Fait 0.1.25 |
@@ -127,11 +127,11 @@ Poids et bornes sont des valeurs initiales, dans `tuning.js` (ANA-08). La [page 
 | Niveau | Conseil | Action par défaut | Autres actions |
 | ------ | ------- | ----------------- | -------------- |
 | Simple | Aucun | Continuer | Recadrer |
-| Moyen | L'image se dessine bien, avec une grille un peu plus fine. | Continuer | Recadrer |
+| Moyen | L'image se dessine bien telle quelle. La grille un peu plus fine s'annoncera avec CPX-05. | Continuer | Recadrer |
 | Chargé | L'image a beaucoup de détails : une partie sera plus facile. | Recadrer sur une partie | Continuer |
 | Très chargé | La dessiner en entier serait décourageant : mieux vaut une partie. | Recadrer sur une partie | Continuer quand même |
 
-Pour les enfants, les deux derniers niveaux proposent aussi de choisir une image plus simple.
+« Autre photo » ramène au choix de l'image. Pour les enfants, aux deux derniers niveaux, ce bouton et le conseil proposent une image plus simple.
 
 ## Banc d'images de test
 

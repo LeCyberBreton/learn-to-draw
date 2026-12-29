@@ -181,11 +181,12 @@ export const FR = {
     // Photo
     photoTitle: { t: 'Choisis ta photo', v: 'Choisissez une photo' },
     photoTip: {
-      enfant: 'Choisis un seul sujet, bien visible. Un animal, un fruit ou un jouet, par exemple !',
+      enfant: 'Choisis une image simple, avec un seul sujet. Un animal, un fruit ou un jouet, par exemple !',
       ado: 'Un sujet net sur un fond simple : un animal, un objet, un personnage, le portrait d’un ami.',
       adulte: 'Choisissez un sujet bien éclairé sur un fond simple : un objet, un paysage, un portrait. Un fond chargé donne des traits confus.',
       senior: 'Une fleur, un paysage, une photo de famille. Un sujet simple, sur un fond uni, donne le meilleur résultat.'
     },
+    photoAdult: 'Un adulte doit être d’accord avec le choix de l’image.', // montré aux enfants seulement (ENF-04)
     kindTitle: { t: 'C’est une photo ou un dessin ?', v: 'Est-ce une photo ou un dessin ?' },
     photoNote: { t: 'Ta photo reste sur cet appareil. Prépare une feuille, un crayon et une gomme.', v: 'Votre photo reste sur cet appareil. Préparez une feuille, un crayon et une gomme.' },
     photoChoose: 'Choisir une photo',
@@ -248,6 +249,15 @@ export const FR = {
     },
     failGo: 'Commencer quand même',
     failCrop: 'Changer le cadre',
+
+    // Résultat
+    resultTitle: { t: 'Ton image est prête', v: 'Votre image est prête' },
+    resultLevel: 'Niveau de l’image : {name}',
+    resultGo: 'Continuer',
+    resultAnyway: 'Continuer quand même',
+    resultCrop: 'Recadrer',
+    resultPart: 'Recadrer sur une partie',
+    resultSimpler: 'Choisir une image plus simple',
 
     // Rendu final
     goalTitle: 'Le dessin à atteindre',
@@ -462,7 +472,7 @@ export const FR = {
     }
   },
 
-  /** Les niveaux de complexité (CPX-02) : ils décrivent l'image, jamais la personne ni son dessin (CPX-07). */
+  /** Les niveaux de complexité (CPX-02) et leur conseil (CPX-03) : ils décrivent l'image, jamais la personne ni son dessin (CPX-07). */
   complexity: {
     simple: {
       name: 'Simple',
@@ -470,15 +480,26 @@ export const FR = {
     },
     medium: {
       name: 'Moyen',
-      about: { enfant: 'Cette image a quelques détails.', t: 'Quelques détails, et des formes qui se distinguent bien.', v: 'Quelques détails, et des formes qui se distinguent bien.' }
+      about: { enfant: 'Cette image a quelques détails.', t: 'Quelques détails, et des formes qui se distinguent bien.', v: 'Quelques détails, et des formes qui se distinguent bien.' },
+      advice: 'Elle se dessine bien telle quelle.'
     },
     busy: {
       name: 'Chargé',
-      about: { enfant: 'Cette image a beaucoup de détails.', t: 'Beaucoup de détails, sur une grande partie de l’image.', v: 'Beaucoup de détails, sur une grande partie de l’image.' }
+      about: { enfant: 'Cette image a beaucoup de détails.', t: 'Beaucoup de détails, sur une grande partie de l’image.', v: 'Beaucoup de détails, sur une grande partie de l’image.' },
+      advice: {
+        enfant: 'Une seule partie sera plus facile. Ou prends une image plus simple !',
+        t: 'Une partie de l’image sera plus facile à dessiner : garde seulement ton sujet.',
+        v: 'Une partie de l’image sera plus facile à dessiner : gardez seulement votre sujet.'
+      }
     },
     crowded: {
       name: 'Très chargé',
-      about: { enfant: 'Cette image a des détails presque partout.', t: 'Des détails presque partout, et peu d’endroits calmes.', v: 'Des détails presque partout, et peu d’endroits calmes.' }
+      about: { enfant: 'Cette image a des détails presque partout.', t: 'Des détails presque partout, et peu d’endroits calmes.', v: 'Des détails presque partout, et peu d’endroits calmes.' },
+      advice: {
+        enfant: 'Tout dessiner serait très long. Garde une partie, ou prends une image plus simple !',
+        t: 'La dessiner en entier serait décourageant. Garde plutôt une partie, comme un visage ou un objet.',
+        v: 'La dessiner en entier serait décourageant. Gardez plutôt une partie, comme un visage ou un objet.'
+      }
     }
   },
 
