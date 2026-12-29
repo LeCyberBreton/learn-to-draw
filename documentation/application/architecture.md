@@ -9,13 +9,16 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : quinze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, leçon, pause, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : quinze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, leçon, pause, fin), les icônes des boutons, le rendu final en grand et les fenêtres : garder, effacer, installer. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
 | `site/js/trail.js`             | Le bouton « retour » de l'appareil : l'historique du navigateur suit les écrans ; testé sans navigateur. |
 | `site/js/awake.js`             | L'écran allumé pendant la leçon : demande, abandon et heure sans geste ; testé sans navigateur. |
 | `site/js/session.js`           | Le temps de dessin : chronomètre et pauses proposées ; testé sans navigateur.            |
+| `site/js/project.js`           | Le projet gardé : contenu, vérification à la relecture, copie de la photo sans notes : fonctions pures, testées sans navigateur. |
+| `site/js/store.js`             | Le projet dans la base de données du navigateur : garder, mettre à jour, relire, effacer ; testé avec une fausse base. |
+| `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée et dit ce que les écrans montrent ; testé sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -67,7 +70,7 @@ variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-0
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
 Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours, « Tout afficher », « Lire chaque étape » et « J'ai un seul crayon ». C'est la
-seule donnée gardée.
+seule donnée gardée sans demande ; l'autre est [le projet](#le-projet-gardé).
 
 ## La leçon
 
@@ -130,6 +133,38 @@ Le temps reste en mémoire vive (MIN-02).
 - **Reprendre** : `endRest()` n'appelle pas `renderStep()`, qui remettrait la grille et la carte d'office. L'image, la case et le zoom
   sont restés dans `st` (MIN-04).
 
+### Le projet gardé
+
+`createKeeper()` (`keeper.js`) garde la leçon ouverte à la demande, puis récrit la place 0,4 seconde après chaque geste, ou aussitôt
+si la page se cache ou si la leçon se ferme (SUI-02). `createStore()` (`store.js`) parle à IndexedDB, base `dessin` :
+
+| Magasin | Contenu | Écriture |
+| ------- | ------- | -------- |
+| `projet` | Format, niveau, feuille, grille, réglages, score, sous-étape, cases faites (`projectOf()`) | À chaque changement |
+| `images` | Les pixels de l'image de la leçon, et la copie JPEG | Une fois |
+
+- **Caché pour l'instant** : `OFFERED` (`project.js`) est faux. Le lot de la reprise le passe à vrai ; `store.load()` lui rend le projet vérifié.
+- **Tout ou rien** : une seule transaction écrit les deux magasins (DON-07). Chercher un projet ne crée pas la base.
+- **Deux onglets** : chaque projet a un numéro au hasard. Écrire par-dessus un autre numéro demande un accord ; une mise à jour qui ne trouve plus
+  le sien s'arrête et le dit.
+- **Relecture** : `readProject()` recopie chaque champ après l'avoir vérifié. `format` augmente quand un champ change, avec une fonction
+  dans `UPGRADES` pour lire l'ancien (DON-02).
+- **Pixels tels quels** : un JPEG changerait un peu les traits. Ils prennent 4 à 10 Mo selon l'écran, et l'analyse, toujours la même
+  (ANA-04), n'est pas gardée.
+- **Notes de la photo** : la copie est redessinée, puis `bareJpeg()` en retire tout segment de notes : Exif, XMP, IPTC, commentaires (DON-08).
+
+Taille de la copie (DON-06), mesurée dans Chromium sur l'affiche du banc (S05) à 4 000 × 3 000 pixels, avec du grain. Les traits de 12 cases,
+tirés de la copie, sont comparés à ceux tirés de l'original :
+
+| Grand côté, qualité | Poids | Traits retrouvés | Traits justes |
+| ------------------- | ----- | ---------------- | ------------- |
+| 1 200, 85 % | 0,2 Mo | 94 % | 96 % |
+| 2 400, 85 % | 0,8 Mo | 95 % | 95 % |
+| 3 200, 85 % (choisi) | 1,5 Mo | 99 % | 99 % |
+| 4 000, 92 % | 4,6 Mo | 99 % | 99 % |
+
+À 6 000 × 4 000 pixels, la copie choisie pèse 1 Mo et retrouve 96 % des traits.
+
 ### Une ou deux colonnes
 
 Les écrans qui montrent l'image ont la classe `split` (UX-09). Leurs parties directes sont `.head`, le titre, `.pane`, l'image, et une ou
@@ -165,7 +200,7 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    600 px (ANA-01). `drawAway()` la réduit dans un worker (`reducer.js`), ou dans la page si le navigateur ne sait pas le faire :
    réduire 24 mégapixels fige un appareil lent (PERF-05). À 24 mégapixels, l'image décodée occupe 96 Mo.
    Au-delà de 4 mégapixels, le même worker en tire donc des morceaux de 1 024 pixels de côté, en JPEG de la meilleure qualité (`pieces.js`), puis la libère et s'arrête ; sinon, elle est libérée aussitôt.
-   Le découpage continue pendant le recadrage, et l'analyse attend sa fin. Le fichier choisi et ses morceaux, environ 10 Mo, restent en mémoire vive avec la leçon, pour relire une case ([Case par case](#case-par-case)). Rien n'est envoyé ni enregistré (PHO-04).
+   Le découpage continue pendant le recadrage, et l'analyse attend sa fin. Le fichier choisi et ses morceaux, environ 10 Mo, restent en mémoire vive avec la leçon, pour relire une case ([Case par case](#case-par-case)). Rien n'est envoyé, ni enregistré sans demande (PHO-04).
 2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
    `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.

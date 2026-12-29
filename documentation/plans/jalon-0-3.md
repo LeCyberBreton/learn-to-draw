@@ -20,7 +20,7 @@ cette note, puis passe `npm run check`.
 | 2 | Ne plus quitter par erreur | UX-03 | En relecture |
 | 3 | Garder l'écran allumé | PRJ-16 | En relecture |
 | 4 | Pauses et chronomètre | MIN-02 à MIN-06, SEN-02 | En relecture |
-| 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | À faire |
+| 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | En relecture |
 | 6 | Reprendre un projet | PRJ-15, UX-02, UX-08, NIV-12 | À faire |
 | 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | À faire |
 | 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | À faire |
@@ -36,8 +36,9 @@ Rien n'est fusionné avant la publication de la 0.2.0 : d'ici là, les pull requ
 brouillon. Le suivi de la 0.2 est dans [sa propre note](jalon-0-2.md).
 
 Le lot 5 commence à enregistrer : la même pull request change PHO-04, ANA-01, le registre des données
-et l'écran « Vie privée » (PRV-05). Elle n'est pas publiée sans le lot 6 : un projet gardé doit pouvoir
-être repris.
+et l'écran « Vie privée » (PRV-05). Un projet gardé doit pouvoir être repris : tout reste caché, et rien
+n'est enregistré, tant que `OFFERED` (`site/js/project.js`) est faux. Le lot 6 le passe à vrai, avec
+« Reprendre » à l'accueil, retire la phrase du registre qui le dit et ajoute la note de version.
 
 ## Essais à faire à la main
 
@@ -65,7 +66,8 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
    ferait perdre ce qui a été fait depuis (SUI-02, UX-08).
 6. Les zones servent aux étapes 2 à 4. L'étape 5 porte sur toute l'image, pour accorder les gris (PRJ-10).
 7. Le parcours court n'a pas de zones : ses cases sont déjà peu nombreuses.
-8. Seule la partie recadrée est gardée, pas la photo d'origine (DON-06).
+8. Seule la partie dessinée est gardée, pas la photo d'origine (DON-06). Après une reprise, on ne revient
+   donc ni au recadrage, ni à la feuille : la page et la grille sont fixées.
 
 ## Problèmes rencontrés
 
