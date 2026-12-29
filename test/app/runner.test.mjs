@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setFlagsFromString } from 'node:v8';
-import { runInNewContext } from 'node:vm';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { createAnalysis } from '../../site/js/analysis.js';
 import { openAnalysis } from '../../site/js/runner.js';
@@ -115,6 +115,7 @@ test('un échec est signalé, et la leçon peut calculer dans la page (ANA-07)',
   // Une vue qui échoue n'empêche pas de demander la suivante.
   const sick = openAnalysis({ w: 10, h: 10, rgba: null }, { spawn: null, pause });
   for (let i = 0; i < 2; i++) await assert.rejects(sick.view('forms'));
+  for (const name of ['autre', 'constructor']) assert.throws(() => createAnalysis(image).steps(name), /view/, name);
 });
 
 test('l’application propose une suite après un échec, et revient en arrière après « Annuler » (ANA-03, ANA-07)', () => {
@@ -128,18 +129,9 @@ test('l’application propose une suite après un échec, et revient en arrière
   assert.doesNotMatch(app, /createAnalysis/, 'la page ne calcule jamais d’un trait');
 });
 
-test('l’analyse garde au plus 8 images de travail en mémoire (ANA-16)', () => {
-  setFlagsFromString('--expose-gc');
-  const gc = runInNewContext('gc');
-  setFlagsFromString('--no-expose-gc');
-  const w = 1200, h = 800, size = w * h * 4;
-  const used = () => { gc(); return process.memoryUsage().arrayBuffers; };
-  const before = used();
-  const analysis = createAnalysis({ w, h, rgba: new Uint8ClampedArray(size).map((_, i) => (i * 7 + (i >> 9) * 31) % 256) });
-  let most = 0;
-  for (const part of analysis.steps('result', 3)) most = Math.max(most, part && (used() - before) / size);
-  assert.ok(most > 2 && most <= 8, `${most.toFixed(2)} images`);
-  analysis.release();
-  const left = (used() - before) / size;
-  assert.ok(left < 1.1, `il reste seulement les gris : ${left.toFixed(2)} images`);
+test('l’analyse garde au plus 6 images de travail en mémoire, et la page 2 (ANA-16)', () => {
+  const script = fileURLToPath(new URL('memory.mjs', import.meta.url));
+  const { most, left } = JSON.parse(execFileSync(process.execPath, ['--expose-gc', '--single-threaded-gc', script], { encoding: 'utf8' }));
+  assert.ok(most > 2 && most < 6.1, `${most} images pendant le calcul`);
+  assert.ok(left < 1.1, `il reste seulement les gris : ${left} images`);
 });

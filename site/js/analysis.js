@@ -79,6 +79,7 @@ export function createAnalysis(image, tuning = TUNING) {
       return { schema: SCHEMA, tuning: structuredClone(tuning), w, h, detail, forms, lines, tones };
     }
   };
+  const byName = new Map(Object.entries(views));
 
   return {
     /**
@@ -86,7 +87,11 @@ export function createAnalysis(image, tuning = TUNING) {
      * @param {'forms'|'lines'|'tones'|'result'} view
      * @param {number} [detail]
      */
-    steps: (view, detail) => views[view](detail),
+    steps(view, detail) {
+      const compute = byName.get(view); // le nom peut venir d'un message : seules ces quatre vues existent
+      if (typeof compute !== 'function') throw new Error('view');
+      return compute(detail);
+    },
     /** Les grandes formes : le ton de chaque pixel, de 0 (le plus foncé) au plus clair. */
     forms: () => finish(views.forms()),
     /** Les traits, pour un détail de 1 à 5 : 1 sur un trait, 0 ailleurs. */
