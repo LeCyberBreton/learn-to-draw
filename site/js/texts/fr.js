@@ -185,6 +185,19 @@ export const FR = {
     failGo: 'Commencer quand même',
     failCrop: 'Changer le cadre',
 
+    // Rendu final
+    goalTitle: 'Le dessin à atteindre',
+    goalText: {
+      enfant: 'Voici un modèle pour t’aider. Ton dessin sera différent, et c’est très bien\u00a0!',
+      ado: 'C’est un modèle à viser, pas le résultat promis. Ton dessin sera différent, et c’est normal : il aura ton style.',
+      adulte: 'C’est un modèle à viser, pas le résultat promis. Il montre où mènent les étapes ; votre dessin aura son propre caractère.',
+      senior: 'C’est un modèle pour vous guider, pas le résultat promis. Votre dessin sera différent, et c’est très bien ainsi. Avancez à votre rythme.'
+    },
+    goalLabel: { t: 'Ta photo, comme dessinée au crayon : le modèle à viser', v: 'Votre photo, comme dessinée au crayon : le modèle à viser' },
+    goalStart: 'Commencer',
+    goalEnlarge: 'Agrandir',
+    goalClose: 'Fermer',
+
     // Leçon
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',

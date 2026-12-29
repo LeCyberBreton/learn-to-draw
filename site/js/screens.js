@@ -25,7 +25,7 @@ export const afterLevel = known => known ? 's-reglages' : 's-accueil';
  * @param {boolean} hasPhoto une photo est ouverte
  * @returns {string}
  */
-export const afterSettings = (from, hasPhoto) => ['s-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
+export const afterSettings = (from, hasPhoto) => ['s-modele', 's-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
 
 /**
  * L'écran où ramène l'arrêt de l'analyse : le recadrage, ou le choix de photo pour l'image d'exemple (ANA-03).

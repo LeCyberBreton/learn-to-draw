@@ -3,7 +3,7 @@
 /**
  * @file Les petits exemples dessinés de chaque étape (SVG en ligne, rien à télécharger).
  */
-import { greyOf, toneScale } from './image.js';
+import { greyOf, laidScale } from './image.js';
 import { exampleTexts } from './texts.js';
 
 const PEN = 'fill="none" stroke="#2A2522" stroke-linecap="round" stroke-linejoin="round"';
@@ -25,7 +25,7 @@ const grid = () => {
 
 /** Une boule ombrée, et une pastille par ton : les mêmes gris que la vue. */
 const ball = count => {
-  const greys = toneScale(count).map(v => `rgb(${Array(3).fill(greyOf(v))})`), side = 84 / count;
+  const greys = laidScale(count).map(v => `rgb(${Array(3).fill(greyOf(v))})`), side = 84 / count;
   // Des ronds de plus en plus petits et clairs, décalés vers la lumière.
   const rounds = greys.slice(0, -1).map((fill, k) => {
     const size = (k + 1) / (count - 1);

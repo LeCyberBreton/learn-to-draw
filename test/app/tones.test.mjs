@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysis } from '../../site/js/analysis.js';
 import { example } from '../../site/js/examples.js';
-import { greyOf, lightness, mergeSpecks, nearestTones, toneScale, toneSpots } from '../../site/js/image.js';
+import { greyOf, laidScale, lightness, mergeSpecks, nearestTones, toneScale, toneSpots } from '../../site/js/image.js';
 import { AGES, TONE_COUNTS, toneStep } from '../../site/js/levels.js';
 import { openAnalysis } from '../../site/js/runner.js';
 import { scaleTexts, stepTexts } from '../../site/js/texts.js';
@@ -59,6 +59,8 @@ test('l’échelle est espacée également, d’au moins 12 % de l’étendue, d
   const rounded = COUNTS.map(n => toneScale(n).map(Math.round));
   assert.deepEqual(rounded, [[95, 55, 15], [95, 68, 42, 15], [95, 75, 55, 35, 15]]);
   for (const n of COUNTS) toneScale(n).forEach((v, k, all) => assert.ok(!k || all[k - 1] - v >= 12));
+  // Les gris à poser : le blanc du papier, puis des gris un peu plus clairs que leur ton (IMG-13).
+  assert.deepEqual(COUNTS.map(n => laidScale(n).map(Math.round)), [[95, 65, 25], [95, 75, 48, 22], [95, 80, 60, 40, 20]]);
   for (const v of [0, 5, 15, 50, 95, 100]) assert.ok(Math.abs(lightness(greyOf(v)) - v) < 0.5, `clarté ${v}`);
 });
 
@@ -124,10 +126,10 @@ test('la leçon annonce, montre et peint le nombre de tons de l’âge (NIV-06)'
     if (at < 0) continue;
     assert.match(stepTexts('valeurs', at, age).tip, new RegExp(`${tones} (?:tons|valeurs)`), age);
     const greys = new Set(example('valeurs', tones).match(/rgb\([^)]*\)/g));
-    assert.deepEqual([...greys].sort(), toneScale(tones).map(v => `rgb(${Array(3).fill(greyOf(v))})`).sort(), age);
+    assert.deepEqual([...greys].sort(), laidScale(tones).map(v => `rgb(${Array(3).fill(greyOf(v))})`).sort(), age);
   }
   const app = read('site/js/app.js');
-  assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm \}/g).length, 2, 'dans la leçon, et après un échec');
+  assert.equal(app.match(/openAnalysis\(\{ w, h, rgba, levels, mm, colored \}/g).length, 2, 'dans la leçon, et après un échec');
 });
 
 /** Le code d'une fonction de la page. */
@@ -147,7 +149,7 @@ test('l’échelle a une pastille numérotée et nommée par ton, à chaque âge
 
 test('l’image et ses pastilles ont les mêmes gris, et le même nombre de tons (NIV-07)', () => {
   const app = read('site/js/app.js');
-  assert.match(app, /const toneGreys = count => toneScale\(count\)\.map\(greyOf\);/);
+  assert.match(app, /const toneGreys = count => laidScale\(count\)\.map\(greyOf\);/);
   assert.match(body('showTones'), /greys = toneGreys\(tones\)[\s\S]*scaleTexts\(st\.age, tones\)/);
   assert.match(body('view'), /'valeurs'\) \{\s*const tones = toneGreys\(count\);/);
   assert.match(body('view'), /id === toneStep\(st\.age\) \? toneGreys\(count\)/, 'les grandes formes des enfants');
@@ -170,7 +172,8 @@ test('chaque tache a son numéro à l’endroit le plus dégagé (NIV-07)', () =
     for (let v = y - room + 1; v < y + room; v++) for (let u = x - room + 1; u < x + room; u++) assert.equal(found[v * image.w + u], tone);
   }
   assert.deepEqual(toneSpots(new Uint8Array(1), 1, 1), [{ x: 0, y: 0, tone: 0, room: 1 }]);
-  assert.match(body('draw'), /drawNumbers\(ctx, M, spots\)/);
+  assert.match(body('draw'), /drawFramed\([^\n]*, spots\);/);
+  assert.match(body('drawFramed'), /drawNumbers\(ctx, M, spots\)/);
 });
 
 test('un autre nombre de tons se calcule après coup, et chaque nombre est gardé (NIV-13, ANA-17)', async () => {

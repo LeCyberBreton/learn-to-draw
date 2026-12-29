@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : dix écrans (niveau, accueil, réglages, vie privée, photo, recadrage, analyse, analyse impossible, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : onze écrans (niveau, accueil, réglages, vie privée, photo, recadrage, analyse, analyse impossible, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -17,6 +17,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
+| `site/js/target.js`            | Le rendu final, au crayon gris ou en couleurs : fonctions pures, testées sans navigateur. |
 | `site/js/tuning.js`            | Les réglages de l'analyse, chacun expliqué par une ligne (ANA-08).                       |
 | `site/js/analysis.js`          | L'analyse d'une image : gris préparés, vues calculées une seule fois, résultat à copier. |
 | `site/js/runner.js`            | Le lancement de l'analyse, dans un worker ou par tranches : avancement, arrêt, vues gardées. |
@@ -86,9 +87,9 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
 3. `prepare()` ajuste au centre au rapport colonnes / lignes, pour des cases carrées
    (PHO-03).
-4. L'écran d'analyse montre l'avancement, puis la leçon s'ouvre ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
+4. L'écran d'analyse montre l'avancement, puis l'écran du rendu final s'ouvre, avant la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
-   100 ms, une seule fois, puis formes 115 ms, contours 300 ms, valeurs 245 ms ; à 1 600 × 1 067 : 170 ms, puis 240,
+   100 ms, une seule fois, et rendu final 200 ms de plus, puis formes 115 ms, contours 300 ms, valeurs 245 ms ; à 1 600 × 1 067 : 170 ms, puis 240,
    300 et 500 ms. Un autre détail des contours prend ensuite moins de 10 ms.
 5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
    la grille. La marge et l'épaisseur des traits dépendent de la largeur affichée : la vue est redessinée
@@ -113,7 +114,7 @@ lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées
 ## L'analyse hors du fil principal
 
 `openAnalysis()` (`runner.js`) copie l'image de travail vers un worker de module (`worker.js`), puis lui demande le
-résultat entier. Les longs calculs d'`image.js`, d'`outlines.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
+résultat entier. Les longs calculs d'`image.js`, d'`outlines.js`, de `target.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
 rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance (ANA-02, ANA-03).
 
 - **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo en recadrage reste ouverte
@@ -123,7 +124,8 @@ rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance 
 - **Pendant la leçon** : le worker garde les gris et la liste des traits, avec le détail à partir duquel chacun se montre. Un autre détail des contours, ou un autre nombre de tons, lui est demandé ; l'ancienne
   vue reste affichée en attendant.
 - **Échec** : l'écran « Analyse impossible » propose la suite. « Commencer quand même » calcule chaque vue à son étape,
-  dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07).
+  dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07). La leçon s'ouvre alors sans l'écran du rendu final,
+  qui s'affiche à côté des étapes dès qu'il est calculé.
 - **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et ses gris,
   gardés par la page, en ajoutent 2 : 8 en tout (ANA-16).
 
@@ -185,6 +187,23 @@ sur une feuille A4 : c'est assez fin pour un crayon, et la même image donne les
 
 `drawLines()` dessine ensuite les traits d'un détail à la taille de l'image de travail. Chaque pixel garde le rang de son
 trait (`LINE`) : grande masse, surface voisine ou bord droit. L'écran ne les distingue pas encore.
+
+## Le rendu final (`target.js`)
+
+Il se calcule en même temps que les gris, car il part de ce qui n'est pas gardé ensuite : les gris étirés mais pas
+encore lissés, ou les couleurs entières pour les enfants (`colored` dans `AGES`).
+
+1. **Contraste** : l'écart de chaque point à son voisinage est renforcé, comme pour les tons. Le rendu et les valeurs restent
+   ainsi proches (IMG-13).
+2. **Épaisseur** (`thickenSteps()`) : un flou gaussien change un point en une tache large comme un trait de crayon, 0,7 mm sur
+   la feuille (IMG-14). Le rendu en couleurs commence ici.
+3. **Hachures** (`hatching()`) : un grain en biais, sans hasard (ANA-04). Il disparaît sur le papier blanc.
+
+`paintGoal()` (`app.js`) peint le résultat une seule fois, sur l'écran qui précède la leçon. La petite image à côté de l'étape et
+« Agrandir » en sont des copies. Le grand dessin suit la grille et le sens de l'étape. Tout est libéré avec la photo.
+
+Les gris à poser (`laidScale()`) sont plus clairs que les tons d'un quart de l'écart entre deux tons (`lift`), sauf le blanc.
+Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclaircir, contre 17 % sans cet écart.
 
 ## Le banc d'images
 

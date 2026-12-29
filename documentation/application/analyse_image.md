@@ -86,14 +86,16 @@ initiales, regroupées selon ANA-08.
 | NIV-14 | Dessiner avec un seul crayon. | « J'ai un seul crayon » reformule les consignes en pression et en couches, pour 3, 4 et 5 tons ; le choix est gardé sur l'appareil. | Prévu 0.2 |
 | NIV-15 | Ne citer aucune marque. | Seules les duretés sont nommées ; aucun lien commercial. | Prévu 0.2 |
 
-Les pastilles sont espacées également en clarté perçue (L\* de CIE Lab, de 0 pour le noir à 100
-pour le blanc) :
+Les tons sont espacés également en clarté perçue (L\* de CIE Lab, de 0 pour le noir à 100 pour le
+blanc). Chaque surface prend le ton le plus proche. Le gris à poser, celui de l'image et des pastilles,
+est un peu plus clair que son ton, sauf le blanc du papier : il reste ensuite à foncer, pas à gommer
+([IMG-13](methode_dessin.md#rendu-final-img)).
 
-| Tons | Noms | Clarté |
-| ---- | ---- | ------ |
-| 3 | lumière, demi-teinte, ombre (enfant : clair, gris, foncé) | 95, 55, 15 |
-| 4 | lumière, demi-teinte claire, demi-teinte foncée, ombre | 95, 68, 42, 15 |
-| 5 | lumière, gris clair, gris moyen, gris foncé, noir | 95, 75, 55, 35, 15 |
+| Tons | Noms | Clarté des tons | Clarté des gris à poser |
+| ---- | ---- | --------------- | ----------------------- |
+| 3 | lumière, demi-teinte, ombre (enfant : clair, gris, foncé) | 95, 55, 15 | 95, 65, 25 |
+| 4 | lumière, demi-teinte claire, demi-teinte foncée, ombre | 95, 68, 42, 15 | 95, 75, 48, 22 |
+| 5 | lumière, gris clair, gris moyen, gris foncé, noir | 95, 75, 55, 35, 15 | 95, 80, 60, 40, 20 |
 
 ## Complexité (CPX)
 

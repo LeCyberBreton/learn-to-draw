@@ -6,6 +6,20 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.19] - 2026-12-29
+
+### Ajouté
+
+- Avant la première étape, l'application montre le dessin à atteindre : la photo, comme dessinée au crayon. Pour les
+  enfants, il est en couleurs (IMG-11). C'est un modèle à viser, pas un résultat promis (IMG-12).
+- Ce dessin reste ensuite à côté de chaque étape. « Agrandir » l'ouvre en grand, avec la grille si elle est affichée (IMG-11).
+- Il ne montre aucun détail plus fin qu'un trait de crayon sur la feuille (IMG-14).
+
+### Modifié
+
+- Les gris à poser sont un peu plus clairs, dans l'image comme dans l'échelle. Pour aller jusqu'au dessin à atteindre, il
+  reste surtout à foncer, presque jamais à gommer (IMG-13).
+
 ## [0.1.18] - 2026-12-29
 
 ### Modifié
