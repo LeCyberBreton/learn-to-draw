@@ -462,6 +462,26 @@ export const FR = {
     }
   },
 
+  /** Les niveaux de complexité (CPX-02) : ils décrivent l'image, jamais la personne ni son dessin (CPX-07). */
+  complexity: {
+    simple: {
+      name: 'Simple',
+      about: { enfant: 'Cette image a peu de détails.', t: 'Peu de détails, et des formes faciles à repérer.', v: 'Peu de détails, et des formes faciles à repérer.' }
+    },
+    medium: {
+      name: 'Moyen',
+      about: { enfant: 'Cette image a quelques détails.', t: 'Quelques détails, et des formes qui se distinguent bien.', v: 'Quelques détails, et des formes qui se distinguent bien.' }
+    },
+    busy: {
+      name: 'Chargé',
+      about: { enfant: 'Cette image a beaucoup de détails.', t: 'Beaucoup de détails, sur une grande partie de l’image.', v: 'Beaucoup de détails, sur une grande partie de l’image.' }
+    },
+    crowded: {
+      name: 'Très chargé',
+      about: { enfant: 'Cette image a des détails presque partout.', t: 'Des détails presque partout, et peu d’endroits calmes.', v: 'Des détails presque partout, et peu d’endroits calmes.' }
+    }
+  },
+
   /** Les crayons du guide et leur usage (NIV-08). Seules les duretés sont nommées, jamais une marque (NIV-15). */
   pencils: {
     '2H': { enfant: 'Très dur. Son trait est tout pâle.', t: 'Très dur, trait pâle. Pour la grille, sans appuyer : il peut creuser le papier.', v: 'Très dur, trait pâle. Pour la grille, sans appuyer : il peut creuser le papier.' },

@@ -121,5 +121,25 @@ export const TUNING = {
     grain: 8,         // écart de gris (0 à 255) entre deux hachures, qui n'est pas un bord
     visible: 7,       // écart à partir duquel la carte d'aide se colore
     accent: 9         // ce qui reste à foncer dans les noirs et à raviver dans les blancs pour la dernière sous-étape
+  },
+  /** Le score de complexité (CPX-01, CPX-02). */
+  complexity: {
+    grid: 480,        // plus grand côté de l'image réduite où tout se mesure, en points
+    blur: 1,          // rayon du flou qui retire le bruit, en points
+    slope: 8,         // pente minimale d'un contour, en écart de gris par point
+    classes: 16,      // nombre de classes de gris pour mesurer leur variété
+    tones: 5,         // nombre de tons où les surfaces sont comptées
+    region: 0.002,    // part de l'image que couvre une surface ; autour de cette taille, elle compte en partie
+    cells: 8,         // nombre de cases sur le grand côté, pour voir où sont les détails
+    full: 0.05,       // part de contours d'une case chargée ; autour de cette part, elle compte en partie
+    /** Le poids de chaque mesure dans le score, de somme 100 ; elle ne compte pas sous « from », et compte en entier à partir de « to ». */
+    measures: {
+      contours: { weight: 30, from: 0.01, to: 0.09 }, // part des points de contour
+      greys: { weight: 15, from: 1, to: 3.8 },        // variété des gris, en bits
+      regions: { weight: 20, from: 5, to: 60 },       // nombre de surfaces
+      texture: { weight: 20, from: 1, to: 8 },        // écart moyen d'un point avec ses voisins
+      spread: { weight: 15, from: 0.1, to: 0.8 }      // part des cases chargées
+    },
+    levels: [25, 50, 75] // le score le plus haut des trois premiers niveaux
   }
 };

@@ -6,6 +6,14 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.25] - 2026-12-29
+
+### Ajouté
+
+- L'analyse mesure si l'image est chargée : un score de 0 à 100, et quatre niveaux, de « Simple » à « Très chargé »
+  (CPX-01, CPX-02). Ils décrivent l'image, jamais la personne (CPX-07). Rien ne change encore à l'écran : le niveau et
+  son conseil s'afficheront avant la leçon dans une prochaine version (CPX-03).
+
 ## [0.1.24] - 2026-12-29
 
 ### Ajouté

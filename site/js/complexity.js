@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
+/**
+ * @file Le score de complexité : cette image est-elle trop chargée pour être dessinée telle quelle (CPX-01, CPX-02) ? Il parle
+ * de l'image, jamais de la personne (CPX-07). Fonctions pures, testables sans navigateur.
+ */
+import { blur, greyMix, nearestTones, settle, stretch, toGray } from './image.js';
+import { TUNING } from './tuning.js';
+
+/** Les niveaux, du plus simple au plus chargé ; leurs noms et leurs descriptions sont dans les textes. */
+export const LEVELS = ['simple', 'medium', 'busy', 'crowded'];
+
+/**
+ * Réduit l'image à une taille fixe : chaque point est la moyenne exacte de la surface qu'il remplace, même un morceau de pixel.
+ * La même image donne ainsi presque les mêmes points à toutes les tailles. Une petite image n'est pas agrandie.
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
+ * @param {number} grid le plus grand côté, en points
+ * @returns {{ w: number, h: number, rgba: Uint8ClampedArray }} sans transparence : un pixel transparent compte comme blanc
+ */
+export function reduce({ w, h, rgba }, grid) {
+  const scale = Math.min(1, grid / Math.max(w, h)), gw = Math.max(1, Math.round(w * scale)), gh = Math.max(1, Math.round(h * scale));
+  const out = new Uint8ClampedArray(gw * gh * 4), sums = new Float64Array(gw * 3), kx = w / gw, ky = h / gh;
+  for (let y = 0; y < gh; y++) {
+    const top = y * ky, bottom = Math.min(h, top + ky);
+    sums.fill(0);
+    for (let v = Math.floor(top); v < bottom; v++) {
+      const tall = Math.min(bottom, v + 1) - Math.max(top, v);
+      for (let x = 0; x < gw; x++) {
+        const left = x * kx, right = Math.min(w, left + kx);
+        for (let u = Math.floor(left); u < right; u++) {
+          const j = (v * w + u) * 4, part = tall * (Math.min(right, u + 1) - Math.max(left, u)), a = rgba[j + 3] / 255, white = 255 * (1 - a);
+          for (let c = 0; c < 3; c++) sums[3 * x + c] += part * (rgba[j + c] * a + white);
+        }
+      }
+    }
+    for (let x = 0; x < gw; x++) {
+      const k = (y * gw + x) * 4;
+      for (let c = 0; c < 3; c++) out[k + c] = sums[3 * x + c] / (kx * ky);
+      out[k + 3] = 255;
+    }
+  }
+  return { w: gw, h: gh, rgba: out };
+}
+
+/** Les points de contour : la pente du gris y dépasse un seuil fixe, et celle des deux points voisins dans son sens. */
+function contours(soft, w, h, least) {
+  const slope = new Float32Array(w * h), across = new Int32Array(w * h), out = new Uint8Array(w * h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, a = soft[i - w - 1], b = soft[i - w + 1], c = soft[i + w - 1], d = soft[i + w + 1];
+    const dx = (b + 2 * soft[i + 1] + d - a - 2 * soft[i - 1] - c) / 8, dy = (c + 2 * soft[i + w] + d - a - 2 * soft[i - w] - b) / 8;
+    slope[i] = Math.sqrt(dx * dx + dy * dy);
+    // Le voisin dans le sens de la pente : à côté, dessous ou en biais (limites à 22,5 et 67,5 degrés).
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    across[i] = ay < 0.4142 * ax ? 1 : ax < 0.4142 * ay ? w : dx * dy > 0 ? w + 1 : w - 1;
+  }
+  for (let i = 0; i < out.length; i++) if (slope[i] >= least && slope[i] > slope[i - across[i]] && slope[i] >= slope[i + across[i]]) out[i] = 1;
+  return out;
+}
+
+/**
+ * Ce que vaut une quantité face à un seuil : 0 jusqu'à la moitié du seuil, 1 à partir d'une fois et demie, en partie entre les
+ * deux. Un point de plus ou de moins, dans la même image à une autre taille, ne fait donc pas basculer le score.
+ */
+const share = (amount, limit) => Math.min(1, Math.max(0, amount / limit - 0.5));
+
+/** Le nombre de taches d'un seul ton, celles d'environ `least` points comptant en partie. */
+function countRegions(tones, w, least) {
+  const seen = new Uint8Array(tones.length), queue = new Int32Array(tones.length);
+  let found = 0;
+  for (let s = 0; s < tones.length; s++) {
+    if (seen[s]) continue;
+    let last = 0;
+    const visit = j => { if (!seen[j] && tones[j] === tones[s]) { seen[j] = 1; queue[last++] = j; } };
+    visit(s);
+    for (let at = 0; at < last; at++) {
+      const i = queue[at], x = i % w;
+      if (x > 0) visit(i - 1);
+      if (x < w - 1) visit(i + 1);
+      if (i >= w) visit(i - w);
+      if (i + w < tones.length) visit(i + w);
+    }
+    found += share(last, least);
+  }
+  return found;
+}
+
+/**
+ * Les cinq mesures du score, sur l'image réduite.
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
+ * @param {typeof TUNING} [tuning]
+ * @returns {{ contours: number, greys: number, regions: number, texture: number, spread: number }} `contours` : part des points
+ *   de contour ; `greys` : variété des gris, en bits ; `regions` : nombre de surfaces ; `texture` : écart moyen d'un point avec
+ *   ses voisins ; `spread` : part des cases chargées
+ */
+export function measure(image, tuning = TUNING) {
+  const set = tuning.complexity, { w, h, rgba } = reduce(image, set.grid), n = w * h;
+  const greys = stretch(toGray(rgba, greyMix(rgba, w, h, tuning.greys)), tuning.greys), soft = blur(greys, w, h, set.blur);
+  // Une image plus petite que la trame a moins de points pour la même longueur de trait : ses parts sont ramenées à la trame.
+  const size = Math.max(w, h), small = Math.min(1, size / set.grid), lines = contours(soft, w, h, set.slope);
+
+  const hist = new Float64Array(set.classes);
+  for (let i = 0; i < n; i++) hist[Math.min(set.classes - 1, Math.floor(greys[i] * set.classes / 256))]++;
+  const variety = hist.reduce((sum, k) => k ? sum - k / n * Math.log2(k / n) : sum, 0);
+
+  let bend = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    bend += Math.abs(4 * soft[i] - soft[i - 1] - soft[i + 1] - soft[i - w] - soft[i + w]);
+  }
+
+  const most = Math.min(set.cells, size), cols = Math.max(1, Math.round(most * w / size)), rows = Math.max(1, Math.round(most * h / size));
+  const inside = new Float64Array(cols * rows), area = new Float64Array(cols * rows);
+  let length = 0;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const cell = Math.floor(y * rows / h) * cols + Math.floor(x * cols / w);
+    area[cell]++;
+    inside[cell] += lines[i];
+    length += lines[i];
+  }
+
+  const tones = settle(nearestTones(greys, w, h, set.tones, tuning.tones), w, h, set.tones, tuning.tones.settle);
+  return {
+    contours: small * length / n,
+    greys: variety,
+    regions: countRegions(tones, w, set.region * n),
+    texture: small * bend / n,
+    spread: inside.reduce((sum, k, cell) => sum + share(small * k, set.full * area[cell]), 0) / (cols * rows)
+  };
+}
+
+/**
+ * Le rang du niveau d'un score dans `LEVELS` (CPX-02).
+ * @param {number} score
+ * @param {typeof TUNING.complexity} [set]
+ * @returns {number}
+ */
+export const levelOf = (score, { levels } = TUNING.complexity) => levels.filter(last => score > last).length;
+
+/**
+ * Le score d'une image, de 0 (très simple) à 100 (très chargée), son niveau et ses mesures (CPX-01, CPX-02).
+ * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
+ * @param {typeof TUNING} [tuning]
+ * @returns {{ score: number, level: string, measures: ReturnType<typeof measure> }} `level` : une valeur de `LEVELS`
+ */
+export function complexityOf(image, tuning = TUNING) {
+  const measures = measure(image, tuning);
+  let sum = 0;
+  for (const [name, { weight, from, to }] of Object.entries(tuning.complexity.measures)) {
+    sum += weight * Math.min(1, Math.max(0, (measures[name] - from) / (to - from)));
+  }
+  const score = Math.round(sum);
+  return { score, level: LEVELS[levelOf(score, tuning.complexity)], measures };
+}

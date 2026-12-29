@@ -56,7 +56,7 @@ initiales, regroupées selon ANA-08.
 | ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; les lecteurs d'écran l'annoncent (ACC-08) ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent, avec le même cadre. | Fait 0.1.15 |
 | ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Fait 0.1.14 |
 | ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Fait 0.1.14 |
-| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. Le score s'y ajoute avec CPX-01. | Prévu 0.2 |
+| ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. | Fait 0.1.25 |
 | ANA-07 | Ne jamais bloquer sur un échec. | Si l'analyse échoue, un message propose de recadrer, de changer d'image ou de suivre la leçon sans score ni conseil. | Fait 0.1.15 |
 | ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Fait 0.1.14 |
 | ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image, sans échanger le clair et le foncé : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Fait 0.1.14 |
@@ -103,14 +103,26 @@ Le score répond à une question : cette image est-elle trop chargée pour être
 quelle ? Il combine cinq mesures : quantité de contours, variété des gris, nombre de surfaces
 distinctes, finesse des textures et répartition des détails.
 
+| Mesure | Ce qui est mesuré | Poids | Ne compte pas sous | Compte en entier à partir de |
+| ------ | ----------------- | ----- | ------------------ | ---------------------------- |
+| Contours | Part des points de contour | 30 | 1 % | 9 % |
+| Variété des gris | Entropie des gris, en 16 classes | 15 | 1 bit | 3,8 bits |
+| Surfaces | Nombre de surfaces d'un même ton, sur 5, qui couvrent environ 0,2 % de l'image ou plus | 20 | 5 | 60 |
+| Textures | Écart moyen d'un point avec ses quatre voisins | 20 | 1 | 8 |
+| Répartition | Part des cases chargées, sur 8 cases de grand côté | 15 | 10 % | 80 % |
+
+Une surface ou une case proche de son seuil compte en partie : le score ne bascule pas d'une taille d'image à l'autre.
+
+Poids et bornes sont des valeurs initiales, dans `tuning.js` (ANA-08). La page de calibrage locale les règlera.
+
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| CPX-01 | Calculer un score de 0 à 100. | Le score est un entier. La même image à 600 et à 2 400 pixels donne le même score à 3 points près. Les contours sont mesurés à taille fixe avec un seuil absolu, à part de la vue « Contours », dont le flou et les seuils varient avec l'image. | Prévu 0.2 |
-| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. | Prévu 0.2 |
+| CPX-01 | Calculer un score de 0 à 100. | Le score est un entier. La même image à 600 et à 2 400 pixels donne le même score à 3 points près. Les contours sont mesurés à taille fixe avec un seuil absolu, à part de la vue « Contours », dont le flou et les seuils varient avec l'image. | Fait 0.1.25 |
+| CPX-02 | Classer l'image en quatre niveaux. | Simple (0 à 25), Moyen (26 à 50), Chargé (51 à 75), Très chargé (76 à 100), chacun avec un nom et une description, jamais une couleur seule. L'écran qui les montre vient avec CPX-03. | Fait 0.1.25 |
 | CPX-03 | Donner un conseil avant la leçon. | Le conseil suit le tableau ci-dessous, au ton de l'âge ; la personne peut toujours continuer. | Prévu 0.2 |
 | CPX-05 | Affiner la grille. | Colonnes d'office + 0 (Simple), + 1 (Moyen), + 2 (Chargé et Très chargé), dans la limite de NIV-10. | Prévu 0.2 |
 | CPX-06 | Montrer où l'image est chargée. | Une vue teinte en gris les cases selon leur quantité de détails, avec une description en texte. | Reporté |
-| CPX-07 | Ne jamais noter la personne. | Les textes parlent de l'image, jamais de la personne ; le score n'est pas présenté comme un résultat à battre. | Prévu 0.2 |
+| CPX-07 | Ne jamais noter la personne. | Les textes parlent de l'image, jamais de la personne ; le score n'est pas présenté comme un résultat à battre. Les noms et les descriptions des niveaux n'ont aucun chiffre. | Fait 0.1.25 |
 
 | Niveau | Conseil | Action par défaut | Autres actions |
 | ------ | ------- | ----------------- | -------------- |
@@ -126,8 +138,8 @@ Pour les enfants, les deux derniers niveaux proposent aussi de choisir une image
 Les images sont dessinées par le code à partir d'une graine fixe : aucun fichier image n'est
 versionné. Le tableau dit ce que l'analyse complète devra rendre ; ce que la leçon actuelle rend déjà est figé par des
 empreintes et par la mesure des contours conservés
-([Architecture](architecture.md#le-banc-dimages)). Les niveaux attendus se règlent avec le score (CPX-01), avant
-l'empreinte du score.
+([Architecture](architecture.md#le-banc-dimages)). Les niveaux attendus et le score de chaque image
+sont vérifiés aussi (CPX-01).
 
 | Image | Contenu | Résultat attendu |
 | ----- | ------- | ---------------- |
@@ -144,7 +156,7 @@ l'empreinte du score.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| TST-03 | Versionner les résultats de référence. | Leurs empreintes sont dans `test/app/` et portent sur des résultats entiers (tons, score), pour être les mêmes sous Windows et en CI ; tout changement est expliqué dans la pull request. | Prévu 0.2 |
+| TST-03 | Versionner les résultats de référence. | Leurs empreintes sont dans `test/app/` et portent sur des résultats entiers (tons, score), pour être les mêmes sous Windows et en CI ; tout changement est expliqué dans la pull request. | Fait 0.1.25 |
 
 Le calibrage du score sur de vraies photos se fait avec une page locale de `tools/`, jamais
 publiée : les images restent sur le poste, et le tableau exporté ne contient ni image ni nom de

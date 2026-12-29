@@ -18,6 +18,11 @@ export const PRINTS = {
   S15: '457faa1be228a6b9 2ead13b0b35058fa ed97cb394c5f598e'
 };
 
+/** Le score de complexité de chaque image, de 0 à 100 (CPX-01). */
+export const SCORES = {
+  S01: 15, S02: 65, S03: 0, S04: 84, S05: 82, S11_white: 0, S11_black: 0, S11_dot: 0, S11_strip: 0, S13: 39, S14: 0, S15: 16
+};
+
 /**
  * La leçon au détail moyen, en 5 tons : la part des contours gardée, en pour cent, et la longueur à tracer, en grands côtés de l'image.
  * « dessin » : avec le réglage « Dessin » (PRJ-19) ; les autres sont lues comme des photos.
