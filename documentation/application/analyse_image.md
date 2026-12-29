@@ -58,7 +58,7 @@ initiales, regroupées selon ANA-08.
 | ANA-05 | Rester sans bibliothèque (NF-01). | Le traitement est fait de fonctions pures, testées sans navigateur. | Fait 0.1.14 |
 | ANA-06 | Produire un résultat réutilisable. | Le résultat est un objet sérialisable avec un champ `schema`, les réglages utilisés, le score, les tons et les traits. | Fait 0.1.25 |
 | ANA-07 | Ne jamais bloquer sur un échec. | Si l'analyse échoue, un message propose de recadrer, de changer d'image ou de suivre la leçon sans score ni conseil. | Fait 0.1.15 |
-| ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. | Fait 0.1.14 |
+| ANA-08 | Regrouper les réglages. | Seuils, poids et bornes sont dans un seul module, chacun expliqué par une ligne ; en changer un ne modifie aucun autre fichier du site. Une page locale, jamais publiée, compare le score à l'avis d'une personne sur ses photos, applique d'autres poids et bornes sans remesurer, et propose des bornes. | Fait 0.1.26 |
 | ANA-09 | Préparer les gris. | Le mélange de gris s'adapte aux couleurs de l'image, sans échanger le clair et le foncé : deux couleurs de même clarté restent séparées (S14), comme la poire et le mur de l'image d'exemple. Un lissage atténue les textures et garde nets les bords nets. Les gris sont étirés entre les centiles 1 et 99 ; une image peu contrastée utilise toute l'étendue, une image uniforme ne provoque pas d'erreur. | Fait 0.1.14 |
 | ANA-10 | Réduire l'image à quelques tons. | Les ombres sont éclaircies et le contraste local renforcé, puis chaque surface prend le ton de l'échelle (NIV-07) le plus proche de sa clarté ainsi préparée, et non un ton attribué par rang. Deux tons voisins sont séparés d'au moins 12 % de l'étendue ; les tons sont numérotés du plus clair au plus foncé. Le nombre suit NIV-06. « Les grandes formes » gardent les tons les plus représentatifs de l'image floutée, pour qu'un sujet de ton moyen ne se fonde pas dans le fond (IMG-01). | Fait 0.1.16 |
 | ANA-11 | Retirer la poussière. | Une tache qui mesurerait moins de 3 mm sur la feuille choisie prend le ton de sa voisine : tout ce qui reste peut se tracer au crayon. Est retirée une tache qui tient dans un carré de moins de 3 mm de côté, ou qui couvre moins qu'un disque de 3 mm ; un trait fin et long reste. Vaut pour « Les grandes formes » et pour les valeurs. Les tons sont recalculés si la feuille change : jusqu'à PRJ-06, c'est une A4. | Fait 0.1.16 |
@@ -113,7 +113,7 @@ distinctes, finesse des textures et répartition des détails.
 
 Une surface ou une case proche de son seuil compte en partie : le score ne bascule pas d'une taille d'image à l'autre.
 
-Poids et bornes sont des valeurs initiales, dans `tuning.js` (ANA-08). La page de calibrage locale les règlera.
+Poids et bornes sont des valeurs initiales, dans `tuning.js` (ANA-08). La [page de calibrage locale](architecture.md#la-page-de-calibrage) sert à les vérifier.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
@@ -158,8 +158,8 @@ sont vérifiés aussi (CPX-01).
 | ---- | -------- | --------------------- | ---- |
 | TST-03 | Versionner les résultats de référence. | Leurs empreintes sont dans `test/app/` et portent sur des résultats entiers (tons, score), pour être les mêmes sous Windows et en CI ; tout changement est expliqué dans la pull request. | Fait 0.1.25 |
 
-Le calibrage du score sur de vraies photos se fait avec une page locale de `tools/`, jamais
-publiée : les images restent sur le poste, et le tableau exporté ne contient ni image ni nom de
+Le calibrage du score sur de vraies photos se fait avec [une page locale](architecture.md#la-page-de-calibrage) de
+`tools/`, jamais publiée : les images restent sur le poste, et le tableau exporté ne contient ni image ni nom de
 fichier.
 
 ## Données personnelles
@@ -172,6 +172,7 @@ La version 0.2 n'envoie rien. Elle complète
 | Photo d'origine | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
 | Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
 | Choix « J'ai un seul crayon » et lecture automatique | Adapter les consignes (NIV-14, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Photos et avis de la page de calibrage | Régler le score (ANA-08) | Aucune collecte : ils ne quittent pas le poste | Jusqu'à la fermeture de la page ; le tableau exporté, sans image ni nom de fichier, reste où la personne l'enregistre | Mémoire du navigateur |
 | Texte des consignes lues | Lire à voix haute (VOI-01) | Aucune collecte : la voix est locale (VOI-02) | Le temps de la lecture | Synthèse vocale de l'appareil |
 
 ## Cas d'abus
@@ -187,6 +188,8 @@ Ces cas complètent [ceux de l'application](specifications.md#9-cas-dabus) :
   traiter comme une image ou le refuser, sans rien en insérer dans la page.
 - SI un script tente d'envoyer une donnée vers un autre site, ALORS LE navigateur DOIT le refuser
   (PRV-01).
+- SI une autre adresse que la page de calibrage et les modules du site est demandée au serveur local, ALORS LE serveur DOIT
+  répondre 404 ; il n'est pas joignable depuis un autre appareil.
 - SI le navigateur ne propose qu'une voix distante, ALORS LE système NE DOIT PAS lire le texte
   (VOI-02).
 - SI un réglage enregistré est illisible, ALORS LE système DOIT l'ignorer et reprendre la valeur

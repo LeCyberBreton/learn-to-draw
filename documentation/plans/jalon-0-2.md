@@ -42,7 +42,7 @@ cette note, puis passe `npm run check`.
 | G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | En relecture |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | En relecture |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | En relecture |
-| 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | À faire |
+| 19 | Page de calibrage locale | `chore/calibration-page` | ANA-08 | En relecture |
 | 20 | Résultat et conseils | `feat/complexity-advice` | CPX-03, CAD-06, ENF-04 | À faire |
 | 21 | Feuille et grille adaptées | `feat/adaptive-grid` | PRJ-06, CPX-05, NIV-10 | À faire |
 | D | Case par case | `feat/cell-by-cell` | ETA-12 à ETA-16 | À faire |
@@ -89,7 +89,8 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Sur S05, retirer les taches de moins de 3 mm fait passer les contours gardés de 70 % à 66 % en 5 tons, et à 63 % en 4 tons : les blocs de traits,
   plus fins que 2 mm sur la feuille, disparaissent. La case agrandie les retrouvera (ETA-16, lot D).
 - Le score du lot 18 est réglé sur le banc et une vingtaine d'images d'essai libres, hors du dépôt : une tasse de café obtient 47, un
-  portrait devant un décor 71, une moto dans un atelier 89. Peu sont des photos de tous les jours : le lot 19 vérifiera les bornes.
+  portrait devant un décor 71, une moto dans un atelier 89. Peu sont des photos de tous les jours : la page du
+  lot 19 permet de vérifier les bornes, ce qui reste à faire sur de vraies photos avant le lot 20.
 - Une photo floue ou une texture sans sujet (herbe, gravier) est mesurée comme telle : l'herbe obtient 100. Le score ne sait pas ce
   que l'image représente.
 - Une image de moins de 480 pixels a un score un peu plus bas que la même en grand : l'affiche passe de 80 à 62 à 300 pixels.

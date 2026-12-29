@@ -59,6 +59,7 @@ dépendance à installer, aucune étape de construction.
 | `npm start`            | Sert le dossier `site/` en local                               |
 | `npm test`             | Tests de l'application (traitement d'image, textes, site)      |
 | `npm run check`        | Tous les contrôles : confidentialité, documentation, réglages, application |
+| `npm run calibrate`    | Ouvre la page locale qui compare le score de complexité à un avis, sur ses propres photos |
 | `npm run icons`        | Régénère les icônes PNG depuis `site/icons/icon.svg`           |
 
 ## Contribuer et signaler une faille

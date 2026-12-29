@@ -43,6 +43,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/manifest.webmanifest`    | Le manifeste de l'application installable.                                               |
 | `site/_headers`                | Les en-têtes HTTP servis par Cloudflare (le fichier lui-même n'est pas publié).          |
 | `test/app/`                    | Les tests de l'application (`npm test`). `test/privacy`, `test/docs` et `test/github` sont ceux du modèle. |
+| `tools/calibration/`           | La page de calibrage du score et son serveur local ([La page de calibrage](#la-page-de-calibrage)). Rien n'en est publié. |
 | `tools/make_icons.mjs`         | Les icônes PNG, tirées de `site/icons/icon.svg`, en 64 couleurs, pour rester légères (NF-02). |
 
 Pas de bibliothèque ni d'étape de construction (NF-01) : des modules JavaScript standards,
@@ -238,6 +239,23 @@ soient libérées, et `release()` le garde. Aucun écran ne le montre avant CPX-
   conviennent pas : ils sont déjà triés pour rester peu nombreux.
 - **Petite image** : elle n'est pas agrandie. Ses contours et ses textures sont ramenés à la trame, car une même longueur de trait
   y couvre une plus grande part des points.
+
+## La page de calibrage
+
+`npm run calibrate` sert `tools/calibration/` sur `http://127.0.0.1:8001/`, sur le poste seulement (ANA-08). On y choisit ses
+photos, on donne son avis sur chacune, puis on compare. Le score n'apparaît qu'après l'avis, pour ne pas l'influencer.
+
+- **Même calcul** : la page ouvre une photo avec `openPhoto()` et la mesure avec `complexityOf()`, comme l'application. Seule
+  différence : l'application coupe ensuite un peu les bords, pour des cases carrées.
+- **Essayer des réglages** : un autre poids ou une autre borne passe par `rate()`, qui repart des mesures. Les autres réglages
+  du score (trame, pente, taille d'une surface…) changent les mesures : il faut modifier `tuning.js` et recharger la page.
+- **Proposer des bornes** : `suggestLevels()` essaie toutes les bornes et garde le plus petit écart total avec les avis. Les
+  poids se règlent à la main.
+- **Vie privée** : les photos ne sont gardées qu'en vignettes, dans la page, dont la politique de sécurité interdit toute connexion.
+  Le tableau exporté, `calibrage.local.csv`, a un nom que Git ignore.
+
+Pour appliquer un réglage, reporter les valeurs dans `tuning.js`, puis lancer `npm test` : les scores de `references.mjs` et les niveaux
+attendus du banc diront ce qui change.
 
 ## Les traits (`outlines.js`)
 

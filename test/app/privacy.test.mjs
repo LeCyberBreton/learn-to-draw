@@ -70,6 +70,16 @@ test('aucun appel réseau hors du service worker (PRV-01)', () => {
   }
 });
 
+test('la page de calibrage n’ouvre aucune connexion et ne charge rien d’ailleurs (PRV-01, PRV-02, NF-04)', () => {
+  const tool = join(root, 'tools/calibration');
+  for (const f of files(tool).filter(f => /\.(?:html|css|js)$/.test(f))) {
+    const text = readFileSync(f, 'utf8'), name = nameFrom(root, f);
+    assert.deepEqual(networkCalls(text), [], name);
+    assert.deepEqual(externalAddresses(text), [], name);
+    assert.doesNotMatch(text, INLINE_SCRIPT, name);
+  }
+});
+
 test('le service worker ne touche qu’aux lectures du site (PRV-01)', () => {
   const listeners = {};
   const asked = [];
