@@ -5,10 +5,11 @@
  */
 import { AGES, COURSES, EXPS, KINDS, TONE_COUNTS, courseOf, lessonOf, usesTones } from './levels.js';
 import { text, count, stepTexts, scaleTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
-import { cellSize, greyOf, gridRows, laidScale, toGray, toneSpots } from './image.js';
-import { HELP, helpMap, preciseGreys, widen } from './layers.js';
-import { LINE } from './outlines.js';
-import { openAnalysis } from './runner.js';
+import { cellSize, gridRows } from './image.js';
+import { VIEWS, paintSteps, toneGreys } from './paint.js';
+import { inTurns, openAnalysis } from './runner.js';
+import { createViewer, turnKey } from './viewer.js';
+import { WHOLE, cellAt, maxZoom } from './zoom.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
@@ -21,7 +22,6 @@ import { afterLevel, afterSettings, beforeAnalysis, firstScreen, showsSettingsBu
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
-const SMALL = 640; // largeur du petit rendu final, en pixels : assez pour un écran très fin
 const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 
 /** L'état de l'appli. */
@@ -32,11 +32,13 @@ const st = {
   all: false,       // toutes les explications sont ouvertes (ETA-17)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
-  img: null,        // { file, rgba, gray, w, h, cols, rows, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  img: null,        // { file, rgba, w, h, cols, rows, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
-  painted: null,    // { key, id, data, spots, over } : la dernière vue peinte ; spots : où écrire les numéros des tons ; over : les repères à dessiner dessus ; `analysis` garde les vues calculées (ANA-17)
+  look: WHOLE,      // ce que le zoom montre, sur l'étape comme sur le rendu final (UX-13)
+  painted: null,    // { key, id, spots, over } : la dernière vue peinte, dont les pixels sont dans `sheets.step` ; spots : où écrire les numéros des tons ; over : les repères à dessiner dessus ; `analysis` garde les vues calculées (ANA-17)
+  painting: '',     // la clé de la vue en train d'être peinte
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
@@ -116,6 +118,7 @@ function closeSettings() {
   const id = afterSettings(st.from, st.img !== null);
   go(id);
   if (id === 's-lecon') renderStep();
+  if (id === 's-modele') draw(); // l'âge a pu changer la largeur de l'écran
   if (id === 's-cadre') cropper.resize(); // l'âge a pu changer la taille des poignées et le ton
 }
 
@@ -228,7 +231,7 @@ function prepare(source, { width, height } = source, file = null, drawing = fals
   const rgba = ctx.getImageData(0, 0, w, h).data;
   dropImage();
   const mm = w / (cols * cellSize(cols, rows) * 10);
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, levels, colored, drawing, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }) };
+  st.img = { file, rgba, w, h, cols, rows, levels, colored, drawing, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }) };
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
@@ -236,8 +239,10 @@ function dropImage() {
   st.img?.analysis.close();
   st.img = null;
   st.painted = null;
+  st.painting = '';
+  st.look = WHOLE;
   $('goal').hidden = true;
-  for (const id of ['goal-cv', 'goal-small', 'goal-big']) $(id).width = 0; // libère le rendu final (PHO-04)
+  for (const cv of [...Object.values(sheets), ...['cv', 'goal-cv', 'goal-small', 'goal-big'].map($)]) cv.width = 0; // libère les images (PHO-04)
 }
 
 /** Ouvre une photo choisie par la personne, puis l'écran de recadrage (CAD-01). */
@@ -363,9 +368,11 @@ async function analyse() {
     return;
   }
   if (st.img !== img) return;
+  await paintGoal();
+  if (st.img !== img) return; // annulée entre-temps
   closePhoto();
-  paintGoal(img.analysis.peek('target'));
   go('s-modele');
+  draw();
 }
 
 /** Avance la barre ; le texte, lu par les lecteurs d'écran, change seulement tous les quarts (ACC-08). */
@@ -389,7 +396,7 @@ function skipAnalysis() {
   img.analysis = openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }, { spawn: null });
   closePhoto();
   startLesson();
-  img.analysis.view('target').then(target => { if (st.img === img) paintGoal(target); }, () => { });
+  img.analysis.view('target').then(() => { if (st.img === img) return paintGoal(); }).catch(() => { });
 }
 
 function setupAnalysis() {
@@ -402,36 +409,19 @@ function setupAnalysis() {
 // ---------- Rendu final ----------
 
 /** Peint une fois le dessin à atteindre (IMG-11) : en grand avant la première étape, et en petit à côté de chacune. */
-function paintGoal(target) {
-  const { w, h, colored } = st.img, full = $('goal-cv'), small = $('goal-small');
-  const image = new ImageData(w, h), d = image.data;
-  for (let i = 0; i < w * h; i++) {
-    for (let c = 0; c < 3; c++) d[i * 4 + c] = target[colored ? i * 3 + c : i];
-    d[i * 4 + 3] = 255;
-  }
-  full.width = w; full.height = h;
-  full.getContext('2d').putImageData(image, 0, 0);
-  small.width = Math.min(w, SMALL); small.height = Math.round(h * small.width / w);
-  const ctx = small.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(full, 0, 0, small.width, small.height);
+async function paintGoal() {
+  const { img } = st, target = img.analysis.peek('target');
+  const found = await inTurns(paintSteps({ id: 'modele' }, img, { target }), () => st.img === img);
+  if (!found) return;
+  fill(sheets.goal, found.data);
   $('goal').hidden = false;
   if (st.screen === 's-lecon') draw(); // il prend de la place à côté de l'étape
-}
-
-/** Dessine le rendu final en grand, avec la grille si l'étape la montre, et dans le même sens qu'elle. */
-function drawGoal() {
-  const cv = $('goal-big'), { w, h } = st.img;
-  cv.width = w; cv.height = h; // ses proportions fixent sa largeur à l'écran, lue ensuite par `drawFramed()`
-  if (st.grid) drawFramed(cv, (ctx, M) => ctx.drawImage($('goal-cv'), M, M));
-  else cv.getContext('2d').drawImage($('goal-cv'), 0, 0);
-  cv.classList.toggle('flip', st.flip);
 }
 
 function setupGoal() {
   $('b-goal-back').addEventListener('click', () => go('s-photo'));
   $('b-goal-go').addEventListener('click', startLesson);
-  $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); drawGoal(); });
+  $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); draw(); });
 }
 
 // ---------- Leçon ----------
@@ -448,6 +438,7 @@ function resetDetail() {
 function startLesson() {
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
+  setLook(WHOLE);
   resetDetail();
   show('s-lecon');
   renderStep();
@@ -529,120 +520,20 @@ async function setTones(count) {
   }
 }
 
-/** Dessine la vue de l'étape, puis la grille. */
+/** Met à jour les images affichées : celle de l'étape est peinte si elle change, puis chacune prend sa place à l'écran. */
 function draw() {
-  const { data, spots, over } = view(st.orig ? 'photo' : now().id);
-  drawFramed($('cv'), (ctx, M) => ctx.putImageData(data, M, M), spots, over);
-  for (const [b, on] of [['t-grid', st.grid], ['t-flip', st.flip], ['t-orig', st.orig], ['t-map', st.map]]) $(b).setAttribute('aria-pressed', String(on));
-  $('legend').hidden = now().id !== 'modeler' || !st.map || st.orig;
-  for (const id of ['cv', 'goal-small']) $(id).classList.toggle('flip', st.flip);
-}
-
-/** Dessine une image dans sa marge, puis la grille si elle est affichée, les repères et les numéros des tons. */
-function drawFramed(cv, paint, spots = [], over = null) {
-  const { w, h, cols, rows } = st.img;
-  // Les lettres et les numéros ont à l'écran la taille du texte (SEN-01) : la marge en dépend.
-  const letter = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const shown = cv.clientWidth || cv.width; // la largeur de l'image à l'écran, marge comprise ; 0 dans une fenêtre réduite à rien
-  const margin = Math.min(letter * 1.4, shown / 5);
-  const M = Math.round(margin * w / (shown - margin));
-  cv.width = w + M; cv.height = h + M;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, cv.width, cv.height);
-  paint(ctx, M);
-  const line = Math.max(w / 350, 1.5 * M / margin); // au moins 1,5 px à l'écran
-  if (st.grid) drawGrid(ctx, M, line, w, h, cols, rows);
-  if (over) drawGuides(ctx, M, line, over);
-  drawNumbers(ctx, M, spots);
-}
-
-/**
- * Les repères de construction (ANA-22), d'une couleur à part : lignes de l'enveloppe et ses points, ou carte des ombres en pointillé.
- * @param {{ points: Float32Array, ends: Uint32Array, dots?: Float32Array, dashed?: boolean, numbered?: boolean }} over
- */
-function drawGuides(ctx, M, line, { points, ends, dots = [], dashed, numbered }) {
-  ctx.beginPath();
-  for (let k = 0, i = 0; k < ends.length; i = ends[k++]) {
-    for (let p = i; p < ends[k]; p++) ctx[p === i ? 'moveTo' : 'lineTo'](M + points[2 * p], M + points[2 * p + 1]);
+  if (st.screen === 's-lecon') {
+    paintView();
+    for (const [b, on] of [['t-grid', st.grid], ['t-flip', st.flip], ['t-orig', st.orig], ['t-map', st.map]]) $(b).setAttribute('aria-pressed', String(on));
+    $('legend').hidden = now().id !== 'modeler' || !st.map || st.orig;
   }
-  ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.strokeStyle = GUIDE;
-  ctx.lineWidth = line * (dashed ? 1.2 : 1.8);
-  if (dashed) ctx.setLineDash([line * 3, line * 3]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  const letter = Math.round(M / 1.4), r = line * 3;
-  ctx.font = `600 ${letter}px system-ui, sans-serif`;
-  ctx.lineWidth = letter / 4;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let k = 0; k < dots.length; k += 2) {
-    const x = M + dots[k], y = M + dots[k + 1];
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 2 * Math.PI);
-    ctx.strokeStyle = '#FFFFFF'; ctx.fillStyle = GUIDE;
-    ctx.stroke(); ctx.fill();
-    if (!numbered) continue;
-    // Le numéro reste dans l'image, en haut à droite du point ou de l'autre côté.
-    const u = x + (x + 2 * letter > ctx.canvas.width ? -1 : 1) * (r + letter * 0.6), v = y + (y - 1.5 * letter < M ? 1 : -1) * (r + letter * 0.4);
-    ctx.strokeText(String(k / 2 + 1), u, v);
-    ctx.fillText(String(k / 2 + 1), u, v);
-  }
+  for (const id of ['cv', 'goal-small', 'goal-big']) $(id).classList.toggle('flip', st.flip);
+  showLook();
+  for (const viewer of viewers) { viewer.fit(); viewer.draw(); }
 }
-
-/** Le numéro de son ton sur chaque tache assez grande, à la taille des lettres de la grille (NIV-07). */
-function drawNumbers(ctx, M, spots) {
-  const size = Math.round(M / 1.4);
-  ctx.font = `600 ${size}px system-ui, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = size / 4;
-  ctx.strokeStyle = '#FFFFFF'; // un bord blanc garde le numéro lisible sur tous les gris (ACC-07)
-  ctx.fillStyle = '#2A2522';
-  for (const { x, y, tone, room } of spots) {
-    if (room < size * 0.8) continue;
-    ctx.strokeText(String(tone + 1), M + x, M + y);
-    ctx.fillText(String(tone + 1), M + x, M + y);
-  }
-}
-
-/** La grille numérotée : lettres pour les colonnes, numéros pour les lignes. */
-function drawGrid(ctx, M, line, w, h, cols, rows) {
-  const cell = w / cols;
-  ctx.beginPath();
-  for (let i = 0; i <= cols; i++) { ctx.moveTo(M + i * cell, M); ctx.lineTo(M + i * cell, M + h); }
-  for (let j = 0; j <= rows; j++) { ctx.moveTo(M, M + j * h / rows); ctx.lineTo(M + w, M + j * h / rows); }
-  // Un bord blanc sous le trait garde la grille visible sur une image foncée (ACC-07).
-  for (const [color, width] of [['#FFFFFF', line * 2], ['#AD5A4D', line]]) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-  ctx.fillStyle = '#6B3A31';
-  ctx.font = `600 ${Math.round(M / 1.4)}px system-ui, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < cols; i++) ctx.fillText(String.fromCharCode(65 + i), M + (i + 0.5) * cell, M / 2);
-  for (let j = 0; j < rows; j++) ctx.fillText(String(j + 1), M / 2, M + (j + 0.5) * h / rows);
-}
-
-/** Les couleurs qui s'ajoutent au dessin : repères, traits nouveaux et traits déjà posés (ANA-22, ETA-09). */
-const GUIDE = '#1F5FBF', NEW = [142, 36, 170], OLD = [120, 112, 106];
-/** Celles de la carte d'aide, comme dans sa légende. */
-const DARKEN = [31, 95, 191], LIGHTEN = [184, 92, 0];
-
-/** Les vues de l'analyse qui servent à chaque sous-étape. */
-const VIEWS = {
-  reperes: ['guides'], contours: ['lines', 'guides'], traits: ['lines'], encrage: ['lines'], carte: ['lines', 'layers'],
-  clair: ['layers', 'lines'], moyen: ['layers', 'lines'], fonce: ['layers', 'lines'], noir: ['layers', 'lines'], affiner: ['layers', 'lines'], petits: ['layers', 'lines'],
-  textures: ['layers', 'lines'], fondre: ['layers'], modeler: ['layers'], preciser: ['layers', 'target'], accents: ['target'], nuances: ['target'],
-  points: ['guides'], tour: ['forms'], dessin: ['lines', 'forms'], claires: ['target', 'layers', 'lines'], foncees: ['target']
-};
 
 /** Le réglage dont dépend chaque vue : le détail des traits, ou le nombre de tons. */
 const setting = name => name === 'layers' ? st.img.tones : name === 'lines' ? st.detail : undefined;
-
-/** Les gris de l'échelle, du plus clair au plus foncé : les mêmes dans l'image et dans les pastilles (NIV-07). */
-const toneGreys = count => laidScale(count).map(greyOf);
 
 /** Demande une vue qui manque, puis redessine. Si elle échoue, la leçon continue avec ce qui est affiché (ANA-07). */
 function fetchView(name) {
@@ -651,95 +542,89 @@ function fetchView(name) {
 }
 
 /**
- * Une vue peinte : ses pixels, où écrire les numéros des tons quand l'échelle l'accompagne, et les repères à dessiner dessus.
- * En attendant l'analyse : la même vue avec l'ancien réglage, sinon la photo en gris pâle.
+ * La vue à peindre pour une sous-étape. En attendant l'analyse : la même vue avec l'ancien réglage (`null` : rien à
+ * peindre), sinon la photo en gris pâle.
  */
-function view(id) {
-  const { w, h, gray, rgba, mm, tones: count, analysis } = st.img, needs = VIEWS[id] ?? [];
-  const key = [id, st.map, ...needs.map(setting)].join();
-  if (st.painted?.key === key) return st.painted;
+function wanted(sub) {
+  const { analysis } = st.img, needs = VIEWS[sub.id] ?? [];
   const missing = needs.filter(name => !analysis.peek(name, setting(name)));
   if (missing.length) {
     missing.forEach(fetchView);
-    return st.painted?.id === id ? st.painted : view('grille');
+    return st.painted?.id === sub.id ? null : wanted({ id: 'grille' });
   }
-  const found = Object.fromEntries(needs.map(name => [name, analysis.peek(name, setting(name))]));
-  const { layers, guides, forms, target } = found;
-  // Les petits traits d'un dessin attendent l'étape 4 (ANA-19) ; le parcours court s'en passe.
-  const lines = ['petits', 'textures'].includes(id) ? found.lines : found.lines?.map(rank => rank === LINE.small ? 0 : rank);
-  const out = new ImageData(w, h), d = out.data;
-  const pixels = new Uint32Array(d.buffer); // un gris opaque s'écrit d'un coup, au lieu de quatre
-  const paint = (i, v) => { pixels[i] = 0xFF000000 | v * 0x010101; };
-  const color = (i, [r, g, b]) => { pixels[i] = 0xFF000000 | b << 16 | g << 8 | r; };
-  const pale = part => { for (let i = 0; i < gray.length; i++) paint(i, Math.round(255 - (255 - gray[i]) * part)); };
-  /** Les traits : ceux que `isNew` choisit ressortent, plus épais ; les autres sont déjà posés (ETA-09). */
-  const drawLines = (isNew, later = () => false) => {
-    for (let i = 0; i < lines.length; i++) if (lines[i] && !later(lines[i])) color(i, OLD);
-    const added = widen(lines.map((rank, i) => rank && isNew(rank, i) ? 1 : 0), w, h, Math.max(1, Math.round(mm * 0.3)));
-    for (let i = 0; i < added.length; i++) if (added[i]) color(i, NEW);
-  };
-  let spots = [], over = null;
-
-  if (id === 'photo') d.set(rgba);
-  else if (['grille', 'cases'].includes(id)) pale(0.45); // la grille se trace sur la photo, en gris pâle
-  else if (['reperes', 'points'].includes(id)) {
-    pale(0.12);
-    over = { ...guides, numbered: id === 'points' };
-  } else if (id === 'contours') {
-    pale(0.12);
-    // Ensuite viennent les bords droits d'une photo, ou l'encrage d'un dessin et ses limites sans encre.
-    const later = rank => st.img.drawing ? [LINE.surface, LINE.ink].includes(rank) : rank === LINE.straight;
-    drawLines(rank => !later(rank), later);
-    over = { ...guides, dots: [], dashed: true };
-  } else if (id === 'traits') {
-    pale(0.12);
-    drawLines(rank => rank === LINE.straight);
-  } else if (id === 'encrage') { // l'encre repasse aussi sur le bord des grandes masses
-    pale(0.12);
-    drawLines(rank => rank !== LINE.mass);
-  } else if (id === 'dessin') { // le tour des formes est déjà posé : un trait qui le suit de près n'est pas nouveau
-    pale(0.12);
-    const laid = widen(edges(forms, w, h), w, h, Math.round(mm * 3));
-    drawLines((_, i) => !laid[i]);
-  } else if (id === 'carte') {
-    pale(0.12);
-    drawLines(() => false);
-    over = { points: layers.points, ends: layers.ends, dashed: true };
-  } else if (id === 'tour') {
-    const tones = toneGreys(count), edge = edges(forms, w, h);
-    for (let i = 0; i < forms.length; i++) paint(i, edge[i] ? 40 : tones[forms[i]]);
-    spots = toneSpots(forms, w, h);
-  } else if (usesTones(now())) { // les gris déjà posés, jusqu'à celui de cette sous-étape
-    const { tone } = now(), greys = toneGreys(count), laid = tone ? layers.coarse.map(t => Math.min(t, tone)) : layers.tones;
-    for (let i = 0; i < laid.length; i++) paint(i, Math.min(greys[laid[i]], lines[i] ? OLD[0] : 255));
-    if (id === 'petits') drawLines(rank => rank === LINE.small);
-    spots = toneSpots(laid, w, h);
-  } else if (id === 'textures') {
-    for (let i = 0; i < lines.length; i++) paint(i, Math.min(layers.texture[i], lines[i] ? OLD[0] : 255));
-  } else if (id === 'modeler' && st.map) {
-    const help = helpMap(layers.blend, layers.model, w, h, mm), step = Math.max(6, Math.round(mm * 3));
-    for (let i = 0; i < help.length; i++) {
-      const x = i % w, y = (i - x) / w, u = x % step - step / 2, v = y % step - step / 2;
-      if (help[i] === HELP.darken && (x + y) % step < step / 3) color(i, DARKEN);
-      else if (help[i] === HELP.lighten && u * u + v * v < step * step / 12) color(i, LIGHTEN);
-      else paint(i, Math.round(255 - (255 - layers.blend[i]) * 0.5));
-    }
-  } else if (target && st.img.colored) {
-    for (let i = 0; i < w * h; i++) {
-      if (layers?.dark[i]) { if (lines[i]) color(i, OLD); else paint(i, 255); } // 'claires' : les parties foncées attendent
-      else color(i, [target[i * 3], target[i * 3 + 1], target[i * 3 + 2]]);
-    }
-  } else {
-    const greys = { fondre: () => layers.blend, modeler: () => layers.model, preciser: () => preciseGreys(layers.model, target), accents: () => target, nuances: () => target }[id]();
-    for (let i = 0; i < greys.length; i++) paint(i, greys[i]);
-  }
-  st.painted = { key, id, data: out, spots, over };
-  return st.painted;
+  return { sub, key: [sub.id, st.map, ...needs.map(setting)].join(), found: Object.fromEntries(needs.map(name => [name, analysis.peek(name, setting(name))])) };
 }
 
-/** Les limites entre les zones d'une vue : 1 sur le pixel qui précède la limite. */
-const edges = (zones, w, h) => zones.map((zone, i) =>
-  (i % w + 1 < w && zones[i + 1] !== zone) || (i + w < zones.length && zones[i + w] !== zone) ? 1 : 0);
+/** Peint la vue de l'étape par tranches ; l'ancienne reste affichée jusque-là (PERF-05). */
+async function paintView() {
+  const { img, map } = st, job = wanted(st.orig ? { id: 'photo' } : now());
+  if (!job || job.key === st.painting) return;
+  st.painting = '';
+  if (job.key === st.painted?.key) return;
+  st.painting = job.key;
+  const current = () => st.img === img && st.painting === job.key; // une autre photo ou une autre vue entre-temps
+  try {
+    const done = await inTurns(paintSteps(job.sub, img, job.found, map), current);
+    if (!done || !current()) return;
+    fill(sheets.step, done.data);
+    st.painted = { key: job.key, id: job.sub.id, spots: done.spots, over: done.over };
+    for (const viewer of viewers) viewer.draw();
+  } catch (e) { /* mémoire pleine : l'image d'avant reste affichée (ANA-07) */ }
+  if (current()) st.painting = '';
+}
+
+// ---------- Zoom ----------
+
+/** Les images peintes, à la taille de l'image de travail : l'étape et le rendu final. Le zoom ne fait que les recopier (PERF-04). */
+const sheets = { step: document.createElement('canvas'), goal: document.createElement('canvas') };
+/** Les images à l'écran, qui montrent toutes le même endroit (UX-13). */
+const viewers = [];
+
+/** Pose des pixels sur une image. */
+function fill(sheet, data) {
+  const { w, h } = st.img;
+  if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; }
+  sheet.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0);
+}
+
+/** Le plus grand zoom de l'image en cours. */
+const mostZoom = () => maxZoom(st.img.cols, st.img.rows);
+
+/** Dit la case au centre, et montre les flèches seulement si l'image est agrandie. */
+function showLook() {
+  const { look, img: { cols, rows } } = st, cell = text('zoomCell', st.age, { cell: cellAt(look, cols, rows) });
+  for (const el of document.querySelectorAll('.cell')) if (el.textContent !== cell) el.textContent = cell; // lu seulement quand il change
+  for (const el of document.querySelectorAll('.pan')) el.hidden = look.zoom === 1; // rien à déplacer quand l'image est entière
+  for (const el of document.querySelectorAll('.lens')) el.toggleAttribute('data-zoomed', look.zoom > 1);
+}
+
+let frame = 0;
+/** Montre un autre endroit : le dessin suit à la prochaine image de l'écran, une seule fois. */
+function setLook(look) {
+  st.look = look;
+  showLook();
+  frame ||= requestAnimationFrame(() => {
+    frame = 0;
+    for (const viewer of viewers) viewer.draw();
+  });
+}
+
+function setupZoom() {
+  for (const place of document.querySelectorAll('.zoom')) place.prepend($('zoom-tools').content.cloneNode(true));
+  const scene = (source, more) => () => st.img && { source, cols: st.img.cols, rows: st.img.rows, look: st.look, most: mostZoom(), ...more() };
+  const views = {
+    cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, spots: st.painted?.spots, over: st.painted?.over })),
+    'goal-cv': scene(sheets.goal, () => ({})),
+    'goal-small': scene(sheets.goal, () => ({ flip: st.flip })),
+    'goal-big': scene(sheets.goal, () => ({ margin: st.grid, grid: st.grid, flip: st.flip }))
+  };
+  for (const [id, view] of Object.entries(views)) {
+    const box = $(id).closest('.lens');
+    viewers.push(createViewer($(id), view, box && { box, onLook: setLook }));
+    if (!box) continue; // le petit rendu final suit l'étape
+    for (const b of box.parentElement.querySelectorAll('[data-key]')) b.addEventListener('click', () => setLook(turnKey(b.dataset.key, view())));
+  }
+}
 
 // ---------- Mise à jour ----------
 
@@ -777,6 +662,7 @@ function boot() {
   choices($('c-kind'), kindTexts, 'kind');
   choices($('c-course'), courseTexts, 'course', fillSettings);
   setupSettings();
+  setupZoom();
   fillTexts();
 
   $('b-go').addEventListener('click', () => {
@@ -817,7 +703,7 @@ function boot() {
   $('b-again').addEventListener('click', () => startLesson());
   $('b-new').addEventListener('click', newProject);
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
-  addEventListener('resize', () => { if (st.screen === 's-lecon') draw(); if ($('d-goal').open) drawGoal(); if (st.screen === 's-cadre') cropper.resize(); });
+  addEventListener('resize', () => { if (['s-lecon', 's-modele'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
 
   show(firstScreen(st.known));
   setupInstall(() => st.age);

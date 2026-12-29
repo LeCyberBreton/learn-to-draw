@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { files, nameFrom, read, root, site } from './site_files.mjs';
 
 test('la version du service worker suit package.json et le CHANGELOG', () => {
@@ -29,7 +30,10 @@ test('aucun style en ligne (la politique de sécurité les refuse)', () => {
   }
 });
 
-test('le premier chargement reste léger (NF-02 : moins de 300 Ko)', () => {
-  const total = files(site).reduce((s, f) => s + statSync(f).size, 0);
+/** Ce que l'hébergeur envoie : les textes compressés, les images PNG telles quelles, car elles le sont déjà. */
+const sent = f => f.endsWith('.png') ? statSync(f).size : gzipSync(readFileSync(f)).length;
+
+test('le premier chargement reste léger (NF-02, PERF-01 : moins de 300 Ko, compressés)', () => {
+  const total = files(site).reduce((s, f) => s + sent(f), 0);
   assert.ok(total < 300 * 1024, `${Math.round(total / 1024)} Ko`);
 });

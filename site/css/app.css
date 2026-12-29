@@ -121,9 +121,14 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 .view { margin: .8rem 0 .4rem; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: .4rem; }
 .view canvas { display: block; width: 100%; height: auto; }
-#cv, #goal-small { transition: transform .4s; }
+#cv, #goal-small, #goal-big { transition: transform .4s; }
+/* Un doigt fait défiler la page tant que l'image est entière ; deux doigts l'agrandissent, elle et pas la page (UX-11). */
+.lens { touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lens[data-zoomed] { touch-action: none; cursor: move; }
+.zoom .cell { margin: 0; }
+.desk > div { min-width: 0; }
 canvas.flip { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { #cv, #goal-small { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #cv, #goal-small, #goal-big { transition: none; } }
 
 /* Le rendu final à côté de l'étape : dessous en petit sur un téléphone, à droite sur un écran plus large (IMG-11). */
 .desk { margin-bottom: .6rem; }
@@ -199,8 +204,10 @@ dialog { max-width: 420px; border: 0; border-radius: 16px; box-shadow: var(--sha
 dialog.wide { width: min(100vw - 1rem, 64rem); max-width: none; max-height: calc(100dvh - 1rem); padding: .8rem; }
 dialog.wide form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
 dialog.wide h2 { margin: 0; }
-/* Le dessin entier tient dans la fenêtre. */
-dialog.wide canvas { display: block; max-width: 100%; max-height: calc(100dvh - var(--tap) - 4rem); margin: auto; }
+/* Le dessin entier et les boutons du zoom tiennent dans la fenêtre ; sur un écran très bas, elle défile. */
+dialog.wide canvas { display: block; max-width: 100%; max-height: max(12rem, calc(100dvh - 3 * var(--tap) - 7.5rem)); margin: auto; }
+dialog.wide .tools { justify-content: center; }
+dialog.wide .zoom { margin-top: .6rem; }
 dialog::backdrop { background: var(--shade); }
 dialog h2 { margin-top: 0; }
 dialog li { margin-bottom: .4rem; }

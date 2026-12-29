@@ -4,7 +4,7 @@
  * @file Les couches de gris de la leçon, de la première ombre au rendu final (ETA-07) : chaque sous-étape repart de la précédente.
  * Un calcul classique, sans IA : fonctions pures, sans hasard, par morceaux comme dans `image.js`. Une vue est un gris par pixel.
  */
-import { greyOf, laidScale, lightness, mergeSpeckSteps, mergeSpecks, part, settleSteps } from './image.js';
+import { finish, greyOf, laidScale, lightness, mergeSpeckSteps, part, settleSteps } from './image.js';
 import { TUNING } from './tuning.js';
 
 /** La clarté de chaque gris, et le gris de chaque clarté, au dixième. */
@@ -107,12 +107,18 @@ export const HELP = { none: 0, darken: 1, lighten: 2 };
  * @param {number} mm un millimètre de la feuille, en pixels
  * @returns {Uint8Array} une valeur de `HELP` par pixel
  */
-export function helpMap(from, to, w, h, mm, { layers: { visible, patch } } = TUNING) {
-  const help = from.map((v, i) => {
-    const gap = LIGHT[to[i]] - LIGHT[v];
-    return gap <= -visible ? HELP.darken : gap >= visible ? HELP.lighten : HELP.none;
-  });
-  return mergeSpecks(help, w, h, 3, patch * mm);
+export const helpMap = (from, to, w, h, mm, set = TUNING) => finish(helpMapSteps(from, to, w, h, mm, set));
+
+/** `helpMap()` par morceaux. */
+export function* helpMapSteps(from, to, w, h, mm, { layers: { visible, patch } } = TUNING) {
+  const help = new Uint8Array(from.length);
+  for (let i = 0; i < help.length; i++) {
+    if (i % (1 << 16) === 0) yield;
+    const gap = LIGHT[to[i]] - LIGHT[from[i]];
+    help[i] = gap <= -visible ? HELP.darken : gap >= visible ? HELP.lighten : HELP.none;
+  }
+  yield;
+  return yield* mergeSpeckSteps(help, w, h, 3, patch * mm, 1 << 15);
 }
 
 /**
@@ -120,15 +126,21 @@ export function helpMap(from, to, w, h, mm, { layers: { visible, patch } } = TUN
  * @param {ArrayLike<number>} marks 0 : rien
  * @returns {Uint8Array} 1 sur une marque élargie, 0 ailleurs
  */
-export function widen(marks, w, h, r) {
+export const widen = (marks, w, h, r) => finish(widenSteps(marks, w, h, r));
+
+/** `widen()` par morceaux. */
+export function* widenSteps(marks, w, h, r) {
   const across = new Uint8Array(w * h), out = new Uint8Array(w * h);
-  const pass = (src, dst, len, lines, step, stride) => {
-    for (let l = 0; l < lines; l++) for (let i = 0, o = l * stride, end = -1; i < len + r; i++) {
-      if (i < len && src[o + i * step]) end = i + 2 * r;
-      if (i >= r && i <= end) dst[o + (i - r) * step] = 1;
+  function* pass(src, dst, len, lines, step, stride) {
+    for (let l = 0; l < lines; l++) {
+      if (l % 64 === 0) yield;
+      for (let i = 0, o = l * stride, end = -1; i < len + r; i++) {
+        if (i < len && src[o + i * step]) end = i + 2 * r;
+        if (i >= r && i <= end) dst[o + (i - r) * step] = 1;
+      }
     }
-  };
-  pass(marks, across, w, h, 1, w);
-  pass(across, out, h, w, w, 1);
+  }
+  yield* pass(marks, across, w, h, 1, w);
+  yield* pass(across, out, h, w, w, 1);
   return out;
 }

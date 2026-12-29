@@ -6,6 +6,21 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.22] - 2026-12-29
+
+### Ajouté
+
+- L'image de chaque sous-étape et le dessin à atteindre s'agrandissent : avec deux doigts, un double appui, les boutons « + »,
+  « − » et « Recentrer », ou le clavier. Des flèches la déplacent (UX-11).
+- L'endroit agrandi reste le même d'une sous-étape à l'autre et sur le dessin à atteindre. Le nom de la case au centre, comme
+  « C3 », est affiché, et les lettres de la grille restent visibles (UX-13).
+- Une image agrandie montre plus de numéros de gris, sur les petites taches (NIV-07).
+
+### Modifié
+
+- L'application répond plus vite pendant la leçon : chaque image se prépare sans bloquer l'écran (PERF-05).
+- La limite de poids du site, 300 Ko, porte sur les fichiers compressés, tels qu'ils sont envoyés (NF-02).
+
 ## [0.1.21] - 2026-12-29
 
 ### Ajouté

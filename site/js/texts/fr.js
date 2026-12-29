@@ -207,6 +207,16 @@ export const FR = {
     goalEnlarge: 'Agrandir',
     goalClose: 'Fermer',
 
+    // Zoom
+    zoomTools: 'Zoom',
+    zoomKeys: {
+      enfant: 'Au clavier, + et − changent la taille. Les flèches déplacent l’image.',
+      t: 'Image à agrandir. Au clavier : + et − pour la taille, les flèches pour la position, 0 pour recentrer.',
+      v: 'Image à agrandir. Au clavier : + et − pour la taille, les flèches pour la position, 0 pour recentrer.'
+    },
+    zoomReset: 'Recentrer',
+    zoomCell: 'Case au centre : {cell}',
+
     // Leçon
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',
