@@ -14,6 +14,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
 | `site/js/trail.js`             | Le bouton « retour » de l'appareil : l'historique du navigateur suit les écrans ; testé sans navigateur. |
+| `site/js/awake.js`             | L'écran allumé pendant la leçon : demande, abandon et heure sans geste ; testé sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -104,6 +105,16 @@ l'historique ne garde qu'un rang, jamais la photo ni le niveau.
 - **Rechargement** : l'ancien rang est encore dans l'historique ; l'application revient à sa première page.
 - **Depuis la première sous-étape** : `st.source`, `st.photo` et `st.img` restent ouverts. « Commencer » rouvre alors la même leçon,
   avec ses cases faites ; changer de feuille en commence une autre.
+
+### L'écran allumé
+
+`keepAwake()` (`awake.js`) demande au navigateur un verrou d'écran (*Screen Wake Lock*) tant que l'écran de la leçon est affiché, et le
+rend dès qu'un autre s'ouvre : `show()` appelle `awake.sync()` (PRJ-16). Aucune autorisation n'est demandée à la personne.
+
+- **Page cachée** : le navigateur reprend le verrou de lui-même ; il est redemandé au retour.
+- **Une heure sans geste** : le verrou est rendu. Le geste suivant le redemande et relance le compte.
+- **Refus** : [Safari n'accepte la première demande que dans un geste](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/screen-wake-lock/WakeLock.cpp),
+  et un appareil peut refuser pour économiser sa batterie. Le conseil `#sleep-help` s'affiche, et chaque geste redemande.
 
 ### Une ou deux colonnes
 

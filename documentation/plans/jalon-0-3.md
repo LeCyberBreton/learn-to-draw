@@ -18,7 +18,7 @@ cette note, puis passe `npm run check`.
 | --- | ----- | --------- | ---- |
 | 1 | Spécifier le jalon | FON-001, FON-009, FON-010, TAC-001 | En relecture |
 | 2 | Ne plus quitter par erreur | UX-03 | En relecture |
-| 3 | Garder l'écran allumé | PRJ-16 | À faire |
+| 3 | Garder l'écran allumé | PRJ-16 | En relecture |
 | 4 | Pauses et chronomètre | MIN-02 à MIN-06, SEN-02 | À faire |
 | 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | À faire |
 | 6 | Reprendre un projet | PRJ-15, UX-02, UX-08, NIV-12 | À faire |
@@ -70,7 +70,7 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 Aucun essai n'est fait. Points à vérifier en route :
 
 - Le maintien de l'écran allumé a eu un défaut dans les applications installées sur iPhone, noté corrigé
-  depuis : à essayer sur un vrai appareil (lot 3).
+  depuis : à essayer sur un vrai appareil, avec le mode économie d'énergie aussi (lot 3).
 - Un navigateur peut ignorer le retour préparé par une page que la personne n'a pas encore touchée. Le lot 2
   n'ajoute donc rien à l'historique pendant un retour ; à confirmer sur de vrais appareils.
 - Un navigateur peut effacer les données d'un site peu utilisé, même après DON-04 (lot 5).

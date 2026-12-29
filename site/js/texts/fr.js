@@ -103,6 +103,25 @@ export const FR = {
     listenResume: 'Reprendre',
     listenAgain: 'Réécouter',
     listenSlow: 'Plus lentement',
+    // Écran allumé
+    sleepTitle: 'L’écran peut s’éteindre pendant la leçon',
+    sleepIos: {
+      enfant: 'Demande à un adulte. Il cherche « verrouillage automatique » dans les réglages.',
+      t: 'Pour qu’il reste allumé plus longtemps, ouvre les réglages de ton appareil et cherche « verrouillage automatique ». Le mode économie d’énergie l’éteint aussi plus vite.',
+      v: 'Pour qu’il reste allumé plus longtemps, ouvrez les réglages de votre appareil et cherchez « verrouillage automatique ». Le mode économie d’énergie l’éteint aussi plus vite.'
+    },
+    sleepAndroid: {
+      enfant: 'Demande à un adulte. Il cherche « mise en veille » dans les paramètres.',
+      t: 'Pour qu’il reste allumé plus longtemps, ouvre les paramètres de ton appareil et cherche « mise en veille ». Le mode économie d’énergie peut aussi l’éteindre plus vite.',
+      v: 'Pour qu’il reste allumé plus longtemps, ouvrez les paramètres de votre appareil et cherchez « mise en veille ». Le mode économie d’énergie peut aussi l’éteindre plus vite.'
+    },
+    sleepDesktop: {
+      enfant: 'Demande à un adulte. Il cherche « veille » dans les réglages de l’ordinateur.',
+      t: 'Pour qu’il reste allumé plus longtemps, ouvre les réglages de ton ordinateur et cherche « veille ».',
+      v: 'Pour qu’il reste allumé plus longtemps, ouvrez les réglages de votre ordinateur et cherchez « veille ».'
+    },
+
+    // Hors connexion
     offlineTitle: 'Hors connexion',
     offlineYes: 'Prêt hors connexion : oui.',
     offlineNo: 'Prêt hors connexion : non ({files} sur {total}).',

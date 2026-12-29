@@ -20,12 +20,13 @@ import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
 import { example } from './examples.js';
 import { sampleCanvas } from './sample.js';
-import { setupInstall } from './install.js';
+import { platform, setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
 import { setupReader } from './reader.js';
 import { offlineStatus } from './offline.js';
 import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, beforeSheet, depthOf, firstScreen, previous, putFirst, showsSettingsButton } from './screens.js';
 import { followBack } from './trail.js';
+import { keepAwake } from './awake.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -73,6 +74,9 @@ let reader;
 /** Le retour de l'appareil, suivi dès le démarrage. */
 let trail;
 
+/** L'écran allumé pendant la leçon, suivi dès le démarrage. */
+let awake;
+
 /** Affiche un seul écran. */
 function show(id) {
   reader.stop();
@@ -85,6 +89,7 @@ function show(id) {
   syncUpdate();
   window.scrollTo(0, 0);
   trail.sync();
+  awake.sync();
 }
 
 /** Affiche un écran à la demande de la personne : le focus va à son titre, que les lecteurs d'écran lisent (ACC-08). */
@@ -107,6 +112,7 @@ function fillTexts() {
   fillSettings();
   $('photo-adult').hidden = st.age !== 'enfant';
   $('privacy-erase').textContent = text('privacyErase', st.age, { site: location.host });
+  fillSleep();
   fillOffline();
 }
 
@@ -137,6 +143,20 @@ function setupBack() {
   trail = followBack(window, () => depthOf(place()) + (openDialog() ? 1 : 0), goBack);
   // Certains navigateurs ferment eux-mêmes la fenêtre avec le retour.
   for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', trail.sync);
+}
+
+// ---------- Écran allumé ----------
+
+/** Le chemin des réglages de l'appareil, pour allonger la mise en veille (PRJ-16). */
+function fillSleep() {
+  $('sleep-text').textContent = {
+    ios: text('sleepIos', st.age), android: text('sleepAndroid', st.age), desktop: text('sleepDesktop', st.age)
+  }[platform(navigator.userAgent)];
+}
+
+/** L'écran reste allumé pendant la leçon ; si le navigateur ne le permet pas, un conseil le remplace. */
+function setupAwake() {
+  awake = keepAwake(document, navigator.wakeLock, () => st.screen === 's-lecon', refused => { $('sleep-help').hidden = !refused; });
 }
 
 // ---------- Réglages ----------
@@ -1222,6 +1242,7 @@ function boot() {
   addEventListener('resize', () => { if (['s-feuille', 's-lecon', 's-modele'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
 
   setupBack();
+  setupAwake();
   show(firstScreen(st.known));
   setupInstall(() => st.age, trail.sync);
   setupUpdate();
