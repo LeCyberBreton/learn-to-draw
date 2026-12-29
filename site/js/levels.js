@@ -4,12 +4,12 @@
  * @file Les réglages du niveau : l'âge, l'expérience et le parcours, avec ses étapes et ses sous-étapes. Leurs textes sont dans `texts/`.
  */
 
-/** Les tranches d'âge : ton, taille de grille, nombre de tons de gris (NIV-06), durée conseillée d'une sous-étape (null : pas de chrono), crayons conseillés (NIV-08). */
+/** Les tranches d'âge : ton, colonnes d'office de la grille, taille minimale d'une case en centimètres (NIV-10), nombre de tons de gris (NIV-06), durée conseillée d'une sous-étape (null : pas de chrono), crayons conseillés (NIV-08). */
 export const AGES = {
-  enfant: { tu: true, cols: 3, tones: 3, min: 3, pencils: ['HB'] },
-  ado: { tu: true, cols: 4, tones: 4, min: 5, pencils: ['HB', '2B', '4B'] },
-  adulte: { tu: false, cols: 5, tones: 5, min: 10, pencils: ['H', 'HB', '2B', '4B', '6B'] },
-  senior: { tu: false, cols: 4, tones: 4, min: null, pencils: ['HB', '2B', '4B'] }
+  enfant: { tu: true, cols: 3, cell: 5, tones: 3, min: 3, pencils: ['HB'] },
+  ado: { tu: true, cols: 4, cell: 3, tones: 4, min: 5, pencils: ['HB', '2B', '4B'] },
+  adulte: { tu: false, cols: 5, cell: 2.5, tones: 5, min: 10, pencils: ['H', 'HB', '2B', '4B', '6B'] },
+  senior: { tu: false, cols: 4, cell: 3, tones: 4, min: null, pencils: ['HB', '2B', '4B'] }
 };
 
 /** Les nombres de tons proposés pendant la leçon (NIV-13). */

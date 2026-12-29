@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, analyse, résultat, rendu final, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasOnePencil, lessonOf, offersReading, pencilsOf, usesPencils, usesTones } from './levels.js';
-import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, paperText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, stepNames } from './texts.js';
-import { cellSize, gridRows } from './image.js';
+import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
+import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
 import { VIEWS, paintSteps, toneGreys } from './paint.js';
 import { inTurns, openAnalysis } from './runner.js';
@@ -31,12 +31,14 @@ const st = {
   age: 'adulte', exp: 'debutant',
   course: 'long',   // le parcours choisi par un senior, une valeur de `COURSES` (ETA-18)
   kind: 'photo',    // ce que montre l'image à ouvrir, une valeur de `KINDS` (PRJ-19)
+  sheet: USUAL,     // la feuille du projet, une clé de `SHEETS` (PRJ-06)
   all: false,       // toutes les explications sont ouvertes (ETA-17)
   read: false,      // chaque nouvelle sous-étape est lue à voix haute (VOI-05)
   one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
-  img: null,        // { file, rgba, w, h, cols, rows, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
+  source: null,     // { canvas, width, height, file, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
+  img: null,        // { file, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo à recadrer, gardée avec son cadre jusqu'à la leçon (CAD-06) ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -106,12 +108,12 @@ function fillSettings() {
   for (const b of document.querySelectorAll('[data-auto]')) b.setAttribute('aria-pressed', String(st.read));
 }
 
-/** Garde le niveau. Si la grille, les tons ou le parcours changent, la photo est à recharger. */
+/** Garde le niveau. Si la grille, les tons ou le parcours changent, l'image de la leçon est à refaire. */
 function keepLevel() {
   saveProfile();
   fillTexts();
-  const { cols } = AGES[st.age], { short, tones } = courseOf(st.age, st.course), { img } = st;
-  if (img && (img.cols !== cols || img.levels !== tones || img.colored !== short)) dropImage();
+  const { short, tones } = courseOf(st.age, st.course), { img } = st, grid = img && gridFor(img, AGES[st.age], img.score?.level, img.sheet);
+  if (img && (img.cols !== grid.cols || img.rows !== grid.rows || img.levels !== tones || img.colored !== short)) dropImage();
 }
 
 function setupSettings() {
@@ -138,6 +140,7 @@ function closeSettings() {
   if (id === 's-photo') closePhoto(); // l'image est à choisir de nouveau
   if (id === 's-lecon') renderStep();
   if (id === 's-resultat') fillResult(); // l'âge a pu changer le ton
+  if (id === 's-feuille') fillSheet(); // et la grille
   if (id === 's-modele') draw(); // l'âge a pu changer la largeur de l'écran
   if (id === 's-cadre') cropper.resize(); // l'âge a pu changer la taille des poignées et le ton
 }
@@ -260,24 +263,17 @@ function choices(box, texts, key, onChange = () => { }) {
 
 // ---------- Photo ----------
 
-/** Ouvre l'écran photo pour un nouveau projet : l'image est une photo d'office (PRJ-19). */
+/** Ouvre l'écran photo pour un nouveau projet : d'office, l'image est une photo (PRJ-19) et la feuille, une A4 (PRJ-06). */
 function newProject() {
   [st.kind] = KINDS;
-  document.querySelector(`[name="kind"][value="${st.kind}"]`).checked = true;
+  st.sheet = USUAL;
+  for (const key of ['kind', 'sheet']) document.querySelector(`[name="${key}"][value="${st[key]}"]`).checked = true;
   go('s-photo');
 }
 
-/**
- * Prépare l'image de la leçon : recadrée au centre pour que les cases de la grille soient carrées.
- * Les lignes se comptent sur les dimensions d'origine : le même nombre sur téléphone et sur tablette.
- */
-function prepare(source, { width, height } = source, file = null, drawing = false) {
-  const { width: sw, height: sh } = source;
-  const { cols } = AGES[st.age], { tones: levels, short: colored } = courseOf(st.age, st.course);
-  const rows = gridRows(width, height, cols);
-  // Recadrage au rapport cols / rows
-  let cw = sw, ch = sw * rows / cols;
-  if (ch > sh) { ch = sh; cw = sh * cols / rows; }
+/** Les pixels du milieu d'une image, au rapport `ratio` (largeur sur hauteur), sur un fond blanc. */
+function middle(source, ratio) {
+  const { width: sw, height: sh } = source, cw = Math.min(sw, sh * ratio), ch = Math.min(sh, sw / ratio);
   const w = Math.round(cw), h = Math.round(ch);
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
@@ -285,10 +281,25 @@ function prepare(source, { width, height } = source, file = null, drawing = fals
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h);
-  const rgba = ctx.getImageData(0, 0, w, h).data;
+  return { w, h, rgba: ctx.getImageData(0, 0, w, h).data };
+}
+
+/** Ouvre l'analyse de l'image de la leçon ; son score est déjà connu. */
+const analysisOf = ({ w, h, rgba, levels, mm, colored, drawing, cols, rows, score }, options) =>
+  openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows, score }, options);
+
+/**
+ * Prépare l'image de la leçon pour la feuille choisie : ajustée au centre pour que les cases de la grille soient carrées (PHO-03).
+ * Rien n'est encore calculé : changer de feuille ne coûte que ce découpage.
+ */
+function prepare() {
+  const { canvas, width, height, file, drawing, score } = st.source, { tones: levels, short: colored } = courseOf(st.age, st.course);
+  const grid = gridFor(st.source, AGES[st.age], score?.level, st.sheet), { cols, rows, cell } = grid;
+  const { w, h, rgba } = middle(canvas, cols / rows);
   dropImage();
-  const mm = w / (cols * cellSize(cols, rows) * 10);
-  st.img = { file, rgba, w, h, cols, rows, levels, colored, drawing, tones: levels, mm, analysis: openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }) };
+  st.img = { file, rgba, w, h, width, height, score, ...grid, levels, colored, drawing, tones: levels, mm: w / (cols * cell * 10) };
+  st.img.analysis = analysisOf(st.img);
+  fill(sheets.step, rgba); // l'écran de la feuille la montre avec sa grille ; la leçon y peint ensuite ses étapes
 }
 
 /** Oublie l'image de la leçon et arrête son analyse. */
@@ -299,7 +310,7 @@ function dropImage() {
   st.painting = '';
   st.look = WHOLE;
   $('goal').hidden = true;
-  for (const cv of [...Object.values(sheets), ...['cv', 'goal-cv', 'goal-small', 'goal-big'].map($)]) cv.width = 0; // libère les images (PHO-04)
+  for (const cv of [...Object.values(sheets), ...['cv', 'sheet-cv', 'goal-cv', 'goal-small', 'goal-big'].map($)]) cv.width = 0; // libère les images (PHO-04)
 }
 
 /** Ouvre une photo choisie par la personne, puis l'écran de recadrage (CAD-01). */
@@ -360,8 +371,15 @@ function showCrop({ frame, size, part, format, ratio, turns }) {
   }
 }
 
-/** Libère la photo à recadrer, et oublie son cadre. */
+/** Oublie la partie gardée, et arrête le calcul de son score. */
+function dropSource() {
+  st.source?.analysis?.close();
+  st.source = null;
+}
+
+/** Libère la photo à recadrer et sa partie gardée, et oublie le cadre. */
 function closePhoto() {
+  dropSource();
   st.photo = null;
   cropper.close();
 }
@@ -372,6 +390,7 @@ async function keepFrame(frame) {
   const { file, canvas } = st.photo;
   const { size, turns } = cropper;
   dropImage(); // après un retour au recadrage, l'ancienne analyse laisse sa mémoire à la nouvelle
+  dropSource();
   const part = turnFrame(frame, size, -turns); // le même cadre, sur la photo d'origine
   const preview = () => cropPreview(canvas, part, turnSize(size, turns), turns);
   let source = canvas;
@@ -386,8 +405,7 @@ async function keepFrame(frame) {
     }
     if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
   }
-  prepare(source, { width: frame.w, height: frame.h }, file, st.kind === 'dessin');
-  analyse();
+  rateImage({ canvas: source, width: frame.w, height: frame.h, file, drawing: st.kind === 'dessin' });
 }
 
 function setupCrop() {
@@ -406,7 +424,7 @@ function setupCrop() {
   $('b-crop').addEventListener('click', () => keepFrame(cropper.frame));
   $('b-whole').addEventListener('click', () => keepFrame(fullFrame(cropper.size)));
   $('b-crop-back').addEventListener('click', () => {
-    const next = beforeCrop(st.img !== null);
+    const next = beforeCrop(st.source !== null);
     if (next === 's-photo') closePhoto();
     go(next);
   });
@@ -414,7 +432,25 @@ function setupCrop() {
 
 // ---------- Analyse ----------
 
-/** Analyse l'image préparée, puis ouvre le résultat. La photo à recadrer reste ouverte, pour y revenir (CAD-06). */
+/** Calcule le score de la partie gardée, puis ouvre le résultat. La photo à recadrer reste ouverte, pour y revenir (CAD-06). */
+async function rateImage(source) {
+  st.source = source;
+  showProgress(0);
+  go('s-analyse');
+  try {
+    source.analysis = openAnalysis(middle(source.canvas, source.canvas.width / source.canvas.height));
+    source.score = await source.analysis.view('score', undefined, part => { if (st.source === source) showProgress(part); });
+  } catch (e) {
+    if (st.source === source) failAnalysis(); // sinon, annulée
+    return;
+  }
+  if (st.source !== source) return;
+  source.analysis.close();
+  fillResult();
+  go('s-resultat');
+}
+
+/** Analyse l'image préparée pour la feuille, puis ouvre le rendu final. */
 async function analyse() {
   const { img } = st;
   resetDetail();
@@ -423,17 +459,21 @@ async function analyse() {
   try {
     await img.analysis.result(st.detail, part => { if (st.img === img) showProgress(part); });
   } catch (e) {
-    if (st.img !== img) return; // annulée
-    $('fail-text').textContent = errorText('analysis', st.age);
-    $('b-fail-crop').hidden = !st.photo; // l'image d'exemple ne se recadre pas (CAD-01)
-    go('s-echec');
+    if (st.img === img) failAnalysis(); // sinon, annulée
     return;
   }
   if (st.img !== img) return;
   await paintGoal();
   if (st.img !== img) return; // annulée entre-temps
-  fillResult();
-  go('s-resultat');
+  go('s-modele');
+  draw();
+}
+
+/** Dit que le calcul a échoué, et propose une suite (ANA-07). */
+function failAnalysis() {
+  $('fail-text').textContent = errorText('analysis', st.age);
+  $('b-fail-crop').hidden = !st.photo; // l'image d'exemple ne se recadre pas (CAD-01)
+  go('s-echec');
 }
 
 /** Avance la barre ; le texte, lu par les lecteurs d'écran, change seulement tous les quarts (ACC-08). */
@@ -443,18 +483,33 @@ function showProgress(part) {
   if ($('progress-now').textContent !== now) $('progress-now').textContent = now;
 }
 
-/** Arrête l'analyse et revient à l'écran d'où elle est partie : le recadrage, cadre compris, ou le choix de photo (ANA-03). */
+/** Arrête l'analyse et revient à l'écran d'où elle est partie : la feuille, le recadrage, cadre compris, ou le choix de photo (ANA-03). */
 function leaveAnalysis() {
+  const next = beforeAnalysis(st.photo !== null, st.img !== null);
   dropImage();
-  go(beforeAnalysis(st.photo !== null));
-  if (st.photo) cropper.resize();
+  go(next);
+  if (next === 's-feuille') { fillSheet(); return; }
+  dropSource();
+  if (next === 's-cadre') cropper.resize();
 }
 
-/** Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). Le rendu final s'affiche s'il est prêt. */
+/** Après un échec, change le cadre. */
+function cropAgain() {
+  dropImage();
+  dropSource();
+  go('s-cadre');
+  cropper.resize();
+}
+
+/**
+ * Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). Le rendu
+ * final s'affiche s'il est prêt. Si le score a échoué, la grille est celle de l'âge, sur la feuille d'office.
+ */
 function skipAnalysis() {
-  const { img } = st, { w, h, rgba, levels, mm, colored, drawing, cols, rows } = img;
+  if (!st.img) prepare();
+  const { img } = st;
   img.analysis.close();
-  img.analysis = openAnalysis({ w, h, rgba, levels, mm, colored, drawing, cols, rows }, { spawn: null });
+  img.analysis = analysisOf(img, { spawn: null });
   startLesson();
   img.analysis.view('target').then(() => { if (st.img === img) return paintGoal(); }).catch(() => { });
 }
@@ -468,7 +523,7 @@ function otherPhoto() {
 
 function setupAnalysis() {
   $('b-cancel').addEventListener('click', leaveAnalysis);
-  $('b-fail-crop').addEventListener('click', leaveAnalysis);
+  $('b-fail-crop').addEventListener('click', cropAgain);
   $('b-fail-photo').addEventListener('click', otherPhoto);
   $('b-fail-go').addEventListener('click', skipAnalysis);
 }
@@ -477,12 +532,15 @@ function setupAnalysis() {
 
 /** Dit si l'image est chargée, donne le conseil et met en premier l'action conseillée (CPX-03). Le score reste caché (CPX-07). */
 function fillResult() {
-  const { age } = st, { level } = st.img.analysis.peek('score'), { name, about, advice } = complexityText(level, age);
+  const { age, sheet, source } = st, { level } = source.score, { name, about, advice, finer } = complexityText(level, age, sheet);
+  const cellFor = rank => gridFor(source, AGES[age], rank, sheet).cell;
   const canCrop = st.photo !== null, { part, anyway, simpler } = adviceFor(level, canCrop);
   $('result-level').textContent = text('resultLevel', age, { name });
   $('result-about').textContent = about;
   $('result-advice').textContent = advice;
   $('result-advice').hidden = !advice || (simpler && !canCrop); // le conseil est de recadrer
+  $('result-finer').textContent = finer;
+  $('result-finer').hidden = !finer || cellFor(level) >= cellFor('simple'); // des cases déjà trop petites ne s'affinent pas (NIV-10)
   $('result-go').textContent = anyway ? text('resultAnyway', age) : text('resultGo', age);
   $('result-crop').textContent = simpler ? text('resultPart', age) : text('resultCrop', age);
   $('result-photo').textContent = simpler && age === 'enfant' ? text('resultSimpler', age) : text('otherPhoto', age);
@@ -493,9 +551,28 @@ function fillResult() {
 }
 
 function setupResult() {
-  $('b-result-go').addEventListener('click', () => { go('s-modele'); draw(); });
+  $('b-result-go').addEventListener('click', () => { go('s-feuille'); fillSheet(); });
   $('b-result-crop').addEventListener('click', () => { go('s-cadre'); cropper.resize(); }); // le cadre est resté le même (CAD-06)
   $('b-result-photo').addEventListener('click', otherPhoto);
+}
+
+// ---------- Feuille ----------
+
+/** Montre l'image avec sa grille, et dit ce qu'il y aura à tracer (PRJ-06). */
+function fillSheet() {
+  if (!st.img) prepare();
+  $('sheet-now').textContent = sheetText(st.img, st.age);
+  draw();
+}
+
+function setupSheet() {
+  choices($('c-sheet'), sheetTexts, 'sheet', () => { prepare(); fillSheet(); });
+  $('b-sheet-back').addEventListener('click', () => { fillResult(); go('s-resultat'); });
+  $('b-sheet-go').addEventListener('click', () => {
+    if (!st.img.analysis.peek('target')) { analyse(); return; }
+    go('s-modele'); // déjà analysée pour cette feuille (ANA-17)
+    draw();
+  });
 }
 
 // ---------- Rendu final ----------
@@ -511,7 +588,7 @@ async function paintGoal() {
 }
 
 function setupGoal() {
-  $('b-goal-back').addEventListener('click', () => { fillResult(); go('s-resultat'); });
+  $('b-goal-back').addEventListener('click', () => { go('s-feuille'); fillSheet(); });
   $('b-goal-go').addEventListener('click', startLesson);
   $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); draw(); });
 }
@@ -546,7 +623,7 @@ function renderStep() {
   $('dots').innerHTML = [...new Set(st.lesson.map(s => s.step))].map((s, i) =>
     `<li ${s === step ? 'class="now" aria-current="step"' : i + 1 < n ? 'class="done"' : ''}><span>${i + 1}</span><b>${stepNames[s]}</b></li>`).join('');
   $('st-dur').textContent = durationText(st.age);
-  $('st-paper').textContent = paperText(st.img.cols, st.img.rows, st.age);
+  $('st-paper').textContent = paperText(st.img, st.age);
   $('st-paper').hidden = st.at > 0;
   $('t-detail-w').hidden = !['contours', 'traits', 'encrage', 'petits', 'dessin'].includes(id);
   $('t-map').hidden = id !== 'modeler';
@@ -711,6 +788,7 @@ function setupZoom() {
   for (const place of document.querySelectorAll('.zoom')) place.prepend($('zoom-tools').content.cloneNode(true));
   const scene = (source, more) => () => st.img && { source, cols: st.img.cols, rows: st.img.rows, look: st.look, most: mostZoom(), ...more() };
   const views = {
+    'sheet-cv': scene(sheets.step, () => ({ margin: true, grid: true })),
     cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, spots: st.painted?.spots, over: st.painted?.over })),
     'goal-cv': scene(sheets.goal, () => ({})),
     'goal-small': scene(sheets.goal, () => ({ flip: st.flip })),
@@ -780,11 +858,16 @@ function boot() {
   $('b-privacy-back').addEventListener('click', () => go(st.privacyFrom));
   $('b-home').addEventListener('click', () => go('s-accueil'));
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
-  $('b-sample').addEventListener('click', () => { prepare(sampleCanvas()); analyse(); });
+  $('b-sample').addEventListener('click', () => {
+    const canvas = sampleCanvas(), { width, height } = canvas;
+    dropImage();
+    rateImage({ canvas, width, height, file: null, drawing: false });
+  });
 
   setupCrop();
   setupAnalysis();
   setupResult();
+  setupSheet();
   setupGoal();
 
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
@@ -805,7 +888,7 @@ function boot() {
   $('b-again').addEventListener('click', () => startLesson());
   $('b-new').addEventListener('click', newProject);
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
-  addEventListener('resize', () => { if (['s-lecon', 's-modele'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
+  addEventListener('resize', () => { if (['s-feuille', 's-lecon', 's-modele'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
 
   show(firstScreen(st.known));
   setupInstall(() => st.age);

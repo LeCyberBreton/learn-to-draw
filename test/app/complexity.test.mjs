@@ -67,6 +67,14 @@ test('l’analyse donne le score, qui reste disponible une fois les vues donnée
   assert.deepEqual(measure(BENCH.S03()), score.measures);
 });
 
+test('le score se calcule seul, puis l’analyse reprend celui de l’image entière (CPX-05)', () => {
+  const image = BENCH.S05(), alone = createAnalysis(image), parts = [...alone.steps('score')];
+  assert.ok(parts.length >= 3 && parts.every((part, k) => part > (parts[k - 1] ?? 0) && part < 1), 'la barre avance');
+  alone.release();
+  assert.deepEqual(alone.score(), found.S05);
+  assert.deepEqual(createAnalysis({ ...image, score: found.S03 }).result(1).score, found.S03);
+});
+
 test('chaque niveau a un nom et une description, à chaque âge (CPX-02)', () => {
   assert.deepEqual(Object.keys(FR.complexity), LEVELS);
   for (const age of Object.keys(AGES)) for (const key of ['name', 'about']) {
@@ -105,13 +113,13 @@ test('le conseil a un texte à chaque âge, sauf pour une image simple, et ne ju
   }
 });
 
-test('le résultat s’ouvre avant le rendu final, sans montrer le score, et la photo reste ouverte pour la recadrer (CPX-03, CPX-07, CAD-06)', () => {
+test('le résultat s’ouvre avant la feuille, sans montrer le score, et la photo reste ouverte pour la recadrer (CPX-03, CPX-07, CAD-06)', () => {
   const app = read('site/js/app.js'), body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
-  assert.match(body('analyse'), /fillResult\(\);\s+go\('s-resultat'\)/);
-  assert.doesNotMatch(body('analyse'), /closePhoto/, 'le cadre est gardé');
+  assert.match(body('rateImage'), /fillResult\(\);\s+go\('s-resultat'\)/);
+  for (const name of ['rateImage', 'analyse']) assert.doesNotMatch(body(name), /closePhoto/, 'le cadre est gardé');
   assert.match(body('startLesson'), /closePhoto\(\)/, 'la photo est libérée quand la leçon s’ouvre');
-  assert.doesNotMatch(body('fillResult'), /\bscore\b(?!'\))/);
-  assert.match(body('setupResult'), /'b-result-go'[^\n]*go\('s-modele'\)[\s\S]*'b-result-crop'[^\n]*go\('s-cadre'\); cropper\.resize\(\)/);
+  assert.doesNotMatch(body('fillResult').replace('{ level } = source.score,', ''), /\bscore\b/);
+  assert.match(body('setupResult'), /'b-result-go'[^\n]*go\('s-feuille'\); fillSheet\(\)[\s\S]*'b-result-crop'[^\n]*go\('s-cadre'\); cropper\.resize\(\)/);
 });
 
 test('les enfants sont invités à prendre une image simple, avec l’accord d’un adulte (ENF-04)', () => {

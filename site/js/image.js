@@ -511,25 +511,3 @@ export function* shapeSteps(g, w, h, levels, radius = TUNING.forms.blur) {
   const soft = yield* part(blurSteps(g, w, h, Math.max(w, h) * radius), 0, 0.7);
   return yield* part(posterizeSteps(soft, levels), 0.7, 0.3);
 }
-
-/**
- * Le nombre de lignes de la grille pour un nombre de colonnes, avec des cases carrées.
- * @param {number} w
- * @param {number} h
- * @param {number} cols
- * @returns {number}
- */
-export function gridRows(w, h, cols) {
-  return Math.max(1, Math.round(cols * h / w));
-}
-
-/**
- * La taille d'une case de la grille sur une feuille A4, tournée comme l'image, avec 1 cm de marge.
- * @param {number} cols
- * @param {number} rows
- * @returns {number} en centimètres, au demi-centimètre inférieur
- */
-export function cellSize(cols, rows) {
-  const [across, down] = cols > rows ? [27.7, 19] : [19, 27.7];
-  return Math.max(0.5, Math.floor(Math.min(across / cols, down / rows) * 2) / 2);
-}

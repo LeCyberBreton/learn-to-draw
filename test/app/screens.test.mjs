@@ -25,15 +25,17 @@ test('l’accueil propose « Nouveau projet » et « Réglages », sans bouton i
 
 test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-03)', () => {
   assert.equal(afterLevel(true), 's-reglages');
-  for (const from of ['s-accueil', 's-photo', 's-resultat', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
-  // Un nouvel âge a changé la grille : la photo est à choisir de nouveau.
-  for (const from of ['s-resultat', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
-  for (const from of ['s-accueil', 's-photo', 's-cadre']) assert.equal(afterSettings(from, false), from);
+  for (const from of ['s-accueil', 's-photo', 's-resultat', 's-feuille', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
+  // Un nouvel âge a changé la grille : elle est à revoir avant la leçon ; ensuite, la photo est à choisir de nouveau.
+  assert.equal(afterSettings('s-modele', false), 's-feuille');
+  for (const from of ['s-lecon', 's-fin']) assert.equal(afterSettings(from, false), 's-photo');
+  for (const from of ['s-accueil', 's-photo', 's-cadre', 's-resultat', 's-feuille']) assert.equal(afterSettings(from, false), from);
 });
 
-test('« Annuler » ramène au recadrage, ou au choix de photo pour l’image d’exemple (ANA-03)', () => {
-  assert.equal(beforeAnalysis(true), 's-cadre');
-  assert.equal(beforeAnalysis(false), 's-photo');
+test('« Annuler » ramène à la feuille si elle est choisie, sinon au recadrage, ou au choix de photo pour l’image d’exemple (ANA-03)', () => {
+  assert.equal(beforeAnalysis(true, false), 's-cadre');
+  assert.equal(beforeAnalysis(false, false), 's-photo');
+  for (const cropping of [true, false]) assert.equal(beforeAnalysis(cropping, true), 's-feuille');
 });
 
 test('« Retour », depuis le recadrage, ramène au résultat si l’on en vient, sinon au choix de photo (CAD-06)', () => {
@@ -43,7 +45,7 @@ test('« Retour », depuis le recadrage, ramène au résultat si l’on en vient
 
 test('« Réglages » est accessible depuis chaque écran, sans doublon, sauf pendant l’analyse', () => {
   const shown = Object.keys(screens).filter(showsSettingsButton);
-  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-resultat', 's-modele', 's-lecon', 's-fin']);
+  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-resultat', 's-feuille', 's-modele', 's-lecon', 's-fin']);
 });
 
 test('chaque écran cité par le code existe', () => {

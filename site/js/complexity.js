@@ -4,8 +4,10 @@
  * @file Le score de complexité : cette image est-elle trop chargée pour être dessinée telle quelle (CPX-01, CPX-02) ? Il parle
  * de l'image, jamais de la personne (CPX-07). Fonctions pures, testables sans navigateur.
  */
-import { blur, greyMix, nearestTones, settle, stretch, toGray } from './image.js';
+import { blur, finish, greyMix, nearestTones, settle, stretch, toGray } from './image.js';
 import { TUNING } from './tuning.js';
+
+/** @typedef {{ contours: number, greys: number, regions: number, texture: number, spread: number }} Measures */
 
 /** Les niveaux, du plus simple au plus chargé ; leurs noms et leurs descriptions sont dans les textes. */
 export const LEVELS = ['simple', 'medium', 'busy', 'crowded'];
@@ -85,18 +87,20 @@ function countRegions(tones, w, least) {
 }
 
 /**
- * Les cinq mesures du score, sur l'image réduite.
+ * Les cinq mesures du score, sur l'image réduite, par morceaux : chacun rend la part déjà faite.
  * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
  * @param {typeof TUNING} [tuning]
- * @returns {{ contours: number, greys: number, regions: number, texture: number, spread: number }} `contours` : part des points
+ * @returns {Generator<number, Measures>} `contours` : part des points
  *   de contour ; `greys` : variété des gris, en bits ; `regions` : nombre de surfaces ; `texture` : écart moyen d'un point avec
  *   ses voisins ; `spread` : part des cases chargées
  */
-export function measure(image, tuning = TUNING) {
+export function* measureSteps(image, tuning = TUNING) {
   const set = tuning.complexity, { w, h, rgba } = reduce(image, set.grid), n = w * h;
+  yield 0.2;
   const greys = stretch(toGray(rgba, greyMix(rgba, w, h, tuning.greys)), tuning.greys), soft = blur(greys, w, h, set.blur);
   // Une image plus petite que la trame a moins de points pour la même longueur de trait : ses parts sont ramenées à la trame.
   const size = Math.max(w, h), small = Math.min(1, size / set.grid), lines = contours(soft, w, h, set.slope);
+  yield 0.5;
 
   const hist = new Float64Array(set.classes);
   for (let i = 0; i < n; i++) hist[Math.min(set.classes - 1, Math.floor(greys[i] * set.classes / 256))]++;
@@ -118,6 +122,7 @@ export function measure(image, tuning = TUNING) {
     length += lines[i];
   }
 
+  yield 0.7;
   const tones = settle(nearestTones(greys, w, h, set.tones, tuning.tones), w, h, set.tones, tuning.tones.settle);
   return {
     contours: small * length / n,
@@ -127,6 +132,9 @@ export function measure(image, tuning = TUNING) {
     spread: inside.reduce((sum, k, cell) => sum + share(small * k, set.full * area[cell]), 0) / (cols * rows)
   };
 }
+
+/** `measureSteps()` d'un trait. */
+export const measure = (image, tuning = TUNING) => finish(measureSteps(image, tuning));
 
 /**
  * Le rang du niveau d'un score dans `LEVELS` (CPX-02).
@@ -150,16 +158,16 @@ export function adviceFor(level, canCrop) {
 
 /**
  * Les points que chaque mesure apporte au score : de 0 à son poids.
- * @param {ReturnType<typeof measure>} measures
+ * @param {Measures} measures
  * @param {typeof TUNING.complexity} [set]
- * @returns {ReturnType<typeof measure>}
+ * @returns {Measures}
  */
 export const pointsOf = (measures, set = TUNING.complexity) => Object.fromEntries(Object.entries(set.measures)
   .map(([name, { weight, from, to }]) => [name, weight * Math.min(1, Math.max(0, (measures[name] - from) / (to - from)))]));
 
 /**
  * Le score et le niveau tirés de mesures déjà faites : changer un poids ou une borne ne demande pas de remesurer l'image.
- * @param {ReturnType<typeof measure>} measures
+ * @param {Measures} measures
  * @param {typeof TUNING.complexity} [set]
  * @returns {{ score: number, level: string }} `level` : une valeur de `LEVELS`
  */
@@ -172,9 +180,14 @@ export function rate(measures, set = TUNING.complexity) {
  * Le score d'une image, de 0 (très simple) à 100 (très chargée), son niveau et ses mesures (CPX-01, CPX-02).
  * @param {{ w: number, h: number, rgba: Uint8ClampedArray }} image
  * @param {typeof TUNING} [tuning]
- * @returns {{ score: number, level: string, measures: ReturnType<typeof measure> }} `level` : une valeur de `LEVELS`
+ * @returns {{ score: number, level: string, measures: Measures }} `level` : une valeur de `LEVELS`
  */
 export function complexityOf(image, tuning = TUNING) {
-  const measures = measure(image, tuning);
+  return finish(complexitySteps(image, tuning));
+}
+
+/** `complexityOf()` par morceaux. */
+export function* complexitySteps(image, tuning = TUNING) {
+  const measures = yield* measureSteps(image, tuning);
   return { ...rate(measures, tuning.complexity), measures };
 }

@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : treize écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : quatorze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -17,6 +17,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
+| `site/js/grid.js`              | Les feuilles, la grille d'une image et la taille d'une case : fonctions pures, testées sans navigateur. |
 | `site/js/layers.js`            | Les couches de gris, de la première ombre au rendu final, et la carte d'aide : fonctions pures, testées sans navigateur. |
 | `site/js/guides.js`            | Les repères de l'enveloppe et la carte des ombres : fonctions pures, testées sans navigateur. |
 | `site/js/ink.js`               | L'encrage d'un dessin, et sa réunion avec les limites des surfaces : fonctions pures, testées sans navigateur. |
@@ -110,9 +111,11 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
 2. L'écran de recadrage montre cette image réduite (CAD-01). Si la personne garde une partie de la photo,
    `cropPhoto()` relit le fichier et en tire une nouvelle image de travail, plus nette que l'aperçu agrandi.
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
-3. `prepare()` ajuste au centre au rapport colonnes / lignes, pour des cases carrées
-   (PHO-03).
-4. L'écran d'analyse montre l'avancement, puis l'écran du résultat s'ouvre, avant le rendu final et la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
+3. `rateImage()` calcule le score seul, puis l'écran du résultat s'ouvre. `st.source` garde la partie choisie jusqu'à la leçon.
+   L'écran de la feuille appelle `prepare()` : `gridFor()` (`grid.js`) choisit la grille selon l'âge, le score et la feuille, et l'image
+   est ajustée au centre au rapport colonnes / lignes, pour des cases carrées (PHO-03, NIV-10). Changer de feuille refait
+   seulement cet ajustement.
+4. « Continuer » lance `analyse()`, une seule fois par feuille. L'écran d'analyse montre l'avancement, avant le rendu final et la leçon ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
    et rendu final 350 ms, une seule fois, puis tons et couches 810 ms, formes 160 ms, contours 310 ms ; à 1 600 × 1 067 : 580 ms, puis
    1 370, 310 et 280 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
@@ -229,8 +232,8 @@ pixels avec `cellSize()`, la taille des cases à tracer sur la feuille.
 
 ## Le score de complexité (`complexity.js`)
 
-`complexityOf()` rend un score, son niveau et ses cinq mesures (CPX-01). Il se calcule en premier, avant que les couleurs entières
-soient libérées, et `release()` le garde. L'écran du résultat montre le niveau, jamais le score (CPX-07) :
+`complexityOf()` rend un score, son niveau et ses cinq mesures (CPX-01). Il se calcule seul, dans sa propre analyse, car la grille
+en dépend (CPX-05) ; l'analyse de la leçon le reçoit au lieu de le refaire. L'écran du résultat montre le niveau, jamais le score (CPX-07) :
 `adviceFor()` dit quelle action passe en premier, et `fillResult()` (`app.js`) écrit le conseil et place les boutons (CPX-03).
 
 - **Taille fixe** : `reduce()` ramène l'image à 480 points de grand côté, avec la moyenne exacte de chaque surface. `shrinkColors()`
