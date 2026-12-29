@@ -6,6 +6,20 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.15] - 2026-12-29
+
+### Ajouté
+
+- Avant la leçon, une barre montre l'avancement de l'analyse de l'image. « Annuler » l'arrête tout de suite et ramène
+  à l'écran précédent, cadre compris (ANA-03).
+- Si l'analyse échoue, un message propose de commencer la leçon quand même, de changer le cadre ou de choisir une
+  autre photo (ANA-07).
+
+### Modifié
+
+- L'application ne se fige plus pendant les calculs, y compris quand le curseur « Détails » change : l'ancienne image
+  reste affichée jusqu'à la nouvelle (ANA-02, PLT-02).
+
 ## [0.1.14] - 2026-12-29
 
 ### Modifié

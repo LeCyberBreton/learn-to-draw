@@ -3,12 +3,16 @@
 /**
  * @file L'analyse d'une image : ses gris préparés, puis chaque vue, calculée une seule fois (ANA-06, ANA-17).
  * Sans navigateur ni hasard : la même image et les mêmes réglages donnent le même résultat (ANA-04).
+ * Tout se calcule par morceaux, pour montrer l'avancement et pouvoir s'arrêter (ANA-03) ; `runner.js` les enchaîne.
  */
-import { edges, greyMix, posterize, settle, shapes, smooth, stretch, toGray } from './image.js';
+import { edgeSteps, finish, greyMix, part, posterizeSteps, settleSteps, shapeSteps, smoothSteps, stretch, toGray } from './image.js';
 import { TUNING } from './tuning.js';
 
 /** Le numéro du format rendu par `result()` : il augmente quand ce format change. */
 export const SCHEMA = 1;
+
+/** La part de chaque calcul dans la durée d'une analyse, mesurée à 1 200 pixels : la barre avance à peu près régulièrement. */
+const SHARES = { greys: 0.35, forms: 0.15, lines: 0.3, tones: 0.2 };
 
 /**
  * Les gris de l'analyse : un mélange adapté aux couleurs, étiré sur toute l'étendue, puis lissé sans toucher aux bords (ANA-09).
@@ -16,9 +20,17 @@ export const SCHEMA = 1;
  * @param {typeof TUNING} [tuning]
  * @returns {Float32Array}
  */
-export function prepareGreys({ w, h, rgba }, tuning = TUNING) {
-  const greys = stretch(toGray(rgba, greyMix(rgba, w, h, tuning.greys)), tuning.greys);
-  return smooth(greys, w, h, tuning.smooth);
+export const prepareGreys = (image, tuning = TUNING) => finish(greySteps(image, tuning));
+
+/** `prepareGreys()` par morceaux. */
+function* greySteps({ w, h, rgba }, tuning) {
+  const mix = greyMix(rgba, w, h, tuning.greys);
+  yield 0.15;
+  let greys = toGray(rgba, mix);
+  yield 0.2;
+  greys = stretch(greys, tuning.greys);
+  yield 0.3;
+  return yield* part(smoothSteps(greys, w, h, tuning.smooth), 0.3, 0.7);
 }
 
 /**
@@ -28,22 +40,64 @@ export function prepareGreys({ w, h, rgba }, tuning = TUNING) {
  */
 export function createAnalysis(image, tuning = TUNING) {
   const { w, h } = image, done = new Map();
-  const once = (key, compute) => {
-    if (!done.has(key)) done.set(key, compute());
+  /** Calcule par morceaux, ou reprend ce qui l'est déjà. */
+  function* once(key, compute) {
+    if (!done.has(key)) done.set(key, yield* compute());
     return done.get(key);
-  };
-  const greys = () => once('greys', () => prepareGreys(image, tuning));
+  }
+  function* greys() {
+    const found = yield* once('greys', () => greySteps(image, tuning));
+    image = null; // les couleurs ne servent plus (ANA-16)
+    return found;
+  }
 
-  /** Les grandes formes : le ton de chaque pixel, de 0 (le plus foncé) au plus clair. */
-  const forms = () => once('forms', () => shapes(greys(), w, h, tuning.forms.tones, tuning.forms.blur));
-  /** Les traits, pour un détail de 1 à 5 : 1 sur un trait, 0 ailleurs. */
-  const lines = detail => once(`lines${detail}`, () => edges(greys(), w, h, detail, tuning.lines));
-  /** Les valeurs : le ton de chaque pixel, de 0 (le plus foncé) au plus clair. */
-  const tones = () => once('tones', () => settle(posterize(greys(), tuning.tones.count), w, h, tuning.tones.count, tuning.tones.settle));
+  /** Les vues par morceaux ; le détail ne sert qu'aux traits. */
+  const views = {
+    *forms() {
+      const g = yield* greys();
+      return yield* once('forms', () => shapeSteps(g, w, h, tuning.forms.tones, tuning.forms.blur));
+    },
+    *lines(detail) {
+      const g = yield* greys();
+      return yield* once(`lines${detail}`, () => edgeSteps(g, w, h, detail, tuning.lines));
+    },
+    *tones() {
+      const g = yield* greys(), { count, settle } = tuning.tones;
+      return yield* once('tones', function* () {
+        const raw = yield* part(posterizeSteps(g, count), 0, 0.3);
+        return yield* part(settleSteps(raw, w, h, count, settle), 0.3, 0.7);
+      });
+    },
+    *result(detail) {
+      const found = {};
+      let from = 0;
+      for (const [name, share] of Object.entries(SHARES)) {
+        found[name] = yield* part(name === 'greys' ? greys() : views[name](detail), from, share);
+        yield from += share;
+      }
+      const { forms, lines, tones } = found;
+      return { schema: SCHEMA, tuning: structuredClone(tuning), w, h, detail, forms, lines, tones };
+    }
+  };
 
   return {
-    forms, lines, tones,
+    /**
+     * Une vue, ou le résultat entier, par morceaux : chacun rend la part déjà faite, de 0 à 1.
+     * @param {'forms'|'lines'|'tones'|'result'} view
+     * @param {number} [detail]
+     */
+    steps: (view, detail) => views[view](detail),
+    /** Les grandes formes : le ton de chaque pixel, de 0 (le plus foncé) au plus clair. */
+    forms: () => finish(views.forms()),
+    /** Les traits, pour un détail de 1 à 5 : 1 sur un trait, 0 ailleurs. */
+    lines: detail => finish(views.lines(detail)),
+    /** Les valeurs : le ton de chaque pixel, de 0 (le plus foncé) au plus clair. */
+    tones: () => finish(views.tones()),
     /** Le résultat entier, sans fonction : il peut se copier vers un autre fil ou s'enregistrer. */
-    result: detail => ({ schema: SCHEMA, tuning: structuredClone(tuning), w, h, detail, forms: forms(), lines: lines(detail), tones: tones() })
+    result: detail => finish(views.result(detail)),
+    /** Oublie les vues, données à la page ; les gris restent, pour en calculer d'autres. */
+    release() {
+      for (const key of [...done.keys()]) if (key !== 'greys') done.delete(key);
+    }
   };
 }

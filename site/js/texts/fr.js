@@ -167,6 +167,24 @@ export const FR = {
     cropDone: 'Valider le cadre',
     cropWhole: 'Garder toute l’image',
 
+    // Analyse
+    analysisTitle: { t: 'Ta leçon se prépare', v: 'Préparation de la leçon' },
+    analysisText: {
+      enfant: 'L’appli cherche les formes de ton image. Ça ne prend pas longtemps !',
+      t: 'L’application cherche les formes et les ombres de ton image. Ça prend quelques secondes.',
+      v: 'L’application cherche les formes et les ombres de votre image. Cela prend quelques secondes.'
+    },
+    analysisNow: 'Avancement : {percent}\u00a0%',
+    analysisCancel: 'Annuler',
+    failTitle: 'Un problème est survenu',
+    failNote: {
+      enfant: 'Dans la leçon, tu verras peut-être seulement ton image.',
+      t: 'Si tu commences quand même, certaines étapes montreront peut-être seulement ton image.',
+      v: 'Si vous commencez quand même, certaines étapes montreront peut-être seulement votre image.'
+    },
+    failGo: 'Commencer quand même',
+    failCrop: 'Changer le cadre',
+
     // Leçon
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',
@@ -250,6 +268,24 @@ export const FR = {
         what: 'Cette grande photo ne s’ouvre pas.',
         why: 'Vous n’y êtes pour rien : elle est trop lourde pour l’appareil, ou le fichier est abîmé.',
         fix: 'Choisissez une photo plus petite, ou essayez avec l’image d’exemple.'
+      }
+    },
+    analysis: {
+      enfant: { what: 'L’appli n’a pas réussi à préparer ton image.', why: 'Ton appareil est peut-être trop occupé.', fix: 'Essaie une autre photo, ou commence quand même.' },
+      ado: {
+        what: 'Impossible de préparer cette image.',
+        why: 'Ton appareil manque peut-être de mémoire.',
+        fix: 'Essaie une autre photo, ou commence la leçon quand même.'
+      },
+      adulte: {
+        what: 'Cette image n’a pas pu être préparée.',
+        why: 'L’appareil manque peut-être de mémoire.',
+        fix: 'Choisissez une autre photo, ou commencez la leçon quand même.'
+      },
+      senior: {
+        what: 'Cette image n’a pas pu être préparée.',
+        why: 'Vous n’y êtes pour rien : l’appareil manque peut-être de mémoire.',
+        fix: 'Choisissez une autre photo, ou commencez la leçon quand même.'
       }
     },
     shape: {

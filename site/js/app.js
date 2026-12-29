@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, choix de la photo, recadrage, analyse, étapes guidées. Tout se passe sur l'appareil.
  */
 import { AGES, EXPS } from './levels.js';
 import { text, stepTexts, errorText, durationText, paperText, offlineText, ageTexts, expTexts } from './texts.js';
 import { gridRows, toGray } from './image.js';
-import { createAnalysis } from './analysis.js';
+import { openAnalysis } from './runner.js';
 import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
@@ -15,7 +15,7 @@ import { sampleCanvas } from './sample.js';
 import { setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
 import { offlineStatus } from './offline.js';
-import { afterLevel, afterSettings, firstScreen, showsSettingsButton } from './screens.js';
+import { afterLevel, afterSettings, beforeAnalysis, firstScreen, showsSettingsButton } from './screens.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -25,11 +25,11 @@ const NOTICE_MS = 10000; // au moins 8 secondes (ACC-10)
 const st = {
   age: 'adulte', exp: 'debutant',
   step: 0,
-  img: null,        // { file, rgba, gray, w, h, cols, rows, analysis } ; file : la photo d'origine, en mémoire vive seulement (ANA-01)
+  img: null,        // { file, rgba, gray, w, h, cols, rows, analysis } ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; analysis : de `openAnalysis`
   photo: null,      // { file, canvas, width, height } : la photo en cours de recadrage ; canvas : son aperçu réduit
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, detail: 3,
-  painted: null,    // { key, data } : la dernière vue peinte ; `analysis` garde les vues calculées (ANA-17)
+  painted: null,    // { key, id, data } : la dernière vue peinte ; `analysis` garde les vues calculées (ANA-17)
   screen: '',       // l'écran affiché
   from: '',         // l'écran d'où les réglages ont été ouverts
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
@@ -184,7 +184,14 @@ function prepare(source, { width, height } = source, file = null) {
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h);
   const rgba = ctx.getImageData(0, 0, w, h).data;
-  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, analysis: createAnalysis({ w, h, rgba }) };
+  dropImage();
+  st.img = { file, rgba, gray: toGray(rgba), w, h, cols, rows, analysis: openAnalysis({ w, h, rgba }) };
+}
+
+/** Oublie l'image de la leçon et arrête son analyse. */
+function dropImage() {
+  st.img?.analysis.close();
+  st.img = null;
   st.painted = null;
 }
 
@@ -193,9 +200,8 @@ async function openFile(file) {
   if (!file) return;
   photoError('');
   setOpening(file);
-  st.img = null; // la photo précédente est libérée avant d'ouvrir la suivante (ANA-01)
+  dropImage(); // la photo précédente est libérée avant d'ouvrir la suivante (ANA-01)
   closePhoto();
-  st.painted = null;
   try {
     const photo = await openPhoto(file, maxSide(screen.width, screen.height));
     if (st.opening !== file) return; // une autre photo ou un autre écran a été choisi entre-temps
@@ -253,7 +259,7 @@ function closePhoto() {
   cropper.close();
 }
 
-/** Ouvre la leçon sur la partie gardée. */
+/** Analyse la partie gardée, puis ouvre la leçon. */
 async function keepFrame(frame) {
   if (st.opening) return; // déjà demandé
   const { file, canvas } = st.photo;
@@ -273,8 +279,7 @@ async function keepFrame(frame) {
     if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
   }
   prepare(source, { width: frame.w, height: frame.h }, file);
-  closePhoto();
-  startLesson();
+  analyse();
 }
 
 function setupCrop() {
@@ -293,6 +298,60 @@ function setupCrop() {
   $('b-crop').addEventListener('click', () => keepFrame(cropper.frame));
   $('b-whole').addEventListener('click', () => keepFrame(fullFrame(cropper.size)));
   $('b-crop-back').addEventListener('click', () => { closePhoto(); go('s-photo'); });
+}
+
+// ---------- Analyse ----------
+
+/** Analyse l'image préparée, puis ouvre la leçon. La photo en recadrage reste ouverte jusque-là, pour y revenir. */
+async function analyse() {
+  const { img } = st;
+  resetDetail();
+  showProgress(0);
+  go('s-analyse');
+  try {
+    await img.analysis.result(st.detail, part => { if (st.img === img) showProgress(part); });
+  } catch (e) {
+    if (st.img !== img) return; // annulée
+    $('fail-text').textContent = errorText('analysis', st.age);
+    $('b-fail-crop').hidden = !st.photo; // l'image d'exemple ne se recadre pas (CAD-01)
+    go('s-echec');
+    return;
+  }
+  if (st.img === img) openLesson();
+}
+
+/** Avance la barre ; le texte, lu par les lecteurs d'écran, change seulement tous les quarts (ACC-08). */
+function showProgress(part) {
+  $('progress').value = part;
+  const now = text('analysisNow', st.age, { percent: Math.floor(part * 4) * 25 });
+  if ($('progress-now').textContent !== now) $('progress-now').textContent = now;
+}
+
+/** Arrête l'analyse et revient à l'écran d'où elle est partie : le recadrage, cadre compris, ou le choix de photo (ANA-03). */
+function leaveAnalysis() {
+  dropImage();
+  go(beforeAnalysis(st.photo !== null));
+  if (st.photo) cropper.resize();
+}
+
+/** Après un échec, la leçon calcule chaque vue à son étape, dans la page ; celle qui échoue laisse voir la photo (ANA-07). */
+function skipAnalysis() {
+  const { w, h, rgba, analysis } = st.img;
+  analysis.close();
+  st.img.analysis = openAnalysis({ w, h, rgba }, { spawn: null });
+  openLesson();
+}
+
+function openLesson() {
+  closePhoto();
+  startLesson();
+}
+
+function setupAnalysis() {
+  $('b-cancel').addEventListener('click', leaveAnalysis);
+  $('b-fail-crop').addEventListener('click', leaveAnalysis);
+  $('b-fail-photo').addEventListener('click', () => { dropImage(); closePhoto(); go('s-photo'); });
+  $('b-fail-go').addEventListener('click', skipAnalysis);
 }
 
 // ---------- Leçon ----------
@@ -379,34 +438,46 @@ function drawGrid(ctx, M, line, w, h, cols, rows) {
   for (let j = 0; j < rows; j++) ctx.fillText(String(j + 1), M / 2, M + (j + 0.5) * h / rows);
 }
 
-/** Les pixels d'une vue. */
+/** La vue de l'analyse qui sert à chaque étape. */
+const VIEWS = { formes: 'forms', contours: 'lines', valeurs: 'tones' };
+
+/** Demande une vue qui manque, puis redessine. Si elle échoue, la leçon continue avec ce qui est affiché (ANA-07). */
+function fetchView(name) {
+  const { img } = st;
+  img.analysis.view(name, st.detail).then(() => { if (st.img === img && st.screen === 's-lecon') draw(); }, () => { });
+}
+
+/** Les pixels d'une vue. En attendant l'analyse : la même vue avec l'ancien détail, sinon la photo en gris pâle. */
 function view(id) {
   const key = id === 'contours' ? `contours${st.detail}` : id;
   if (st.painted?.key === key) return st.painted.data;
   const { w, h, gray, rgba, analysis } = st.img;
+  const found = VIEWS[id] && analysis.peek(VIEWS[id], st.detail);
+  if (VIEWS[id] && !found) {
+    fetchView(VIEWS[id]);
+    return st.painted?.id === id ? st.painted.data : view('grille');
+  }
   const out = new ImageData(w, h);
   const d = out.data;
-  const paint = (i, v) => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; };
+  const pixels = new Uint32Array(d.buffer); // un gris opaque s'écrit d'un coup, au lieu de quatre
+  const paint = (i, v) => { pixels[i] = 0xFF000000 | v * 0x010101; };
   if (id === 'photo' || id === 'couleurs') d.set(rgba);
   else if (id === 'grille') { // la grille se trace sur la photo, en gris pâle
     for (let i = 0; i < gray.length; i++) paint(i, Math.round(255 - (255 - gray[i]) * 0.45));
   } else if (id === 'formes') {
-    const s = analysis.forms();
-    const tones = [140, 205, 255];
+    const s = found, tones = [140, 205, 255];
     for (let i = 0; i < s.length; i++) {
       const x = i % w;
       const edge = (x + 1 < w && s[i + 1] !== s[i]) || (i + w < s.length && s[i + w] !== s[i]);
       paint(i, edge ? 40 : tones[s[i]]);
     }
   } else if (id === 'contours') {
-    const e = analysis.lines(st.detail);
-    for (let i = 0; i < e.length; i++) paint(i, e[i] ? 42 : Math.round(255 - (255 - gray[i]) * 0.12));
+    for (let i = 0; i < found.length; i++) paint(i, found[i] ? 42 : Math.round(255 - (255 - gray[i]) * 0.12));
   } else if (id === 'valeurs') {
-    const p = analysis.tones();
     const tones = [110, 181, 255];
-    for (let i = 0; i < p.length; i++) paint(i, tones[p[i]]);
+    for (let i = 0; i < found.length; i++) paint(i, tones[found[i]]);
   }
-  st.painted = { key, data: out };
+  st.painted = { key, id, data: out };
   return out;
 }
 
@@ -448,7 +519,7 @@ function boot() {
   $('b-go').addEventListener('click', () => {
     saveProfile();
     fillTexts();
-    if (st.img && st.img.cols !== AGES[st.age].cols) st.img = null; // la grille change avec l'âge : recharger la photo
+    if (st.img && st.img.cols !== AGES[st.age].cols) dropImage(); // la grille change avec l'âge : recharger la photo
     const next = afterLevel(st.known);
     st.known = true;
     go(next);
@@ -461,9 +532,10 @@ function boot() {
   $('b-privacy-back').addEventListener('click', () => go(st.privacyFrom));
   $('b-home').addEventListener('click', () => go('s-accueil'));
   $('f-photo').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
-  $('b-sample').addEventListener('click', () => { const c = sampleCanvas(); prepare(c); startLesson(); });
+  $('b-sample').addEventListener('click', () => { prepare(sampleCanvas()); analyse(); });
 
   setupCrop();
+  setupAnalysis();
 
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });
