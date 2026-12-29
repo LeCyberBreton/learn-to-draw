@@ -103,5 +103,5 @@ test('une photo tournée garde la même partie, dessinée dans le nouveau sens (
 });
 
 test('chaque raison a son message (UX-05)', () => {
-  assert.deepEqual(Object.keys(FR.errors).sort(), ['large', 'photo', 'shape']);
+  assert.deepEqual(Object.keys(FR.errors).sort(), ['analysis', 'large', 'photo', 'shape']);
 });

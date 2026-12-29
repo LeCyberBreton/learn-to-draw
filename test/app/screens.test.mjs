@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterLevel, afterSettings, firstScreen, showsSettingsButton } from '../../site/js/screens.js';
+import { afterLevel, afterSettings, beforeAnalysis, firstScreen, showsSettingsButton } from '../../site/js/screens.js';
 import { canOffer } from '../../site/js/update.js';
 import { read } from './site_files.mjs';
 
@@ -31,7 +31,12 @@ test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-0
   for (const from of ['s-accueil', 's-photo', 's-cadre']) assert.equal(afterSettings(from, false), from);
 });
 
-test('« Réglages » est accessible depuis chaque écran, sans doublon', () => {
+test('« Annuler » ramène au recadrage, ou au choix de photo pour l’image d’exemple (ANA-03)', () => {
+  assert.equal(beforeAnalysis(true), 's-cadre');
+  assert.equal(beforeAnalysis(false), 's-photo');
+});
+
+test('« Réglages » est accessible depuis chaque écran, sans doublon, sauf pendant l’analyse', () => {
   const shown = Object.keys(screens).filter(showsSettingsButton);
   assert.deepEqual(shown, ['s-photo', 's-cadre', 's-lecon', 's-fin']);
 });

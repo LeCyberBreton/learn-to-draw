@@ -74,7 +74,7 @@ Le niveau visé est WCAG 2.2 AA.
 | ACC-05 | Une alternative à chaque glissement. | Le cadre et ses poignées se déplacent aussi avec des boutons fléchés et les flèches du clavier, pour le même résultat ; un test compare. Toucher une poignée la choisit, et un texte dit ce que les flèches déplacent. Le zoom de la leçon suivra la même règle (UX-11). | Fait 0.1.11 |
 | ACC-06 | Taille des cibles (étend ACC-01). | 44 px au moins, 52 px pour les enfants, 58 px pour les seniors, petits boutons compris ; 8 px entre deux cibles ; un test lit la CSS. Les poignées du cadre suivent la même règle (CAD-02). | Fait 0.1.7 |
 | ACC-07 | Contraste (étend ACC-02). | 4,5:1 pour le texte, 7:1 pour les seniors, 3:1 pour les éléments graphiques ; un test les calcule depuis la CSS. | Fait 0.1.7 |
-| ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape ou d'écran place le focus sur le titre, qui contient « Étape n sur N » pendant la leçon. L'avancement de l'analyse sera annoncé avec elle (ANA-03). | Fait 0.1.7 |
+| ACC-08 | Lecteurs d'écran. | Chaque commande a un nom ; un changement d'étape ou d'écran place le focus sur le titre, qui contient « Étape n sur N » pendant la leçon. L'avancement de l'analyse est annoncé tous les quarts (ANA-03). | Fait 0.1.7 |
 | ACC-10 | Pas de limite de temps. | Aucune action n'expire. Un message temporaire reste au moins 8 secondes, et jusqu'à sa fermeture pour les seniors. | Fait 0.1.2 |
 | ACC-11 | Clavier. | Tout se fait au clavier, dans l'ordre visuel, avec un contour de focus de 3 px au moins ; les flèches changent un choix. | Fait 0.1.7 |
 | ACC-14 | Vérifier à la main. | Avant la version 0.2.0, le parcours complet est fait avec TalkBack et VoiceOver. | Prévu 0.2 |
@@ -115,7 +115,7 @@ Le niveau visé est WCAG 2.2 AA.
 | PERF-06 | Maîtriser la mémoire. | Moins de 250 Mo pour une image de 24 mégapixels, image d'origine comprise (ANA-01). | À confirmer 0.2 |
 | PERF-08 | Accepter les grandes images. | 24 mégapixels sont lus en réduction ; si le navigateur refuse, ou au-delà de 70 mégapixels, un message propose une image plus petite. Une image de moins de 100 pixels de côté, ou plus de 10 fois plus longue que large, est refusée avec un message. | Fait 0.1.10 |
 | PLT-01 | Appareil et navigateurs de référence. | Les durées se mesurent sur un Samsung Galaxy A42 5G. Navigateurs : les deux dernières versions majeures de Safari, Chrome, Edge et Firefox. | Prévu 0.2 |
-| PLT-02 | S'adapter au navigateur. | Sans calcul hors du fil principal, l'analyse se fait par tranches et donne le même résultat ; un test simule ce cas. | Prévu 0.2 |
+| PLT-02 | S'adapter au navigateur. | Sans calcul hors du fil principal, l'analyse se fait par tranches et donne le même résultat ; un test simule ce cas. | Fait 0.1.15 |
 | TST-01 | Des tests rapides. | `npm test` dure moins de 30 secondes, sans réseau ni dépendance. | Fait 0.1.3 |
 | TST-04 | Un test par défaut corrigé. | Chaque correction ajoute un test, ou la pull request dit pourquoi c'est impossible. | Prévu 0.2 |
 

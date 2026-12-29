@@ -295,8 +295,9 @@ test('la leçon ne s’ouvre qu’après « Valider le cadre » ou « Garder tou
   const app = read('site/js/app.js');
   const body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
   assert.match(body('openFile'), /go\('s-cadre'\)/);
-  assert.doesNotMatch(body('openFile'), /startLesson|prepare\(/);
-  assert.match(body('keepFrame'), /startLesson\(\)/);
+  assert.doesNotMatch(body('openFile'), /startLesson|openLesson|analyse|prepare\(/);
+  assert.match(body('keepFrame'), /analyse\(\)/);
+  assert.match(body('analyse'), /openLesson\(\)/, 'l’analyse ouvre la leçon');
   assert.equal(app.match(/keepFrame\(/g).length, 3, 'sa définition et les deux boutons');
 });
 

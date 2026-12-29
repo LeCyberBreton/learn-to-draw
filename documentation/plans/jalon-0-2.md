@@ -30,15 +30,15 @@ cette note, puis passe `npm run check`.
 | 10 | Cadre de recadrage | `feat/crop-frame` | PHO-06, CAD-01, CAD-02, ACC-05, SEN-05 | Fait |
 | 11 | Rapports et rotation | `feat/crop-ratios` | CAD-03, CAD-04 | Fait |
 | 12 | Banc d'images | `test/synthetic-bench` | TST-03, TST-05, ANA-04 | Fait |
-| 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | En relecture |
-| 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PERF-05, PLT-02 | À faire |
+| 13 | Calcul et réglages | `feat/analysis-pipeline` | ANA-05, ANA-06, ANA-08, ANA-09, ANA-17 | Fait |
+| 14 | Avancement et annulation | `feat/analysis-worker` | ANA-02, ANA-03, ANA-07, ANA-16, PLT-02 | En relecture |
 | 15 | Tons de gris | `feat/tone-levels` | NIV-06, ANA-10, ANA-11 | À faire |
 | 16 | Échelle de gris | `feat/grey-scale` | NIV-07, NIV-13 | À faire |
 | A | Contours fidèles | `feat/faithful-outlines` | ANA-12, ANA-13, ANA-18, ANA-21 | À faire |
 | B | Rendu final | `feat/target-drawing` | IMG-11 à IMG-14 | À faire |
 | C | Étapes et sous-étapes | `feat/layered-steps` | ANA-22, ETA-07 à ETA-11, ETA-17 à ETA-19, ERR-01 à ERR-04 | À faire |
 | E | Réglage « Dessin » | `feat/drawing-mode` | PRJ-19, ANA-19, ANA-20 | À faire |
-| F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04 | À faire |
+| F | Zoom | `feat/lesson-zoom` | UX-11, UX-13, PERF-04, PERF-05 | À faire |
 | G | Lecture à voix haute | `feat/read-aloud` | VOI-01 à VOI-06 | À faire |
 | 17 | Guide de crayons | `feat/pencil-guide` | NIV-08, NIV-14, NIV-15 | À faire |
 | 18 | Score | `feat/complexity-score` | CPX-01, CPX-02, CPX-07 | À faire |
@@ -119,5 +119,7 @@ Jusqu'au lot D, la sous-étape 5d se fait sans la case agrandie. CPX-06 est repo
 - Pour CAD-06 (lot 20), il faudra garder aussi le cadre validé, son rapport et les quarts de tour : ils sont oubliés une fois la leçon ouverte.
 - La case agrandie (lot D) relira le fichier d'origine, qui n'est pas tourné : elle aura besoin des quarts de tour.
 - Les poignées du cadre sont des boutons dans un SVG : à essayer avec TalkBack et VoiceOver (ACC-14, lot 24).
-- À 1 600 pixels, sur un ordinateur ralenti quatre fois, la vue « Contours » prend 1,2 seconde, contre
-  0,7 à 1 200 pixels. À mesurer sur l'appareil de référence et à optimiser (lots 13 et 14).
+- À 1 600 pixels, sur un ordinateur ralenti quatre fois, l'analyse entière prend environ 1,5 seconde dans le worker, et 5 par
+  tranches. À mesurer sur l'appareil de référence.
+- PERF-05 passe au lot F : l'analyse ne bloque plus la page, mais peindre une vue à 1 600 pixels prend encore 80 à
+  140 ms sur le même ordinateur ralenti. Le zoom demande le même travail.

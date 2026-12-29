@@ -189,7 +189,26 @@
       </div>
     </section>
 
-    <!-- 7. Leçon -->
+    <!-- 7. Analyse -->
+    <section id="s-analyse" class="screen" hidden>
+      <h2 tabindex="-1" id="analysis-title" data-t="analysisTitle"></h2>
+      <p data-t="analysisText"></p>
+      <progress id="progress" max="1" value="0" aria-labelledby="analysis-title"></progress>
+      <p class="spoken" id="progress-now" role="status"></p>
+      <button class="btn big ghost" id="b-cancel"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="analysisCancel"></span></button>
+    </section>
+
+    <!-- 8. Analyse impossible -->
+    <section id="s-echec" class="screen" hidden>
+      <h2 tabindex="-1" data-t="failTitle"></h2>
+      <p id="fail-text"></p>
+      <p class="note" data-t="failNote"></p>
+      <button class="btn big" id="b-fail-go"><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg><span data-t="failGo"></span></button>
+      <button class="btn big ghost" id="b-fail-crop"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="failCrop"></span></button>
+      <button class="btn big ghost" id="b-fail-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="otherPhoto"></span></button>
+    </section>
+
+    <!-- 9. Leçon -->
     <section id="s-lecon" class="screen" hidden>
       <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
       <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
@@ -221,7 +240,7 @@
       </div>
     </section>
 
-    <!-- 8. Fin -->
+    <!-- 10. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>

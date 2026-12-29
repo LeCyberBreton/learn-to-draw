@@ -3,8 +3,21 @@
 /**
  * @file Traitement d'image classique, sans IA : niveaux de gris, flou, lissage, contours (Sobel), posterisation.
  * Fonctions pures sur des tableaux, testables sans navigateur. Une image en gris est un Float32Array (0 à 255).
+ * Les longs calculs existent aussi par morceaux (`…Steps`) : ils rendent la main après chacun, avec la part déjà faite (0 à 1).
  */
 import { TUNING } from './tuning.js';
+
+/**
+ * Fait d'un trait un calcul par morceaux.
+ * @template T
+ * @param {Generator<number, T>} steps
+ * @returns {T}
+ */
+export function finish(steps) {
+  let step;
+  do step = steps.next(); while (!step.done);
+  return step.value;
+}
 
 /** La clarté naturelle : la part du rouge, du vert et du bleu dans le gris que l'œil perçoit. */
 const LUMA = [0.299, 0.587, 0.114];
@@ -91,20 +104,48 @@ export function stretch(g, set = TUNING.greys) {
  * @param {typeof TUNING.smooth} [set]
  * @returns {Float32Array}
  */
-export function smooth(g, w, h, set = TUNING.smooth) {
+export const smooth = (g, w, h, set = TUNING.smooth) => finish(smoothSteps(g, w, h, set));
+
+/** `smooth()` par morceaux. */
+export function* smoothSteps(g, w, h, set = TUNING.smooth) {
   const r = Math.round(Math.max(w, h) * set.radius);
   if (!r) return g.slice();
   const spare = new Float32Array(g.length), flat = set.texture * set.texture;
-  const mean = a => { boxLine(a, spare, w, h, r, 1, w); boxLine(spare, a, h, w, r, w, 1); return a; };
-  const base = mean(g.slice()), keep = mean(g.map(v => v * v));
+  let done = 0;
+  const mean = function* (a) {
+    boxLine(a, spare, w, h, r, 1, w);
+    yield ++done / 10;
+    boxLine(spare, a, h, w, r, w, 1);
+    yield ++done / 10;
+    return a;
+  };
+  const base = yield* mean(g.slice()), keep = yield* mean(g.map(v => v * v));
   for (let i = 0; i < g.length; i++) {
     const spread = Math.max(0, keep[i] - base[i] * base[i]); // la variance : grande sur un bord, petite ailleurs
     keep[i] = spread / (spread + flat);
     base[i] *= 1 - keep[i];
   }
-  mean(keep);
-  mean(base);
-  return base.map((v, i) => v + keep[i] * g[i]);
+  yield ++done / 10;
+  yield* mean(keep);
+  yield* mean(base);
+  for (let i = 0; i < g.length; i++) base[i] += keep[i] * g[i];
+  return base;
+}
+
+/**
+ * Un calcul par morceaux qui n'est qu'une partie d'un autre : sa part faite, de 0 à 1, devient `from` à `from + share`.
+ * @template T
+ * @param {Generator<number, T>} steps
+ * @param {number} from
+ * @param {number} share
+ * @returns {Generator<number, T>}
+ */
+export function* part(steps, from, share) {
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    yield from + share * value;
+  }
 }
 
 /**
@@ -115,13 +156,18 @@ export function smooth(g, w, h, set = TUNING.smooth) {
  * @param {number} r - rayon en pixels
  * @returns {Float32Array}
  */
-export function blur(src, w, h, r) {
+export const blur = (src, w, h, r) => finish(blurSteps(src, w, h, r));
+
+/** `blur()` par morceaux. */
+export function* blurSteps(src, w, h, r) {
   r = Math.max(0, Math.round(r));
   if (!r) return src.slice();
-  let a = src.slice(), b = new Float32Array(src.length);
+  const a = src.slice(), b = new Float32Array(src.length);
   for (let pass = 0; pass < 3; pass++) {
     boxLine(a, b, w, h, r, 1, w);  // horizontal
+    yield (2 * pass + 1) / 6;
     boxLine(b, a, h, w, r, w, 1);  // vertical
+    yield (2 * pass + 2) / 6;
   }
   return a;
 }
@@ -148,9 +194,16 @@ function boxLine(src, dst, len, lines, r, step, stride) {
  * @param {number} h
  * @returns {{mag: Float32Array, gx: Float32Array, gy: Float32Array}}
  */
-export function sobel(g, w, h) {
+export const sobel = (g, w, h) => finish(sobelSteps(g, w, h));
+
+/** Le nombre de lignes traitées d'un trait, pour un calcul découpé en quatre bandes. */
+const band = h => Math.ceil(h / 4);
+
+/** `sobel()` par morceaux. */
+export function* sobelSteps(g, w, h) {
   const mag = new Float32Array(w * h), gx = new Float32Array(w * h), gy = new Float32Array(w * h);
   for (let y = 1; y < h - 1; y++) {
+    if (y % band(h) === 0) yield y / h;
     for (let x = 1; x < w - 1; x++) {
       const i = y * w + x;
       const tl = g[i - w - 1], t = g[i - w], tr = g[i - w + 1], l = g[i - 1], r = g[i + 1], bl = g[i + w - 1], b = g[i + w], br = g[i + w + 1];
@@ -166,9 +219,13 @@ export function sobel(g, w, h) {
  * Garde seulement le sommet de chaque contour (suppression des non-maxima, comme Canny) : des traits fins.
  * @returns {Float32Array}
  */
-export function thin({ mag, gx, gy }, w, h) {
+export const thin = (slope, w, h) => finish(thinSteps(slope, w, h));
+
+/** `thin()` par morceaux. */
+export function* thinSteps({ mag, gx, gy }, w, h) {
   const out = new Float32Array(w * h);
   for (let y = 1; y < h - 1; y++) {
+    if (y % band(h) === 0) yield y / h;
     for (let x = 1; x < w - 1; x++) {
       const i = y * w + x, m = mag[i];
       if (!m) continue;
@@ -208,9 +265,18 @@ export function quantile(a, q, skipZero = false) {
  * @param {typeof TUNING.lines} [set]
  * @returns {Uint8Array} 1 sur un trait, 0 ailleurs
  */
-export function edges(g, w, h, detail, set = TUNING.lines) {
+export const edges = (g, w, h, detail, set = TUNING.lines) => finish(edgeSteps(g, w, h, detail, set));
+
+/** `edges()` par morceaux. */
+export function* edgeSteps(g, w, h, detail, set = TUNING.lines) {
   const size = Math.max(w, h);
-  const t = thin(sobel(blur(g, w, h, size * set.blur * (7 - detail)), w, h), w, h);
+  let soft = yield* part(blurSteps(g, w, h, size * set.blur * (7 - detail)), 0, 0.3);
+  let slope = yield* part(sobelSteps(soft, w, h), 0.3, 0.2);
+  soft = null; // libéré avant de créer les tableaux suivants (ANA-16)
+  yield 0.5;
+  const t = yield* part(thinSteps(slope, w, h), 0.5, 0.2);
+  slope = null;
+  yield 0.7;
   const hi = Math.max(set.least, quantile(t, 1 - (set.share + detail * set.perDetail), true)), lo = hi * set.weak;
   // Double seuil : un pixel faible est gardé s'il touche un trait fort.
   const out = new Uint8Array(w * h), stack = [];
@@ -222,7 +288,9 @@ export function edges(g, w, h, detail, set = TUNING.lines) {
       if (j >= 0 && j < t.length && !out[j] && t[j] >= lo) { out[j] = 1; stack.push(j); }
     }
   }
+  yield 0.8;
   dropSpecks(out, w, h, Math.round(size * set.speck * (6 - detail)));
+  yield 0.9;
   return dilate(out, w, h, Math.max(0, Math.round(size * set.width)));
 }
 
@@ -276,11 +344,16 @@ export function dropSpecks(mask, w, h, min) {
  * @param {number} levels - 2, 3…
  * @returns {Uint8Array} 0 (le plus foncé) à levels - 1 (le plus clair)
  */
-export function posterize(g, levels) {
+export const posterize = (g, levels) => finish(posterizeSteps(g, levels));
+
+/** `posterize()` par morceaux. */
+export function* posterizeSteps(g, levels) {
   const hist = new Float64Array(256);
   for (let i = 0; i < g.length; i++) hist[Math.max(0, Math.min(255, Math.round(g[i])))]++;
+  yield 0.2;
   let c = [];
   for (let k = 0; k < levels; k++) c.push(quantile(g, (k + 0.5) / levels));
+  yield 0.8;
   for (let it = 0; it < 20; it++) {
     const sum = new Float64Array(levels), n = new Float64Array(levels);
     for (let v = 0; v < 256; v++) {
@@ -312,7 +385,10 @@ export function posterize(g, levels) {
  * @param {number} [radius] - rayon du voisinage, en part du grand côté
  * @returns {Uint8Array}
  */
-export function settle(tones, w, h, levels, radius = TUNING.tones.settle) {
+export const settle = (tones, w, h, levels, radius = TUNING.tones.settle) => finish(settleSteps(tones, w, h, levels, radius));
+
+/** `settle()` par morceaux. */
+export function* settleSteps(tones, w, h, levels, radius = TUNING.tones.settle) {
   const r = Math.round(Math.max(w, h) * radius);
   if (!r) return tones.slice();
   const n = tones.length, more = 0.5 / (2 * r + 1) ** 2; // moins d'un pixel d'écart : une égalité, aux arrondis près
@@ -321,7 +397,9 @@ export function settle(tones, w, h, levels, radius = TUNING.tones.settle) {
   for (let tone = 0; tone < levels; tone++) {
     for (let i = 0; i < n; i++) share[i] = tones[i] === tone ? 1 : 0;
     boxLine(share, spare, w, h, r, 1, w);
+    yield (tone + 0.4) / levels;
     boxLine(spare, share, h, w, r, w, 1);
+    yield (tone + 0.8) / levels;
     for (let i = 0; i < n; i++) {
       if (tones[i] === tone) own[i] = share[i];
       if (share[i] > most[i] + more) { most[i] = share[i]; out[i] = tone; }
@@ -340,8 +418,12 @@ export function settle(tones, w, h, levels, radius = TUNING.tones.settle) {
  * @param {number} [radius] - rayon du flou, en part du grand côté
  * @returns {Uint8Array}
  */
-export function shapes(g, w, h, levels, radius = TUNING.forms.blur) {
-  return posterize(blur(g, w, h, Math.max(w, h) * radius), levels);
+export const shapes = (g, w, h, levels, radius = TUNING.forms.blur) => finish(shapeSteps(g, w, h, levels, radius));
+
+/** `shapes()` par morceaux. */
+export function* shapeSteps(g, w, h, levels, radius = TUNING.forms.blur) {
+  const soft = yield* part(blurSteps(g, w, h, Math.max(w, h) * radius), 0, 0.7);
+  return yield* part(posterizeSteps(soft, levels), 0.7, 0.3);
 }
 
 /**

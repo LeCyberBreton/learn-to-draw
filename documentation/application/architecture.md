@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : huit écrans (niveau, accueil, réglages, vie privée, photo, recadrage, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : dix écrans (niveau, accueil, réglages, vie privée, photo, recadrage, analyse, analyse impossible, leçon, fin), les icônes des boutons et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, le dessin de chaque vue et de la grille.                             |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -19,6 +19,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/image.js`             | Le traitement d'image : fonctions pures, testées sans navigateur.                        |
 | `site/js/tuning.js`            | Les réglages de l'analyse, chacun expliqué par une ligne (ANA-08).                       |
 | `site/js/analysis.js`          | L'analyse d'une image : gris préparés, vues calculées une seule fois, résultat à copier. |
+| `site/js/runner.js`            | Le lancement de l'analyse, dans un worker ou par tranches : avancement, arrêt, vues gardées. |
+| `site/js/worker.js`            | L'analyse dans le worker, hors du fil principal.                                         |
 | `site/js/photo.js`             | L'ouverture d'une photo : dimensions, refus, image de travail réduite, partie gardée, rotation. |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
@@ -84,8 +86,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    Si la relecture échoue, `cropPreview()` prend la partie dans l'aperçu.
 3. `prepare()` ajuste au centre au rapport colonnes / lignes, pour des cases carrées
    (PHO-03).
-4. Chaque vue est calculée à la première demande puis gardée par `createAnalysis()` (`analysis.js`), tant que la
-   photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
+4. L'écran d'analyse montre l'avancement, puis la leçon s'ouvre ([L'analyse hors du fil principal](#lanalyse-hors-du-fil-principal)).
+   Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
    100 ms, une seule fois, puis formes 50 ms, contours 105 ms, valeurs 65 ms ; à 1 600 × 1 067 : 165 ms, puis 90,
    165 et 110 ms.
 5. `draw()` peint la vue dans le canvas, avec une marge pour les lettres et les numéros, puis
@@ -107,6 +109,23 @@ d'origine avant de la relire (CAD-04).
 `cropper.js` dessine la photo sur un canvas, et le cadre en SVG par-dessus : ses positions sont des attributs,
 car les styles en ligne sont interdits. Le cadre et ses quatre poignées sont cinq boutons, nommés pour les
 lecteurs d'écran. Autour d'un petit cadre, `handlePair()` écarte les poignées ; un trait les relie au coin.
+
+## L'analyse hors du fil principal
+
+`openAnalysis()` (`runner.js`) copie l'image de travail vers un worker de module (`worker.js`), puis lui demande le
+résultat entier. Les longs calculs d'`image.js` et d'`analysis.js` sont des générateurs : après chaque morceau, ils
+rendent la part déjà faite. Le worker l'envoie à la page, et la barre avance (ANA-02, ANA-03).
+
+- **Annuler** : `close()` termine le worker, sans attendre la fin du morceau. La photo en recadrage reste ouverte
+  jusqu'à la leçon, pour y revenir avec le même cadre.
+- **Sans worker de module** : si le worker ne démarre pas, la page fait avancer les mêmes générateurs, un morceau à la
+  fois, et répond entre deux. Le résultat est donc le même (PLT-02).
+- **Pendant la leçon** : le worker garde seulement les gris. Un autre détail des contours lui est demandé ; l'ancienne
+  vue reste affichée en attendant.
+- **Échec** : l'écran « Analyse impossible » propose la suite. « Commencer quand même » calcule chaque vue à son étape,
+  dans la page ; une vue qui échoue laisse voir la photo en gris pâle (ANA-07).
+- **Mémoire** : un test mesure 6 images de travail au plus pendant le calcul, à 4 octets par pixel. La photo et ses gris,
+  gardés par la page, en ajoutent 2 : 8 en tout (ANA-16).
 
 ## Le traitement d'image (`image.js`)
 

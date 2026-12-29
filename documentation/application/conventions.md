@@ -45,6 +45,7 @@ main (I18N-05, UX-09).
   se fait par une classe ou un attribut (`data-age`, `aria-pressed`). Un test le vérifie, et la
   politique de sécurité les refuse.
 - Le traitement d'image reste fait de fonctions pures dans `image.js` et `analysis.js`, testées par `npm test`.
+  Un long calcul y rend la main par morceaux (`…Steps`), pour l'avancement et l'annulation (ANA-03).
   Leurs seuils sont dans `tuning.js` seulement (ANA-08).
 - Pas de nouvelle dépendance sans justification dans la pull request
   ([CHA](../specs/9_dependances.md)).

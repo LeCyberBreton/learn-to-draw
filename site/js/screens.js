@@ -28,9 +28,16 @@ export const afterLevel = known => known ? 's-reglages' : 's-accueil';
 export const afterSettings = (from, hasPhoto) => ['s-lecon', 's-fin'].includes(from) && !hasPhoto ? 's-photo' : from;
 
 /**
+ * L'écran où ramène l'arrêt de l'analyse : le recadrage, ou le choix de photo pour l'image d'exemple (ANA-03).
+ * @param {boolean} cropping une photo est en cours de recadrage
+ * @returns {string}
+ */
+export const beforeAnalysis = cropping => cropping ? 's-cadre' : 's-photo';
+
+/**
  * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton, et le niveau
- * et la vie privée font partie des réglages.
+ * et la vie privée font partie des réglages. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
  * @param {string} screen l'identifiant de l'écran affiché
  * @returns {boolean}
  */
-export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee'].includes(screen);
+export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee', 's-analyse', 's-echec'].includes(screen);
