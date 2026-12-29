@@ -80,7 +80,7 @@ export function previous(place) {
     case 's-feuille': return to(beforeSheet(scored, cropping));
     case 's-modele': return to('s-feuille');
     case 's-lecon': return at > 0 ? { ...place, at: at - 1 } : to(goal ? 's-modele' : 's-feuille');
-    case 's-fin': return to('s-lecon');
+    case 's-pause': case 's-fin': return to('s-lecon');
     default: return null;
   }
 }
@@ -98,11 +98,11 @@ export function depthOf(place) {
 
 /**
  * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton ; le niveau, la vie privée et le guide de crayons
- * s'ouvrent depuis les réglages. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
+ * s'ouvrent depuis les réglages. La pause n'a qu'une suite : reprendre. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
  * @param {string} screen l'identifiant de l'écran affiché
  * @returns {boolean}
  */
-export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec'].includes(screen);
+export const showsSettingsButton = screen => !['s-accueil', 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec', 's-pause'].includes(screen);
 
 /**
  * Met deux parties voisines dans cet ordre. Celle qui a le focus ne bouge pas : elle le perdrait, par exemple quand on tourne l'appareil (UX-09).

@@ -134,5 +134,5 @@ test('la page suit la leçon, et le conseil est caché d’avance (PRJ-16)', () 
   const app = read('site/js/app.js');
   assert.match(app, /keepAwake\(document, navigator\.wakeLock, \(\) => st\.screen === 's-lecon'/);
   assert.match(app.match(/function show\([\s\S]*?\n}/)[0], /st\.screen = id;[\s\S]*awake\.sync\(\)/);
-  assert.match(read('site/index.html'), /<section id="s-lecon"[\s\S]*id="sleep-help" hidden[\s\S]*<!-- 14\. Fin/);
+  assert.match(read('site/index.html'), /<section id="s-lecon"[\s\S]*id="sleep-help" hidden[\s\S]*<!-- 14\. Pause/);
 });

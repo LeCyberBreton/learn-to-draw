@@ -133,6 +133,13 @@ export function createTexts(lang) {
   /** La durée conseillée d'une sous-étape. */
   const durationText = age => text('duration', age, { minutes: count('minutes', AGES[age].min ?? 0) });
 
+  /** Le temps du chronomètre, en minutes et secondes, puis en heures et minutes (MIN-02). */
+  const watchText = (ms, age) => {
+    const total = Math.floor(ms / 1000), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
+    if (hours) return text('watchHours', age, { hours: numbers.format(hours), minutes: numbers.format(minutes) });
+    return text('watchMinutes', age, { minutes: numbers.format(minutes), seconds: numbers.format(total % 60) });
+  };
+
   /** Ce qu'une grille de `gridFor()` donne à écrire. */
   const gridValues = ({ sheet, cols, rows, cell }) => ({ sheet, columns: count('columns', cols), rows: count('rows', rows), size: numbers.format(cell) });
 
@@ -150,10 +157,10 @@ export function createTexts(lang) {
   };
 
   return {
-    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, sheetText, offlineText,
+    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, watchText, paperText, sheetText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, sheetTexts: lang.sheets, stepNames: lang.steps, exampleTexts: lang.examples
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts } = createTexts(FR);
+export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts } = createTexts(FR);

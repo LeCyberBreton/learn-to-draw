@@ -121,6 +121,32 @@ export const FR = {
       v: 'Pour qu’il reste allumé plus longtemps, ouvrez les réglages de votre ordinateur et cherchez « veille ».'
     },
 
+    // Chronomètre et pauses
+    sessionTools: 'Pause et chronomètre',
+    watchButton: 'Chronomètre',
+    watchMinutes: 'Temps passé : {minutes} min {seconds} s',
+    watchHours: 'Temps passé : {hours} h {minutes} min',
+    restOffer: {
+      enfant: 'Tu dessines depuis un moment. On fait une pause ?',
+      ado: 'Tu dessines depuis un bon moment. Une pause ?',
+      adulte: 'Vous dessinez depuis un bon moment. Une pause repose les yeux et la main.',
+      senior: 'Vous pouvez faire une pause, si vous le souhaitez.'
+    },
+    restStart: 'Faire une pause',
+    restSkip: 'Continuer',
+    restTitle: 'C’est la pause',
+    restText: {
+      enfant: 'Pose ton crayon et bouge un peu. Ta leçon t’attend ici.',
+      t: 'Pose ton crayon, étire tes doigts et regarde au loin. Ta leçon t’attend ici, au même endroit.',
+      v: 'Posez le crayon, étirez les doigts et regardez au loin. Votre leçon vous attend ici, au même endroit.'
+    },
+    restKeep: {
+      enfant: 'Ne ferme pas l’appli : elle oublierait ta photo.',
+      t: 'Ne ferme pas l’application : elle n’enregistre pas ta photo.',
+      v: 'Ne fermez pas l’application : elle n’enregistre pas votre photo.'
+    },
+    restEnd: 'Reprendre',
+
     // Hors connexion
     offlineTitle: 'Hors connexion',
     offlineYes: 'Prêt hors connexion : oui.',

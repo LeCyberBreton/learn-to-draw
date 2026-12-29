@@ -196,6 +196,7 @@ traitements (FON-009, RGPD-010) :
 | ------ | -------- | ----------- | ------------ | ---- |
 | Photo choisie par la personne | Construire la leçon | Aucune collecte : la photo ne quitte pas l'appareil | Le temps de la leçon, jamais enregistrée (PHO-04) | Mémoire du navigateur |
 | Tranche d'âge, expérience, parcours, choix « Tout afficher », « Lire chaque étape » et « J'ai un seul crayon » | Adapter la leçon (NIV-03, NIV-14, ETA-17, ETA-18, VOI-05) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
+| Temps passé sur la leçon | Chronomètre et pauses (MIN-02, MIN-03) | Aucune collecte : il ne quitte pas l'appareil | Le temps de la leçon, jamais enregistré | Mémoire du navigateur |
 | Adresse IP | Livrer les pages du site | Intérêt légitime : faire fonctionner et protéger le site | Aucune par le projet ; durée fixée par l'hébergeur | Cloudflare, hébergeur (États-Unis, réseau mondial) |
 | Rapport d'erreur réseau : adresse du fichier demandé, type d'erreur, navigateur, adresse IP de l'envoi | Signaler à l'hébergeur un chargement raté | Intérêt légitime de l'hébergeur : surveiller son réseau | Aucune par le projet ; Cloudflare indique ne pas garder l'adresse IP et en tirer le pays, la zone et le fournisseur d'accès ; durée du reste non trouvée | Cloudflare, hébergeur (États-Unis, réseau mondial) |
 

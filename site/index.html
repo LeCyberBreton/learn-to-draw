@@ -380,6 +380,16 @@
           <p class="note" id="cell-state" role="status"></p>
         </div>
       </div>
+      <!-- Une pause proposée : en bas de l’écran tant que l’on regarde l’image, sinon à sa place, au-dessus de la consigne (MIN-03) -->
+      <div class="rest" role="status">
+        <div class="card" id="rest" hidden>
+          <p data-t="restOffer"></p>
+          <div class="tools">
+            <button class="chip" id="b-rest-skip"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg><span data-t="restSkip"></span></button>
+            <button class="chip" data-rest><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span data-t="restStart"></span></button>
+          </div>
+        </div>
+      </div>
       <div>
         <div class="goal" id="goal" hidden>
           <figure class="view">
@@ -415,6 +425,11 @@
           <div id="tones">
             <p class="note" id="tones-label" data-t="toneLabel"></p>
             <div class="tools" id="tones-list" role="group" aria-labelledby="tones-label"></div>
+          </div>
+          <div class="tools" id="session" role="group" data-t-label="sessionTools">
+            <button class="chip" data-rest><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span data-t="restStart"></span></button>
+            <button class="chip" id="t-watch" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-t="watchButton"></span></button>
+            <p id="watch" role="timer" hidden></p>
           </div>
         </div>
         <div id="lesson-say">
@@ -472,7 +487,15 @@
       </div>
     </section>
 
-    <!-- 14. Fin -->
+    <!-- 14. Pause -->
+    <section id="s-pause" class="screen" hidden>
+      <h2 tabindex="-1" data-t="restTitle"></h2>
+      <p data-t="restText"></p>
+      <p class="note" data-t="restKeep"></p>
+      <button class="btn big" id="b-rest-end"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-t="restEnd"></span></button>
+    </section>
+
+    <!-- 15. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>

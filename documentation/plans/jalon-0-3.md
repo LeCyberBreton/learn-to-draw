@@ -19,7 +19,7 @@ cette note, puis passe `npm run check`.
 | 1 | Spécifier le jalon | FON-001, FON-009, FON-010, TAC-001 | En relecture |
 | 2 | Ne plus quitter par erreur | UX-03 | En relecture |
 | 3 | Garder l'écran allumé | PRJ-16 | En relecture |
-| 4 | Pauses et chronomètre | MIN-02 à MIN-06, SEN-02 | À faire |
+| 4 | Pauses et chronomètre | MIN-02 à MIN-06, SEN-02 | En relecture |
 | 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | À faire |
 | 6 | Reprendre un projet | PRJ-15, UX-02, UX-08, NIV-12 | À faire |
 | 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | À faire |
@@ -51,6 +51,8 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 4. Avec TalkBack puis VoiceOver : déplacer une case d'une zone à l'autre et suivre une zone (ACC-14).
 5. Sur papier, dessiner une image chargée par zones : les gris s'accordent d'une zone à l'autre, et les
    durées annoncées sont réalistes (PRJ-10, MIN-01).
+6. Dessiner assez longtemps pour que la pause soit proposée : le message se voit sans gêner. Faire une
+   pause, laisser l'écran s'éteindre, puis reprendre au même endroit (MIN-03, MIN-04).
 
 ## Décisions
 
@@ -73,6 +75,8 @@ Aucun essai n'est fait. Points à vérifier en route :
   depuis : à essayer sur un vrai appareil, avec le mode économie d'énergie aussi (lot 3).
 - Un navigateur peut ignorer le retour préparé par une page que la personne n'a pas encore touchée. Le lot 2
   n'ajoute donc rien à l'historique pendant un retour ; à confirmer sur de vrais appareils.
+- Si l'écran s'éteint pendant qu'on dessine, faute de maintien (PRJ-16), ce temps ne compte pas : la pause
+  est alors proposée plus tard (lot 4).
 - Un navigateur peut effacer les données d'un site peu utilisé, même après DON-04 (lot 5).
 - Une nouvelle version de l'application peut changer un peu les traits d'un projet repris : la grille, les
   zones et les cases faites ne changent pas (lot 6).

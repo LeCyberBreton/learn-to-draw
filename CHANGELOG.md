@@ -12,6 +12,11 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   revient à la sous-étape précédente, puis au dessin à atteindre, sans fermer la photo ; une fenêtre ouverte se ferme d'abord (UX-03).
 - L'écran reste allumé pendant la leçon. La veille normale revient hors de la leçon, ou après une heure sans toucher l'écran. Si le
   navigateur ne le permet pas, un conseil dit comment allonger la mise en veille (PRJ-16).
+- Une pause est proposée après 10 minutes de dessin pour un enfant, 20 pour un ado ou un senior, 25 pour un adulte. « Continuer » la
+  repousse. « Faire une pause », aussi dans les outils de la leçon, ouvre un écran calme ; « Reprendre » rend la leçon au même endroit
+  (MIN-03 à MIN-06, SEN-02).
+- Un chronomètre facultatif, dans les outils de la leçon, compte le temps passé à dessiner. Il reste caché tant qu'on ne le lance pas
+  (MIN-02).
 
 ## [0.1.34] - 2026-12-30
 

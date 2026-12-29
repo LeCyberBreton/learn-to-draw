@@ -9,12 +9,13 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : quatorze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, leçon, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
+| `site/index.html`              | La page unique : quinze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, leçon, pause, fin), les icônes des boutons, le rendu final en grand et la fenêtre d'installation. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
 | `site/js/trail.js`             | Le bouton « retour » de l'appareil : l'historique du navigateur suit les écrans ; testé sans navigateur. |
 | `site/js/awake.js`             | L'écran allumé pendant la leçon : demande, abandon et heure sans geste ; testé sans navigateur. |
+| `site/js/session.js`           | Le temps de dessin : chronomètre et pauses proposées ; testé sans navigateur.            |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -115,6 +116,19 @@ rend dès qu'un autre s'ouvre : `show()` appelle `awake.sync()` (PRJ-16). Aucune
 - **Une heure sans geste** : le verrou est rendu. Le geste suivant le redemande et relance le compte.
 - **Refus** : [Safari n'accepte la première demande que dans un geste](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/screen-wake-lock/WakeLock.cpp),
   et un appareil peut refuser pour économiser sa batterie. Le conseil `#sleep-help` s'affiche, et chaque geste redemande.
+
+### Le chronomètre et les pauses
+
+`createSession()` (`session.js`) compte, chaque seconde, le temps où l'écran de la leçon est affiché : `show()` appelle `session.sync()`,
+et une page cachée ne compte pas. Un trou d'une minute entre deux secondes veut dire que l'appareil dormait : il est ignoré.
+Le temps reste en mémoire vive (MIN-02).
+
+- **Place du message** : `.rest` est entre l'image et la suite, donc avant la consigne. Collé en bas de l'écran (`sticky`), il se voit
+  quand on regarde l'image ; plus bas dans la page, il reste à sa place et ne couvre jamais la consigne (MIN-03).
+- **Un seul message à la fois** : il attend la fin de la lecture, la fermeture du rendu final en grand et celle du message hors
+  connexion, qui l'attend aussi.
+- **Reprendre** : `endRest()` n'appelle pas `renderStep()`, qui remettrait la grille et la carte d'office. L'image, la case et le zoom
+  sont restés dans `st` (MIN-04).
 
 ### Une ou deux colonnes
 

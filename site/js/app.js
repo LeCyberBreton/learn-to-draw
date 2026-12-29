@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées, pause. Tout se passe sur l'appareil.
  */
 import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
-import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
+import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
 import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
@@ -27,6 +27,7 @@ import { offlineStatus } from './offline.js';
 import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, beforeSheet, depthOf, firstScreen, previous, putFirst, showsSettingsButton } from './screens.js';
 import { followBack } from './trail.js';
 import { keepAwake } from './awake.js';
+import { createSession } from './session.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -77,6 +78,9 @@ let trail;
 /** L'écran allumé pendant la leçon, suivi dès le démarrage. */
 let awake;
 
+/** Le chronomètre et les pauses, suivis dès le démarrage. */
+let session;
+
 /** Affiche un seul écran. */
 function show(id) {
   reader.stop();
@@ -90,6 +94,7 @@ function show(id) {
   window.scrollTo(0, 0);
   trail.sync();
   awake.sync();
+  session.sync();
 }
 
 /** Affiche un écran à la demande de la personne : le focus va à son titre, que les lecteurs d'écran lisent (ACC-08). */
@@ -134,7 +139,7 @@ function goBack() {
   const leave = {
     's-profil': cancelLevel, 's-reglages': closeSettings, 's-vieprivee': closePrivacy, 's-crayons': closePencils,
     's-photo': leavePhoto, 's-cadre': leaveCrop, 's-analyse': leaveAnalysis, 's-echec': leaveAnalysis, 's-resultat': leaveResult,
-    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-lecon': leaveStep, 's-fin': openLesson
+    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-lecon': leaveStep, 's-pause': endRest, 's-fin': openLesson
   }[st.screen];
   if (previous(place())) leave();
 }
@@ -157,6 +162,51 @@ function fillSleep() {
 /** L'écran reste allumé pendant la leçon ; si le navigateur ne le permet pas, un conseil le remplace. */
 function setupAwake() {
   awake = keepAwake(document, navigator.wakeLock, () => st.screen === 's-lecon', refused => { $('sleep-help').hidden = !refused; });
+}
+
+// ---------- Chronomètre et pauses ----------
+
+/** Vrai si le message de pause est à l'écran. */
+const restOffered = () => st.screen === 's-lecon' && !$('rest').hidden;
+
+/** Montre le message de pause et le temps du chronomètre, sans jamais prendre le focus. */
+function showSession({ offer, time }) {
+  if ($('rest').hidden === offer) $('rest').hidden = !offer;
+  $('t-watch').setAttribute('aria-pressed', String(time !== null));
+  $('watch').hidden = time === null;
+  if (time !== null) $('watch').textContent = watchText(time, st.age);
+}
+
+/** « Continuer » : la leçon ne bouge pas, et le clavier repart de son titre, car le bouton disparaît. */
+function skipRest() {
+  session.skip();
+  $('st-title').focus({ preventScroll: true });
+  noticeOffline(); // il attendait peut-être
+}
+
+/** Ouvre l'écran de pause ; tout reste en mémoire, rien n'est enregistré (MIN-04). */
+function startRest() {
+  session.rest();
+  go('s-pause');
+}
+
+/** Rend la leçon telle qu'elle était : `renderStep()` remettrait la grille et la carte d'office. */
+function endRest() {
+  go('s-lecon');
+  draw(); // l'écran a pu changer de taille
+}
+
+function setupSession() {
+  session = createSession(document, {
+    shown: () => st.screen === 's-lecon',
+    free: () => !reader.isReading() && !openDialog() && $('offline').hidden, // un seul message à la fois
+    first: () => AGES[st.age].rest,
+    onChange: showSession
+  });
+  for (const b of document.querySelectorAll('[data-rest]')) b.addEventListener('click', startRest);
+  $('b-rest-skip').addEventListener('click', skipRest);
+  $('b-rest-end').addEventListener('click', endRest);
+  $('t-watch').addEventListener('click', session.toggle);
 }
 
 // ---------- Réglages ----------
@@ -269,9 +319,9 @@ async function checkOffline() {
 
 /** Rassure une fois par ouverture quand la connexion manque, seulement si tout est gardé (OFF-05). */
 async function noticeOffline() {
-  if (navigator.onLine || st.noticed) return;
+  if (navigator.onLine || st.noticed || restOffered()) return;
   await checkOffline();
-  if (navigator.onLine || st.noticed || !st.offline?.ready) return;
+  if (navigator.onLine || st.noticed || restOffered() || !st.offline?.ready) return;
   st.noticed = true;
   $('offline').hidden = false;
   syncUpdate();
@@ -746,6 +796,7 @@ function startLesson() {
   st.done = {};
   setLook(WHOLE);
   resetDetail();
+  session.begin();
   openLesson();
 }
 
@@ -1243,6 +1294,7 @@ function boot() {
 
   setupBack();
   setupAwake();
+  setupSession();
   show(firstScreen(st.known));
   setupInstall(() => st.age, trail.sync);
   setupUpdate();
