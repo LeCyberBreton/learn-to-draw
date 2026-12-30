@@ -156,6 +156,17 @@ export const TUNING = {
       spread: { weight: 15, from: 0.1, to: 0.8 }      // part des cases chargées
     },
     levels: [25, 40, 75] // le score le plus haut des trois premiers niveaux ; le deuxième sépare « continuer » de « recadrer » (CPX-03)
+  },
+  /** Les zones d'une image chargée (ZON-01 à ZON-06) ; leur plus grand nombre dépend de l'âge (`levels.js`). */
+  zones: {
+    fewest: 4,        // nombre de zones le plus petit
+    least: 3,         // nombre de cases le plus petit d'une zone
+    cells: { busy: 9, crowded: 7 }, // cases par zone, à peu près, pour chaque niveau qui a des zones
+    parts: 4,         // carreaux sur le côté d'une case, où la texture se mesure
+    color: 1.5,       // poids d'un écart de couleur face à un écart de clarté
+    texture: 1,       // poids de la texture face à la clarté
+    flat: 6,          // écart entre les cases en dessous duquel l'image est unie : seule la place compte alors
+    compact: 2        // poids de la place : plus haut, les zones sont plus rondes et suivent moins l'image
   }
 };
 

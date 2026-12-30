@@ -22,7 +22,7 @@ cette note, puis passe `npm run check`.
 | 4 | Pauses et chronomètre | MIN-02 à MIN-06, SEN-02 | En relecture |
 | 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | En relecture |
 | 6 | Reprendre un projet | PRJ-15, UX-02, UX-08, NIV-12 | En relecture |
-| 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | À faire |
+| 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | En relecture |
 | 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | À faire |
 | 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | À faire |
 | 10 | Durée par zone | MIN-01, CPX-04 | À faire |
@@ -38,6 +38,9 @@ brouillon. Le suivi de la 0.2 est dans [sa propre note](jalon-0-2.md).
 Le lot 5 commence à enregistrer : la même pull request change PHO-04, ANA-01, le registre des données
 et l'écran « Vie privée » (PRV-05). Rien ne s'en voit avant le lot 6, qui ajoute « Reprendre » à l'accueil :
 les deux sont à fusionner l'un après l'autre.
+
+Le lot 7 ne change rien à l'écran, donc pas les notes de version. Le lot 8 appelle `zoneCount()` avec `zones` de `AGES`, ou 0 pour le parcours
+court, puis `zoneSteps()` avec `inTurns()`.
 
 ## Essais à faire à la main
 
@@ -69,6 +72,7 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
    donc ni au recadrage, ni à la feuille : la page et la grille sont fixées.
 9. Changer de niveau garde aussi le détail des traits d'une leçon commencée (NIV-12).
 10. À l'accueil, « Réglages » passe dans l'en-tête quand « Reprendre » est là, pour rester à quatre boutons (SEN-06).
+11. Les zones se calculent sur la clarté, la couleur, la texture et la place des cases, sans chercher d'objet (PRI-02).
 
 ## Problèmes rencontrés
 
