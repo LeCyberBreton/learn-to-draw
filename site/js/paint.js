@@ -5,9 +5,10 @@
  * Tout se peint par morceaux courts, pour que la page réponde entre deux (PERF-05).
  */
 import { LUMA, greyOf, laidScale, toneSpotSteps } from './image.js';
-import { HELP, helpMapSteps, preciseGreys, widenSteps } from './layers.js';
+import { HELP, added, detailGreys, helpMapSteps, widenSteps } from './layers.js';
 import { LINE } from './outlines.js';
 import { usesTones } from './levels.js';
+import { TUNING } from './tuning.js';
 
 /** Les traits nouveaux et les traits déjà posés (ETA-09). */
 const NEW = [142, 36, 170], OLD = [120, 112, 106];
@@ -20,7 +21,7 @@ const PIECE = 1 << 16;
 export const VIEWS = {
   reperes: ['guides'], contours: ['lines', 'guides'], traits: ['lines'], encrage: ['lines'], carte: ['lines', 'layers'],
   clair: ['layers', 'lines'], moyen: ['layers', 'lines'], fonce: ['layers', 'lines'], noir: ['layers', 'lines'], affiner: ['layers', 'lines'], petits: ['layers', 'lines'],
-  textures: ['layers', 'lines'], fondre: ['layers'], modeler: ['layers'], preciser: ['layers', 'target'], accents: ['target'], nuances: ['target'],
+  textures: ['layers', 'lines'], fondre: ['layers'], modeler: ['layers'], taches: ['layers'], details: ['layers', 'target'], accents: ['layers', 'target'], nuances: ['target'],
   points: ['guides'], tour: ['forms'], dessin: ['lines', 'forms'], claires: ['target', 'layers', 'lines'], foncees: ['target'], modele: ['target']
 };
 
@@ -149,10 +150,19 @@ export function* paintSteps(sub, { w, h, rgba, mm, tones: count, colored, drawin
       if (layers?.dark[i]) { if (rankOf(i)) color(i, OLD); else paint(i, 255); } // 'claires' : les parties foncées attendent
       else pixels[i] = 0xFF000000 | target[i * 3 + 2] << 16 | target[i * 3 + 1] << 8 | target[i * 3];
     });
-  } else if (id === 'preciser') {
+  } else if (['taches', 'details', 'accents'].includes(id)) { // ce qui s'ajoute ressort sur le dessin d'avant, en pâle (ETA-19)
+    const stripe = Math.max(2, Math.round(mm * TUNING.layers.stripe));
     for (let from = 0; from < size; from += PIECE) {
-      const greys = preciseGreys(layers.model.subarray(from, from + PIECE), target.subarray(from, from + PIECE));
-      for (let i = 0; i < greys.length; i++) paint(from + i, greys[i]);
+      const cut = view => view.subarray(from, from + PIECE), patches = cut(layers.patches);
+      const drawn = id === 'taches' ? patches : detailGreys(patches, cut(target));
+      const before = { taches: cut(layers.model), details: patches, accents: drawn }[id], after = id === 'accents' ? cut(target) : drawn;
+      const marks = map ? added(before, after) : null;
+      for (let k = 0; k < after.length; k++) {
+        const i = from + k, x = i % w, y = (i - x) / w;
+        if (marks?.[k] === HELP.darken) color(i, NEW);
+        else if (marks?.[k] === HELP.lighten && (x + y) % (3 * stripe) < 2 * stripe) color(i, LIGHTEN);
+        else paint(i, map ? Math.round(255 - (255 - before[k]) * 0.5) : after[k]);
+      }
       yield;
     }
   } else {

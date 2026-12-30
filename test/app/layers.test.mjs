@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createAnalysis } from '../../site/js/analysis.js';
 import { envelope, shadowMap } from '../../site/js/guides.js';
 import { greyOf, laidScale, lightness } from '../../site/js/image.js';
-import { HELP, darkTone, helpMap, preciseGreys, spreadSteps, widen } from '../../site/js/layers.js';
+import { HELP, added, darkTone, detailGreys, finishSteps, helpMap, spreadSteps, widen } from '../../site/js/layers.js';
 import { finish } from '../../site/js/image.js';
 import { TUNING } from '../../site/js/tuning.js';
 import { BENCH } from './bench.mjs';
@@ -21,9 +21,9 @@ const gap = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(lightness(v) - ligh
 
 test('chaque palier se rapproche du rendu final (ETA-07)', () => {
   for (const name of NAMES) {
-    const { analysis } = shared(name), target = analysis.target(), { texture, model } = analysis.layers(5), precise = preciseGreys(model, target);
-    const left = [texture, model, precise].map(view => gap(view, target));
-    assert.ok(left[0] > left[1] && left[1] > left[2], `${name} : ${left}`);
+    const { analysis } = shared(name), target = analysis.target(), { blend, model, patches } = analysis.layers(5), details = detailGreys(patches, target);
+    const left = [blend, model, patches, details].map(view => gap(view, target));
+    assert.ok(left.every((v, k) => !k || v <= left[k - 1]) && left[0] > left[2], `${name} : ${left}`);
   }
 });
 
@@ -36,9 +36,30 @@ test('les taches de l’étape 3 ont moins de bords à suivre, et restent proche
 
 test('une texture ajoute du crayon, jamais plus foncé que le modèle ni que le ton suivant (ETA-07)', () => {
   for (const name of NAMES) {
-    const { analysis } = shared(name), target = analysis.target(), { tones, texture } = analysis.layers(5), laid = laidScale(5).map(greyOf);
+    const analysis = createAnalysis({ ...BENCH[name](), drawing: true }), target = analysis.target(), { tones, texture } = analysis.layers(5), laid = laidScale(5).map(greyOf);
     texture.forEach((v, i) => assert.ok(v === laid[tones[i]] || (v < laid[tones[i]] && v >= target[i] - 1), `${name}, ${i}`));
   }
+});
+
+test('les petites ombres puis les petits traits ne font qu’ajouter du crayon : rien de posé ne disparaît (ETA-07)', () => {
+  for (const name of NAMES) {
+    const { analysis } = shared(name), target = analysis.target(), { model, patches } = analysis.layers(5), details = detailGreys(patches, target);
+    patches.forEach((v, i) => assert.ok(v <= model[i] && details[i] <= v, `${name}, ${i}`));
+    assert.ok(!added(model, patches).includes(HELP.lighten) && !added(patches, details).includes(HELP.lighten), name);
+  }
+});
+
+test('une tache large vient avec les petites ombres, un trait fin avec les petits traits (ETA-07)', () => {
+  // Une feuille claire où 1 mm fait 5 pixels : une tache de 4 mm à gauche, un trait de 0,6 mm à droite.
+  const w = 200, h = 60, mm = 5, inside = (i, from, size) => i % w >= from && i % w < from + size;
+  const target = new Uint8Array(w * h).map((_, i) => inside(i, 40, 20) ? 90 : inside(i, 140, 3) ? 90 : 220), tones = new Uint8Array(w * h).fill(1);
+  const { model, patches } = finish(finishSteps(tones, target, w, h, 5, mm)), details = detailGreys(patches, target), at = view => [50, 141].map(x => view[30 * w + x]);
+  const [wide, thin] = at(patches), [, line] = at(details);
+  assert.ok(wide < 100 && thin > 150, `${wide}, ${thin}`);
+  assert.equal(line, 90);
+  assert.equal(added(patches, details)[30 * w + 50], HELP.none, 'la tache est déjà finie');
+  assert.equal(added(patches, details)[30 * w + 141], HELP.darken);
+  assert.ok(model.every((v, i) => v >= patches[i]));
 });
 
 test('un gris se fond dans une forme sans franchir son bord (ETA-07)', () => {

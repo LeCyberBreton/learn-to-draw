@@ -84,6 +84,25 @@ test('« Photo » montre la photo, et la carte d’aide se masque (IMG-05, ETA-1
   assert.ok(colors(true).has('31,95,191'), 'des rayures bleues où foncer');
 });
 
+test('chaque ajout ressort en couleur, et la carte masquée montre le résultat (ETA-19)', () => {
+  // De gauche à droite : rien à faire, à foncer, à éclaircir.
+  const third = values => new Uint8Array(W * H).map((_, i) => values[Math.min(2, Math.floor(i % W / 47))]);
+  const cases = {
+    taches: [{ model: third([200, 200, 200]), patches: third([200, 90, 200]) }, third([200, 90, 200])],
+    details: [{ model: third([200, 200, 200]), patches: third([200, 200, 200]) }, third([200, 90, 200])],
+    accents: [{ model: third([200, 60, 90]), patches: third([200, 60, 90]) }, third([200, 36, 220])]
+  };
+  for (const [id, [layers, target]] of Object.entries(cases)) {
+    const seen = map => { const p = finish(paintSteps({ id }, image(false), { layers, target }, map)); return [0, 1, 2].map(k => new Set(Array.from({ length: 40 }, (_, x) => at(p, 47 * k + x + 2, 20)))); };
+    const [none, darker, lighter] = seen(true);
+    assert.ok(![...none].some(c => [NEW, '184,92,0'].includes(c)), id);
+    assert.deepEqual([...darker], [NEW], id);
+    assert.equal(lighter.has('184,92,0'), id === 'accents', id);
+    if (id === 'accents') assert.equal(lighter.size, 2, 'des rayures, pas seulement une couleur');
+    assert.deepEqual(seen(false).map(s => [...s]), [2, 49, 96].map(x => [Array(3).fill(target[20 * W + x]).join()]), id);
+  }
+});
+
 test('la page répond entre deux tranches, et une vue remplacée s’arrête (PERF-05)', async () => {
   let time = 0, pauses = 0;
   const clock = () => time;

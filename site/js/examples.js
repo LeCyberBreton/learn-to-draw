@@ -38,7 +38,7 @@ const ball = (count, last = count - 1) => {
     greys.map((fill, k) => `<rect x="${18 + k * side}" y="96" width="${side - 3}" height="16" fill="${fill}" stroke="#2A2522"/>`).join('');
 };
 
-const BLUE = '#1F5FBF', ORANGE = '#B85C00';
+const BLUE = '#1F5FBF', ORANGE = '#B85C00', VIOLET = '#8E24AA';
 /** Une boule vide. */
 const RING = `<circle cx="60" cy="60" r="42" ${PEN} stroke-width="1.5"/>`;
 const PEAR = `<path d="M38 96 C34 70 50 40 66 34 C84 30 98 52 94 76 C92 92 70 100 38 96Z" ${PEN} stroke-width="2"/>`;
@@ -63,7 +63,8 @@ const DRAWINGS = {
     `<rect x="14" y="18" width="46" height="36" fill="#D0D0D0"/><rect x="60" y="18" width="46" height="36" fill="#5E5E5E"/><rect x="14" y="68" width="92" height="36" fill="url(#fade)"/>`,
   modeler: `<path d="M94 38 L60 96M100 48 L74 94M84 34 L48 95M101 66 L88 86" ${ink(BLUE)} stroke-width="3"/>` +
     dots([[36, 40], [48, 32], [32, 54], [46, 48], [60, 28], [40, 66]], 3, ORANGE) + RING,
-  preciser: grid() + `<rect x="50" y="50" width="30" height="30" fill="#D0D0D0" stroke="#2A2522" stroke-width="3"/><path d="M53 76 L66 53M59 78 L74 53M67 78 L78 60" ${PEN} stroke-width="2"/>`,
+  taches: RING + `<path d="M40 46 Q50 38 56 47 Q50 54 40 46ZM66 48 Q74 39 82 48 Q74 55 66 48ZM52 66 Q60 60 66 68 Q60 74 52 66ZM44 84 Q60 78 78 82 Q62 94 44 84Z" fill="${VIOLET}"/>`,
+  details: grid() + `<rect x="50" y="50" width="30" height="30" fill="#D0D0D0" stroke="#2A2522" stroke-width="3"/><path d="M53 76 L66 53M59 78 L74 53M67 78 L78 60" ${ink(VIOLET)} stroke-width="2"/>`,
   couleurs: `<circle cx="38" cy="44" r="18" fill="#E9B949"/><circle cx="76" cy="40" r="16" fill="#5E93A1"/><circle cx="58" cy="78" r="20" fill="#D4857A"/>` +
     `<path d="M88 104 L108 70 L114 74 L94 108 Z" fill="#AD5A4D"/><path d="M88 104 L94 108 L86 112 Z" fill="#2A2522"/>`
 };
@@ -71,7 +72,7 @@ const DRAWINGS = {
 /** L'exemple de chaque sous-étape ; plusieurs montrent le même geste. */
 const EXAMPLE = {
   grille: 'grille', reperes: 'points', contours: 'formes', traits: 'traits', carte: 'carte', affiner: 'lumiere', textures: 'textures',
-  fondre: 'fondre', modeler: 'modeler', preciser: 'preciser', accents: 'lumiere',
+  fondre: 'fondre', modeler: 'modeler', taches: 'taches', details: 'details', accents: 'lumiere',
   encrage: 'traits', petits: 'lumiere', nuances: 'fondre',
   cases: 'grille', points: 'points', tour: 'formes', dessin: 'traits', claires: 'couleurs', foncees: 'couleurs'
 };

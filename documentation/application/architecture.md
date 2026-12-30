@@ -198,7 +198,7 @@ Deux analyses séparées décaleraient les traits et les gris d'une case à l'au
 | --- | ------- |
 | Traits | Ceux de la page (`cropOutline()`), redessinés nets. `addNear()` y ajoute ceux que la case est seule à montrer (`LINE.near`, ou `LINE.small` pour un dessin). |
 | Grandes formes, taches de l'étape 3, parties foncées, repères | La page, agrandie (`enlargeSteps()`). |
-| Tons de l'étape 4, textures, fondu, modelé, rendu final | La case, avec le mélange de gris et l'étendue de la page (vue `scale`). |
+| Tons de l'étape 4, couches de l'étape 5, rendu final | La case, avec le mélange de gris et l'étendue de la page (vue `scale`). |
 | Points de passage (ETA-13) | La page : `crossings()` les cherche une fois par ligne de la grille, donc deux voisines ont les mêmes. |
 
 `isBusyCell()` (`complexity.js`) compte les contours de la case à l'échelle du score, pour la sous-grille (ETA-14). Sur un ordinateur, une case
@@ -342,8 +342,8 @@ Avec « Dessin » (PRJ-19), `st.img.drawing` passe à l'analyse. Les surfaces se
    (`LINE.border`) se montre dès 1c, puis se repasse à l'étape 2. L'enveloppe garde les masses entières.
 
 Les tons viennent de `flatTones()` (`image.js`, ANA-20) : les clartés proches de la même bosse de l'histogramme prennent le même ton, celui
-de leur sommet. Un aplat un peu bruité n'est donc pas coupé, même si sa clarté est entre deux tons. Les couches `blend` et `model` ne sont
-pas calculées : après les textures vient le rendu final.
+de leur sommet. Un aplat un peu bruité n'est donc pas coupé, même si sa clarté est entre deux tons. Les couches `blend`, `model` et `patches` ne
+sont pas calculées : après les textures vient le rendu final.
 
 ## Les repères (`guides.js`)
 
@@ -360,12 +360,14 @@ Chaque couche repart de la précédente, pour que la personne ajoute au même de
 | ------ | ---------- | ------ |
 | `coarse` | 3b à 3e | Les tons de l'étape 4, en taches plus rondes et plus grandes. Chaque sous-étape montre ceux déjà posés. |
 | `tones` | 4 | Les tons entiers ([ci-dessus](#le-traitement-dimage-imagejs)). |
-| `texture` | 5a | Un petit trait là où le rendu final est plus foncé que son voisinage et que le gris posé, jamais plus foncé que lui. |
-| `blend` | 5b | Les gris étalés sur 3 mm sans franchir les bords du rendu final (`spreadSteps()`). |
-| `model` | 5c | L'écart qui reste avec le rendu final, étalé sur 14 mm, puis ajouté. |
+| `blend` | 5a | Les gris étalés sur 3 mm sans franchir les bords du rendu final (`spreadSteps()`). |
+| `model` | 5b | L'écart qui reste avec le rendu final, étalé sur 14 mm, puis ajouté. |
+| `patches` | 5c | Le rendu final sans rien de plus fin que 2 mm (`softenSteps()`), là où il est plus foncé que 5b. Il ne dépasse le rendu final que de 6 de clarté, pour ne pas déborder sur une forme claire. |
+| `texture` | 5a d'un dessin | Un petit trait là où le rendu final est plus foncé que son voisinage et que le gris posé, jamais plus foncé que lui. |
 
-5d se déduit au moment de peindre (`preciseGreys()`) : le rendu final sans ses noirs ni ses blancs les plus forts, et jamais plus
-clair que ce qui est déjà foncé. 5e est le rendu final. La carte d'aide (`helpMap()`) compare 5b et 5c.
+5d se déduit au moment de peindre (`detailGreys()`) : le rendu final sans ses noirs les plus forts, et jamais plus clair que ce qui est
+déjà foncé. 5e est le rendu final. La carte d'aide compare chaque palier au précédent : par grandes zones à 5b (`helpMap()`), point par
+point de 5c à 5e (`added()`).
 
 Le parcours court n'a pas ces couches : `dark` y marque les parties foncées du rendu en couleurs, coloriées en dernier.
 
@@ -384,7 +386,8 @@ encore lissés, ou les couleurs entières pour le parcours court (`colored`).
 « Agrandir » en montrent des copies. Le grand dessin suit la grille et le sens de l'étape. Tout est libéré avec la photo.
 
 Les gris à poser (`laidScale()`) sont plus clairs que les tons d'un quart de l'écart entre deux tons (`lift`), sauf le blanc.
-Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclaircir après 5a.
+Sur le banc, sans S02 ni S04, il reste ainsi au plus 2,7 % de la page à éclaircir après l'étape 4. À 5e, l'image demande
+d'en rouvrir au plus 2,3 %.
 
 ## Le banc d'images
 

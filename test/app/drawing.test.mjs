@@ -96,11 +96,12 @@ test('un seul ton par aplat, le plus proche de sa clarté, même avec du bruit (
   assert.equal(new Set(flatTones(new Float32Array(25600).map((_, i) => i % 256), 5)).size, 5);
 });
 
-test('une photo ne change pas : ni encre, ni aplats, et les quatre paliers restent (PRJ-19)', () => {
+test('une photo ne change pas : ni encre, ni aplats, et ses paliers restent (PRJ-19)', () => {
   const image = BENCH.S15(), photo = createAnalysis(image).result(3), drawing = createAnalysis({ ...image, drawing: true }).result(3);
   assert.ok(photo.lines.every(rank => rank <= LINE.straight));
   assert.deepEqual([photo.drawing, drawing.drawing], [false, true]);
-  assert.deepEqual(Object.keys(photo.layers).filter(k => !(k in drawing.layers)), ['blend', 'model']);
+  assert.deepEqual(Object.keys(photo.layers).filter(k => !(k in drawing.layers)), ['blend', 'model', 'patches']);
+  assert.deepEqual(Object.keys(drawing.layers).filter(k => !(k in photo.layers)), ['texture']);
   // Le modèle, les grandes formes et les repères sont les mêmes : seuls les traits et les tons changent.
   for (const view of ['target', 'forms', 'guides']) assert.deepEqual(drawing[view], photo[view], view);
 });

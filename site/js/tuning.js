@@ -120,7 +120,12 @@ export const TUNING = {
     hold: 0.6,        // poids d'un bord du modèle : plus haut, les gris le franchissent moins
     grain: 8,         // écart de gris (0 à 255) entre deux hachures, qui n'est pas un bord
     visible: 7,       // écart à partir duquel la carte d'aide se colore
-    accent: 9         // ce qui reste à foncer dans les noirs et à raviver dans les blancs pour la dernière sous-étape
+    blunt: 2,         // largeur d'une mine arrondie : les petites ombres n'ont rien de plus fin, les petits traits le reste
+    over: 6,          // de combien une petite ombre peut dépasser le modèle, là où elle couvre une lumière fine
+    added: 5,         // écart à partir duquel un ajout se colore, aux trois derniers paliers ; en dessous, il se voit à peine
+    reopen: 9,        // écart à partir duquel une lumière est à ouvrir à la gomme, aux accents : les plus utiles seulement
+    stripe: 0.6,      // largeur d'une rayure, là où éclaircir à la gomme
+    accent: 9         // ce qui reste à foncer dans les noirs pour la dernière sous-étape
   },
   /** La case agrandie (ETA-14, ETA-16) : ses gris sont ceux de la page, seule la taille des détails gardés change. */
   close: {
