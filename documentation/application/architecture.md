@@ -375,6 +375,9 @@ en dépend (CPX-05) ; l'analyse de la leçon le reçoit au lieu de le refaire. L
   conviennent pas : ils sont déjà triés pour rester peu nombreux.
 - **Petite image** : elle n'est pas agrandie. Ses contours et ses textures sont ramenés à la trame, car une même longueur de trait
   y couvre une plus grande part des points.
+- **Case par case** (CPX-04) : `tallySteps()` compte ce que chaque case de la grille apporte aux mesures, avec les mêmes gris que la page. `gather()`
+  les additionne pour une zone, et `effortOf()` en tire son facteur de durée. Déplacer une case ne remesure donc rien. L'analyse le fait avant de
+  libérer l'image, et seulement si elle est assez chargée pour avoir des zones (vue `tally`).
 
 ## Les zones (`zones.js`)
 
@@ -409,6 +412,8 @@ celle en cours (PRJ-09). `spanOf()` dit quelles sous-étapes se font zone par zo
 - **Choisir** : `enterZone()` ouvre une zone là où elle a été laissée ; son champ `step` le retient tant qu'elle est « En cours ».
 - **Changer d'avis** : `joinZones()` accepte les zones en route. `followWay()` corrige `st.way` quand un déplacement change les numéros.
 - **Montrer** : `homeLook()` cadre la zone, et `drawAround()` estompe le reste par-dessus la grille et les repères. Rien n'est repeint (PERF-04).
+- **Durée** : `zoneMinutes()` donne le temps d'une zone (MIN-01), que `showZones()` et `showDuration()` écrivent. Il n'est pas gardé avec le projet :
+  la même image le redonne.
 - **Tons** : `img.shaded` les fige à la première ombre d'une zone (NIV-13).
 - **Relire** : `isSpot()` refuse un endroit impossible ; les zones sont alors proposées de nouveau.
 

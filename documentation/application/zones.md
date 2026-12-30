@@ -96,15 +96,14 @@ Avec des zones :
   zone est ouverte, pour garder les mêmes gris partout ; il se choisit donc au plus tard à la carte des ombres ;
 - accepter les zones pendant la leçon compte ce qui est déjà dessiné sur toute l'image : chaque zone reprend à la
   sous-étape en cours, et aucune n'est à refaire. Les refuser continue la même sous-étape sur toute l'image ;
-- la durée conseillée d'une sous-étape, qui vaut pour toute l'image, n'est pas affichée dans une zone, jusqu'à la durée
-  par zone (MIN-01).
+- la durée conseillée d'une sous-étape vaut pour toute l'image : dans une zone, la durée de la zone la remplace (MIN-01).
 
 ## Durée par zone (MIN, CPX)
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| CPX-04 | Mesurer la difficulté d'une zone. | Les mesures du score (CPX-01), limitées à la zone, donnent un facteur de 0,5 pour une zone très calme à 2 pour une zone très chargée. Il sert à la durée seulement, et n'est jamais montré (CPX-07). | À confirmer 0.3 |
-| MIN-01 | Annoncer un temps réaliste. | « Environ N minutes » accompagne chaque zone : durée d'une sous-étape à cet âge × nombre de sous-étapes de la zone × part des cases de l'image × facteur de CPX-04, arrondi aux 5 minutes supérieures. Rien n'est annoncé aux seniors (SEN-02). | À confirmer 0.3 |
+| CPX-04 | Mesurer la difficulté d'une zone. | Les mesures du score (CPX-01), limitées à la zone, donnent un facteur de 0,5 pour une zone très calme à 2 pour une zone très chargée, et de 1 au milieu du score. Il suit chaque case déplacée. Il sert à la durée seulement, et n'est jamais montré (CPX-07). | À confirmer 0.3 |
+| MIN-01 | Annoncer un temps réaliste. | « Environ N minutes » accompagne chaque zone : durée d'une sous-étape à cet âge × nombre de sous-étapes de la zone × part des cases de l'image × facteur de CPX-04, arrondi aux 5 minutes supérieures. Il est dans la liste de l'écran « Zones » et dans la leçon, où il vaut pour toute la zone, même commencée. Il suit une case déplacée, l'âge et le nombre de tons. Si la mesure échoue, rien n'est annoncé. Rien n'est annoncé aux seniors (SEN-02). | À confirmer 0.3 |
 
 Exemple : pour un adulte, une zone de 10 cases sur 60, avec 7 sous-étapes de 10 minutes et un facteur
 de 1,5, donne 17 minutes et demie, annoncées « environ 20 minutes ».

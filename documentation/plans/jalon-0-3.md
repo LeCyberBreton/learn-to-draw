@@ -25,7 +25,7 @@ cette note, puis passe `npm run check`.
 | 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | En relecture |
 | 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | En relecture |
 | 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | En relecture |
-| 10 | Durée par zone | MIN-01, CPX-04 | À faire |
+| 10 | Durée par zone | MIN-01, CPX-04 | En relecture |
 | 11 | Miroir | IMG-07 | À faire |
 | 12 | Version 0.3.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
 
@@ -40,8 +40,7 @@ et l'écran « Vie privée » (PRV-05). Rien ne s'en voit avant le lot 6, qui aj
 les deux sont à fusionner l'un après l'autre.
 
 Les lots 7 et 8 ne changent rien à l'écran : c'est le lot 9 qui montre l'écran « Zones ». Ses notes de version valent pour les trois lots, à fusionner
-l'un après l'autre. Le lot 10 trouve la zone en cours avec `zoneRank()` (`app.js`). Dans une zone, `renderStep()` cache la durée d'une sous-étape
-(`st-dur`) : elle vaut pour toute l'image, et la durée de la zone prendra sa place.
+l'un après l'autre.
 
 ## Essais à faire à la main
 
@@ -78,6 +77,9 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 13. Accepter les zones en cours de leçon ne fait rien refaire : chaque zone reprend à la sous-étape en cours. Les refuser continue sur toute l'image (PRJ-08).
 14. À l'étape 2, une zone s'ouvre case par case, comme toute l'image (ETA-12) : les petits éléments ne se voient que là (ETA-16).
 15. Le nombre de tons se fige à la première ombre d'une zone, et le reste même si l'on revient en arrière (NIV-13).
+16. Un score de 50 sur 100 laisse la durée telle quelle ; 0 la divise par deux, 100 la double (CPX-04). Les zones d'une image
+    chargée durent donc souvent plus que les mêmes sous-étapes sur toute l'image. L'essai sur papier dira si c'est juste.
+17. La durée est celle de la zone entière, pas du temps qui reste : un compte à rebours presserait (MIN-01).
 
 ## Problèmes rencontrés
 

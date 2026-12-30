@@ -573,6 +573,8 @@ export const FR = {
     mapReopen: 'Rayures orange : éclaircir à la gomme',
     stepTerm: '{name} : {meaning}',
     duration: { t: '⏱ Environ {minutes}', adulte: '⏱ Environ {minutes}, pauses comprises', senior: 'À votre rythme, sans chronomètre' },
+    zoneTime: 'Environ {minutes}',
+    zoneDuration: { t: '⏱ Environ {minutes} pour toute la zone', v: '⏱ Environ {minutes} pour toute la zone, pauses comprises' },
     paperLandscape: {
       enfant: 'Pose ta feuille {sheet} en largeur. Trace {columns} et {rows}, en cases de {size} cm.',
       t: 'Sur une feuille {sheet} à l’horizontale, trace {columns} et {rows}, avec des cases de {size} cm.',

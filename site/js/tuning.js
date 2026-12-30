@@ -166,7 +166,9 @@ export const TUNING = {
     color: 1.5,       // poids d'un écart de couleur face à un écart de clarté
     texture: 1,       // poids de la texture face à la clarté
     flat: 6,          // écart entre les cases en dessous duquel l'image est unie : seule la place compte alors
-    compact: 2        // poids de la place : plus haut, les zones sont plus rondes et suivent moins l'image
+    compact: 2,       // poids de la place : plus haut, les zones sont plus rondes et suivent moins l'image
+    effort: { calm: 0.5, crowded: 2 }, // facteur de durée d'une zone très calme et d'une zone très chargée (CPX-04)
+    round: 5          // la durée annoncée est arrondie à ce nombre de minutes, au-dessus (MIN-01)
   }
 };
 
