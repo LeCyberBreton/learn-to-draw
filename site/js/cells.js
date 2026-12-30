@@ -23,6 +23,9 @@ const clamp = (v, least, most) => Math.min(Math.max(v, least), most);
 /** Le nom d'une case, comme « C3 » (GRI-01). */
 export const cellName = ({ c, r }) => String.fromCharCode(65 + c) + (r + 1);
 
+/** L'inverse de `cellName()`. */
+export const cellFrom = name => ({ c: name.charCodeAt(0) - 65, r: Number(name.slice(1)) - 1 });
+
 /** La case qui contient un point de la page, en parts. */
 export const cellOf = ({ x, y }, cols, rows) => ({ c: clamp(Math.floor(x * cols), 0, cols - 1), r: clamp(Math.floor(y * rows), 0, rows - 1) });
 
@@ -45,12 +48,13 @@ export function neighbour({ c, r }, dx, dy, cols, rows) {
  * La prochaine case qui n'est pas faite, dans le sens de la lecture ; après la dernière, la recherche reprend au début (ETA-15).
  * @param {Cell} cell
  * @param {Set<string>} done les noms des cases faites
+ * @param {string[] | null} [among] les seules cases à chercher, celles d'une zone (ZON-10)
  * @returns {Cell | null} rien si toutes les autres sont faites
  */
-export function nextCell({ c, r }, cols, rows, done) {
+export function nextCell({ c, r }, cols, rows, done, among = null) {
   for (let k = 1; k < cols * rows; k++) {
     const at = (r * cols + c + k) % (cols * rows), next = { c: at % cols, r: Math.floor(at / cols) };
-    if (!done.has(cellName(next))) return next;
+    if (!done.has(cellName(next)) && (among?.includes(cellName(next)) ?? true)) return next;
   }
   return null;
 }

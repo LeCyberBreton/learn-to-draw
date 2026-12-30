@@ -121,7 +121,7 @@ test('la leçon marque tous ses textes à lire, et rien d’autre (VOI-01)', () 
   const lesson = page.match(/<section id="s-lecon"[\s\S]*?<\/section>/)[0];
   const marked = [...page.matchAll(/<\w+ [^>]*data-read[ >][^>]*/g)].map(([tag]) => tag);
   assert.ok(marked.every(tag => lesson.includes(tag)));
-  assert.deepEqual(marked.map(tag => tag.match(/(?:id|data-t)="([^"]+)"/)[1]), ['cell-passes', 'cell-busy', 'st-paper', 'warmTitle', 'warmText', 'st-act', 'st-pencil', 'st-terms',
+  assert.deepEqual(marked.map(tag => tag.match(/(?:id|data-t)="([^"]+)"/)[1]), ['st-only', 'cell-passes', 'cell-busy', 'st-paper', 'st-together', 'warmTitle', 'warmText', 'st-act', 'st-pencil', 'st-terms',
     'whyTitle', 'st-why', 'stuckTitle', 'st-stuck', 'stuckCalm', 'checkTitle', 'st-check']);
 });
 

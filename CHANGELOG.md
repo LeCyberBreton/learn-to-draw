@@ -20,6 +20,11 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 - « Reprendre plus tard », dans la leçon et sur l'écran de pause, garde un projet sur l'appareil, avec la partie dessinée de la photo.
   L'accueil propose alors « Reprendre » : la leçon rouvre à la même sous-étape, avec les mêmes cases faites, même sans connexion. Un
   seul projet est gardé, sans mot de passe ; il s'efface dans « Vie privée » ou à la fin du dessin (SUI-02, SUI-08, PRJ-15, UX-02, UX-08).
+- Une image chargée est partagée en 4 à 8 zones, faites de cases entières. L'écran « Zones » permet de les garder, de les nommer, de
+  déplacer une case d'une zone à l'autre, ou de s'en passer (PRJ-07, PRJ-08, ZON-01 à ZON-09).
+- Avec des zones, on place d'abord toute l'image, puis on dessine une zone à la fois, des traits importants aux finitions : l'image se
+  cadre sur elle et le reste est estompé. On finit par toute l'image. « Zones » permet d'en choisir une autre ou de revoir une zone
+  faite, et « Terminer ici » vient à la fin de chacune (PRJ-09, PRJ-10, UX-06, ZON-10).
 
 ### Modifié
 

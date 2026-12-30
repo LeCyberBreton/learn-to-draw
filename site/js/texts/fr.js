@@ -37,6 +37,7 @@ export const FR = {
     newProject: 'Nouveau projet',
     reopen: 'Reprendre',
     reopenAt: { t: 'Ton projet est gardé. {place}, « {title} ».', v: 'Votre projet est gardé. {place}, « {title} ».' },
+    reopenZone: { enfant: 'Ton projet est gardé. {zone}, « {title} ».', t: 'Ton projet est gardé. {zone}. {place}, « {title} ».', v: 'Votre projet est gardé. {zone}. {place}, « {title} ».' },
     reopenFailed: {
       enfant: 'Ton projet ne s’ouvre pas. Ferme l’appli, puis réessaie.',
       t: 'Le projet gardé n’a pas pu être ouvert : le navigateur a refusé. Ferme l’application, puis réessaie.',
@@ -458,6 +459,8 @@ export const FR = {
     zonesLost: 'Les zones gardées étaient illisibles. En voici de nouvelles.',
     zoneNumber: 'Zone {n}',
     zoneNamed: 'Zone {n} ({name})',
+    zonePlace: 'Zone {n} sur {total}',
+    zonePlaceNamed: 'Zone {n} sur {total} ({name})',
     zonePick: { t: 'Touche une case pour la changer de zone.', v: 'Touchez une case pour la changer de zone.' },
     zoneCell: {
       t: 'Case {cell}, dans {zone}. Tu peux la mettre dans {others}.',
@@ -481,6 +484,10 @@ export const FR = {
     zoneList: 'Les zones',
     zoneRename: 'Nommer',
     zoneRenameOne: 'Nommer {zone}',
+    zoneDraw: 'Dessiner',
+    zoneDrawOne: 'Dessiner {zone}',
+    zoneSee: 'Revoir',
+    zoneSeeOne: 'Revoir {zone}',
     zoneTodo: 'À faire',
     zoneNow: 'En cours',
     zoneDone: 'Faite',
@@ -513,6 +520,7 @@ export const FR = {
     cellDown: 'Case du bas',
     cellRight: 'Case de droite',
     cellNow: 'Case {cell}. Fait : {done} sur {total}.',
+    cellOut: 'Case {cell}, hors de la zone. Fait : {done} sur {total}.',
     cellDone: 'Case faite',
     cellNext: 'Case suivante',
     cellPasses: {
@@ -532,6 +540,23 @@ export const FR = {
     stepsLabel: 'Étapes',
     stepCount: 'Étape {n} sur {total}',
     subCount: 'Étape {n} sur {total}, sous-étape {sub} sur {of}',
+    zoneOnly: {
+      enfant: 'Dessine seulement cette zone. Le reste est en pâle.',
+      t: 'Dessine seulement cette zone : le reste, en pâle, aura son tour.',
+      v: 'Dessinez seulement cette zone : le reste, en pâle, aura son tour.'
+    },
+    zoneTogether: {
+      enfant: 'Toutes les zones sont faites, bravo ! Pose ta feuille et regarde-la de loin.',
+      t: 'Toutes les zones sont faites. Pose ta feuille, recule de deux pas et compare l’ensemble avec le dessin à atteindre. Un bord de zone se voit ? Adoucis-le.',
+      v: 'Toutes les zones sont faites. Posez votre feuille, reculez de deux pas et comparez l’ensemble avec le dessin à atteindre. Un bord de zone se voit ? Adoucissez-le.'
+    },
+    zoneNext: 'Zone suivante',
+    zoneAll: 'Toute l’image',
+    tonesKept: {
+      enfant: 'Le nombre de gris ne change plus.',
+      t: 'Le nombre de gris ne change plus : il est le même dans toutes les zones.',
+      v: 'Le nombre de gris ne change plus : il est le même dans toutes les zones.'
+    },
     whyTitle: 'Pourquoi ?',
     stuckTitle: 'Si ça coince',
     stuckCalm: { t: 'Tu peux te tromper et recommencer.', v: 'Vous pouvez vous tromper et recommencer autant de fois que vous voulez.' },

@@ -4,15 +4,16 @@
  * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, zones, étapes guidées, pause. Tout se passe sur l'appareil.
  */
 import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, guideAge, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
-import { locale, text, count, either, zoneText, zoneNames, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
+import { locale, text, count, either, zoneText, zonePlace, zoneNames, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
 import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
-import { cellArea, cellName, cellOf, cellViewSteps, closeViews, cropOutline, crossings, inPhoto, inPixels, neighbour, nextCell, passages, wideArea } from './cells.js';
+import { cellArea, cellFrom, cellName, cellOf, cellViewSteps, closeViews, cropOutline, crossings, inPhoto, inPixels, neighbour, nextCell, passages, wideArea } from './cells.js';
 import { createCellViewer } from './cellviewer.js';
 import { zoneCount, zoneSteps } from './zones.js';
-import { OFFERED, doorsOf, isSamePlan, isStarted, moveCell, nameZone, planOf, sortedCells, zoneAt } from './zoneplan.js';
-import { createZoneViewer } from './zoneviewer.js';
+import { doorsOf, isSamePlan, isStarted, moveCell, nameZone, planOf, sortedCells, zoneAt } from './zoneplan.js';
+import { createZoneViewer, drawAround } from './zoneviewer.js';
+import { enterZone, finishZone, followWay, joinZones, lookAt, nextZone, spanOf, stepBack, stepOn, zoneOn } from './zoneway.js';
 import { free } from './image.js';
 import { inTurns, openAnalysis } from './runner.js';
 import { nextTask } from './pause.js';
@@ -50,8 +51,9 @@ const st = {
   one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
+  way: [],          // les zones traversées, la dernière est celle en cours (PRJ-09)
   source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, tant que le projet est ouvert ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned } ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned, shaded } ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; shaded : les ombres d'une zone sont commencées, le nombre de tons ne change plus ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -134,7 +136,6 @@ function fillTexts() {
   $('level-now').textContent = text('levelNow', st.age, { age: ageTexts[st.age].label, exp: expTexts[st.exp].label });
   fillSettings();
   $('photo-adult').hidden = st.age !== 'enfant';
-  $('privacy-zones').hidden = !OFFERED;
   $('privacy-erase').textContent = text('privacyErase', st.age, { site: location.host });
   fillSleep();
   fillOffline();
@@ -148,7 +149,7 @@ const openDialog = () => document.querySelector('dialog[open]');
 
 /** Où en est la personne, pour `previous()` et `depthOf()`. */
 const place = () => ({
-  screen: st.screen, at: st.at, known: st.known, cropping: st.photo !== null, scored: Boolean(st.source?.score), hasImage: st.img !== null,
+  screen: st.screen, ...spot(), lesson: st.lesson, known: st.known, cropping: st.photo !== null, scored: Boolean(st.source?.score), hasImage: st.img !== null,
   goal: !$('goal').hidden, resumed: Boolean(st.img?.resumed), begun: Boolean(st.img?.begun), from: st.from, privacyFrom: st.privacyFrom, pencilsFrom: st.pencilsFrom
 });
 
@@ -272,7 +273,9 @@ function homeText(now) {
   if (!resume) return '';
   const { lesson, at } = placeIn(project);
   const { count: place, title } = stepTexts(lesson, at, guideAge(age, project.age, project.colored), project.tones);
-  return text('reopenAt', age, { place, title });
+  const { zones, way } = project, i = zones?.length ? zoneOn({ at, way, zones }, lesson) : -1;
+  // Sans le nom de la zone : il peut être un prénom, et l'accueil se voit par tous.
+  return i < 0 ? text('reopenAt', age, { place, title }) : text('reopenZone', age, { zone: zonePlace(i, zones.map(() => ({ name: '' })), age), place, title });
 }
 
 /** Montre l'état du projet gardé partout où il se voit. */
@@ -973,14 +976,16 @@ const stateText = state => ({ todo: text('zoneTodo', st.age), now: text('zoneNow
  * @returns {Promise<boolean>} vrai si des zones gardées, illisibles, viennent d'être remplacées
  */
 async function proposeZones(img) {
-  const most = img.colored ? 0 : AGES[img.age ?? st.age].zones, count = OFFERED ? zoneCount(img, img.score?.level, most) : 0;
-  if (!count || (img.begun && !img.zones)) return false;
+  const lost = img.zones?.length === 0;
+  if (lost) Object.assign(img, { zones: null, zoned: false }); // la leçon continue sur toute l'image, jusqu'à un nouveau choix
+  const most = img.colored ? 0 : AGES[img.age ?? st.age].zones, count = zoneCount(img, img.score?.level, most);
+  if (!count || (img.begun && !img.zones && !lost)) return false;
   try {
     img.proposed = await inTurns(zoneSteps(img, img, count), () => st.img === img);
   } catch (e) { return false; } // mémoire pleine : la leçon habituelle
-  if (!img.proposed || img.zones?.length) return false;
+  if (!img.proposed || img.zones) return false;
   img.zones = planOf(img.proposed);
-  return img.zoned === true;
+  return lost;
 }
 
 /** Ouvre l'écran « Zones », avant la leçon ou depuis elle. « Annuler » ne remonte pas à une visite d'avant. */
@@ -1031,11 +1036,23 @@ function showZones() {
     name.setAttribute('aria-label', text('zoneRenameOne', age, { zone: zoneName(i) }));
     name.addEventListener('click', () => askName(i));
     const li = make('li', {}, badge(i), make('div', {}, make('b', { textContent: zoneName(i) }), make('p', { textContent: sortedCells(zone).join(', ') }),
-      make('p', { className: 'state' }, icon(STATE_ICONS[zone.state]), stateText(zone.state))), name);
+      make('p', { className: 'state' }, icon(STATE_ICONS[zone.state]), stateText(zone.state))), name, ...(canDraw() && i !== zoneRank() ? [drawButton(i)] : []));
     li.dataset.state = zone.state;
     return li;
   }));
   draw();
+}
+
+/** Vrai si la personne peut ouvrir une zone d'ici : toute l'image est placée (PRJ-10). */
+const canDraw = () => Boolean(st.img.begun && spot().zones) && st.at >= spanOf(st.lesson).first;
+
+/** Le bouton qui ouvre une zone, ou qui revient sur une zone faite (PRJ-09). */
+function drawButton(i) {
+  const { age, img: { zones } } = st, seen = zones[i].state === 'done', zone = zoneName(i);
+  const b = make('button', { className: 'chip', textContent: seen ? text('zoneSee', age) : text('zoneDraw', age) });
+  b.setAttribute('aria-label', seen ? text('zoneSeeOne', age, { zone }) : text('zoneDrawOne', age, { zone }));
+  b.addEventListener('click', () => { sheets.zones.width = 0; moveTo(enterZone(spot(), st.lesson, i)); openLesson(); });
+  return b;
 }
 
 /** Vrai si « Revenir aux zones proposées » changerait quelque chose, sans toucher à une zone commencée. */
@@ -1047,8 +1064,7 @@ const stepOf = button => button.dataset.pick.split(' ').map(Number);
 function besideZone(dx, dy) {
   const { img: { zones, cols, rows }, zoning: { cell } } = st;
   if (cell) return neighbour(cell, dx, dy, cols, rows);
-  const [first] = zones[0].cells;
-  return { c: first.charCodeAt(0) - 65, r: Number(first.slice(1)) - 1 };
+  return cellFrom(zones[0].cells[0]);
 }
 
 /** Choisit une case, ou aucune. */
@@ -1058,10 +1074,16 @@ function pickCell(cell, picked = true) {
   showZones();
 }
 
+/** Remplace les zones ; celles qui sont commencées gardent leurs cases, mais leur numéro peut changer. */
+function setZones(zones) {
+  st.way = followWay(st.way, st.img.zones, zones);
+  st.img.zones = zones;
+}
+
 /** Change les zones : elles sont gardées avec le projet, et « Annuler » rend celles d'avant. */
 function changeZones(zones, said) {
   st.zoning.past.push(st.img.zones);
-  st.img.zones = zones;
+  setZones(zones);
   st.zoning.said = said;
   keeper.track();
   showZones();
@@ -1108,12 +1130,18 @@ function leaveZones() {
   draw();
 }
 
-/** « Garder ces zones » ou « Sans zones » : la leçon commence, ou reprend au même endroit. */
+/**
+ * « Garder ces zones » ou « Sans zones » : la leçon commence, ou reprend à la même sous-étape. Acceptées en route, les zones
+ * comptent ce qui est déjà dessiné sur toute l'image ; refusées, leur état reste en mémoire.
+ */
 function chooseZones(zoned) {
-  st.img.zoned = zoned;
-  if (st.img.begun) { leaveZones(); return; }
+  const { img } = st, same = Boolean(img.zoned) === zoned;
+  img.zoned = zoned;
+  if (img.begun && same) { leaveZones(); return; }
   sheets.zones.width = 0;
-  startLesson();
+  if (!img.begun) { startLesson(); return; }
+  if (zoned) moveTo(joinZones({ at: st.at, zones: img.zones }, st.lesson)); else { st.way = []; frameZone(); }
+  openLesson();
 }
 
 function setupZones() {
@@ -1128,7 +1156,7 @@ function setupZones() {
   for (const b of document.querySelectorAll('[data-pick]')) b.addEventListener('click', () => pickCell(besideZone(...stepOf(b))));
   $('b-zone-undo').addEventListener('click', () => {
     if (!st.zoning.past.length) return;
-    st.img.zones = st.zoning.past.pop();
+    setZones(st.zoning.past.pop());
     Object.assign(st.zoning, { picked: false, said: text('zoneUndone', st.age) });
     keeper.track();
     showZones();
@@ -1157,6 +1185,35 @@ function setupZones() {
 /** La sous-étape en cours. */
 const now = () => st.lesson[st.at];
 
+/** L'endroit de la leçon, pour `zoneway.js`. */
+const spot = () => ({ at: st.at, way: st.way, zones: st.img?.zoned && st.img.zones?.length ? st.img.zones : null });
+
+/** Le rang de la zone en cours ; -1 : la sous-étape porte sur toute l'image. */
+const zoneRank = () => zoneOn(spot(), st.lesson);
+/** La zone en cours, ou rien. */
+const zoneNowOn = () => st.img?.zones?.[zoneRank()];
+
+/** Ce que l'image montre d'office : la zone en cours, ou tout (ZON-10). */
+function homeLook() {
+  const zone = zoneNowOn(), { cols, rows } = st.img;
+  return zone ? lookAt(zone, cols, rows, mostZoom()) : WHOLE;
+}
+
+/** Cadre la zone en cours, et oublie la case ouverte dans une autre. */
+function frameZone() {
+  closeCell();
+  st.cell = null;
+  setLook(homeLook());
+}
+
+/** Change d'endroit dans la leçon ; `renderStep()` l'affiche ensuite. */
+function moveTo({ at, way, zones }) {
+  const before = zoneRank();
+  Object.assign(st, { at, way });
+  if (zones) st.img.zones = zones;
+  if (zoneRank() !== before) frameZone();
+}
+
 /** Remet le détail des contours à la valeur de l'expérience (NIV-05). */
 function resetDetail() {
   st.detail = EXPS[st.exp].detail;
@@ -1178,10 +1235,12 @@ function startLesson() {
   if (!st.img.begun) Object.assign(st.img, { begun: true, age: st.age, exp: st.exp });
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
+  st.way = [];
+  st.img.shaded = false;
   closeCell();
   st.cells = st.cell = null;
   st.done = {};
-  if (st.img.zones) st.img.zones = st.img.zones.map(zone => ({ ...zone, state: 'todo' }));
+  if (st.img.zones) st.img.zones = st.img.zones.map(zone => ({ ...zone, state: 'todo', step: '' }));
   setLook(WHOLE);
   resetDetail();
   session.begin();
@@ -1192,6 +1251,7 @@ function startLesson() {
 
 /** Montre la leçon à la sous-étape gardée ; le retour de l'appareil le fait aussi depuis la fin. */
 function openLesson() {
+  if (st.look === WHOLE) setLook(homeLook()); // une zone reprise se cadre de nouveau
   show('s-lecon');
   renderStep();
 }
@@ -1199,7 +1259,7 @@ function openLesson() {
 /** La sous-étape d'avant ; à la première, le rendu final, ou la feuille s'il n'est pas prêt. La photo reste ouverte. */
 function leaveStep() {
   st.told = false;
-  if (st.at > 0) { st.at--; renderStep(); return; }
+  if (st.at > 0) { moveTo(stepBack(spot(), st.lesson)); renderStep(); return; }
   if ($('goal').hidden) { leaveGoal(); return; }
   go('s-modele');
   draw();
@@ -1207,13 +1267,18 @@ function leaveStep() {
 
 /** Affiche la sous-étape en cours : textes, exemple, image ; le focus va à son titre. */
 function renderStep() {
-  const { id, n, step } = now(), last = st.at === st.lesson.length - 1;
+  const { id, n, step, tone } = now(), last = st.at === st.lesson.length - 1, { age, img } = st, { zones } = spot(), i = zoneRank();
+  if (i >= 0 && (tone > 0 || step === 'affiner')) img.shaded = true;
   st.grid = n <= EXPS[st.exp].gridTo;
   st.orig = false;
   st.map = true;
   $('dots').innerHTML = [...new Set(st.lesson.map(s => s.step))].map((s, i) =>
     `<li ${s === step ? 'class="now" aria-current="step"' : i + 1 < n ? 'class="done"' : ''}><span>${i + 1}</span><b>${stepNames[s]}</b></li>`).join('');
-  $('st-dur').textContent = durationText(st.age);
+  $('st-dur').textContent = durationText(age);
+  $('st-dur').hidden = i >= 0 && AGES[age].min !== null; // la durée vaut pour toute l'image, pas pour une zone
+  $('st-zone').hidden = $('st-only').hidden = i < 0;
+  $('st-zone').textContent = i < 0 ? '' : zonePlace(i, zones, age);
+  $('st-together').hidden = !zones || st.at !== spanOf(st.lesson).last + 1;
   $('st-level').hidden = !st.told;
   $('st-paper').textContent = paperText(st.img, lessonAge());
   $('st-paper').hidden = st.at > 0;
@@ -1224,9 +1289,11 @@ function renderStep() {
   $('warm').open = false;
   $('scale').hidden = !usesTones(now());
   $('b-pencils').hidden = !usesPencils(now());
-  $('tones').hidden = step !== 'ombres'; // le parcours court garde ses trois tons (NIV-06)
+  $('tones').hidden = step !== 'ombres' || Boolean(img.shaded); // le parcours court garde ses trois tons (NIV-06)
+  $('tones-kept').hidden = step !== 'ombres' || !img.shaded;
   $('prev-name').textContent = st.at === 0 ? text('otherPhoto', st.age) : text('back', st.age);
-  $('next-name').textContent = last ? text('finish', st.age) : text('nextStep', st.age);
+  const ends = i >= 0 && st.at === spanOf(st.lesson).last, another = ends && nextZone(finishZone(spot(), st.lesson).zones, i) >= 0;
+  $('next-name').textContent = last ? text('finish', age) : another ? text('zoneNext', age) : ends ? text('zoneAll', age) : text('nextStep', age);
   for (const more of document.querySelectorAll('.more')) more.open = st.all;
   showTones();
   focusTitle();
@@ -1243,7 +1310,8 @@ function showTones() {
   reader.stop(); // les textes changent
   const { tones } = st.img, age = lessonAge(), { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, age, tones, st.one);
   const items = list => list.map(t => Object.assign(document.createElement('li'), { textContent: t }));
-  $('b-stop').hidden = !now().canStop || st.at === st.lesson.length - 1;
+  // Avec des zones, on s'arrête à la fin de l'une d'elles, puis à l'étape 5 (ETA-11).
+  $('b-stop').hidden = !now().canStop || st.at === st.lesson.length - 1 || (zoneRank() >= 0 && st.at !== spanOf(st.lesson).last);
   $('st-count').textContent = place;
   $('st-name').textContent = title;
   $('st-act').textContent = act;
@@ -1389,15 +1457,23 @@ function closeCell() {
 
 /** Montre la case ou la page entière, avec les commandes qui vont avec. */
 function showCells() {
-  const on = inCells(), { img: { cols, rows } } = st;
+  const on = inCells();
   $('t-cells').setAttribute('aria-pressed', String(on));
   $('t-grid').hidden = on; // le bord de la case est toujours là
   if (on !== $('cell-view').hidden && (!on || st.near)) { if (on) fillCell(); return; } // sans case : la leçon vient d'être reprise
   $('page-view').hidden = on;
   $('cell-view').hidden = !on;
-  if (!on) { closeCell(); setLook(WHOLE); return; }
-  // La case regardée, sinon la dernière ouverte, sinon la première.
-  goToCell(st.look.zoom > 1 ? cellOf(st.look, cols, rows) : st.cell ?? { c: 0, r: 0 });
+  if (!on) { closeCell(); setLook(homeLook()); return; }
+  goToCell(firstCell());
+}
+
+/** La case à ouvrir : celle que l'on regarde, sinon la dernière ouverte, sinon la première ; avec une zone, l'une des siennes. */
+function firstCell() {
+  const { look, cell, img: { cols, rows } } = st, home = homeLook(), zone = zoneNowOn();
+  const framed = look.zoom === home.zoom && look.x === home.x && look.y === home.y;
+  const seen = [look.zoom > 1 && !framed ? cellOf(look, cols, rows) : null, cell].find(c => c && (!zone || zone.cells.includes(cellName(c))));
+  // `nextCell()` part de la dernière case : la première vient donc en premier.
+  return seen ?? (zone ? nextCell({ c: cols - 1, r: rows - 1 }, cols, rows, doneCells(), zone.cells) ?? cellFrom(zone.cells[0]) : { c: 0, r: 0 });
 }
 
 /** Ouvre une case ; le rendu final, à côté, montre le même endroit (UX-13). */
@@ -1412,12 +1488,13 @@ function goToCell(cell) {
 
 /** Écrit le nom de la case, l'avancement (ETA-15) et les aides de la case. */
 function fillCell() {
-  const { cell, near, img: { cols, rows } } = st, done = doneCells(), name = cellName(cell);
+  const { cell, near, img: { cols, rows } } = st, done = doneCells(), name = cellName(cell), among = zoneNowOn()?.cells ?? null;
+  const values = { cell: name, done: count('cells', among ? among.filter(c => done.has(c)).length : done.size), total: among?.length ?? cols * rows };
   const write = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; }; // lu seulement quand il change
-  write('cell-now', text('cellNow', st.age, { cell: name, done: count('cells', done.size), total: cols * rows }));
+  write('cell-now', among && !among.includes(name) ? text('cellOut', st.age, values) : text('cellNow', st.age, values));
   write('cell-state', near.failed ? text('cellPlain', st.age) : near.painted ? '' : text('cellWait', st.age));
   $('t-done').setAttribute('aria-pressed', String(done.has(name)));
-  $('b-cell-next').setAttribute('aria-disabled', String(!nextCell(cell, cols, rows, done)));
+  $('b-cell-next').setAttribute('aria-disabled', String(!nextCell(cell, cols, rows, done, among)));
   for (const b of document.querySelectorAll('[data-move]')) b.setAttribute('aria-disabled', String(!nextOnScreen(b)));
   $('cell-busy').hidden = !near.busy;
   $('cell-passes').hidden = !cellPasses().length;
@@ -1533,7 +1610,7 @@ function setupCells() {
   viewers.push(cellViewer);
   $('t-cells').addEventListener('click', () => { st.cells = !inCells(); draw(); });
   for (const b of document.querySelectorAll('[data-move]')) b.addEventListener('click', () => turnTo(nextOnScreen(b)));
-  $('b-cell-next').addEventListener('click', () => turnTo(nextCell(st.cell, st.img.cols, st.img.rows, doneCells())));
+  $('b-cell-next').addEventListener('click', () => turnTo(nextCell(st.cell, st.img.cols, st.img.rows, doneCells(), zoneNowOn()?.cells)));
   $('t-done').addEventListener('click', () => {
     const done = doneCells(), name = cellName(st.cell);
     if (!done.delete(name)) done.add(name);
@@ -1566,6 +1643,16 @@ function showLook() {
   for (const el of document.querySelectorAll('.lens')) el.toggleAttribute('data-zoomed', look.zoom > 1);
 }
 
+/** Les numéros des tons ; dans une zone, les siens seulement, et le reste est estompé (ZON-10). */
+function zoneMarks(spots = []) {
+  const zone = zoneNowOn(), { cols, rows, w, h } = st.img;
+  if (!zone) return { spots };
+  return {
+    spots: spots.filter(({ x, y }) => zone.cells.includes(cellName(cellOf({ x: x / w, y: y / h }, cols, rows)))),
+    mark: (ctx, place) => drawAround(ctx, place, { source: sheets.step, cols, rows }, zone)
+  };
+}
+
 let frame = 0;
 /** Redessine à la prochaine image de l'écran, une seule fois : plusieurs changements de suite ne coûtent qu'un dessin (PERF-05). */
 function redraw() {
@@ -1584,10 +1671,10 @@ function setLook(look) {
 
 function setupZoom() {
   for (const place of document.querySelectorAll('.zoom')) place.prepend($('zoom-tools').content.cloneNode(true));
-  const scene = (source, more) => () => st.img && { source, cols: st.img.cols, rows: st.img.rows, look: st.look, most: mostZoom(), ...more() };
+  const scene = (source, more) => () => st.img && { source, cols: st.img.cols, rows: st.img.rows, look: st.look, home: homeLook(), most: mostZoom(), ...more() };
   const views = {
     'sheet-cv': scene(sheets.step, () => ({ margin: true, grid: true, look: WHOLE })), // sans zoom : celui de la leçon attend le retour
-    cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, spots: st.painted?.spots, over: st.painted?.over })),
+    cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, over: st.painted?.over, ...zoneMarks(st.painted?.spots) })),
     'goal-cv': scene(sheets.goal, () => ({})),
     'goal-small': scene(sheets.goal, () => ({ flip: st.flip })),
     'goal-big': scene(sheets.goal, () => ({ margin: st.grid, grid: st.grid, flip: st.flip }))
@@ -1688,9 +1775,14 @@ function boot() {
   $('b-prev').addEventListener('click', () => { if (st.at === 0) otherPhoto(); else leaveStep(); });
   $('b-next').addEventListener('click', () => {
     st.told = false;
-    if (st.at < st.lesson.length - 1) { st.at++; renderStep(); } else go('s-fin');
+    const next = stepOn(spot(), st.lesson);
+    if (next) { moveTo(next); renderStep(); } else go('s-fin');
   });
-  $('b-stop').addEventListener('click', () => go('s-fin'));
+  $('b-stop').addEventListener('click', () => {
+    moveTo(finishZone(spot(), st.lesson)); // la zone en cours est finie
+    keeper.track();
+    go('s-fin');
+  });
   $('b-again').addEventListener('click', () => startLesson());
   $('b-new').addEventListener('click', newProject);
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.

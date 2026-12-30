@@ -9,13 +9,21 @@
 const rankOf = state => Number.isInteger(state?.depth) && state.depth > 0 ? state.depth : 0;
 
 /**
+ * Un navigateur garde environ 50 pages et oublie les plus anciennes : au-delà, revenir à la première ne ferait plus rien. Une leçon par
+ * zone peut compter plus de sous-étapes ; chaque geste dans la page rend alors les retours déjà utilisés.
+ */
+export const MOST_PAGES = 40;
+
+/**
  * Suit le retour de l'appareil.
  * @param {{ history: History, addEventListener: Function }} page `window`
- * @param {() => number} depth combien de retours séparent ce qui est affiché de la sortie
- * @param {() => void} back revient d'un écran, ou ferme la fenêtre ouverte : `depth()` diminue
+ * @param {() => number} count combien de retours séparent ce qui est affiché de la sortie
+ * @param {() => void} back revient d'un écran, ou ferme la fenêtre ouverte : `count()` diminue
  * @returns {{ sync: () => void }} `sync` : à appeler après chaque changement d'écran, dans le geste de la personne
  */
-export function followBack({ history, addEventListener }, depth, back) {
+export function followBack({ history, addEventListener }, count, back) {
+  let extra = 0; // les retours sans page, au-delà de `MOST_PAGES` : la dernière page est toujours l'endroit affiché
+  const measure = () => { extra = Math.max(0, count() - MOST_PAGES); }, depth = () => Math.max(0, count() - extra);
   let at = rankOf(history.state), busy = false; // après un rechargement, l'ancien rang est encore là
   history.scrollRestoration = 'manual'; // chaque écran s'ouvre en haut
 
@@ -24,6 +32,7 @@ export function followBack({ history, addEventListener }, depth, back) {
 
   function sync() {
     if (busy) return;
+    measure();
     const wanted = depth();
     if (wanted < at) { leave(at - wanted); return; }
     try {
@@ -34,6 +43,7 @@ export function followBack({ history, addEventListener }, depth, back) {
   addEventListener('popstate', ({ state }) => {
     const ours = busy;
     at = rankOf(state);
+    if (ours) measure();
     busy = true; // les écrans traversés ne touchent pas à l'historique
     // Un appui long peut remonter plusieurs pages d'un coup.
     for (let left = depth(); !ours && left > at;) {

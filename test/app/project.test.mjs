@@ -76,18 +76,20 @@ test('une nouvelle version lit l’ancien format ; un format plus récent est si
 
 /** Des zones qui couvrent la grille de `lessonState()`, de 4 × 3 cases. */
 const ZONES = [
-  { cells: ['A1', 'B1', 'A2', 'B2', 'A3', 'B3'], name: 'Visage de Martin', state: 'now' },
-  { cells: ['C1', 'D1', 'C2', 'D2', 'C3', 'D3'], name: '', state: 'todo' }
+  { cells: ['A1', 'B1', 'A2', 'B2', 'A3', 'B3'], name: 'Visage de Martin', state: 'now', step: 'traits' },
+  { cells: ['C1', 'D1', 'C2', 'D2', 'C3', 'D3'], name: '', state: 'todo', step: '' }
 ];
 
 test('les zones acceptées sont gardées, avec leur nom et leur état ; refusées, non (PRJ-15, PRJ-08)', () => {
   const state = lessonState();
   Object.assign(state.img, { zones: ZONES, zoned: true });
+  Object.assign(state.img, { shaded: true });
+  state.way = [0];
   const p = { ...projectOf(state), id: ID };
-  assert.deepEqual(p.zones, ZONES);
+  assert.deepEqual([p.zones, p.way, p.shaded], [ZONES, [0], true]);
   assert.deepEqual(readProject(p), { state: 'kept', project: p });
-  const { img } = lessonFrom(p, images());
-  assert.deepEqual([img.zones, img.zoned], [ZONES, true]);
+  const { img, way } = lessonFrom(p, images());
+  assert.deepEqual([img.zones, img.zoned, way, img.shaded], [ZONES, true, [0], true], 'la même zone, à la même sous-étape');
   state.img.zoned = false;
   assert.equal(projectOf(state).zones, null);
   assert.equal(lessonFrom(project(), images()).img.zoned, false);
@@ -95,16 +97,19 @@ test('les zones acceptées sont gardées, avec leur nom et leur état ; refusée
 
 test('des zones abîmées sont oubliées, sans perdre le reste du projet (PRJ-08, DON-02)', () => {
   const p = project();
-  for (const zones of [undefined, 'x', {}, [null], ZONES.slice(1), [...ZONES, ZONES[0]], [{ ...ZONES[0], state: '<b>' }, ZONES[1]]]) {
-    const found = readProject({ ...p, zones });
+  for (const zones of [undefined, 'x', {}, [null], ZONES.slice(1), [...ZONES, ZONES[0]], [{ ...ZONES[0], state: '<b>' }, ZONES[1]],
+    [{ ...ZONES[0], step: 'grille' }, ZONES[1]], [ZONES[0], { ...ZONES[1], step: 'carte' }], [{ cells: ZONES[0].cells, name: '', state: 'now' }, ZONES[1]]]) {
+    const found = readProject({ ...p, zones, way: [0] });
     assert.deepEqual(found, { state: 'kept', project: { ...p, zones: [] } }, JSON.stringify(zones));
     assert.equal(lessonFrom(found.project, images()).img.zoned, true, 'à proposer de nouveau');
   }
+  for (const way of [undefined, 'x', [], [1], [2], [0, 0], ['0'], [-1]]) assert.deepEqual(readProject({ ...p, zones: ZONES, way }), { state: 'kept', project: { ...p, zones: [] } }, `chemin : ${JSON.stringify(way)}`);
   assert.match(app, /const lost = await proposeZones\(img\)/);
 });
 
-test('un projet gardé avant les zones se rouvre sans zones (DON-02)', () => {
-  const { zones, ...old } = project();
+test('un projet gardé avant les zones, ou avant la leçon par zone, se rouvre (DON-02)', () => {
+  const { zones, way, shaded, ...old } = project();
+  assert.deepEqual(readProject({ ...old, zones: null, format: 2 }), { state: 'kept', project: project() });
   assert.deepEqual(readProject({ ...old, format: 1 }), { state: 'kept', project: { ...project(), zones: null } });
 });
 

@@ -9,13 +9,15 @@ import { LEVELS } from './complexity.js';
 import { SHEETS } from './grid.js';
 import { AGES, EXPS, TONE_COUNTS, hasShortTexts, lessonOf } from './levels.js';
 import { readZones } from './zoneplan.js';
+import { isSpot } from './zoneway.js';
 
 /** Le numéro du format. Il augmente quand un champ change ; `UPGRADES` dit alors comment lire l'ancien (DON-02). */
-export const FORMAT = 2;
+export const FORMAT = 3;
 
 /** Pour chaque ancien format, la fonction qui en fait le suivant. */
 const UPGRADES = {
-  1: old => ({ ...old, format: 2, zones: null }) // les zones (PRJ-08)
+  1: old => ({ ...old, format: 2, zones: null }), // les zones (PRJ-08)
+  2: old => ({ ...old, format: 3, way: [], shaded: false }) // la leçon par zone (PRJ-09)
 };
 
 /**
@@ -34,13 +36,13 @@ const MOST_CELLS = 100, MOST_PIXELS = 1600 * 1600;
  * @param {object} st l'état de l'application, dont la leçon est commencée
  * @returns {object} sans fonction ni image
  */
-export function projectOf({ img, lesson, at, detail, cells, cell, done }) {
-  const { age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, zones = null, zoned = false } = img;
+export function projectOf({ img, lesson, at, way = [], detail, cells, cell, done }) {
+  const { age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, zones = null, zoned = false, shaded = false } = img;
   return {
     format: FORMAT, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones,
     score: score ? { score: score.score, level: score.level, measures: { ...score.measures } } : null,
     step: lesson[at].id, detail, cells, cell: cell && { c: cell.c, r: cell.r },
-    zones: zoned && zones ? zones.map(({ cells: names, name, state }) => ({ cells: [...names], name, state })) : null,
+    zones: zoned && zones ? zones.map(({ cells: names, name, state, step }) => ({ cells: [...names], name, state, step })) : null, way: [...way], shaded,
     done: Object.fromEntries(Object.entries(done).filter(([, names]) => names.size).map(([id, names]) => [id, [...names]]))
   };
 }
@@ -52,26 +54,29 @@ const isObject = v => typeof v === 'object' && v !== null;
 /** Recopie un projet champ par champ ; une valeur inattendue est une erreur. */
 function checked(p) {
   const need = ok => { if (!ok) throw new Error('project'); };
-  const { id, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, step, detail, cells, cell, done, zones } = p;
+  const { id, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, step, detail, cells, cell, done, zones, way, shaded } = p;
   need(typeof id === 'string' && /^[0-9a-f]{32}$/.test(id));
   need(Object.hasOwn(AGES, age) && Object.hasOwn(EXPS, exp) && Object.hasOwn(SHEETS, sheet));
   need(isCount(cols, MOST_CELLS) && isCount(rows, MOST_CELLS) && Number.isFinite(size) && size > 0);
   need(isCount(width, 1e6) && isCount(height, 1e6) && isCount(w, MOST_PIXELS) && isCount(h, MOST_PIXELS) && w * h <= MOST_PIXELS);
-  need(TONE_COUNTS.includes(levels) && TONE_COUNTS.includes(tones) && isBoolean(colored) && isBoolean(drawing));
+  need(TONE_COUNTS.includes(levels) && TONE_COUNTS.includes(tones) && isBoolean(colored) && isBoolean(drawing) && isBoolean(shaded));
   need(!colored || hasShortTexts(age)); // sinon, aucune consigne à montrer
   need(DETAILS.includes(detail) && (cells === null || isBoolean(cells)) && isObject(done));
-  const steps = lessonOf(colored, tones, drawing).map(s => s.id), every = TONE_COUNTS.flatMap(n => lessonOf(colored, n, drawing).map(s => s.id));
+  const lesson = lessonOf(colored, tones, drawing), steps = lesson.map(s => s.id), every = TONE_COUNTS.flatMap(n => lessonOf(colored, n, drawing).map(s => s.id));
   need(steps.includes(step));
   const inGrid = c => isObject(c) && Number.isInteger(c.c) && Number.isInteger(c.r) && c.c >= 0 && c.r >= 0 && c.c < cols && c.r < rows;
   need(cell === null || inGrid(cell));
   const names = new Set(Array.from({ length: cols * rows }, (_, i) => cellName({ c: i % cols, r: Math.floor(i / cols) })));
   for (const [key, list] of Object.entries(done)) need(every.includes(key) && Array.isArray(list) && list.every(name => names.has(name)));
   if (score !== null) need(isObject(score) && Number.isFinite(score.score) && LEVELS.includes(score.level) && isObject(score.measures) && Object.values(score.measures).every(Number.isFinite));
+  // Abîmées, ou si l'on ne peut pas y revenir, les zones sont à proposer de nouveau.
+  const plan = zones === null || colored ? null : readZones(zones, { cols, rows }) ?? [];
+  const fits = plan?.length > 0 && isSpot({ at: steps.indexOf(step), way, zones: plan }, lesson);
   return {
     id, format: FORMAT, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones,
     score: score && { score: score.score, level: score.level, measures: { ...score.measures } },
     step, detail, cells, cell: cell && { c: cell.c, r: cell.r },
-    zones: zones === null || colored ? null : readZones(zones, { cols, rows }) ?? [], // abîmées, elles sont à proposer de nouveau
+    zones: plan && (fits ? plan : []), way: fits ? [...way] : [], shaded,
     done: Object.fromEntries(Object.entries(done).map(([key, list]) => [key, [...new Set(list)]]))
   };
 }
@@ -118,20 +123,20 @@ export function placeIn({ colored, tones, drawing, step }) {
  * L'inverse de `projectOf()` : l'état d'une leçon reprise (PRJ-15). Il reste à ouvrir l'analyse de `img`.
  * @param {object} project de `readProject()`
  * @param {{ rgba: Uint8ClampedArray, copy: Uint8Array | null }} images de `readImages()`
- * @returns {{ img: object, lesson: object[], at: number, detail: number, cells: boolean | null, cell: { c: number, r: number } | null,
+ * @returns {{ img: object, lesson: object[], at: number, way: number[], detail: number, cells: boolean | null, cell: { c: number, r: number } | null,
  *   done: Record<string, Set<string>> }}
  */
 export function lessonFrom(project, { rgba, copy }) {
-  const { age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, detail, cells, cell, done, zones } = project;
+  const { age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, detail, cells, cell, done, zones, way, shaded } = project;
   const side = copy && jpegSize(copy); // une copie illisible ne sert pas : les cases viennent alors de l'image de la leçon
   return {
     img: {
-      age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, rgba, copy, zones, zoned: zones !== null,
+      age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, rgba, copy, zones, zoned: zones !== null, shaded,
       mm: w / (cols * size * 10), begun: true, resumed: true,
       // La copie montre toute la page : une case s'y relit comme dans la photo d'origine (ETA-16).
       file: side && new Blob([copy], { type: 'image/jpeg' }), origin: side && { frame: { x: 0, y: 0, ...side }, size: side, turns: 0 }
     },
-    ...placeIn(project), detail, cells, cell,
+    ...placeIn(project), way, detail, cells, cell,
     done: Object.fromEntries(Object.entries(done).map(([id, names]) => [id, new Set(names)]))
   };
 }

@@ -3,6 +3,7 @@
 /**
  * @file Le passage d'un écran à l'autre : fonctions testées sans navigateur (UX-01).
  */
+import { stepBack } from './zoneway.js';
 
 /**
  * L'écran d'ouverture : le niveau la première fois, puis l'accueil.
@@ -62,16 +63,16 @@ export const beforeGoal = resumed => resumed ? 's-accueil' : 's-feuille';
 
 /**
  * Ce que montre le retour de l'appareil (UX-03) : l'écran d'avant, ou la sous-étape d'avant.
- * @typedef {{ screen: string, at?: number, known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean, resumed?: boolean, begun?: boolean,
+ * @typedef {{ screen: string, at?: number, way?: number[], zones?: object[] | null, lesson?: object[], known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean, resumed?: boolean, begun?: boolean,
  *   from?: string, privacyFrom?: string, pencilsFrom?: string }} Place
- *   `at` : le rang de la sous-étape ; `cropping` : la photo à recadrer est ouverte ; `scored` : son score est connu ; `hasImage` : l'image
+ *   `at` : le rang de la sous-étape ; `way`, `zones`, `lesson` : comme pour `stepBack()` ; `cropping` : la photo à recadrer est ouverte ; `scored` : son score est connu ; `hasImage` : l'image
  *   de la leçon est prête ; `goal` : le rendu final est peint ; `resumed` : la leçon est un projet repris, sans photo à recadrer ; `begun` : la leçon a commencé ; `from`, `privacyFrom`, `pencilsFrom` : d'où s'ouvrent les réglages, la
  *   vie privée et le guide de crayons
  * @param {Place} place
  * @returns {Place | null} `null` : le retour quitte l'application
  */
 export function previous(place) {
-  const { screen, at = 0, known, cropping, scored, hasImage, goal, resumed, begun } = place, to = id => ({ ...place, screen: id });
+  const { screen, at = 0, way = [], zones = null, lesson = [], known, cropping, scored, hasImage, goal, resumed, begun } = place, to = id => ({ ...place, screen: id });
   switch (screen) {
     case 's-profil': return known ? to('s-reglages') : null;
     case 's-reglages': return to(afterSettings(place.from, hasImage));
@@ -85,7 +86,7 @@ export function previous(place) {
     case 's-feuille': return to(beforeSheet(scored, cropping));
     case 's-modele': return to(beforeGoal(resumed));
     case 's-zones': return to(begun ? 's-lecon' : 's-modele');
-    case 's-lecon': return at > 0 ? { ...place, at: at - 1 } : to(goal ? 's-modele' : beforeGoal(resumed));
+    case 's-lecon': return at > 0 ? { ...place, ...stepBack({ at, way, zones }, lesson) } : to(goal ? 's-modele' : beforeGoal(resumed));
     case 's-pause': case 's-fin': return to('s-lecon');
     default: return null;
   }

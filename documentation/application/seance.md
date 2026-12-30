@@ -32,7 +32,7 @@ chiffre se règle par la mesure ou par un essai. Les durées sont des valeurs in
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| UX-03 | Le retour du système ramène un écran en arrière. | Le bouton ou le geste « retour » de l'appareil fait la même chose que « Retour » à l'écran. S'il y a une fenêtre ouverte, il la ferme d'abord. Pendant la leçon, il revient à la sous-étape précédente ; à la première, au rendu final, sans fermer la photo. De là, « Commencer » rouvre la même leçon. Pendant l'analyse, il l'annule (ANA-03). Depuis le résultat, il revient au recadrage, avec le même cadre. Depuis le choix du niveau ouvert par les réglages, il renonce au changement. À l'accueil, il quitte l'application comme d'habitude. | Prévu 0.3 |
+| UX-03 | Le retour du système ramène un écran en arrière. | Le bouton ou le geste « retour » de l'appareil fait la même chose que « Retour » à l'écran. S'il y a une fenêtre ouverte, il la ferme d'abord. Pendant la leçon, il revient à la sous-étape précédente, ou à la zone d'avant ([PRJ-09](zones.md#leçon-par-zone-prj-ux-zon)) ; à la première, au rendu final, sans fermer la photo. De là, « Commencer » rouvre la même leçon. Pendant l'analyse, il l'annule (ANA-03). Depuis le résultat, il revient au recadrage, avec le même cadre. Depuis le choix du niveau ouvert par les réglages, il renonce au changement. À l'accueil, il quitte l'application comme d'habitude. | Prévu 0.3 |
 
 ## Garder l'écran allumé (PRJ)
 
@@ -80,7 +80,7 @@ Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| UX-02 | Proposer la reprise à l'accueil. | S'il y a un projet gardé, « Reprendre » vient avant « Nouveau projet », avec l'étape et la zone en cours. La photo n'est pas montrée à l'accueil. « Réglages » passe alors dans l'en-tête (SEN-06). « Nouveau projet » n'efface pas le projet gardé. Depuis l'écran de pause, « Revenir à l'accueil » ferme un projet gardé sans changer sa place. | Prévu 0.3 |
+| UX-02 | Proposer la reprise à l'accueil. | S'il y a un projet gardé, « Reprendre » vient avant « Nouveau projet », avec l'étape et la zone en cours, sans le nom de la zone, qui peut être un prénom. La photo n'est pas montrée à l'accueil. « Réglages » passe alors dans l'en-tête (SEN-06). « Nouveau projet » n'efface pas le projet gardé. Depuis l'écran de pause, « Revenir à l'accueil » ferme un projet gardé sans changer sa place. | Prévu 0.3 |
 | PRJ-15 | Reprendre au même endroit. | La leçon rouvre à la même sous-étape et à la même zone, avec les mêmes cases faites, la même feuille, la même grille, le même nombre de tons et le même détail. Avec la même version de l'application, les traits, les gris et les points de passage sont ceux d'avant la fermeture. Une case agrandie est relue dans la copie (DON-06) : ses petits traits peuvent changer un peu. Depuis la première sous-étape, le retour mène au rendu final, puis à l'accueil : la feuille et le cadre sont fixés. Si le même projet a avancé dans une autre fenêtre, celle qui est en retard le dit et ne l'écrase pas. Tout marche hors connexion. | Prévu 0.3 |
 | UX-08 | Survivre à une fermeture. | Si l'application est fermée ou rechargée pendant un projet gardé, l'accueil propose de le reprendre là où il en était. Si le projet n'était pas gardé, l'accueil s'ouvre normalement et rien n'en reste. | Prévu 0.3 |
 | NIV-12 | Ne pas changer un dessin commencé. | Changer d'âge ou d'expérience pendant une leçon, ou avant une reprise, change le ton, la taille de l'interface, les aides et les pauses. La feuille, la grille, le nombre de tons, le détail des traits, le parcours et les zones restent ; un message le dit dans la leçon, jusqu'à la sous-étape suivante. Si ce parcours n'a pas de textes pour le nouvel âge, les consignes gardent l'âge de départ. | Prévu 0.3 |
@@ -95,7 +95,7 @@ Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04
 
 Rien n'est envoyé. Le projet gardé, ses zones et le temps passé sont dans
 [le registre des traitements](specifications.md#8-données-personnelles). L'écran « Vie privée » (PRV-05) parle
-des zones dès que la leçon par zone est proposée.
+des zones gardées.
 
 ## Cas d'abus
 

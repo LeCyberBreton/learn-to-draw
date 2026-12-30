@@ -84,16 +84,20 @@ cases : c'est son choix, l'application ne l'empêche pas.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| PRJ-10 | Placer, avancer par zone, puis réunir. | La leçon suit le tableau. Chaque sous-étape garde son image, ses explications et son contrôle (ETA-08). Après la dernière zone, un texte invite à reculer et à comparer l'ensemble avant l'étape 5. | À confirmer 0.3 |
-| PRJ-09 | Suivre l'état des zones et choisir la suivante. | Chaque zone est « À faire », « En cours » ou « Faite ». À la fin d'une zone, la suivante est proposée ; la personne peut en choisir une autre, ou revenir sur une zone faite. | Prévu 0.3 |
-| ZON-10 | Montrer la zone en cours. | L'image se cadre sur la zone, dans le même sens et avec la même grille ; le reste est estompé. Il n'y a pas de grille propre à la zone. Le mode case par case (ETA-12) reste disponible : « Case suivante » et « Fait : n cases sur N » portent sur les cases de la zone. | Prévu 0.3 |
+| PRJ-10 | Placer, avancer par zone, puis réunir. | La leçon suit le tableau. Chaque sous-étape garde son image, ses explications et son contrôle (ETA-08). Après la dernière zone, un texte invite à reculer et à comparer l'ensemble, en tête de l'étape 5. | À confirmer 0.3 |
+| PRJ-09 | Suivre l'état des zones et choisir la suivante. | Chaque zone est « À faire », « En cours » ou « Faite ». À la fin d'une zone, la suivante est proposée ; la personne peut en choisir une autre, ou revenir sur une zone faite, depuis l'écran « Zones ». Une zone laissée en route se rouvre à la même sous-étape ; une zone faite le reste. « Retour » repasse par les zones traversées. | Prévu 0.3 |
+| ZON-10 | Montrer la zone en cours. | L'image se cadre sur la zone, dans le même sens et avec la même grille ; le reste est estompé. « Recentrer » ramène à la zone, et « − » montre toute l'image. Il n'y a pas de grille propre à la zone. Le mode case par case (ETA-12) reste disponible : « Case suivante » et « Fait : n cases sur N » portent sur les cases de la zone. Les flèches peuvent en sortir ; le texte le dit alors. | Prévu 0.3 |
 | UX-06 | Situer la personne. | L'étape, la sous-étape et la zone, comme « Zone 3 sur 7 », sont toujours affichées et annoncées (ETA-10, ACC-08). | Prévu 0.3 |
 
 Avec des zones :
 
 - « Terminer ici » (ETA-11) est proposé à la fin de chaque zone, puis à l'étape 5 ;
-- le nombre de tons (NIV-13) vaut pour toutes les zones, et ne change plus dès que les ombres d'une
-  zone sont commencées, pour garder les mêmes gris partout.
+- le nombre de tons (NIV-13) vaut pour toutes les zones, et ne change plus dès que la première ombre d'une
+  zone est ouverte, pour garder les mêmes gris partout ; il se choisit donc au plus tard à la carte des ombres ;
+- accepter les zones pendant la leçon compte ce qui est déjà dessiné sur toute l'image : chaque zone reprend à la
+  sous-étape en cours, et aucune n'est à refaire. Les refuser continue la même sous-étape sur toute l'image ;
+- la durée conseillée d'une sous-étape, qui vaut pour toute l'image, n'est pas affichée dans une zone, jusqu'à la durée
+  par zone (MIN-01).
 
 ## Durée par zone (MIN, CPX)
 
@@ -117,7 +121,7 @@ prénom : il ne quitte pas l'appareil et s'efface avec le projet.
 - SI un nom de zone contient du code, ALORS LE système DOIT l'afficher comme un simple texte.
 - SI un nom dépasse 30 caractères, ALORS LE système DOIT refuser les suivants.
 - SI des zones gardées ne couvrent pas exactement la grille, ALORS LE système DOIT les ignorer et
-  proposer de nouvelles zones, sans perdre le reste du projet.
+  proposer de nouvelles zones, sans perdre le reste du projet. Il en va de même si la zone en cours est incohérente.
 
 ## Hors périmètre
 
