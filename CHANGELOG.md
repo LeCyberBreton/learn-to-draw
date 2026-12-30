@@ -35,6 +35,7 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 - Changer d'âge ou d'expérience pendant une leçon ne fait plus choisir la photo de nouveau : le dessin commencé garde sa feuille, sa
   grille, ses gris et ses étapes, et un message le dit (NIV-12).
+- « Reprendre plus tard » prend moins de mémoire avec une grande photo : elle n'est plus décodée en entier pendant la leçon (PERF-06, DON-06).
 
 ## [0.1.34] - 2026-12-30
 

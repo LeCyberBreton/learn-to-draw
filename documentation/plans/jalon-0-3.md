@@ -27,7 +27,7 @@ cette note, puis passe `npm run check`.
 | 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | En relecture |
 | 10 | Durée par zone | MIN-01, CPX-04 | En relecture |
 | 11 | Miroir | IMG-07 | En relecture |
-| 12 | Version 0.3.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
+| 12 | Version 0.3.0 | ACC-14, ARC-02, essais ci-dessous | Préparé : parcours et mesures faits, essais à la main à faire |
 
 Les lots 2, 3, 4 et 11 sont indépendants. Les lots 5 et 6 se suivent, comme les lots 7 à 10. TST-04
 vaut pour tous les lots.
@@ -44,20 +44,21 @@ l'un après l'autre.
 
 ## Essais à faire à la main
 
-Avant la 0.3.0, sans photo ni nom dans cette note :
+Une seule liste, avant la 0.3.0, sans photo ni nom dans cette note. Prendre une photo chargée de l'appareil, dans l'application installée.
 
-1. Sur Android puis sur iPhone, dans le navigateur et depuis l'icône : le retour du système ne ferme
-   pas la leçon (UX-03), même avec plusieurs retours de suite sans toucher la page, et l'écran reste allumé pendant dix minutes (PRJ-16).
-2. Garder un projet, fermer l'application, couper le réseau, reprendre : même place, mêmes traits,
-   mêmes cases faites (PRJ-15). Ouvrir une case avec de petits détails (DON-06).
-3. Effacer le projet, puis vérifier que l'accueil ne propose plus rien (SUI-08).
-4. Avec TalkBack puis VoiceOver : déplacer une case d'une zone à l'autre et suivre une zone (ACC-14).
-5. Sur papier, dessiner une image chargée par zones : les gris s'accordent d'une zone à l'autre, et les
-   durées annoncées sont réalistes (PRJ-10, MIN-01).
-6. Dessiner assez longtemps pour que la pause soit proposée : le message se voit sans gêner. Faire une
-   pause, laisser l'écran s'éteindre, puis reprendre au même endroit (MIN-03, MIN-04).
-7. Avec « Miroir », comparer le modèle et son dessin vu dans un vrai miroir : on comprend à quoi il sert, sans dessiner dans ce
-   sens (IMG-07).
+**Sur le téléphone de référence** (PLT-01), puis sur un iPhone si possible :
+
+1. Pendant la leçon, faire « retour » plusieurs fois de suite sans toucher la page : la leçon ne se ferme pas (UX-03).
+2. Laisser la leçon ouverte dix minutes sans toucher l'écran : il reste allumé, même en économie d'énergie (PRJ-16).
+3. Ouvrir cinq cases, puis « Reprendre plus tard » : la page ne se ferme pas (PERF-06). Fermer l'application, couper le réseau,
+   reprendre : même place, mêmes traits, mêmes cases faites, et les petits détails d'une case sont là (PRJ-15, DON-06).
+4. Dessiner jusqu'au message de pause : il se voit sans gêner. Faire une pause, laisser l'écran s'éteindre, reprendre (MIN-03, MIN-04).
+5. Avec TalkBack, puis VoiceOver : déplacer une case d'une zone à l'autre, puis suivre une zone (ACC-14).
+
+**Sur papier** :
+
+6. Dessiner une image chargée par zones : les gris s'accordent d'une zone à l'autre, et les durées sont réalistes (PRJ-10, MIN-01).
+7. Comparer « Miroir » avec son dessin vu dans un vrai miroir : on comprend à quoi il sert (IMG-07).
 
 ## Décisions
 
@@ -86,7 +87,19 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 
 ## Problèmes rencontrés
 
-Aucun essai n'est fait. Points à vérifier en route :
+Aucun essai à la main n'est fait. Le lot 12 a essayé l'ensemble dans Chromium, avec des images dessinées par le code :
+
+- **Parcours** : du choix du niveau à l'effacement, aux quatre âges, de 320 à 820 pixels de large, sans erreur ni débordement. Aussi : place
+  pleine, deux fenêtres, photo tournée et recadrée, parcours court d'un senior, réglage « Dessin », niveau changé pendant la leçon.
+- **PERF-06**, avec une photo de 24 mégapixels au format téléphone, mesuré comme pour la 0.2, une mesure à la fois : garder le projet montait à
+  343 Mo, car la photo entière était décodée de nouveau. Tirée des morceaux, la copie est la même (écart moyen de 0,1 sur 255), et le plus haut est de 310 Mo.
+  **La limite de 250 Mo reste dépassée** à ce moment, et un peu en ouvrant des cases : 263 Mo, contre 228 en 0.1.33. À vérifier par l'essai 3.
+- **PERF-05**, ralenti quatre fois : garder le projet bloque la page 61 ms au plus sur téléphone, et reprendre 63 ms sur tablette. Entrer dans la leçon
+  bloque 57 ms sur téléphone et de 69 à 136 ms sur tablette ; c'était 56 et 81 en 0.1.33. L'écran « Zones » bloque jusqu'à 83 ms sur tablette.
+- **PERF-04**, ralenti quatre fois : déplacer l'image agrandie donne une image toutes les 24 à 37 ms (médiane), zones comprises, comme en 0.1.33.
+- **NF-02** : le site pèse 199 Ko compressé, contre 154 en 0.1.33, pour une limite de 300.
+
+Points à vérifier en route :
 
 - Le maintien de l'écran allumé a eu un défaut dans les applications installées sur iPhone, noté corrigé
   depuis : à essayer sur un vrai appareil, avec le mode économie d'énergie aussi (lot 3).

@@ -140,7 +140,9 @@ test('la copie n’a ni position, ni appareil, ni date, ni commentaire (DON-08)'
 
 test('seule la partie dessinée est copiée, réduite, et passe par ce nettoyage (DON-06, DON-08)', () => {
   const body = app.match(/async function pictureOf\([\s\S]*?\n}/)[0];
-  assert.match(body, /cropPhoto\(file, COPY_SIDE, inPhoto\(\{ x: 0, y: 0, w: 1, h: 1 \}, origin, cols \/ rows\), origin\.turns\)/);
+  assert.match(body, /part = inPhoto\(\{ x: 0, y: 0, w: 1, h: 1 \}, origin, cols \/ rows\);/);
+  // La photo entière n'est décodée que si ses morceaux manquent (PERF-06).
+  assert.match(body, /pieces && await cropPieces\(pieces, COPY_SIDE, part, origin\.turns\)\.catch\(\(\) => null\);\s*const canvas = small \?\? await cropPhoto\(file, COPY_SIDE, part, origin\.turns\);/);
   assert.match(body, /copy = bareJpeg\(/);
   assert.match(body, /return \{ rgba, copy \};/);
   assert.deepEqual([COPY_SIDE, COPY_QUALITY], [3200, 0.85]);

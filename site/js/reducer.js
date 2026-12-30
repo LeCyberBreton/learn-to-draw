@@ -5,13 +5,24 @@
  * la libère dès qu'il en a tiré l'image de travail (PERF-06). Avec `cut`, il en tire aussi des morceaux compressés (`pieces.js`) ;
  * plus tard, la page peut envoyer ces morceaux à la place de l'image. `photo.js` est l'autre bout.
  */
-import { cutPieces, joinPieces } from './pieces.js';
+import { cutPieces, joinPieces, shrinkPieces, stripsOf } from './pieces.js';
 import { drawPart, settle } from './photo.js';
+
+/** Réduit l'image, ou une partie de la photo en morceaux ; une grande partie n'est jamais réunie en entier (PERF-06). */
+async function reduce(bitmap, photo, w, h, part, turns) {
+  const blank = new OffscreenCanvas(1, 1);
+  if (bitmap) return drawPart(blank, bitmap, w, h, part, turns);
+  if (stripsOf(part, h).length > 1) {
+    const small = await shrinkPieces(photo, part, w, h);
+    return turns ? drawPart(blank, small, w, h, { x: 0, y: 0, w, h }, turns) : small;
+  }
+  const joined = await joinPieces(photo, part);
+  return drawPart(blank, joined.canvas, w, h, joined.part, turns);
+}
 
 self.addEventListener('message', async ({ data: { bitmap, photo, w, h, part, turns, cut } }) => {
   try {
-    const joined = bitmap ? null : await joinPieces(photo, part);
-    const canvas = drawPart(new OffscreenCanvas(1, 1), bitmap ?? joined.canvas, w, h, joined?.part ?? part, turns);
+    const canvas = await reduce(bitmap, photo, w, h, part, turns);
     settle(canvas); // ici, et non dans la page
     if (!cut) bitmap?.close();
     const small = canvas.transferToImageBitmap();

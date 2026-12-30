@@ -305,13 +305,16 @@ async function checkKept() {
 }
 
 /** Les images à garder : celle de la leçon, telle quelle, pour retrouver les mêmes traits, et une copie plus grande pour les cases (DON-06). */
-async function pictureOf({ file, origin, copy = null, rgba, cols, rows }) {
+async function pictureOf({ file, pieces, origin, copy = null, rgba, cols, rows }) {
   if (!copy && file && origin) { // un projet repris a déjà sa copie
     try {
-      const canvas = await cropPhoto(file, COPY_SIDE, inPhoto({ x: 0, y: 0, w: 1, h: 1 }, origin, cols / rows), origin.turns);
+      const part = inPhoto({ x: 0, y: 0, w: 1, h: 1 }, origin, cols / rows);
+      // Les morceaux d'abord : décoder la photo entière pendant la leçon prendrait 96 Mo de plus (PERF-06).
+      const small = pieces && await cropPieces(pieces, COPY_SIDE, part, origin.turns).catch(() => null);
+      const canvas = small ?? await cropPhoto(file, COPY_SIDE, part, origin.turns);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', COPY_QUALITY));
+      canvas.width = 0; // libère l'image, dont seule la copie sert
       copy = bareJpeg(new Uint8Array(await blob.arrayBuffer()));
-      canvas.width = 0;
     } catch (e) { /* fichier illisible ou mémoire pleine : les cases viendront de l'image de la leçon */ }
   }
   return { rgba, copy };

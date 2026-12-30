@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cropPhoto, cropPieces, cropPreview, drawAway, drawTurned, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
-import { PIECE, pieceBoxes, touching, wholePixels } from '../../site/js/pieces.js';
+import { PIECE, pieceBoxes, stripsOf, touching, wholePixels } from '../../site/js/pieces.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { read } from './site_files.mjs';
 
@@ -165,6 +165,24 @@ test('les morceaux couvrent la photo sans trou ni recouvrement, et une case n’
   assert.deepEqual(names({ x: 1024, y: 0, w: 1024, h: 1024 }), ['1,0'], 'un bord commun ne suffit pas');
   assert.equal(names({ x: 0, y: 0, w: 6000, h: 4000 }).length, photo.pieces.length);
   assert.deepEqual(wholePixels({ x: -0.2, y: 3999.5, w: 10, h: 0.6 }, 6000, 4000), { x: 0, y: 3999, w: 10, h: 1 });
+});
+
+test('une grande partie se réduit par bandes, sans trou ni recouvrement, et sans réunir la photo (PERF-06)', () => {
+  const part = { x: 100.5, y: 50.25, w: 5800, h: 3900 }, h = 2152, k = part.h / h, strips = stripsOf(part, h);
+  assert.ok(strips.length > 1);
+  let next = 0;
+  for (const { y, h: tall, from, rows, part: seen } of strips) {
+    assert.equal(y, next);
+    next += tall;
+    assert.ok(from <= y && from + rows >= y + tall && from >= 0 && from + rows <= h);
+    assert.ok(from === 0 || from < y, 'le lissage déborde sur la bande d’avant');
+    assert.deepEqual([seen.x, seen.w], [part.x, part.w]);
+    assert.ok(Math.abs(seen.y - part.y - from * k) < 1e-6 && Math.abs(seen.h - rows * k) < 1e-6);
+    assert.ok(seen.h < 1.1 * PIECE, 'une bande reste bien plus petite que la photo');
+  }
+  assert.equal(next, h);
+  const cell = { x: 10.5, y: 20, w: 1200, h: 1100 };
+  assert.deepEqual(stripsOf(cell, 1000), [{ y: 0, h: 1000, from: 0, rows: 1000, part: cell }], 'une case est réunie d’un coup, comme avant');
 });
 
 test('seule une grande photo est gardée en morceaux ; une case les relit sans décoder le fichier (PERF-06, ETA-16)', async () => {
