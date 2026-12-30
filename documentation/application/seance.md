@@ -43,7 +43,8 @@ chiffre se règle par la mesure ou par un essai. Les durées sont des valeurs in
 ## Chronomètre et pauses (MIN, SEN)
 
 Le chronomètre et les pauses servent à découper la séance, jamais à presser la personne. Seul le
-temps où une sous-étape est affichée compte, pour l'un comme pour l'autre.
+temps où une sous-étape est affichée compte, pour l'un comme pour l'autre : ni les réglages, ni une
+autre application, ni l'écran éteint.
 
 | Réglage | Enfant | Ado | Adulte | Senior |
 | ------- | ------ | --- | ------ | ------ |
@@ -52,9 +53,9 @@ temps où une sous-étape est affichée compte, pour l'un comme pour l'autre.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| MIN-02 | Un chronomètre facultatif. | Il reste caché, à tout âge, tant que la personne ne le lance pas depuis les outils de la leçon. Il compte le temps passé, jamais un temps restant, et s'arrête d'un appui. Il n'est pas enregistré. | Prévu 0.3 |
-| MIN-03 | Proposer une pause. | Après la durée de travail du tableau, un message le propose au ton de l'âge. Il ne cache pas la consigne, ne prend pas le focus, attend la fin de la lecture à voix haute et reste jusqu'à la réponse (ACC-10). | Prévu 0.3 |
-| MIN-04 | Faire une pause sans rien perdre. | « Faire une pause », dans le message et dans les outils de la leçon, ouvre un écran calme avec « Reprendre ». Le chronomètre s'arrête. « Reprendre » rend la même sous-étape, la même case et le même zoom ; le temps de pause ne compte pas. La pause n'enregistre pas la photo. | Prévu 0.3 |
+| MIN-02 | Un chronomètre facultatif. | Il reste caché, à tout âge, tant que la personne ne le lance pas depuis les outils de la leçon. Il compte le temps passé, jamais un temps restant, et s'arrête d'un appui, qui le cache ; relancé, ou dans une autre leçon, il repart de zéro. Il n'est pas enregistré. | Prévu 0.3 |
+| MIN-03 | Proposer une pause. | Après la durée de travail du tableau, un message le propose au ton de l'âge. Il ne cache pas la consigne, ne prend pas le focus, attend la fin de la lecture à voix haute et la fermeture d'un autre message, et reste jusqu'à la réponse (ACC-10). | Prévu 0.3 |
+| MIN-04 | Faire une pause sans rien perdre. | « Faire une pause », dans le message et dans les outils de la leçon, ouvre un écran calme avec « Reprendre ». Le chronomètre s'arrête. « Reprendre » rend la même sous-étape, la même case et le même zoom ; le temps de pause ne compte pas. La pause n'enregistre pas la photo, et l'écran le dit. | Prévu 0.3 |
 | MIN-05 | Ne jamais imposer une pause. | « Continuer » est toujours proposé. Après un refus, le message revient après la moitié de la durée de départ ; après une pause, le compte repart de zéro. | Prévu 0.3 |
 | MIN-06 | Rester silencieux. | Ni son, ni vibration, ni notification du système ; aucune autorisation n'est demandée ; un test le vérifie. | Prévu 0.3 |
 | SEN-02 | Aucune pression de temps pour les seniors. | Aucune durée ni chronomètre ne s'affiche sans leur geste. Le message de pause dit « si vous le souhaitez ». | Prévu 0.3 |

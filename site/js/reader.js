@@ -18,11 +18,11 @@ function openTexts() {
 /**
  * Prépare la lecture de la leçon.
  * @param {string} locale la langue des textes
- * @returns {{ start: () => void, stop: () => void, sync: () => void }} `sync` : cherche de nouveau une voix
+ * @returns {{ start: () => void, stop: () => void, sync: () => void, isReading: () => boolean }} `sync` : cherche de nouveau une voix
  */
 export function setupReader(locale) {
   const synth = globalThis.speechSynthesis;
-  let blocks = [], marked = null, slow = false;
+  let blocks = [], marked = null, slow = false, reading = false;
 
   /** Surligne la phrase lue (VOI-04) ; le texte ne change pas. */
   function mark(now) {
@@ -44,7 +44,7 @@ export function setupReader(locale) {
     if (had && had.closest('[hidden]')) $({ idle: 'b-listen', reading: 'b-pause', paused: 'b-resume' }[state]).focus({ preventScroll: true });
   }
 
-  const speaker = createSpeaker(synth, locale, (state, now) => { mark(now); showButtons(state); });
+  const speaker = createSpeaker(synth, locale, (state, now) => { reading = state === 'reading'; mark(now); showButtons(state); });
 
   /** Sans voix de l'appareil, l'aide remplace les commandes (VOI-06). */
   function sync() {
@@ -72,5 +72,5 @@ export function setupReader(locale) {
   synth?.addEventListener?.('voiceschanged', sync);
   addEventListener('pagehide', speaker.stop); // sinon la voix peut continuer sans la page
   sync();
-  return { start, stop: speaker.stop, sync };
+  return { start, stop: speaker.stop, sync, isReading: () => reading };
 }
