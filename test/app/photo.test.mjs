@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cropPhoto, cropPreview, drawAway, drawTurned, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
+import { cropPhoto, cropPieces, cropPreview, drawAway, drawTurned, maxSide, openPhoto, refusal, workSize } from '../../site/js/photo.js';
+import { PIECE, pieceBoxes, touching, wholePixels } from '../../site/js/pieces.js';
 import { FR } from '../../site/js/texts/fr.js';
+import { read } from './site_files.mjs';
 
 test('le plus grand côté est de 1 200 pixels sur téléphone, 1 600 sur tablette, dans les deux sens (ANA-01)', () => {
   assert.equal(maxSide(360, 800), 1200);
@@ -147,6 +149,68 @@ test('une grande photo est réduite dans un worker, à défaut dans la page (PER
   const old = reducer(() => ({ small }));
   await run(old);
   assert.deepEqual(old.log, [['here', bitmap, 1200, 800]], 'un navigateur sans OffscreenCanvas');
+});
+
+test('les morceaux couvrent la photo sans trou ni recouvrement, et une case n’en prend que quelques-uns (PERF-06)', () => {
+  for (const [w, h] of [[6000, 4000], [1024, 2048], [1025, 100]]) {
+    const boxes = pieceBoxes(w, h);
+    assert.equal(boxes.reduce((sum, b) => sum + b.w * b.h, 0), w * h);
+    assert.equal(new Set(boxes.map(b => `${b.x},${b.y}`)).size, boxes.length);
+    for (const b of boxes) assert.ok(b.w > 0 && b.h > 0 && b.w <= PIECE && b.h <= PIECE && b.x % PIECE === 0 && b.y % PIECE === 0 && b.x + b.w <= w && b.y + b.h <= h);
+  }
+  const photo = { w: 6000, h: 4000, pieces: pieceBoxes(6000, 4000).map(box => ({ box })) };
+  const names = part => touching(photo, part).pieces.map(({ box }) => `${box.x / PIECE},${box.y / PIECE}`);
+  assert.deepEqual(names({ x: 100.5, y: 10, w: 900, h: 900 }), ['0,0']);
+  assert.deepEqual(names({ x: 1000, y: 1023.5, w: 24.5, h: 10 }), ['0,0', '1,0', '0,1', '1,1'], 'un pixel entamé compte');
+  assert.deepEqual(names({ x: 1024, y: 0, w: 1024, h: 1024 }), ['1,0'], 'un bord commun ne suffit pas');
+  assert.equal(names({ x: 0, y: 0, w: 6000, h: 4000 }).length, photo.pieces.length);
+  assert.deepEqual(wholePixels({ x: -0.2, y: 3999.5, w: 10, h: 0.6 }, 6000, 4000), { x: 0, y: 3999, w: 10, h: 1 });
+});
+
+test('seule une grande photo est gardée en morceaux ; une case les relit sans décoder le fichier (PERF-06, ETA-16)', async () => {
+  for (const [w, h, cut] of [[6000, 4000, true], [2000, 1500, false]]) {
+    let asked;
+    const { tools } = fake(w, h);
+    await openPhoto({}, 1200, { ...tools, draw: (...args) => { asked = args.at(-1); } }, () => { });
+    assert.equal(typeof asked.onCut, cut ? 'function' : 'undefined', `${w} × ${h}`);
+  }
+  const photo = { w: 6000, h: 4000, pieces: pieceBoxes(6000, 4000).map(box => ({ box })) }, frame = { x: 0, y: 0, w: 600, h: 400 };
+  let got;
+  await cropPieces(photo, 1200, frame, 1, { draw: (...args) => { got = args; } }, 800);
+  assert.deepEqual(got, [{ ...photo, pieces: photo.pieces.slice(0, 1) }, 800, 533, frame, 1]);
+});
+
+test('la petite image arrive avant les morceaux, et le worker s’arrête après eux, ou sur demande (PERF-06)', async t => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas');
+  t.after(() => { if (had) Object.defineProperty(globalThis, 'OffscreenCanvas', had); else delete globalThis.OffscreenCanvas; });
+  globalThis.OffscreenCanvas = class { };
+  const pieces = { w: 6000, h: 4000, pieces: [] }, part = { x: 0, y: 0, w: 6000, h: 4000 };
+  for (const [answer, expected] of [[{ pieces }, pieces], [{ failed: true }, null]]) {
+    const log = [];
+    let worker, cut;
+    const spawn = () => {
+      worker = { postMessage: data => { log.push(data.cut); setImmediate(() => worker.onmessage({ data: { small: { width: 1200, height: 800, close() { } } } })); }, terminate: () => log.push('fin') };
+      setImmediate(() => worker.onmessage({ data: { ready: true } }));
+      return worker;
+    };
+    await drawAway({}, 1200, 800, part, 0, { spawn, here: () => ({ getContext: () => ({ getImageData() { } }) }), onCut: found => { cut = found; } });
+    assert.deepEqual(log, [true], 'le worker travaille encore');
+    worker.onmessage({ data: answer });
+    assert.deepEqual(await cut.ready, expected);
+    assert.deepEqual(log, [true, 'fin']);
+    cut.stop();
+    assert.equal(log.at(-1), 'fin');
+  }
+  // Des morceaux ne se dessinent pas dans la page : l'appelant relit alors le fichier.
+  await assert.rejects(drawAway(pieces, 10, 10, part, 0, { spawn: () => { throw new Error('Worker'); }, here: () => assert.fail() }));
+});
+
+test('l’analyse attend que la photo entière soit libérée, et la case essaie les morceaux avant le fichier (PERF-06, PHO-04)', () => {
+  const app = read('site/js/app.js'), body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
+  assert.match(body('keepFrame'), /await cut\?\.ready[\s\S]*st\.opening !== file[\s\S]*rateImage\(/);
+  assert.match(body('closePhoto'), /cut\?\.stop\(\)/);
+  assert.match(body('readCell'), /cropPieces\([\s\S]*cropPhoto\([\s\S]*cropPreview\(/);
+  assert.doesNotMatch(read('site/js/pieces.js') + read('site/js/reducer.js'), /indexedDB|caches|localStorage/);
 });
 
 test('chaque raison a son message (UX-05)', () => {

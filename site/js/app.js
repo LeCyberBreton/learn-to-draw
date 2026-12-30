@@ -10,11 +10,12 @@ import { adviceFor } from './complexity.js';
 import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
 import { cellArea, cellName, cellOf, cellViewSteps, closeViews, cropOutline, crossings, inPhoto, inPixels, neighbour, nextCell, passages, wideArea } from './cells.js';
 import { createCellViewer } from './cellviewer.js';
+import { free } from './image.js';
 import { inTurns, openAnalysis } from './runner.js';
 import { nextTask } from './pause.js';
 import { createViewer, turnKey } from './viewer.js';
 import { WHOLE, cellAt, keepIn, maxZoom } from './zoom.js';
-import { cropPhoto, cropPreview, maxSide, openPhoto } from './photo.js';
+import { cropPhoto, cropPieces, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
 import { example } from './examples.js';
@@ -40,9 +41,9 @@ const st = {
   one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
-  source: null,     // { canvas, width, height, file, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
-  photo: null,      // { file, canvas, width, height } : la photo à recadrer, gardée avec son cadre jusqu'à la leçon (CAD-06) ; canvas : son aperçu réduit
+  source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, jusqu'à la leçon ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed } ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre jusqu'à la leçon (CAD-06) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
   look: WHOLE,      // ce que le zoom montre, sur l'étape comme sur le rendu final (UX-13)
@@ -293,11 +294,11 @@ const analysisOf = ({ w, h, rgba, levels, mm, colored, drawing, cols, rows, scor
  * Rien n'est encore calculé : changer de feuille ne coûte que ce découpage.
  */
 function prepare() {
-  const { canvas, width, height, file, origin, drawing, score } = st.source, { tones: levels, short: colored } = courseOf(st.age, st.course);
+  const { canvas, width, height, file, pieces, origin, drawing, score } = st.source, { tones: levels, short: colored } = courseOf(st.age, st.course);
   const grid = gridFor(st.source, AGES[st.age], score?.level, st.sheet), { cols, rows, cell } = grid;
   const { w, h, rgba } = middle(canvas, cols / rows);
   dropImage();
-  st.img = { file, origin, rgba, w, h, width, height, score, ...grid, levels, colored, drawing, tones: levels, mm: w / (cols * cell * 10) };
+  st.img = { file, pieces, origin, rgba, w, h, width, height, score, ...grid, levels, colored, drawing, tones: levels, mm: w / (cols * cell * 10) };
   st.img.analysis = analysisOf(st.img);
   fill(sheets.step, rgba); // l'écran de la feuille la montre avec sa grille ; la leçon y peint ensuite ses étapes
 }
@@ -321,13 +322,15 @@ async function openFile(file) {
   setOpening(file);
   dropImage(); // la photo précédente est libérée avant d'ouvrir la suivante (ANA-01)
   closePhoto();
+  let cut = null;
   try {
-    const photo = await openPhoto(file, maxSide(screen.width, screen.height));
-    if (st.opening !== file) return; // une autre photo ou un autre écran a été choisi entre-temps
-    st.photo = { file, ...photo };
+    const photo = await openPhoto(file, maxSide(screen.width, screen.height), undefined, found => { cut = found; });
+    if (st.opening !== file) { cut?.stop(); return; } // une autre photo ou un autre écran a été choisi entre-temps
+    st.photo = { file, ...photo, cut };
     go('s-cadre');
     cropper.open(photo.canvas, photo);
   } catch (e) {
+    cut?.stop();
     if (st.opening !== file) return;
     setOpening(null);
     photoError(errorText(e.reason ?? 'photo', st.age));
@@ -380,7 +383,9 @@ function dropSource() {
 
 /** Libère la photo à recadrer et sa partie gardée, et oublie le cadre. */
 function closePhoto() {
+  for (const old of [st.photo, st.source]) if (old) old.canvas.width = 0; // libérées tout de suite, comme dans `dropImage()`
   dropSource();
+  st.photo?.cut?.stop();
   st.photo = null;
   cropper.close();
 }
@@ -388,25 +393,27 @@ function closePhoto() {
 /** Analyse la partie gardée, puis ouvre le résultat. */
 async function keepFrame(frame) {
   if (st.opening) return; // déjà demandé
-  const { file, canvas } = st.photo;
+  const { file, canvas, cut } = st.photo;
   const { size, turns } = cropper;
   dropImage(); // après un retour au recadrage, l'ancienne analyse laisse sa mémoire à la nouvelle
   dropSource();
   const part = turnFrame(frame, size, -turns); // le même cadre, sur la photo d'origine
   const preview = () => cropPreview(canvas, part, turnSize(size, turns), turns);
   let source = canvas;
+  setOpening(file);
+  const pieces = await cut?.ready; // jusque-là, la photo entière est décodée : l'analyse attend cette mémoire (PERF-06)
+  if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
   if (isFull(frame, size)) {
     if (turns) source = preview();
   } else {
-    setOpening(file);
     try {
       source = await cropPhoto(file, maxSide(screen.width, screen.height), part, turns);
     } catch (e) { // fichier devenu illisible ou mémoire pleine : l'aperçu suffit pour continuer
       source = preview();
     }
-    if (st.opening !== file) return; // la personne a quitté l'écran entre-temps
+    if (st.opening !== file) return;
   }
-  rateImage({ canvas: source, width: frame.w, height: frame.h, file, origin: { frame, size, turns }, drawing: st.kind === 'dessin' });
+  rateImage({ canvas: source, width: frame.w, height: frame.h, file, pieces, origin: { frame, size, turns }, drawing: st.kind === 'dessin' });
 }
 
 function setupCrop() {
@@ -587,6 +594,7 @@ async function paintGoal() {
   const found = await inTurns(paintSteps({ id: 'modele' }, img, { target }), () => st.img === img);
   if (!found) return;
   fill(sheets.goal, found.data);
+  free(found.data);
   $('goal').hidden = false;
   if (st.screen === 's-lecon') draw(); // il prend de la place à côté de l'étape
 }
@@ -722,7 +730,8 @@ function draw() {
   }
   for (const id of ['cv', 'cell-cv', 'goal-small', 'goal-big']) $(id).classList.toggle('flip', st.flip);
   showLook();
-  for (const viewer of viewers) { viewer.fit(); viewer.draw(); }
+  for (const viewer of viewers) viewer.fit();
+  redraw();
 }
 
 /** `draw()` dans une autre tâche, une seule fois : les textes et la mise en page passent d'abord (PERF-05). */
@@ -771,9 +780,10 @@ async function paintView() {
     const done = await inTurns(paintSteps(job.sub, img, job.found, map), current);
     if (!done || !current()) return;
     fill(sheets.step, done.data);
+    free(done.data);
     st.painted = { key: job.key, id: job.sub.id, spots: done.spots, over: done.over };
     paintCell(); // elle attendait peut-être une vue de la page
-    for (const viewer of viewers) viewer.draw();
+    redraw();
   } catch (e) { /* mémoire pleine : l'image d'avant reste affichée (ANA-07) */ }
   if (current()) st.painting = '';
 }
@@ -794,6 +804,7 @@ const doneCells = () => st.done[now().id] ??= new Set();
 /** Oublie la case agrandie et arrête son analyse. */
 function closeCell() {
   st.near?.analysis?.close();
+  if (st.near?.shot) free(st.near.shot.rgba); // la case suivante a besoin de cette mémoire (PERF-06)
   st.near = null;
   sheets.cell.width = 0;
 }
@@ -850,9 +861,11 @@ function cellPasses() {
 }
 
 /** La case et ses alentours, relus sur la photo d'origine ; à défaut, tirés de l'image de travail. */
-async function readCell({ file, origin, rgba, w, h, cols, rows }, area) {
+async function readCell({ file, pieces, origin, rgba, w, h, cols, rows }, area) {
   if (file && origin) {
-    try { return await cropPhoto(file, CELL_SIDE, inPhoto(area, origin, cols / rows), origin.turns, undefined, CELL_LEAST); } catch (e) { /* fichier illisible ou mémoire pleine */ }
+    const part = inPhoto(area, origin, cols / rows), { turns } = origin;
+    try { if (pieces) return await cropPieces(pieces, CELL_SIDE, part, turns, undefined, CELL_LEAST); } catch (e) { /* la photo entière, alors */ }
+    try { return await cropPhoto(file, CELL_SIDE, part, turns, undefined, CELL_LEAST); } catch (e) { /* fichier illisible ou mémoire pleine */ }
   }
   const page = document.createElement('canvas');
   page.width = w; page.height = h;
@@ -874,6 +887,7 @@ async function openCell() {
     const canvas = await readCell(img, area), { width: w, height: h } = canvas;
     if (st.near !== near) return;
     const { data: rgba } = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+    canvas.width = 0; // libère l'image, dont seuls les pixels servent
     const { levels, colored, drawing } = img, mm = w / (area.w * cols * img.cell * 10), inside = inPixels(cellArea(cell, cols, rows), area, w, h);
     near.shot = { w, h, rgba, mm, colored, drawing, pen: Math.max(w, h) / 277, cell: inside };
     const ratio = Math.max(w / area.w, h / area.h) / Math.max(w, h);
@@ -881,7 +895,7 @@ async function openCell() {
     // Le rendu d'abord : l'analyse ne le garde pas après une autre réponse (ANA-16).
     [, near.busy] = await Promise.all([near.analysis.view('target'), near.analysis.view('busy')]);
   } catch (e) { failCell(near); return; }
-  if (st.near === near && st.screen === 's-lecon') { fillCell(); cellViewer.draw(); paintCell(); }
+  if (st.near === near && st.screen === 's-lecon') { fillCell(); redraw(); paintCell(); }
 }
 
 /** La case ne peut pas être affinée : la page agrandie reste affichée, et la leçon continue. */
@@ -889,7 +903,7 @@ function failCell(near) {
   if (st.near !== near) return;
   near.failed = true;
   near.painted = null;
-  if (st.screen === 's-lecon') { fillCell(); cellViewer.draw(); }
+  if (st.screen === 's-lecon') { fillCell(); redraw(); }
 }
 
 /** Peint la case de la sous-étape, avec les vues de la page et celles de la case (`cellViewSteps()`). */
@@ -914,10 +928,11 @@ async function paintCell() {
     const done = views && current() && await inTurns(paintSteps(sub, shot, views, map), current);
     if (!done || !current()) return;
     fill(sheets.cell, done.data, near.shot);
+    free(done.data);
     near.painted = { key, id: sub.id, spots: done.spots, over: done.over };
     near.painting = '';
     fillCell();
-    cellViewer.draw();
+    redraw();
   } catch (e) { failCell(near); }
 }
 
@@ -972,14 +987,19 @@ function showLook() {
 }
 
 let frame = 0;
-/** Montre un autre endroit : le dessin suit à la prochaine image de l'écran, une seule fois. */
-function setLook(look) {
-  st.look = look;
-  showLook();
+/** Redessine à la prochaine image de l'écran, une seule fois : plusieurs changements de suite ne coûtent qu'un dessin (PERF-05). */
+function redraw() {
   frame ||= requestAnimationFrame(() => {
     frame = 0;
     for (const viewer of viewers) viewer.draw();
   });
+}
+
+/** Montre un autre endroit : le dessin suit. */
+function setLook(look) {
+  st.look = look;
+  showLook();
+  redraw();
 }
 
 function setupZoom() {

@@ -5,6 +5,7 @@
  * Une photo refusée donne la raison, qui choisit le message (PERF-08). Rien n'est envoyé ni enregistré.
  */
 import { nextTask } from './pause.js';
+import { touching } from './pieces.js';
 
 /** Le plus grand côté de l'image de travail, en pixels : sur téléphone, puis sur tablette et ordinateur (ANA-01). */
 const PHONE_SIDE = 1200;
@@ -109,42 +110,67 @@ const drawHere = (image, ...how) => drawPart(document.createElement('canvas'), i
 const spawnReducer = () => new Worker(new URL('./reducer.js', import.meta.url), { type: 'module' });
 
 /**
- * Réduit une image décodée dans un worker, car réduire 24 mégapixels fige la page (PERF-05) ; dans la page si le navigateur
- * ne sait pas le faire (PLT-02). L'image est donnée au worker, qui la libère.
- * @param {ImageBitmap} bitmap
+ * Au-delà, la photo est aussi gardée en morceaux (`Pieces`, de `pieces.js`) : la décoder de nouveau pour chaque case prendrait plus de
+ * 16 Mo (PERF-06).
+ */
+const CUT_PIXELS = 4e6;
+
+/** La prochaine réponse du worker. */
+const answer = worker => new Promise((resolve, reject) => {
+  worker.onmessage = e => resolve(e.data);
+  worker.onerror = worker.onmessageerror = () => reject(new Error('worker'));
+});
+
+/**
+ * Réduit une image dans un worker, car réduire 24 mégapixels fige la page (PERF-05) ; dans la page si le navigateur
+ * ne sait pas le faire (PLT-02). Une image décodée est donnée au worker, qui la libère. Le worker s'arrête aussitôt après : sa mémoire
+ * est rendue tout de suite (PERF-06).
+ * @param {ImageBitmap | Pieces} image une image décodée, ou les morceaux d'une photo
  * @param {number} w
  * @param {number} h
  * @param {{ x: number, y: number, w: number, h: number }} part
  * @param {number} [turns]
- * @param {{ spawn?: () => Worker, here?: typeof drawHere }} [options]
+ * @param {{ spawn?: () => Worker, here?: typeof drawHere, onCut?: (cut: Cut) => void }} [options] `onCut` : tirer aussi des morceaux de
+ *   l'image, qui arrivent plus tard ; jamais appelée si le worker manque
  * @returns {Promise<HTMLCanvasElement>}
  */
-export async function drawAway(bitmap, w, h, part, turns = 0, { spawn = spawnReducer, here = drawHere } = {}) {
-  let worker;
-  /** La prochaine réponse du worker. */
-  const answer = () => new Promise((resolve, reject) => {
-    worker.onmessage = e => resolve(e.data);
-    worker.onerror = worker.onmessageerror = () => reject(new Error('worker'));
-  });
+export async function drawAway(image, w, h, part, turns = 0, { spawn = spawnReducer, here = drawHere, onCut } = {}) {
+  const joined = 'pieces' in image;
+  let worker, busy = false;
   try {
     try {
       if (typeof OffscreenCanvas !== 'function') throw new Error('canvas');
       worker = spawn();
-      await answer();
-    } catch (e) { return here(bitmap, w, h, part, turns); }
-    const found = answer();
-    worker.postMessage({ bitmap, w, h, part, turns }, [bitmap]);
+      await answer(worker);
+    } catch (e) {
+      if (joined) throw e;
+      return here(image, w, h, part, turns);
+    }
+    let found = answer(worker);
+    if (joined) worker.postMessage({ photo: image, w, h, part, turns });
+    else worker.postMessage({ bitmap: image, w, h, part, turns, ...onCut && { cut: true } }, [image]);
     const { small } = await found;
     if (!small) throw new Error('reduce');
+    if (onCut) { // les morceaux sont la réponse suivante
+      busy = true;
+      found = answer(worker).then(({ pieces = null }) => pieces, () => null).finally(() => worker.terminate());
+      onCut({ ready: found, stop: () => worker.terminate() });
+    }
     const canvas = here(small, small.width, small.height, { x: 0, y: 0, w: small.width, h: small.height });
     small.close();
     settle(canvas);
     await nextTask(); // la suite lit cette image : c'est une autre tâche
     return canvas;
   } finally {
-    worker?.terminate();
+    if (!busy) worker?.terminate();
   }
 }
+
+/**
+ * Le découpage en cours d'une photo. Jusqu'à la fin, la photo entière reste décodée.
+ * @typedef {{ ready: Promise<Pieces | null>, stop: () => void }} Cut `ready` : les morceaux, ou rien si le
+ *   découpage échoue ; sans réponse après `stop()`
+ */
 
 /** Ce que fait le navigateur ; les tests donnent autre chose. */
 const browser = {
@@ -168,10 +194,11 @@ const browser = {
  * @param {Blob} file le fichier choisi
  * @param {number} side le plus grand côté de l'image de travail
  * @param {typeof browser} [tools]
+ * @param {(cut: Cut) => void} [onCut] reçoit le découpage d'une grande photo, si le navigateur sait le faire
  * @returns {Promise<{ canvas: HTMLCanvasElement, width: number, height: number }>} l'image de travail, et les dimensions d'origine
  * @throws {PhotoError}
  */
-export async function openPhoto(file, side, { measure, decode, draw } = browser) {
+export async function openPhoto(file, side, { measure, decode, draw } = browser, onCut = undefined) {
   let size;
   try { size = await measure(file); } catch (e) { throw new PhotoError('photo'); }
   const refused = refusal(size.width, size.height);
@@ -181,7 +208,7 @@ export async function openPhoto(file, side, { measure, decode, draw } = browser)
     bitmap = await decode(file);
     const { w, h } = workSize(bitmap.width, bitmap.height, side);
     const { width, height } = bitmap; // un worker peut prendre l'image, dont la taille devient nulle
-    return { canvas: await draw(bitmap, w, h, { x: 0, y: 0, w: width, h: height }), width, height };
+    return { canvas: await draw(bitmap, w, h, { x: 0, y: 0, w: width, h: height }, 0, { onCut: width * height > CUT_PIXELS ? onCut : undefined }), width, height };
   } catch (e) {
     throw new PhotoError(size.width * size.height > HEAVY_PIXELS ? 'large' : 'photo');
   } finally {
@@ -207,6 +234,21 @@ export async function cropPhoto(file, side, frame, turns, { decode, draw } = bro
   } finally {
     bitmap.close();
   }
+}
+
+/**
+ * Comme `cropPhoto()`, sans décoder la photo entière : seuls les morceaux qui touchent le cadre servent (PERF-06).
+ * @param {Pieces} photo
+ * @param {number} side
+ * @param {{ x: number, y: number, w: number, h: number }} frame
+ * @param {number} turns
+ * @param {typeof browser} [tools]
+ * @param {number} [least]
+ * @returns {Promise<HTMLCanvasElement>}
+ */
+export async function cropPieces(photo, side, frame, turns, { draw } = browser, least = 0) {
+  const { w, h } = workSize(frame.w, frame.h, side, least);
+  return draw(touching(photo, frame), w, h, frame, turns);
 }
 
 /**

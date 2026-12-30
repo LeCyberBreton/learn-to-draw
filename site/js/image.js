@@ -19,6 +19,38 @@ export function finish(steps) {
   return step.value;
 }
 
+/**
+ * Rend tout de suite la mémoire d'un tableau qui ne sert plus, sans attendre le passage du ramasse-miettes : un calcul en crée assez
+ * pour que l'attente double la mémoire prise (PERF-06). Un navigateur plus ancien attend.
+ * @param {ArrayBufferView} array devient vide ; il peut l'être déjà
+ */
+export const free = array => { if (array.length) array.buffer.transfer?.(0); };
+
+/**
+ * Les tableaux de pixels d'une vue. Eux-mêmes ne se parcourent pas : leurs valeurs, une par une, prendraient des dizaines de Mo (PERF-06).
+ * @param {unknown} value une vue de `analysis.js`
+ * @returns {ArrayBufferView[]}
+ */
+export const arraysIn = value => ArrayBuffer.isView(value) ? [value]
+  : value && typeof value === 'object' && !Array.isArray(value) ? Object.values(value).flatMap(arraysIn) : [];
+
+/**
+ * Des tableaux de travail qui resservent d'un calcul à l'autre, au lieu d'en créer à chaque fois (PERF-06). Un tableau pris contient
+ * des restes : il faut l'écrire en entier.
+ * @param {number} size
+ */
+export function scratch(size) {
+  const spare = [];
+  return {
+    /** @returns {Float32Array} */
+    take: () => spare.pop() ?? new Float32Array(size),
+    /** Rend des tableaux, qui ne doivent plus servir à celui qui les a pris. */
+    give(...arrays) { spare.push(...arrays); },
+    /** Libère les tableaux rendus, sauf quelques-uns pour la suite. */
+    clear(left = 0) { for (const array of spare.splice(left)) free(array); }
+  };
+}
+
 /** La clarté naturelle : la part du rouge, du vert et du bleu dans le gris que l'œil perçoit. */
 export const LUMA = [0.299, 0.587, 0.114];
 
@@ -94,10 +126,12 @@ export function greyRange(g, set = TUNING.greys) {
  * @param {Float32Array} g
  * @param {typeof TUNING.greys} [set]
  * @param {{ low: number, range: number }} [scale] - l'étendue d'office, ou celle de la page pour une case agrandie (ETA-16)
+ * @param {Float32Array} [out] - où écrire ; `g` lui-même convient
  * @returns {Float32Array}
  */
-export function stretch(g, set = TUNING.greys, { low, range } = greyRange(g, set)) {
-  return g.map(v => Math.min(255, Math.max(0, (v - low) * 255 / range)));
+export function stretch(g, set = TUNING.greys, { low, range } = greyRange(g, set), out = new Float32Array(g.length)) {
+  for (let i = 0; i < g.length; i++) out[i] = Math.min(255, Math.max(0, (g[i] - low) * 255 / range));
+  return out;
 }
 
 /**
@@ -111,11 +145,12 @@ export function stretch(g, set = TUNING.greys, { low, range } = greyRange(g, set
  */
 export const smooth = (g, w, h, set = TUNING.smooth) => finish(smoothSteps(g, w, h, set));
 
-/** `smooth()` par morceaux. */
-export function* smoothSteps(g, w, h, set = TUNING.smooth) {
-  const r = Math.round(Math.max(w, h) * set.radius);
-  if (!r) return g.slice();
-  const spare = new Float32Array(g.length), flat = set.texture * set.texture;
+/** `smooth()` par morceaux ; `room` : de `scratch()`. */
+export function* smoothSteps(g, w, h, set = TUNING.smooth, room = scratch(g.length)) {
+  const r = Math.round(Math.max(w, h) * set.radius), base = room.take();
+  base.set(g);
+  if (!r) return base;
+  const keep = room.take(), spare = room.take(), flat = set.texture * set.texture;
   let done = 0;
   const mean = function* (a) {
     boxLine(a, spare, w, h, r, 1, w);
@@ -124,7 +159,9 @@ export function* smoothSteps(g, w, h, set = TUNING.smooth) {
     yield ++done / 10;
     return a;
   };
-  const base = yield* mean(g.slice()), keep = yield* mean(g.map(v => v * v));
+  yield* mean(base);
+  for (let i = 0; i < g.length; i++) keep[i] = g[i] * g[i];
+  yield* mean(keep);
   for (let i = 0; i < g.length; i++) {
     const spread = Math.max(0, keep[i] - base[i] * base[i]); // la variance : grande sur un bord, petite ailleurs
     keep[i] = spread / (spread + flat);
@@ -134,6 +171,7 @@ export function* smoothSteps(g, w, h, set = TUNING.smooth) {
   yield* mean(keep);
   yield* mean(base);
   for (let i = 0; i < g.length; i++) base[i] += keep[i] * g[i];
+  room.give(keep, spare);
   return base;
 }
 
@@ -174,6 +212,7 @@ export function* blurSteps(src, w, h, r) {
     boxLine(b, a, h, w, r, w, 1);  // vertical
     yield (2 * pass + 2) / 6;
   }
+  free(b);
   return a;
 }
 
@@ -314,6 +353,7 @@ export function* toneSpotSteps(tones, w, h) {
     }
     spots.push({ x: best % w, y: Math.floor(best / w), tone, room: room[best] });
   }
+  for (const array of [room, seen, queue]) free(array);
   return spots;
 }
 
@@ -360,14 +400,15 @@ export const laidScale = (count, set = TUNING.tones) =>
  */
 export const nearestTones = (g, w, h, count, set = TUNING.tones) => finish(nearestToneSteps(g, w, h, count, set));
 
-/** `nearestTones()` par morceaux. */
-export function* nearestToneSteps(g, w, h, count, set = TUNING.tones) {
+/** `nearestTones()` par morceaux ; `room` : de `scratch()`. */
+export function* nearestToneSteps(g, w, h, count, set = TUNING.tones, room = scratch(g.length)) {
   // Une table évite de refaire ce calcul à chaque pixel ; son arrondi donne le même résultat sur tous les appareils (ANA-04).
   const table = Float32Array.from({ length: 1021 }, (_, k) => Math.round(6400 * (lightness(k / 4) / 100) ** set.shadows) / 64);
-  const light = g.map(v => table[Math.round(v * 4)]);
+  const light = room.take();
+  for (let i = 0; i < g.length; i++) light[i] = table[Math.round(g[i] * 4)];
   yield 0.2;
   // Le voisinage garde les bords nets : renforcer l'écart ne dessine presque pas de halo autour d'eux.
-  const around = yield* part(smoothSteps(light, w, h, set.local), 0.2, 0.7);
+  const around = yield* part(smoothSteps(light, w, h, set.local, room), 0.2, 0.7);
   const scale = toneScale(count, set), out = new Uint8Array(g.length);
   for (let i = 0; i < g.length; i++) {
     const v = light[i] + set.boost * (light[i] - around[i]);
@@ -375,6 +416,7 @@ export function* nearestToneSteps(g, w, h, count, set = TUNING.tones) {
     while (tone < count - 1 && v < (scale[tone] + scale[tone + 1]) / 2) tone++;
     out[i] = tone;
   }
+  room.give(light, around);
   return out;
 }
 
@@ -452,7 +494,7 @@ export function* mergeSpeckSteps(tones, w, h, levels, size, piece = Infinity) {
     const merged = turn.value;
     yield done += (1 - done) / 4;
     if (least < size) least = Math.min(size, least * 2);
-    else if (!merged) return out;
+    else if (!merged) { free(work.patch); free(work.seen); return out; }
   }
 }
 
@@ -516,13 +558,13 @@ function* mergeOnce(tones, w, h, size, enough, { patch, seen, around }, piece) {
  */
 export const settle = (tones, w, h, levels, radius = TUNING.tones.settle) => finish(settleSteps(tones, w, h, levels, radius));
 
-/** `settle()` par morceaux. */
-export function* settleSteps(tones, w, h, levels, radius = TUNING.tones.settle) {
+/** `settle()` par morceaux ; `room` : de `scratch()`. */
+export function* settleSteps(tones, w, h, levels, radius = TUNING.tones.settle, room = scratch(tones.length)) {
   const r = Math.round(Math.max(w, h) * radius);
   if (!r) return tones.slice();
   // Des nombres entiers de pixels : une égalité est exacte, et deux octets suffisent (ANA-16).
   const n = tones.length, around = (2 * r + 1) ** 2;
-  const share = new Float32Array(n), spare = new Float32Array(n), own = new Uint16Array(n), most = new Uint16Array(n);
+  const share = room.take(), spare = room.take(), own = new Uint16Array(n), most = new Uint16Array(n);
   const out = new Uint8Array(n);
   for (let tone = 0; tone < levels; tone++) {
     for (let i = 0; i < n; i++) share[i] = tones[i] === tone ? 1 : 0;
@@ -537,6 +579,8 @@ export function* settleSteps(tones, w, h, levels, radius = TUNING.tones.settle) 
     }
   }
   for (let i = 0; i < n; i++) if (most[i] === own[i]) out[i] = tones[i];
+  room.give(share, spare);
+  free(own); free(most);
   return out;
 }
 
@@ -554,5 +598,7 @@ export const shapes = (g, w, h, levels, radius = TUNING.forms.blur) => finish(sh
 /** `shapes()` par morceaux. */
 export function* shapeSteps(g, w, h, levels, radius = TUNING.forms.blur) {
   const soft = yield* part(blurSteps(g, w, h, Math.max(w, h) * radius), 0, 0.7);
-  return yield* part(posterizeSteps(soft, levels), 0.7, 0.3);
+  const out = yield* part(posterizeSteps(soft, levels), 0.7, 0.3);
+  free(soft);
+  return out;
 }

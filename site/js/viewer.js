@@ -18,6 +18,14 @@ const LARGE = 2048;
 export const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /**
+ * Le lissage d'une image recopiée. Le plus léger suffit, sauf pour une forte réduction, où il crée de faux traits ; les autres prennent
+ * jusqu'à cinq fois plus de temps à chaque image du zoom, sans différence visible (PERF-04, PERF-05).
+ * @param {number} scale en pixels de l'écran par pixel de l'image
+ * @returns {ImageSmoothingQuality}
+ */
+export const smoothingFor = scale => scale < 0.5 ? 'medium' : 'low';
+
+/**
  * @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, look: { zoom: number, x: number, y: number }, most: number, margin?: boolean,
  *   grid?: boolean, flip?: boolean, spots?: { x: number, y: number, tone: number, room: number }[], over?: object | null }} Scene
  *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `over` : les repères
@@ -67,7 +75,7 @@ export function createViewer(canvas, getScene, control) {
     ctx.setTransform(dots, 0, 0, dots, 0, 0);
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, wide, m + h + 1);
-    ctx.imageSmoothingQuality = 'medium'; // « high » prend deux fois plus de temps à chaque image du zoom, sans différence visible (PERF-04)
+    ctx.imageSmoothingQuality = smoothingFor(scale * dots);
     ctx.drawImage(source, part.x * source.width, part.y * source.height, part.w * source.width, part.h * source.height, m, m, w, h);
     const place = { left, top, scale, m, w, h, line: Math.max(w / 350, 1.5), letter: m / 1.4 }; // au moins 1,5 px (GRI-04)
     ctx.save();

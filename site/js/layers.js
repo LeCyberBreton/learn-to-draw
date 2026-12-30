@@ -4,7 +4,7 @@
  * @file Les couches de gris de la leçon, de la première ombre au rendu final (ETA-07) : chaque sous-étape repart de la précédente.
  * Un calcul classique, sans IA : fonctions pures, sans hasard, par morceaux comme dans `image.js`. Une vue est un gris par pixel.
  */
-import { finish, greyOf, laidScale, lightness, mergeSpeckSteps, part, settleSteps } from './image.js';
+import { finish, greyOf, laidScale, lightness, mergeSpeckSteps, part, scratch, settleSteps } from './image.js';
 import { TUNING } from './tuning.js';
 
 /** La clarté de chaque gris, et le gris de chaque clarté, au dixième. */
@@ -46,11 +46,12 @@ export function* spreadSteps(a, model, w, h, size, hold, grain) {
 }
 
 /**
- * Les tons de l'étape 3 : ceux de l'étape 4, en grandes taches faciles à remplir.
+ * Les tons de l'étape 3 : ceux de l'étape 4, en grandes taches faciles à remplir. `room` : de `scratch()`.
  * @returns {Generator<number, Uint8Array>}
  */
-export function* coarseSteps(tones, w, h, count, mm, { layers: set } = TUNING) {
-  const wide = yield* part(settleSteps(tones, w, h, count, set.round * mm / Math.max(w, h)), 0, 0.8);
+export function* coarseSteps(tones, w, h, count, mm, { layers: set } = TUNING, room = scratch(tones.length)) {
+  const wide = yield* part(settleSteps(tones, w, h, count, set.round * mm / Math.max(w, h), room), 0, 0.8);
+  room.clear();
   return yield* part(mergeSpeckSteps(wide, w, h, count, set.patch * mm), 0.8, 0.2);
 }
 
@@ -63,9 +64,10 @@ export function* coarseSteps(tones, w, h, count, mm, { layers: set } = TUNING) {
  * @param {boolean} [drawing] un dessin passe des textures au rendu final : les deux autres paliers ne sont pas calculés
  * @returns {Generator<number, { texture: Uint8Array, blend?: Uint8Array, model?: Uint8Array }>}
  */
-export function* finishSteps(tones, target, w, h, count, mm, drawing = false, { layers: set, target: { grain } } = TUNING) {
+export function* finishSteps(tones, target, w, h, count, mm, drawing = false, { layers: set, target: { grain } } = TUNING, room = scratch(tones.length)) {
   const laid = laidScale(count), deep = set.deep * (laid[1] - laid[2]), n = tones.length;
-  const work = new Float32Array(n).map((_, i) => LIGHT[target[i]]);
+  const work = room.take();
+  for (let i = 0; i < n; i++) work[i] = LIGHT[target[i]];
   yield* part(spreadSteps(work, target, w, h, set.near * mm, 0, 0), 0, 0.3);
   const texture = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
@@ -74,12 +76,13 @@ export function* finishSteps(tones, target, w, h, count, mm, drawing = false, { 
     work[i] = wanted < work[i] - grain - 1 && wanted < now ? Math.max(wanted, now - deep) : now;
     texture[i] = grey(work[i]);
   }
-  if (drawing) { yield 1; return { texture }; }
+  if (drawing) { room.give(work); yield 1; return { texture }; }
   const blend = new Uint8Array(n), model = new Uint8Array(n);
   yield* part(spreadSteps(work, target, w, h, set.blend * mm, set.hold, set.grain), 0.35, 0.25);
   for (let i = 0; i < n; i++) { blend[i] = grey(work[i]); work[i] = LIGHT[target[i]] - work[i]; }
   yield* part(spreadSteps(work, target, w, h, set.model * mm, set.hold, set.grain), 0.65, 0.3);
   for (let i = 0; i < n; i++) model[i] = grey(LIGHT[blend[i]] + work[i] * (work[i] < 0 ? set.light : 1));
+  room.give(work);
   yield 1;
   return { texture, blend, model };
 }

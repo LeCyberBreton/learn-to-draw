@@ -170,7 +170,7 @@ La version 0.2 n'envoie rien. Elle complète
 
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
-| Photo d'origine | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
+| Photo d'origine, et sa copie en morceaux compressés si elle est grande | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
 | Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
 | Choix « J'ai un seul crayon » et lecture automatique | Adapter les consignes (NIV-14, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 | Photos et avis de la page de calibrage | Régler le score (ANA-08) | Aucune collecte : ils ne quittent pas le poste | Jusqu'à la fermeture de la page ; le tableau exporté, sans image ni nom de fichier, reste où la personne l'enregistre | Mémoire du navigateur |
