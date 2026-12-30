@@ -25,6 +25,8 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 - Avec des zones, on place d'abord toute l'image, puis on dessine une zone à la fois, des traits importants aux finitions : l'image se
   cadre sur elle et le reste est estompé. On finit par toute l'image. « Zones » permet d'en choisir une autre ou de revoir une zone
   faite, et « Terminer ici » vient à la fin de chacune (PRJ-09, PRJ-10, UX-06, ZON-10).
+- Chaque zone annonce son temps, comme « Environ 20 minutes », selon sa taille, sa difficulté et l'âge. Rien n'est annoncé aux seniors
+  (MIN-01, CPX-04, SEN-02).
 
 ### Modifié
 

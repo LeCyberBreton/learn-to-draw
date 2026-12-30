@@ -142,7 +142,7 @@ export function openAnalysis(image, { spawn = spawnWorker, pause = nextTask, res
     }
   };
   /** Les traits dépendent du détail, les valeurs et les couches du nombre de tons ; les autres vues, de rien. */
-  const key = (view, setting) => ['score', 'forms', 'target', 'guides', 'scale', 'outline', 'busy'].includes(view) ? view : `${view}${setting}`;
+  const key = (view, setting) => ['score', 'forms', 'target', 'guides', 'scale', 'outline', 'busy', 'tally'].includes(view) ? view : `${view}${setting}`;
 
   return {
     /**

@@ -12,7 +12,7 @@ import { inkOver, inkSteps } from './ink.js';
 import { coarseSteps, darkTone, finishSteps } from './layers.js';
 import { LINE, drawLines, outlineSteps, shrinkColors } from './outlines.js';
 import { crayonSteps, pencilSteps } from './target.js';
-import { complexitySteps, isBusyCell } from './complexity.js';
+import { complexitySteps, isBusyCell, tallySteps } from './complexity.js';
 import { addNear } from './cells.js';
 import { TUNING, closeTuning } from './tuning.js';
 
@@ -24,7 +24,7 @@ export const SCHEMA = 7;
 const SHARES = { target: 0.23, layers: 0.45, forms: 0.1, lines: 0.2, guides: 0.02 };
 
 /** Ce que `release()` garde. */
-const KEPT = ['score', 'greys', 'colors', 'fine', 'outline', 'model', 'scale', 'busy'];
+const KEPT = ['score', 'greys', 'colors', 'fine', 'outline', 'model', 'scale', 'busy', 'tally'];
 
 /**
  * Les gris de l'analyse : un mélange adapté aux couleurs, étiré sur toute l'étendue, puis lissé sans toucher aux bords (ANA-09).
@@ -79,8 +79,10 @@ export function createAnalysis(image, set = TUNING, kept = []) {
   const greys = () => once('greys', function* () {
     if (page) done.set('busy', isBusyCell(image, page.cell, page.ratio, page.scale, tuning)); else yield* part(rating(), 0, 0.05);
     yield 0.05;
+    // Seule une image assez chargée pour avoir des zones se mesure case par case (CPX-04).
+    if (!page && !colored && tuning.zones.cells[done.get('score').level]) done.set('tally', yield* part(tallySteps(image, { cols, rows }, tuning), 0.05, 0.05));
     let scale = page?.scale;
-    const raw = yield* part(stretchedSteps(image, tuning, scale, found => { scale ??= found; }), 0.05, 0.15);
+    const raw = yield* part(stretchedSteps(image, tuning, scale, found => { scale ??= found; }), 0.1, 0.1);
     const small = shrinkColors(image, tuning, page?.scale);
     done.set('colors', small);
     if (drawing) done.set('fine', shrinkColors(image, { ...tuning, lines: { ...tuning.lines, grid: tuning.ink.grid } }, page?.scale));
@@ -126,6 +128,8 @@ export function createAnalysis(image, set = TUNING, kept = []) {
     *outline() { yield* greys(); return yield* outline(); },
     /** Dans une case agrandie : est-elle chargée (ETA-14) ? */
     *busy() { yield* greys(); return done.get('busy'); },
+    /** Ce que chaque case apporte au score, pour la durée des zones (CPX-04) ; `null` si l'image n'est pas assez chargée. */
+    *tally() { yield* greys(); return done.get('tally') ?? null; },
     *target() {
       yield* greys();
       if (!done.has('target')) throw new Error('target'); // déjà donné à la page, qui le garde
@@ -188,7 +192,7 @@ export function createAnalysis(image, set = TUNING, kept = []) {
   return {
     /**
      * Une vue, ou le résultat entier, par morceaux : chacun rend la part déjà faite, de 0 à 1.
-     * @param {'score'|'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'scale'|'outline'|'busy'|'result'} view
+     * @param {'score'|'target'|'forms'|'lines'|'tones'|'layers'|'guides'|'scale'|'outline'|'busy'|'tally'|'result'} view
      * @param {number} [setting] le détail pour `lines` et `result`, le nombre de tons pour `tones` et `layers`
      */
     steps(view, setting) {

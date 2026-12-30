@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, lessonOf } from '../../site/js/levels.js';
-import { createTexts, errorText, fill, installSteps, paperText, sheetText, durationText, pick, stepTexts } from '../../site/js/texts.js';
+import { createTexts, errorText, fill, installSteps, paperText, sheetText, durationText, zoneDurationText, zoneTimeText, pick, stepTexts } from '../../site/js/texts.js';
 import { gridFor } from '../../site/js/grid.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { pseudoLanguage, pseudoText } from './pseudo.mjs';
@@ -116,6 +116,9 @@ test('les pluriels et les nombres suivent la langue (I18N-03)', () => {
 test('la durée suit l’âge', () => {
   assert.deepEqual(Object.keys(AGES).map(durationText), ['⏱ Environ 3 minutes', '⏱ Environ 5 minutes',
     '⏱ Environ 10 minutes, pauses comprises', 'À votre rythme, sans chronomètre']);
+  assert.equal(zoneTimeText(20, 'ado'), 'Environ 20 minutes');
+  assert.deepEqual(['ado', 'adulte'].map(age => zoneDurationText(20, age)),
+    ['⏱ Environ 20 minutes pour toute la zone', '⏱ Environ 20 minutes pour toute la zone, pauses comprises']);
 });
 
 /** Les grilles de l'image d'un âge, en largeur puis en hauteur, sur chaque feuille. */

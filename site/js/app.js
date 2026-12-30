@@ -4,7 +4,7 @@
  * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, zones, étapes guidées, pause. Tout se passe sur l'appareil.
  */
 import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, guideAge, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
-import { locale, text, count, either, zoneText, zonePlace, zoneNames, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
+import { locale, text, count, either, zoneText, zonePlace, zoneNames, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, zoneTimeText, zoneDurationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
 import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
@@ -13,7 +13,7 @@ import { createCellViewer } from './cellviewer.js';
 import { zoneCount, zoneSteps } from './zones.js';
 import { doorsOf, isSamePlan, isStarted, moveCell, nameZone, planOf, sortedCells, zoneAt } from './zoneplan.js';
 import { createZoneViewer, drawAround } from './zoneviewer.js';
-import { enterZone, finishZone, followWay, joinZones, lookAt, nextZone, spanOf, stepBack, stepOn, zoneOn } from './zoneway.js';
+import { enterZone, finishZone, followWay, joinZones, lookAt, nextZone, spanOf, stepBack, stepOn, zoneMinutes, zoneOn } from './zoneway.js';
 import { free } from './image.js';
 import { inTurns, openAnalysis } from './runner.js';
 import { nextTask } from './pause.js';
@@ -53,7 +53,7 @@ const st = {
   at: 0,            // le rang de la sous-étape en cours
   way: [],          // les zones traversées, la dernière est celle en cours (PRJ-09)
   source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, tant que le projet est ouvert ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned, shaded } ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; shaded : les ombres d'une zone sont commencées, le nombre de tons ne change plus ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned, shaded, tally } ; tally : ce que chaque case apporte à la durée d'une zone, de `tallySteps()` (CPX-04) ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; shaded : les ombres d'une zone sont commencées, le nombre de tons ne change plus ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -980,6 +980,8 @@ async function proposeZones(img) {
   if (lost) Object.assign(img, { zones: null, zoned: false }); // la leçon continue sur toute l'image, jusqu'à un nouveau choix
   const most = img.colored ? 0 : AGES[img.age ?? st.age].zones, count = zoneCount(img, img.score?.level, most);
   if (!count || (img.begun && !img.zones && !lost)) return false;
+  img.tally = await img.analysis.view('tally').catch(() => null); // sans elle, aucune durée n'est annoncée
+  if (st.img !== img) return false;
   try {
     img.proposed = await inTurns(zoneSteps(img, img, count), () => st.img === img);
   } catch (e) { return false; } // mémoire pleine : la leçon habituelle
@@ -998,6 +1000,9 @@ function openZones(said = '') {
 
 /** Le nom d'une zone, comme « Zone 2 (Visage) ». */
 const zoneName = i => zoneText(i, st.img.zones[i], st.age);
+
+/** Le temps à annoncer pour une zone, au rythme de l'âge actuel (MIN-01) ; 0 : rien à annoncer. */
+const minutesOf = ({ cells }) => zoneMinutes(cells, lessonOf(st.img.colored, st.img.tones, st.img.drawing), AGES[st.age].min, st.img);
 
 /** Ce que l'écran dit de la case choisie, ou de ce qui vient de changer (ACC-09). */
 function zoneNow() {
@@ -1035,7 +1040,9 @@ function showZones() {
     const name = make('button', { className: 'chip', textContent: text('zoneRename', age) });
     name.setAttribute('aria-label', text('zoneRenameOne', age, { zone: zoneName(i) }));
     name.addEventListener('click', () => askName(i));
+    const minutes = minutesOf(zone);
     const li = make('li', {}, badge(i), make('div', {}, make('b', { textContent: zoneName(i) }), make('p', { textContent: sortedCells(zone).join(', ') }),
+      ...(minutes ? [make('p', { textContent: zoneTimeText(minutes, age) })] : []),
       make('p', { className: 'state' }, icon(STATE_ICONS[zone.state]), stateText(zone.state))), name, ...(canDraw() && i !== zoneRank() ? [drawButton(i)] : []));
     li.dataset.state = zone.state;
     return li;
@@ -1274,8 +1281,6 @@ function renderStep() {
   st.map = true;
   $('dots').innerHTML = [...new Set(st.lesson.map(s => s.step))].map((s, i) =>
     `<li ${s === step ? 'class="now" aria-current="step"' : i + 1 < n ? 'class="done"' : ''}><span>${i + 1}</span><b>${stepNames[s]}</b></li>`).join('');
-  $('st-dur').textContent = durationText(age);
-  $('st-dur').hidden = i >= 0 && AGES[age].min !== null; // la durée vaut pour toute l'image, pas pour une zone
   $('st-zone').hidden = $('st-only').hidden = i < 0;
   $('st-zone').textContent = i < 0 ? '' : zonePlace(i, zones, age);
   $('st-together').hidden = !zones || st.at !== spanOf(st.lesson).last + 1;
@@ -1305,7 +1310,14 @@ function renderStep() {
 /** L'âge auquel parlent les consignes de cette leçon (NIV-12). */
 const lessonAge = () => guideAge(st.age, st.img.age, st.img.colored);
 
-/** Affiche ce qui dépend du nombre de tons : position, textes, exemple, échelle de gris, choix et image. */
+/** Affiche la durée de la zone en cours, ou celle de la sous-étape quand elle porte sur toute l'image (MIN-01). */
+function showDuration() {
+  const { age } = st, zone = zoneNowOn(), minutes = zone ? minutesOf(zone) : 0;
+  $('st-dur').textContent = minutes ? zoneDurationText(minutes, age) : durationText(age);
+  $('st-dur').hidden = Boolean(zone) && !minutes && AGES[age].min !== null; // une zone non mesurée : la durée d'une sous-étape serait fausse
+}
+
+/** Affiche ce qui dépend du nombre de tons : position, durée, textes, exemple, échelle de gris, choix et image. */
 function showTones() {
   reader.stop(); // les textes changent
   const { tones } = st.img, age = lessonAge(), { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, age, tones, st.one);
@@ -1313,6 +1325,7 @@ function showTones() {
   // Avec des zones, on s'arrête à la fin de l'une d'elles, puis à l'étape 5 (ETA-11).
   $('b-stop').hidden = !now().canStop || st.at === st.lesson.length - 1 || (zoneRank() >= 0 && st.at !== spanOf(st.lesson).last);
   $('st-count').textContent = place;
+  showDuration();
   $('st-name').textContent = title;
   $('st-act').textContent = act;
   $('st-pencil').hidden = !now().tone; // seules les ombres se posent gris par gris

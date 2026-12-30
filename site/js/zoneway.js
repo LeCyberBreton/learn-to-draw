@@ -5,6 +5,8 @@
  * testées sans navigateur : chacune rend un nouvel endroit et ne change pas l'ancien.
  */
 import { cellFrom } from './cells.js';
+import { effortOf } from './complexity.js';
+import { TUNING } from './tuning.js';
 import { keepIn } from './zoom.js';
 
 /** Les étapes qui se font une zone à la fois ; les autres portent sur toute l'image. */
@@ -30,6 +32,22 @@ export function spanOf(lesson) {
 export function zoneOn({ at, way, zones }, lesson) {
   const span = zones && spanOf(lesson);
   return span && at >= span.first && at <= span.last ? way.at(-1) ?? -1 : -1;
+}
+
+/**
+ * Le temps à annoncer pour une zone entière, déjà commencée ou non (MIN-01).
+ * @param {string[]} cells ses cases
+ * @param {Lesson} lesson
+ * @param {number | null} min la durée d'une sous-étape sur toute l'image, `min` dans `AGES`
+ * @param {{ tally?: object[] | null, cols: number }} img `tally` : de `tallySteps()`
+ * @param {typeof TUNING} [tuning]
+ * @returns {number} en minutes ; 0 : rien à annoncer, pour un senior (SEN-02) ou une image non mesurée
+ */
+export function zoneMinutes(cells, lesson, min, { tally, cols }, tuning = TUNING) {
+  if (min === null || !tally) return 0;
+  const { first, last } = spanOf(lesson), { round } = tuning.zones;
+  const exact = min * (last - first + 1) * cells.length / tally.length * effortOf(cells, tally, cols, tuning);
+  return round * Math.ceil(exact / round - 1e-9); // 15 minutes, même calculées à un cheveu au-dessus, restent 15
 }
 
 const change = (zones, i, more) => zones.map((zone, k) => k === i ? { ...zone, ...more } : zone);
