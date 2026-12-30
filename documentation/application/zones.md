@@ -50,8 +50,13 @@ d'aujourd'hui.
 | ZON-06 | Avoir une solution de secours. | Si le calcul ne respecte pas ZON-01 à ZON-04, ou si une zone prend plus de la moitié des cases, l'image est partagée en blocs de cases de tailles proches. | Prévu 0.3 |
 | ZON-09 | Donner toujours les mêmes zones. | La même image, la même grille et le même âge donnent les mêmes zones, dans le même ordre (ANA-04). Changer de feuille avant la leçon refait la grille, donc les zones. | Prévu 0.3 |
 
-Ces nombres sont des valeurs initiales, regroupées selon ANA-08. Les zones sont mesurées sur le banc
-d'images, dont S05, l'affiche chargée.
+Une zone a environ 9 cases si l'image est « Chargé », 7 si elle est « Très chargé », dans les limites du
+tableau. Sur les plus petites grilles, de 12 à 16 cases, la solution de secours sert souvent : il y a peu de façons
+d'y placer quatre zones de 3 cases.
+
+Ces nombres sont des valeurs initiales, regroupées selon ANA-08, sauf ceux du tableau, réglés avec les
+autres choix de l'âge. Les zones sont mesurées sur le banc d'images, dont S05, l'affiche chargée. Le calcul est décrit dans
+[Architecture](architecture.md#les-zones-zonesjs).
 
 ## Choisir et modifier les zones (PRJ, ZON, ACC)
 

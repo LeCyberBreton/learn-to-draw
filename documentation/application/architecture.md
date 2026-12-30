@@ -41,6 +41,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
 | `site/js/viewer.js`            | Une image de la leçon à l'écran : grille, repères, numéros et gestes du zoom.             |
 | `site/js/cells.js`             | Le mode case par case : place d'une case, traits et taches de la page, points de passage : fonctions pures, testées sans navigateur. |
+| `site/js/zones.js`             | Les zones d'une image chargée, faites de cases entières : fonctions pures, testées sans navigateur. Pas encore appelé par l'écran. |
 | `site/js/cellviewer.js`        | La case agrandie à l'écran : voisines en pâle, points de passage, sous-grille et gestes.   |
 | `site/js/voice.js`             | La voix de l'appareil : son choix, les phrases et leur lecture, sans la page ; testé sans navigateur. |
 | `site/js/reader.js`            | La lecture à voix haute à l'écran : boutons, textes à lire, phrase surlignée.            |
@@ -369,6 +370,21 @@ en dépend (CPX-05) ; l'analyse de la leçon le reçoit au lieu de le refaire. L
   conviennent pas : ils sont déjà triés pour rester peu nombreux.
 - **Petite image** : elle n'est pas agrandie. Ses contours et ses textures sont ramenés à la trame, car une même longueur de trait
   y couvre une plus grande part des points.
+
+## Les zones (`zones.js`)
+
+`zoneCount()` dit combien de zones proposer, ou 0 (ZON-02, ZON-03). `zoneSteps()` les calcule par morceaux et rend, pour chacune, les noms
+de ses cases, dans l'ordre de travail. Rien ne l'appelle encore : l'écran « Zones » le fera (PRJ-07).
+
+1. **Mesurer** (`cellMeasures()`) : chaque case a sa clarté, ses deux écarts de couleur, sa texture et sa place. La texture est l'écart des
+   points dans de petits carreaux, à toute taille d'image.
+2. **Réunir** (`joinCells()`) : les groupes voisins qui se ressemblent le plus sont réunis deux à deux (méthode de Ward), les trop petits
+   d'abord (ZON-04), sans jamais dépasser la moitié des cases. La place compte aussi, pour des zones ramassées.
+3. **Ajuster** (`adjust()`) : une case du bord passe à la zone voisine si elle lui ressemble plus, tant que chaque zone reste d'un seul morceau.
+4. **Secours** (`blocksOf()`) : si la réunion n'atteint pas le nombre voulu, la grille est coupée en rectangles (ZON-06).
+
+Une case entière ne peut pas suivre un contour : un visage à cheval sur deux cases très différentes peut être coupé, et la personne corrige
+(PRJ-08). Augmenter `compact` (`tuning.js`) donne des zones plus rondes ; le baisser, des zones qui suivent plus l'image, mais plus découpées.
 
 ## La page de calibrage
 
