@@ -52,6 +52,13 @@ export function createTexts(lang) {
     return fill(forms[plurals.select(n)] ?? forms.other, { n: numbers.format(n) });
   };
 
+  /** Un choix entre plusieurs mots : « Zone 2 ou Zone 4 ». */
+  const choices = new Intl.ListFormat(lang.locale, { type: 'disjunction' });
+  const either = list => choices.format(list);
+
+  /** Une zone : son numéro, et le nom que la personne lui a donné (ZON-08). */
+  const zoneText = (i, { name }, age) => name ? text('zoneNamed', age, { n: numbers.format(i + 1), name }) : text('zoneNumber', age, { n: numbers.format(i + 1) });
+
   /** Les noms des tons, du plus clair au plus foncé. */
   const scaleNames = (age, levels) => pick(lang.scale[levels], age);
 
@@ -157,10 +164,10 @@ export function createTexts(lang) {
   };
 
   return {
-    locale: lang.locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, watchText, paperText, sheetText, offlineText,
-    ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, sheetTexts: lang.sheets, stepNames: lang.steps, exampleTexts: lang.examples
+    locale: lang.locale, text, count, either, zoneText, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, watchText, paperText, sheetText, offlineText,
+    ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, sheetTexts: lang.sheets, stepNames: lang.steps, exampleTexts: lang.examples, zoneNames: lang.zoneNames
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts } = createTexts(FR);
+export const { locale, text, count, either, zoneText, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts, zoneNames } = createTexts(FR);

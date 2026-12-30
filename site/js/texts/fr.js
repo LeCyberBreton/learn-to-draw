@@ -174,6 +174,7 @@ export const FR = {
       t: 'Il n’y a pas de mot de passe : une personne qui utilise le même navigateur pourra ouvrir ton projet.',
       v: 'Il n’y a pas de mot de passe : une personne qui utilise le même navigateur pourra ouvrir votre projet.'
     },
+    keepZones: { t: 'Tes zones et leurs noms seront gardés aussi.', v: 'Vos zones et leurs noms seront gardés aussi.' },
     keepOver: {
       enfant: 'Attention, un autre projet est déjà gardé. Il sera effacé.',
       t: 'Un autre projet est déjà gardé. Celui-ci le remplacera, et l’autre sera effacé.',
@@ -289,6 +290,11 @@ export const FR = {
       enfant: 'Si tu choisis « Reprendre plus tard », l’appli garde ta photo ici. Rien ne part sur Internet.',
       t: 'Une seule exception : si tu choisis « Reprendre plus tard », la partie de la photo que tu dessines et ta place dans la leçon restent sur cet appareil, jusqu’à ce que tu les effaces. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.',
       v: 'Une seule exception : si vous choisissez « Reprendre plus tard », la partie de la photo que vous dessinez et votre place dans la leçon restent sur cet appareil, jusqu’à ce que vous les effaciez. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.'
+    },
+    privacyZones: {
+      enfant: 'L’appli garde aussi tes zones et leurs noms.',
+      t: 'Le projet gardé contient aussi tes zones et les noms que tu leur donnes.',
+      v: 'Le projet gardé contient aussi vos zones et les noms que vous leur donnez.'
     },
     privacyNetTitle: 'Ce qui passe par Internet',
     privacyNet: {
@@ -435,6 +441,57 @@ export const FR = {
     goalStart: 'Commencer',
     goalEnlarge: 'Agrandir',
     goalClose: 'Fermer',
+
+    // Zones
+    zonesTitle: { t: 'Ton dessin, zone par zone', v: 'Votre dessin, zone par zone' },
+    zonesText: {
+      enfant: 'Une zone, c’est quelques cases à dessiner ensemble. Touche une case, puis la zone d’à côté.',
+      t: 'Ton image est chargée : la voici partagée en zones, à dessiner l’une après l’autre. Un visage est coupé ? Touche une case, puis la zone voisine où la mettre.',
+      v: 'Votre image est chargée : la voici partagée en zones, à dessiner l’une après l’autre. Un visage est coupé ? Touchez une case, puis la zone voisine où la mettre.'
+    },
+    zonesLabel: { t: 'Ta photo, partagée en zones numérotées', v: 'Votre photo, partagée en zones numérotées' },
+    zonesKeys: {
+      enfant: 'Au clavier, les flèches choisissent une case. Un chiffre la change de zone.',
+      t: 'Zones sur l’image. Au clavier, les flèches choisissent une case, et un chiffre la met dans la zone voisine de ce numéro.',
+      v: 'Zones sur l’image. Au clavier, les flèches choisissent une case, et un chiffre la met dans la zone voisine de ce numéro.'
+    },
+    zonesLost: 'Les zones gardées étaient illisibles. En voici de nouvelles.',
+    zoneNumber: 'Zone {n}',
+    zoneNamed: 'Zone {n} ({name})',
+    zonePick: { t: 'Touche une case pour la changer de zone.', v: 'Touchez une case pour la changer de zone.' },
+    zoneCell: {
+      t: 'Case {cell}, dans {zone}. Tu peux la mettre dans {others}.',
+      v: 'Case {cell}, dans {zone}. Vous pouvez la mettre dans {others}.'
+    },
+    zoneNowhere: {
+      t: 'Case {cell}, dans {zone}. Elle ne touche aucune zone où aller : choisis une autre case.',
+      v: 'Case {cell}, dans {zone}. Elle ne touche aucune zone où aller : choisissez une autre case.'
+    },
+    zoneStarted: 'Case {cell}, dans {zone}. Cette zone est commencée : elle ne change plus.',
+    zoneMoved: 'Case {cell} mise dans {zone}.',
+    zoneGone: 'Case {cell} mise dans {zone}. L’ancienne zone est vide : elle disparaît.',
+    zoneRenamed: 'Nom changé : {zone}.',
+    zoneUndone: 'Dernier changement annulé.',
+    zoneRestored: 'Les zones proposées sont revenues.',
+    zoneTools: 'Choisir une case',
+    zoneMoves: 'Zone où mettre la case',
+    zoneChanges: 'Changements',
+    zoneUndo: 'Annuler',
+    zoneRestore: 'Revenir aux zones proposées',
+    zoneList: 'Les zones',
+    zoneRename: 'Nommer',
+    zoneRenameOne: 'Nommer {zone}',
+    zoneTodo: 'À faire',
+    zoneNow: 'En cours',
+    zoneDone: 'Faite',
+    zonesKeep: 'Garder ces zones',
+    zonesNone: 'Sans zones',
+    zonesButton: 'Zones',
+    zoneNameTitle: 'Un nom pour {zone}',
+    zoneNameText: { t: 'Choisis un nom, ou écris le tien. Sans nom, la zone garde son numéro.', v: 'Choisissez un nom, ou écrivez le vôtre. Sans nom, la zone garde son numéro.' },
+    zoneNameList: 'Noms proposés',
+    zoneNameLabel: 'Nom de la zone',
+    zoneNameDone: 'Valider',
 
     // Zoom
     zoomTools: 'Zoom',
@@ -742,6 +799,9 @@ export const FR = {
     long: { label: 'Complet', sub: 'Cinq étapes, au crayon gris' },
     court: { label: 'Court', sub: 'Trois étapes simples, en couleurs' }
   },
+
+  /** Les noms proposés pour une zone (ZON-08). */
+  zoneNames: ['Visage', 'Personnage', 'Animal', 'Objet', 'Décor', 'Ciel', 'Sol'],
 
   /** Ce que montre l'image (PRJ-19). */
   kinds: {

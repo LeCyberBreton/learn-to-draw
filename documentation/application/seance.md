@@ -93,13 +93,9 @@ Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04
 
 ## Données personnelles
 
-Rien n'est envoyé. Le projet gardé et le temps passé sont dans
-[le registre des traitements](specifications.md#8-données-personnelles). Les zones y entreront, comme
-dans l'écran « Vie privée » (PRV-05), avec la livraison qui commence à les garder :
-
-| Donnée | Finalité | Base légale | Conservation | Lieu |
-| ------ | -------- | ----------- | ------------ | ---- |
-| Zones : cases, noms choisis, états | Reprendre au même endroit (PRJ-15, [PRJ-08](zones.md#choisir-et-modifier-les-zones-prj-zon-acc)) | Aucune collecte : elles ne quittent pas l'appareil | Comme le projet gardé | Base de données du navigateur |
+Rien n'est envoyé. Le projet gardé, ses zones et le temps passé sont dans
+[le registre des traitements](specifications.md#8-données-personnelles). L'écran « Vie privée » (PRV-05) parle
+des zones dès que la leçon par zone est proposée.
 
 ## Cas d'abus
 

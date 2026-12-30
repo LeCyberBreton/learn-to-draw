@@ -27,8 +27,8 @@ export const smoothingFor = scale => scale < 0.5 ? 'medium' : 'low';
 
 /**
  * @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, look: { zoom: number, x: number, y: number }, most: number, margin?: boolean,
- *   grid?: boolean, flip?: boolean, spots?: { x: number, y: number, tone: number, room: number }[], over?: object | null }} Scene
- *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `over` : les repères
+ *   grid?: boolean, flip?: boolean, mark?: (ctx: CanvasRenderingContext2D, place: object) => void, spots?: { x: number, y: number, tone: number, room: number }[], over?: object | null }} Scene
+ *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `mark` : un dessin de plus, sur la grille ; `over` : les repères
  */
 
 /**
@@ -83,14 +83,22 @@ export function createViewer(canvas, getScene, control) {
     ctx.rect(m, m, w, h);
     if (look.zoom > 1) ctx.clip(); // image entière : les traits du bord gardent leur épaisseur
     if (scene.grid) drawLines(ctx, place, source, cols, rows);
+    scene.mark?.(ctx, place);
     if (over) drawGuides(ctx, place, over);
     drawNumbers(ctx, place, spots);
     ctx.restore();
     if (scene.grid) drawNames(ctx, place, source, cols, rows);
   }
 
+  /** L'endroit de l'image entière sous un point de l'écran, en parts ; rien en dehors. */
+  function spot(x, y) {
+    if (!size) return null;
+    const { left, top } = canvas.getBoundingClientRect(), { m, w, h } = size, at = { x: (x - left - m) / w, y: (y - top - m) / h };
+    return at.x < 0 || at.y < 0 || at.x >= 1 || at.y >= 1 ? null : at;
+  }
+
   if (control) listen(canvas, () => size && getScene(), () => size, control);
-  return { fit, draw };
+  return { fit, draw, spot };
 }
 
 /** Les lignes de la grille ; un bord blanc sous le trait les garde visibles sur une image foncée (ACC-07). */

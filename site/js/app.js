@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées, pause. Tout se passe sur l'appareil.
+ * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, zones, étapes guidées, pause. Tout se passe sur l'appareil.
  */
 import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, guideAge, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
-import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
+import { locale, text, count, either, zoneText, zoneNames, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
 import { VIEWS, paintSteps, toneGreys, tracedRanks } from './paint.js';
 import { cellArea, cellName, cellOf, cellViewSteps, closeViews, cropOutline, crossings, inPhoto, inPixels, neighbour, nextCell, passages, wideArea } from './cells.js';
 import { createCellViewer } from './cellviewer.js';
+import { zoneCount, zoneSteps } from './zones.js';
+import { OFFERED, doorsOf, isSamePlan, isStarted, moveCell, nameZone, planOf, sortedCells, zoneAt } from './zoneplan.js';
+import { createZoneViewer } from './zoneviewer.js';
 import { free } from './image.js';
 import { inTurns, openAnalysis } from './runner.js';
 import { nextTask } from './pause.js';
@@ -48,7 +51,7 @@ const st = {
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
   source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, tant que le projet est ouvert ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy } ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned } ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -57,6 +60,7 @@ const st = {
   cell: null,       // { c, r } : la case ouverte
   done: {},         // les noms des cases faites, par sous-étape, pendant la leçon seulement (ETA-15)
   near: null,       // { name, area, analysis, shot, busy, painted, painting, failed } : la case agrandie et sa propre analyse, une seule à la fois (ETA-16)
+  zoning: { cell: null, picked: false, past: [], said: '' }, // l'écran « Zones » : la case regardée, si elle est choisie, les zones d'avant chaque changement, et ce qui vient de se passer (PRJ-08)
   painted: null,    // { key, id, spots, over } : la dernière vue peinte, dont les pixels sont dans `sheets.step` ; spots : où écrire les numéros des tons ; over : les repères à dessiner dessus ; `analysis` garde les vues calculées (ANA-17)
   painting: '',     // la clé de la vue en train d'être peinte
   screen: '',       // l'écran affiché
@@ -130,6 +134,7 @@ function fillTexts() {
   $('level-now').textContent = text('levelNow', st.age, { age: ageTexts[st.age].label, exp: expTexts[st.exp].label });
   fillSettings();
   $('photo-adult').hidden = st.age !== 'enfant';
+  $('privacy-zones').hidden = !OFFERED;
   $('privacy-erase').textContent = text('privacyErase', st.age, { site: location.host });
   fillSleep();
   fillOffline();
@@ -144,7 +149,7 @@ const openDialog = () => document.querySelector('dialog[open]');
 /** Où en est la personne, pour `previous()` et `depthOf()`. */
 const place = () => ({
   screen: st.screen, at: st.at, known: st.known, cropping: st.photo !== null, scored: Boolean(st.source?.score), hasImage: st.img !== null,
-  goal: !$('goal').hidden, resumed: Boolean(st.img?.resumed), from: st.from, privacyFrom: st.privacyFrom, pencilsFrom: st.pencilsFrom
+  goal: !$('goal').hidden, resumed: Boolean(st.img?.resumed), begun: Boolean(st.img?.begun), from: st.from, privacyFrom: st.privacyFrom, pencilsFrom: st.pencilsFrom
 });
 
 /** Le retour de l'appareil fait comme « Retour » à l'écran, ou ferme d'abord la fenêtre ouverte (UX-03). */
@@ -154,7 +159,7 @@ function goBack() {
   const leave = {
     's-profil': cancelLevel, 's-reglages': closeSettings, 's-vieprivee': closePrivacy, 's-crayons': closePencils,
     's-photo': leavePhoto, 's-cadre': leaveCrop, 's-analyse': leaveAnalysis, 's-echec': leaveAnalysis, 's-resultat': leaveResult,
-    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-lecon': leaveStep, 's-pause': endRest, 's-fin': openLesson
+    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-zones': leaveZones, 's-lecon': leaveStep, 's-pause': endRest, 's-fin': openLesson
   }[st.screen];
   if (previous(place())) leave();
 }
@@ -320,6 +325,7 @@ async function askKeep() {
   if (st.screen !== screen || openDialog()) return; // la personne est partie entre-temps
   over = keeper.now().other;
   $('keep-over').hidden = over === null;
+  $('keep-zones').hidden = !st.img.zoned;
   $('d-keep').showModal(); trail.sync();
 }
 
@@ -435,6 +441,7 @@ function closeSettings() {
   if (id === 's-lecon') renderStep();
   if (id === 's-resultat') fillResult(); // l'âge a pu changer le ton
   if (id === 's-feuille') fillSheet(); // et la grille
+  if (id === 's-zones') { st.zoning.said = ''; showZones(); } // les textes et la taille de l'écran ont pu changer
   if (id === 's-modele') draw(); // l'âge a pu changer la largeur de l'écran
   if (id === 's-cadre') cropper.resize(); // l'âge a pu changer la taille des poignées et le ton
 }
@@ -630,7 +637,7 @@ function dropImage() {
   st.painting = '';
   st.look = WHOLE;
   $('goal').hidden = true;
-  for (const cv of [...Object.values(sheets), ...['cv', 'sheet-cv', 'goal-cv', 'goal-small', 'goal-big'].map($)]) cv.width = 0; // libère les images (PHO-04)
+  for (const cv of [...Object.values(sheets), ...['cv', 'sheet-cv', 'goal-cv', 'goal-small', 'goal-big', 'zones-cv'].map($)]) cv.width = 0; // libère les images (PHO-04)
 }
 
 /** Ouvre une photo choisie par la personne, puis l'écran de recadrage (CAD-01). */
@@ -794,9 +801,10 @@ async function analyse() {
   }
   if (st.img !== img) return;
   await paintGoal();
+  const lost = await proposeZones(img);
   await nextTask();
   if (st.img !== img) return; // annulée entre-temps
-  if (img.resumed) { openLesson(); return; }
+  if (img.resumed) { openLesson(); if (lost) openZones(text('zonesLost', st.age)); return; }
   go('s-modele');
   draw();
 }
@@ -948,8 +956,200 @@ function leaveGoal() {
 
 function setupGoal() {
   $('b-goal-back').addEventListener('click', leaveGoal);
-  $('b-goal-go').addEventListener('click', startLesson);
+  $('b-goal-go').addEventListener('click', () => { if (st.img.zones && !st.img.begun) openZones(); else startLesson(); });
   $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); draw(); trail.sync(); });
+}
+
+// ---------- Zones ----------
+
+/** Les icônes de l'état d'une zone, avec leur mot (ACC-12). */
+const STATE_ICONS = { todo: 'i-todo', now: 'i-pencil', done: 'i-check' };
+
+/** Le mot de l'état d'une zone. */
+const stateText = state => ({ todo: text('zoneTodo', st.age), now: text('zoneNow', st.age), done: text('zoneDone', st.age) })[state];
+
+/**
+ * Calcule les zones à proposer, si l'image est assez chargée (PRJ-07). Une leçon commencée sans zones n'en a pas besoin.
+ * @returns {Promise<boolean>} vrai si des zones gardées, illisibles, viennent d'être remplacées
+ */
+async function proposeZones(img) {
+  const most = img.colored ? 0 : AGES[img.age ?? st.age].zones, count = OFFERED ? zoneCount(img, img.score?.level, most) : 0;
+  if (!count || (img.begun && !img.zones)) return false;
+  try {
+    img.proposed = await inTurns(zoneSteps(img, img, count), () => st.img === img);
+  } catch (e) { return false; } // mémoire pleine : la leçon habituelle
+  if (!img.proposed || img.zones?.length) return false;
+  img.zones = planOf(img.proposed);
+  return img.zoned === true;
+}
+
+/** Ouvre l'écran « Zones », avant la leçon ou depuis elle. « Annuler » ne remonte pas à une visite d'avant. */
+function openZones(said = '') {
+  st.zoning = { cell: null, picked: false, past: [], said };
+  fill(sheets.zones, st.img.rgba);
+  go('s-zones');
+  showZones();
+}
+
+/** Le nom d'une zone, comme « Zone 2 (Visage) ». */
+const zoneName = i => zoneText(i, st.img.zones[i], st.age);
+
+/** Ce que l'écran dit de la case choisie, ou de ce qui vient de changer (ACC-09). */
+function zoneNow() {
+  const { age, img: { zones }, zoning: { cell, picked, said } } = st;
+  if (said) return said;
+  if (!picked) return text('zonePick', age);
+  const at = { cell: cellName(cell), zone: zoneName(zoneAt(zones, cell)) }, doors = doorsOf(zones, cell, st.img);
+  if (zones[zoneAt(zones, cell)].state !== 'todo') return text('zoneStarted', age, at);
+  return doors.length ? text('zoneCell', age, { ...at, others: either(doors.map(zoneName)) }) : text('zoneNowhere', age, at);
+}
+
+/** Un élément et son contenu ; un nom écrit par la personne y reste un simple texte. */
+const make = (tag, props, ...inside) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...inside);
+  return el;
+};
+const icon = id => make('span', { innerHTML: `<svg class="ico" aria-hidden="true"><use href="#${id}"/></svg>` }).firstChild;
+const badge = i => { const el = make('span', { className: 'num', textContent: String(i + 1) }); el.setAttribute('aria-hidden', 'true'); return el; };
+
+/** Met à jour tout l'écran : l'image, la case choisie, les zones voisines et la liste. */
+function showZones() {
+  const { age, img, zoning: { cell, picked, past } } = st, { zones, proposed } = img;
+  const now = zoneNow();
+  if ($('zone-now').textContent !== now) $('zone-now').textContent = now; // lu seulement quand il change
+  $('zone-moves').replaceChildren(...(picked ? doorsOf(zones, cell, img) : []).map(i => {
+    const b = make('button', { className: 'chip' }, badge(i), make('span', { textContent: zoneName(i) }));
+    b.addEventListener('click', () => { putIn(i); $('zones-box').focus({ preventScroll: true }); }); // le bouton disparaît
+    return b;
+  }));
+  for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-disabled', String(!besideZone(...stepOf(b))));
+  $('b-zone-undo').setAttribute('aria-disabled', String(!past.length));
+  $('b-zone-restore').setAttribute('aria-disabled', String(!canRestore(zones, proposed)));
+  $('zone-list').replaceChildren(...zones.map((zone, i) => {
+    const name = make('button', { className: 'chip', textContent: text('zoneRename', age) });
+    name.setAttribute('aria-label', text('zoneRenameOne', age, { zone: zoneName(i) }));
+    name.addEventListener('click', () => askName(i));
+    const li = make('li', {}, badge(i), make('div', {}, make('b', { textContent: zoneName(i) }), make('p', { textContent: sortedCells(zone).join(', ') }),
+      make('p', { className: 'state' }, icon(STATE_ICONS[zone.state]), stateText(zone.state))), name);
+    li.dataset.state = zone.state;
+    return li;
+  }));
+  draw();
+}
+
+/** Vrai si « Revenir aux zones proposées » changerait quelque chose, sans toucher à une zone commencée. */
+const canRestore = (zones, proposed) => Boolean(proposed) && !isStarted(zones) && !isSamePlan(zones, planOf(proposed));
+
+const stepOf = button => button.dataset.pick.split(' ').map(Number);
+
+/** La case à côté de la dernière regardée ; la première fois, celle où se trouve le numéro 1. */
+function besideZone(dx, dy) {
+  const { img: { zones, cols, rows }, zoning: { cell } } = st;
+  if (cell) return neighbour(cell, dx, dy, cols, rows);
+  const [first] = zones[0].cells;
+  return { c: first.charCodeAt(0) - 65, r: Number(first.slice(1)) - 1 };
+}
+
+/** Choisit une case, ou aucune. */
+function pickCell(cell, picked = true) {
+  if (!cell) return; // le bord de la grille
+  Object.assign(st.zoning, { cell, picked, said: '' });
+  showZones();
+}
+
+/** Change les zones : elles sont gardées avec le projet, et « Annuler » rend celles d'avant. */
+function changeZones(zones, said) {
+  st.zoning.past.push(st.img.zones);
+  st.img.zones = zones;
+  st.zoning.said = said;
+  keeper.track();
+  showZones();
+}
+
+/** Met la case choisie dans une autre zone. Elle n'est plus choisie : le prochain appui sur l'image en choisit une autre. */
+function putIn(to, stay = false) {
+  const { age, img: { zones }, zoning } = st, cell = cellName(zoning.cell), after = moveCell(zones, zoning.cell, to);
+  zoning.picked = stay;
+  const zone = zoneText(zoneAt(after, zoning.cell), zones[to], age);
+  changeZones(after, after.length < zones.length ? text('zoneGone', age, { cell, zone }) : text('zoneMoved', age, { cell, zone }));
+}
+
+/** Un appui sur l'image : choisit une case, puis la zone voisine où la mettre. */
+function tapZone(cell) {
+  const { img, zoning } = st, to = zoneAt(img.zones, cell);
+  if (zoning.picked && cellName(cell) === cellName(zoning.cell)) { pickCell(cell, false); return; }
+  if (zoning.picked && doorsOf(img.zones, zoning.cell, img).includes(to)) { putIn(to); return; }
+  pickCell(cell);
+}
+
+/** Le rang de la zone que la fenêtre nomme. */
+let named = 0;
+
+function askName(i) {
+  named = i;
+  $('zone-name-title').textContent = text('zoneNameTitle', st.age, { zone: zoneText(i, { name: '' }, st.age) });
+  $('zone-name').value = st.img.zones[i].name;
+  $('d-zone').showModal(); trail.sync();
+}
+
+/** Donne le nom choisi ou écrit ; le clavier revient au bouton « Nommer », refait avec la liste. */
+function giveName(name) {
+  $('d-zone').close();
+  const zones = nameZone(st.img.zones, named, name);
+  if (zones[named].name !== st.img.zones[named].name) changeZones(zones, text('zoneRenamed', st.age, { zone: zoneText(named, zones[named], st.age) }));
+  $('zone-list').children[named].querySelector('button').focus();
+}
+
+/** Revient à la leçon telle qu'elle était, ou au rendu final si elle n'a pas commencé. */
+function leaveZones() {
+  sheets.zones.width = 0;
+  go(st.img.begun ? 's-lecon' : 's-modele');
+  draw();
+}
+
+/** « Garder ces zones » ou « Sans zones » : la leçon commence, ou reprend au même endroit. */
+function chooseZones(zoned) {
+  st.img.zoned = zoned;
+  if (st.img.begun) { leaveZones(); return; }
+  sheets.zones.width = 0;
+  startLesson();
+}
+
+function setupZones() {
+  viewers.push(createZoneViewer($('zones-cv'), () => {
+    const { img, zoning: { cell, picked } } = st;
+    if (st.screen !== 's-zones' || !img) return null; // ailleurs, l'image est déjà libérée
+    return { source: sheets.zones, cols: img.cols, rows: img.rows, zones: img.zones, cell: picked ? cell : null };
+  }, {
+    box: $('zones-box'), onTap: tapZone, onArrow: (dx, dy) => pickCell(besideZone(dx, dy)),
+    onNumber: n => { if (st.zoning.picked && doorsOf(st.img.zones, st.zoning.cell, st.img).includes(n - 1)) putIn(n - 1, true); }
+  }));
+  for (const b of document.querySelectorAll('[data-pick]')) b.addEventListener('click', () => pickCell(besideZone(...stepOf(b))));
+  $('b-zone-undo').addEventListener('click', () => {
+    if (!st.zoning.past.length) return;
+    st.img.zones = st.zoning.past.pop();
+    Object.assign(st.zoning, { picked: false, said: text('zoneUndone', st.age) });
+    keeper.track();
+    showZones();
+  });
+  $('b-zone-restore').addEventListener('click', () => {
+    const { zones, proposed } = st.img;
+    if (!canRestore(zones, proposed)) return;
+    st.zoning.picked = false;
+    changeZones(planOf(proposed), text('zoneRestored', st.age));
+  });
+  $('zone-names').replaceChildren(...zoneNames.map(name => {
+    const b = make('button', { type: 'button', className: 'chip', textContent: name });
+    b.addEventListener('click', () => giveName(name));
+    return b;
+  }));
+  $('zone-form').addEventListener('submit', e => { e.preventDefault(); giveName($('zone-name').value); });
+  $('b-zone-cancel').addEventListener('click', () => $('d-zone').close());
+  $('b-zones').addEventListener('click', () => openZones());
+  $('b-zones-back').addEventListener('click', leaveZones);
+  $('b-zones-keep').addEventListener('click', () => chooseZones(true));
+  $('b-zones-none').addEventListener('click', () => chooseZones(false));
 }
 
 // ---------- Leçon ----------
@@ -981,6 +1181,7 @@ function startLesson() {
   closeCell();
   st.cells = st.cell = null;
   st.done = {};
+  if (st.img.zones) st.img.zones = st.img.zones.map(zone => ({ ...zone, state: 'todo' }));
   setLook(WHOLE);
   resetDetail();
   session.begin();
@@ -1018,6 +1219,7 @@ function renderStep() {
   $('st-paper').hidden = st.at > 0;
   $('t-detail-w').hidden = !['contours', 'traits', 'encrage', 'petits', 'dessin'].includes(id);
   $('t-map').hidden = !hasMap(now());
+  $('b-zones').hidden = !st.img.zones?.length;
   $('warm').hidden = id !== 'fondre';
   $('warm').open = false;
   $('scale').hidden = !usesTones(now());
@@ -1343,7 +1545,7 @@ function setupCells() {
 // ---------- Zoom ----------
 
 /** Les images peintes, à la taille de l'image de travail : l'étape et le rendu final. Le zoom ne fait que les recopier (PERF-04). */
-const sheets = { step: document.createElement('canvas'), goal: document.createElement('canvas'), cell: document.createElement('canvas') };
+const sheets = { step: document.createElement('canvas'), goal: document.createElement('canvas'), cell: document.createElement('canvas'), zones: document.createElement('canvas') };
 /** Les images à l'écran, qui montrent toutes le même endroit (UX-13). */
 const viewers = [];
 
@@ -1467,6 +1669,7 @@ function boot() {
   setupResult();
   setupSheet();
   setupGoal();
+  setupZones();
 
   const wide = matchMedia('(min-width: 600px)'); // la même largeur que dans la CSS
   wide.addEventListener('change', () => arrangeLesson(wide.matches));
@@ -1491,7 +1694,7 @@ function boot() {
   $('b-again').addEventListener('click', () => startLesson());
   $('b-new').addEventListener('click', newProject);
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
-  addEventListener('resize', () => { if (['s-feuille', 's-lecon', 's-modele'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
+  addEventListener('resize', () => { if (['s-feuille', 's-lecon', 's-modele', 's-zones'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });
 
   setupBack();
   setupAwake();

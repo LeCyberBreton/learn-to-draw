@@ -26,9 +26,9 @@ test('l’accueil propose « Nouveau projet » et « Réglages », sans bouton i
 
 test('les réglages ramènent à l’écran d’où ils ont été ouverts (NIV-03)', () => {
   assert.equal(afterLevel(true), 's-reglages');
-  for (const from of ['s-accueil', 's-photo', 's-resultat', 's-feuille', 's-modele', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
+  for (const from of ['s-accueil', 's-photo', 's-resultat', 's-feuille', 's-modele', 's-zones', 's-lecon', 's-fin']) assert.equal(afterSettings(from, true), from);
   // Un nouvel âge a changé la grille avant la leçon : elle est à revoir. Une leçon commencée garde la sienne (NIV-12).
-  assert.equal(afterSettings('s-modele', false), 's-feuille');
+  for (const from of ['s-modele', 's-zones']) assert.equal(afterSettings(from, false), 's-feuille');
   for (const from of ['s-accueil', 's-photo', 's-cadre', 's-resultat', 's-feuille']) assert.equal(afterSettings(from, false), from);
 });
 
@@ -46,7 +46,7 @@ test('« Retour », depuis le recadrage, ramène au résultat si l’on en vient
 
 test('« Réglages » est accessible depuis chaque écran, sans doublon, sauf pendant l’analyse', () => {
   const shown = Object.keys(screens).filter(id => showsSettingsButton(id));
-  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-resultat', 's-feuille', 's-modele', 's-lecon', 's-fin']);
+  assert.deepEqual(shown, ['s-photo', 's-cadre', 's-resultat', 's-feuille', 's-modele', 's-zones', 's-lecon', 's-fin']);
   assert.equal(showsSettingsButton('s-accueil', true), true, 'à l’accueil, l’en-tête le montre si « Reprendre » prend sa place');
   assert.match(read('site/js/app.js'), /\$\('b-settings'\)\.hidden = !showsSettingsButton\(st\.screen, resume\);\s*\$\('b-home-settings'\)\.hidden = resume;/);
 });

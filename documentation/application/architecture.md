@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : quinze écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, leçon, pause, fin), les icônes des boutons, le rendu final en grand et les fenêtres : garder, effacer, installer. |
+| `site/index.html`              | La page unique : seize écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, zones, leçon, pause, fin), les icônes des boutons, le rendu final en grand et les fenêtres : garder, nommer une zone, effacer, installer. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -41,7 +41,9 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/zoom.js`              | Le zoom de la leçon, ses limites et la case au centre : fonctions pures, testées sans navigateur. |
 | `site/js/viewer.js`            | Une image de la leçon à l'écran : grille, repères, numéros et gestes du zoom.             |
 | `site/js/cells.js`             | Le mode case par case : place d'une case, traits et taches de la page, points de passage : fonctions pures, testées sans navigateur. |
-| `site/js/zones.js`             | Les zones d'une image chargée, faites de cases entières : fonctions pures, testées sans navigateur. Pas encore appelé par l'écran. |
+| `site/js/zones.js`             | Les zones d'une image chargée, faites de cases entières : fonctions pures, testées sans navigateur. |
+| `site/js/zoneplan.js`          | Les zones telles que la personne les veut : déplacer une case, nommer, relire ; fonctions pures, testées sans navigateur. |
+| `site/js/zoneviewer.js`        | Les zones sur l'image : bords, numéros, case choisie, gestes et clavier. |
 | `site/js/cellviewer.js`        | La case agrandie à l'écran : voisines en pâle, points de passage, sous-grille et gestes.   |
 | `site/js/voice.js`             | La voix de l'appareil : son choix, les phrases et leur lecture, sans la page ; testé sans navigateur. |
 | `site/js/reader.js`            | La lecture à voix haute à l'écran : boutons, textes à lire, phrase surlignée.            |
@@ -141,7 +143,7 @@ si la page se cache ou si la leçon se ferme (SUI-02). `createStore()` (`store.j
 
 | Magasin | Contenu | Écriture |
 | ------- | ------- | -------- |
-| `projet` | Format, niveau, feuille, grille, réglages, score, sous-étape, cases faites (`projectOf()`) | À chaque changement |
+| `projet` | Format, niveau, feuille, grille, réglages, score, sous-étape, cases faites, zones (`projectOf()`) | À chaque changement |
 | `images` | Les pixels de l'image de la leçon, et la copie JPEG | Une fois |
 
 - **Reprendre** : `reopen()` (`app.js`) lit le projet avec `keeper.open()`, refait l'état avec `lessonFrom()`, l'inverse de `projectOf()`, puis
@@ -374,7 +376,7 @@ en dépend (CPX-05) ; l'analyse de la leçon le reçoit au lieu de le refaire. L
 ## Les zones (`zones.js`)
 
 `zoneCount()` dit combien de zones proposer, ou 0 (ZON-02, ZON-03). `zoneSteps()` les calcule par morceaux et rend, pour chacune, les noms
-de ses cases, dans l'ordre de travail. Rien ne l'appelle encore : l'écran « Zones » le fera (PRJ-07).
+de ses cases, dans l'ordre de travail. `proposeZones()` (`app.js`) l'appelle à la fin de l'analyse, avant le rendu final.
 
 1. **Mesurer** (`cellMeasures()`) : chaque case a sa clarté, ses deux écarts de couleur, sa texture et sa place. La texture est l'écart des
    points dans de petits carreaux, à toute taille d'image.
@@ -385,6 +387,16 @@ de ses cases, dans l'ordre de travail. Rien ne l'appelle encore : l'écran « Zo
 
 Une case entière ne peut pas suivre un contour : un visage à cheval sur deux cases très différentes peut être coupé, et la personne corrige
 (PRJ-08). Augmenter `compact` (`tuning.js`) donne des zones plus rondes ; le baisser, des zones qui suivent plus l'image, mais plus découpées.
+
+### L'écran « Zones » (`zoneplan.js`, `zoneviewer.js`)
+
+- **Caché** : tant que la leçon n'avance pas zone par zone (PRJ-10), `OFFERED` (`zoneplan.js`) vaut `false`. Aucune zone n'est alors calculée ni
+  gardée, et rien n'en paraît. Pour essayer l'écran sur le poste, mettre `true`, sans valider ce changement.
+- **Trois champs de `st.img`** : `proposed`, les zones calculées ; `zones`, celles de la personne ; `zoned`, vrai si elle les a acceptées. Refusées,
+  elles restent en mémoire, pour changer d'avis pendant la leçon, mais ne sont pas gardées avec le projet.
+- **Changer** : `moveCell()` et `nameZone()` rendent de nouvelles zones ; `st.zoning.past` garde les précédentes pour « Annuler », le temps de la visite.
+- **Relire** : `readZones()` refuse des zones qui ne couvrent pas la grille. Le projet garde le reste, et de nouvelles zones sont proposées.
+  Les zones proposées ne sont pas gardées : la même image les redonne (ZON-09).
 
 ## La page de calibrage
 

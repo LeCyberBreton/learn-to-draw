@@ -26,6 +26,12 @@ test('pendant la leçon, le retour suit les sous-étapes, puis le rendu final, s
   assert.equal(previous({ ...photo, goal: false, screen: 's-lecon' }).screen, 's-feuille', 'le rendu final n’a pas pu être calculé');
 });
 
+test('les zones ramènent au rendu final, ou à la leçon si elle est commencée (UX-03, PRJ-08)', () => {
+  assert.deepEqual(way({ ...photo, screen: 's-zones' }).slice(0, 2), ['s-modele', 's-feuille']);
+  assert.deepEqual(way({ ...photo, begun: true, at: 1, screen: 's-zones' }).slice(0, 3), ['s-lecon1', 's-lecon0', 's-modele']);
+  assert.match(body('leaveZones'), /go\(st\.img\.begun \? 's-lecon' : 's-modele'\)/);
+});
+
 test('un projet repris ramène à l’accueil : il n’a plus ni feuille ni cadre à choisir (UX-03, DON-06)', () => {
   const kept = { known: true, hasImage: true, goal: true, resumed: true };
   assert.deepEqual(way({ ...kept, screen: 's-lecon', at: 1 }), ['s-lecon0', 's-modele', 's-accueil']);
@@ -69,7 +75,7 @@ test('chaque écran a son retour, le même que son bouton « Retour »', () => {
   const table = body('goBack'), ids = [...page.matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
   for (const id of ids.filter(id => id !== 's-accueil')) assert.ok(table.includes(`'${id}': `), id);
   for (const [id, name] of [['b-settings-back', 'closeSettings'], ['b-privacy-back', 'closePrivacy'], ['b-pencils-back', 'closePencils'], ['b-home', 'leavePhoto'],
-    ['b-crop-back', 'leaveCrop'], ['b-cancel', 'leaveAnalysis'], ['b-sheet-back', 'leaveSheet'], ['b-goal-back', 'leaveGoal']]) {
+    ['b-crop-back', 'leaveCrop'], ['b-cancel', 'leaveAnalysis'], ['b-sheet-back', 'leaveSheet'], ['b-goal-back', 'leaveGoal'], ['b-zones-back', 'leaveZones']]) {
     assert.ok(app.includes(`$('${id}').addEventListener('click', ${name})`), id);
     assert.ok(table.includes(`: ${name}`), name);
   }

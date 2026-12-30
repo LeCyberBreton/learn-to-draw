@@ -65,7 +65,7 @@ L'écran « Zones » vient après le rendu final, avant la première sous-étape
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
 | PRJ-07 | Montrer les zones proposées. | L'écran montre l'image, sa grille et les zones numérotées. « Garder ces zones » les accepte telles quelles ; « Sans zones » ouvre la leçon habituelle. | Prévu 0.3 |
-| PRJ-08 | Modifier les zones case par case. | La personne choisit une case, puis la zone voisine où la mettre, au doigt, avec des boutons ou au clavier (ACC-05). Une zone vidée disparaît et les numéros se suivent. « Annuler » défait le dernier changement ; « Revenir aux zones proposées » les défait tous. L'écran reste ouvert aux changements depuis la leçon, sauf pour les cases d'une zone commencée. | Prévu 0.3 |
+| PRJ-08 | Modifier les zones case par case. | La personne choisit une case, puis la zone voisine où la mettre, au doigt, avec des boutons ou au clavier (ACC-05). Une zone est voisine si elle touche la case par un côté ; un appui ailleurs choisit une autre case. Une zone vidée disparaît et les numéros se suivent. « Annuler » défait le dernier changement ; « Revenir aux zones proposées » les défait tous. L'écran reste ouvert aux changements depuis la leçon, sauf pour les cases d'une zone commencée ; aucune case n'y entre non plus. | Prévu 0.3 |
 | ZON-07 | Rendre les zones lisibles. | Le bord d'une zone est un trait double, clair et foncé, visible sur toute image. Son numéro est dans une pastille, avec un contraste de 4,5:1 au moins, et 7:1 pour les seniors. | Prévu 0.3 |
 | ZON-08 | Nommer une zone, si on le veut. | Une zone s'appelle « Zone 1 » d'office. La personne choisit un nom dans une courte liste (visage, personnage, animal, objet, décor, ciel, sol) ou en écrit un, de 30 caractères au plus. L'application ne devine pas ce que la zone contient (PRI-02). | Prévu 0.3 |
 | ACC-09 | Dire les zones en texte. | Une liste donne le numéro, le nom, chaque case, comme « B2, B3, C2 », et l'état de chaque zone. Un changement est annoncé aux lecteurs d'écran. | Prévu 0.3 |
@@ -109,7 +109,7 @@ de 1,5, donne 17 minutes et demie, annoncées « environ 20 minutes ».
 
 Les cases, les noms et les états des zones restent en mémoire pendant la leçon. Ils ne sont enregistrés
 qu'avec le projet, à la demande : voir
-[le tableau de la séance](seance.md#données-personnelles). Un nom écrit par la personne peut être un
+[le registre des traitements](specifications.md#8-données-personnelles). Un nom écrit par la personne peut être un
 prénom : il ne quitte pas l'appareil et s'efface avec le projet.
 
 ## Cas d'abus

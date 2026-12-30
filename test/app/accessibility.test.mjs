@@ -41,7 +41,7 @@ const TEXT = {
   '--ink': ['--bg', '--card', '--soft', '--tint sur --bg', '--tint sur --card', '--tint sur --soft', '--veil sur --bg'],
   '--mute': ['--bg', '--card', '--soft', '--tint sur --bg'],
   '--accent-d': ['--bg', '--card', '--veil sur --bg', '--tint sur --bg', '--tint sur --card'],
-  '--accent-ink': ['--accent', '--accent-d'],
+  '--accent-ink': ['--accent', '--accent-d', '--ink'],
   '--err': ['--bg']
 };
 /** Les bords et les repères utiles ; --line ne fait que décorer. */

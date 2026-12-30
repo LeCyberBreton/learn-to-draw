@@ -74,6 +74,40 @@ test('une nouvelle version lit l’ancien format ; un format plus récent est si
   assert.deepEqual(readProject({ ...project(), format: FORMAT + 1 }), { state: 'newer' });
 });
 
+/** Des zones qui couvrent la grille de `lessonState()`, de 4 × 3 cases. */
+const ZONES = [
+  { cells: ['A1', 'B1', 'A2', 'B2', 'A3', 'B3'], name: 'Visage de Martin', state: 'now' },
+  { cells: ['C1', 'D1', 'C2', 'D2', 'C3', 'D3'], name: '', state: 'todo' }
+];
+
+test('les zones acceptées sont gardées, avec leur nom et leur état ; refusées, non (PRJ-15, PRJ-08)', () => {
+  const state = lessonState();
+  Object.assign(state.img, { zones: ZONES, zoned: true });
+  const p = { ...projectOf(state), id: ID };
+  assert.deepEqual(p.zones, ZONES);
+  assert.deepEqual(readProject(p), { state: 'kept', project: p });
+  const { img } = lessonFrom(p, images());
+  assert.deepEqual([img.zones, img.zoned], [ZONES, true]);
+  state.img.zoned = false;
+  assert.equal(projectOf(state).zones, null);
+  assert.equal(lessonFrom(project(), images()).img.zoned, false);
+});
+
+test('des zones abîmées sont oubliées, sans perdre le reste du projet (PRJ-08, DON-02)', () => {
+  const p = project();
+  for (const zones of [undefined, 'x', {}, [null], ZONES.slice(1), [...ZONES, ZONES[0]], [{ ...ZONES[0], state: '<b>' }, ZONES[1]]]) {
+    const found = readProject({ ...p, zones });
+    assert.deepEqual(found, { state: 'kept', project: { ...p, zones: [] } }, JSON.stringify(zones));
+    assert.equal(lessonFrom(found.project, images()).img.zoned, true, 'à proposer de nouveau');
+  }
+  assert.match(app, /const lost = await proposeZones\(img\)/);
+});
+
+test('un projet gardé avant les zones se rouvre sans zones (DON-02)', () => {
+  const { zones, ...old } = project();
+  assert.deepEqual(readProject({ ...old, format: 1 }), { state: 'kept', project: { ...project(), zones: null } });
+});
+
 test('des images d’une autre taille ou d’un autre projet sont refusées (DON-02)', () => {
   const p = project(), saved = { id: ID, ...images() };
   assert.ok(readImages(saved, p));
@@ -489,7 +523,7 @@ test('l’accueil propose « Reprendre » avant « Nouveau projet », avec la pl
 test('« Reprendre » refait l’analyse sans rien remettre d’office, puis rouvre la leçon (PRJ-15)', () => {
   assert.match(body('reopen'), /lessonFrom\([\s\S]*analysisOf\(img\)[\s\S]*keeper\.resume\([\s\S]*analyse\(\)/);
   assert.doesNotMatch(body('reopen'), /startLesson|resetDetail|gridFor/);
-  assert.match(body('analyse'), /if \(!img\.begun\) resetDetail\(\)[\s\S]*if \(img\.resumed\) \{ openLesson\(\); return; \}/);
+  assert.match(body('analyse'), /if \(!img\.begun\) resetDetail\(\)[\s\S]*if \(img\.resumed\) \{ openLesson\(\); if \(lost\) openZones\([^;]*; return; \}/);
   assert.match(body('skipAnalysis'), /if \(img\.begun\) openLesson\(\); else startLesson\(\)/, 'même si l’analyse échoue');
 });
 
