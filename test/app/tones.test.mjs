@@ -167,7 +167,7 @@ test('la leçon annonce, montre et peint le nombre de tons de l’âge (NIV-06)'
   }
   const app = read('site/js/app.js');
   assert.match(app, /openAnalysis\(\{ w, h, rgba, levels, mm, colored, drawing, cols, rows, score \}, options\)/);
-  assert.equal(app.match(/analysis = analysisOf\(/g).length, 2, 'dans la leçon, et après un échec');
+  assert.equal(app.match(/analysis = analysisOf\(/g).length, 3, 'dans la leçon, à la reprise, et après un échec');
 });
 
 /** Le code d'une fonction de la page. */
@@ -185,7 +185,7 @@ test('l’échelle a une pastille numérotée et nommée par ton, à chaque âge
 test('l’image et ses pastilles ont les mêmes gris, et le même nombre de tons (NIV-07)', () => {
   const app = read('site/js/app.js');
   assert.match(app, /import \{[^}]*toneGreys[^}]*\} from '\.\/paint\.js'/);
-  assert.match(body('showTones'), /greys = toneGreys\(tones\)[\s\S]*scaleTexts\(st\.age, tones\)/);
+  assert.match(body('showTones'), /greys = toneGreys\(tones\)[\s\S]*scaleTexts\(age, tones\)/);
 });
 
 test('chaque tache a son numéro à l’endroit le plus dégagé (NIV-07)', () => {

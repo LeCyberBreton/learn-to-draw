@@ -35,11 +35,23 @@ export const FR = {
       v: 'Choisissez une photo : elle devient une leçon de dessin sur papier, pas à pas.'
     },
     newProject: 'Nouveau projet',
+    reopen: 'Reprendre',
+    reopenAt: { t: 'Ton projet est gardé. {place}, « {title} ».', v: 'Votre projet est gardé. {place}, « {title} ».' },
+    reopenFailed: {
+      enfant: 'Ton projet ne s’ouvre pas. Ferme l’appli, puis réessaie.',
+      t: 'Le projet gardé n’a pas pu être ouvert : le navigateur a refusé. Ferme l’application, puis réessaie.',
+      v: 'Le projet gardé n’a pas pu être ouvert : le navigateur a refusé. Fermez l’application, puis réessayez.'
+    },
 
     // Réglages
     levelTitle: 'Niveau',
     levelNow: 'Âge : {age}. Expérience : {exp}.',
     levelChange: 'Changer de niveau',
+    levelKept: {
+      enfant: 'Ton dessin garde ses cases et ses étapes. Seules les aides changent.',
+      t: 'Ce dessin garde sa feuille, sa grille, ses gris et ses étapes. Ton nouveau niveau servira au prochain projet.',
+      v: 'Ce dessin garde sa feuille, sa grille, ses gris et ses étapes. Votre nouveau niveau servira au prochain projet.'
+    },
     courseLabel: 'Parcours',
     helpTitle: 'Explications',
     helpText: {
@@ -146,6 +158,7 @@ export const FR = {
       v: 'Ne fermez pas l’application : elle n’enregistre pas votre photo.'
     },
     restEnd: 'Reprendre',
+    restHome: 'Revenir à l’accueil',
 
     // Garder un projet
     cancel: 'Annuler',
@@ -192,6 +205,11 @@ export const FR = {
       enfant: 'Ton projet n’est plus gardé. Il a été effacé ou remplacé ailleurs.',
       t: 'Ton projet n’est plus gardé : il a été effacé ou remplacé dans une autre fenêtre.',
       v: 'Votre projet n’est plus gardé : il a été effacé ou remplacé dans une autre fenêtre.'
+    },
+    keepMoved: {
+      enfant: 'Ton projet a avancé dans une autre fenêtre. Ici, ta place n’est plus gardée.',
+      t: 'Ton projet a avancé dans une autre fenêtre. Ici, ta place n’est plus gardée.',
+      v: 'Votre projet a avancé dans une autre fenêtre. Ici, votre place n’est plus gardée.'
     },
     projectTitle: 'Projet gardé',
     projectNone: 'Aucun projet gardé.',

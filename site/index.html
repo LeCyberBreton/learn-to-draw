@@ -106,6 +106,10 @@
     <section id="s-accueil" class="screen" hidden>
       <h2 tabindex="-1" data-t="homeTitle"></h2>
       <p data-t="homeText"></p>
+      <!-- Le projet gardé : sa place, jamais sa photo (UX-02) ; un projet illisible peut s’effacer d’ici (DON-02) -->
+      <button class="btn big" id="b-reopen" aria-describedby="home-project" hidden><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-t="reopen"></span></button>
+      <p class="note" id="home-project" role="status"></p>
+      <button class="chip" id="b-home-erase" data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       <button class="btn big" id="b-project"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="newProject"></span></button>
       <button class="btn big ghost" id="b-home-settings"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg><span data-t="settings"></span></button>
     </section>
@@ -174,13 +178,10 @@
       <p data-t="privacyWhere"></p>
       <h3 data-t="privacyPhotoTitle"></h3>
       <p data-t="privacyPhoto"></p>
-      <!-- Le projet gardé : seulement s’il peut y en avoir un (SUI-02) -->
-      <div id="privacy-project" hidden>
-        <h3 data-t="projectTitle"></h3>
-        <p data-t="privacyProject"></p>
-        <p id="project-state" role="status"></p>
-        <button class="btn" data-stored data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
-      </div>
+      <h3 data-t="projectTitle"></h3>
+      <p data-t="privacyProject"></p>
+      <p id="project-state" role="status"></p>
+      <button class="btn" data-stored data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       <h3 data-t="privacyNetTitle"></h3>
       <p data-t="privacyNet"></p>
       <p data-t="privacyReports"></p>
@@ -368,6 +369,7 @@
         <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
         <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
         <p class="dur" id="st-dur"></p>
+        <p class="note" id="st-level" data-t="levelKept" hidden></p>
       </div>
       <div class="pane">
         <div id="page-view">
@@ -515,6 +517,8 @@
         <p class="note" data-keep-now role="status"></p>
       </div>
       <button class="btn big" id="b-rest-end"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-t="restEnd"></span></button>
+      <!-- Seulement si le projet est gardé : l’accueil le propose alors au même endroit -->
+      <button class="btn big ghost" id="b-rest-home" hidden><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="restHome"></span></button>
     </section>
 
     <!-- 15. Fin -->

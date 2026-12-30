@@ -17,6 +17,14 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   (MIN-03 à MIN-06, SEN-02).
 - Un chronomètre facultatif, dans les outils de la leçon, compte le temps passé à dessiner. Il reste caché tant qu'on ne le lance pas
   (MIN-02).
+- « Reprendre plus tard », dans la leçon et sur l'écran de pause, garde un projet sur l'appareil, avec la partie dessinée de la photo.
+  L'accueil propose alors « Reprendre » : la leçon rouvre à la même sous-étape, avec les mêmes cases faites, même sans connexion. Un
+  seul projet est gardé, sans mot de passe ; il s'efface dans « Vie privée » ou à la fin du dessin (SUI-02, SUI-08, PRJ-15, UX-02, UX-08).
+
+### Modifié
+
+- Changer d'âge ou d'expérience pendant une leçon ne fait plus choisir la photo de nouveau : le dessin commencé garde sa feuille, sa
+  grille, ses gris et ses étapes, et un message le dit (NIV-12).
 
 ## [0.1.34] - 2026-12-30
 

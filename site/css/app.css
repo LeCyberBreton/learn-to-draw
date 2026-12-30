@@ -223,7 +223,7 @@ html:has(#offline:not([hidden])) { scroll-padding-bottom: calc(var(--tap) + 6rem
 html:has(#s-lecon:not([hidden]) #rest:not([hidden])) { scroll-padding-bottom: calc(2 * var(--tap) + 7rem); }
 #session { margin-top: .8rem; }
 .keep > * { margin: .6rem 0 0; }
-.keep .note:empty, #project-state:empty { display: none; }
+.keep .note:empty, #project-state:empty, #home-project:empty { display: none; }
 #watch { margin: 0; color: var(--mute); font-size: var(--small); font-variant-numeric: tabular-nums; }
 .nav { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
 .nav .btn { flex: 1; min-width: min-content; padding-inline: .8rem; }

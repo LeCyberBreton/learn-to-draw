@@ -33,6 +33,18 @@ export function courseOf(age, course = 'long') {
   return { short, tones: short ? AGES.enfant.tones : AGES[age].tones };
 }
 
+/** Vrai si le parcours court a des textes pour cet âge ; le parcours long en a pour tous. */
+export const hasShortTexts = age => ['enfant', 'senior'].includes(age);
+
+/**
+ * L'âge auquel parlent les consignes d'une leçon commencée : celui de la personne, sauf si son parcours n'a pas de textes pour lui (NIV-12).
+ * @param {string} age l'âge de la personne
+ * @param {string} first l'âge au début de la leçon
+ * @param {boolean} short la leçon suit le parcours court
+ * @returns {string}
+ */
+export const guideAge = (age, first, short) => short && !hasShortTexts(age) ? first : age;
+
 /** Les sous-étapes de chaque étape du parcours court. */
 const SHORT = { formes: ['cases', 'points', 'tour'], dessin: ['dessin'], couleurs: ['claires', 'foncees'] };
 

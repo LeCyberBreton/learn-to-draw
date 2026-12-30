@@ -3,7 +3,7 @@
 /**
  * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées, pause. Tout se passe sur l'appareil.
  */
-import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
+import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, guideAge, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
 import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
@@ -24,11 +24,11 @@ import { platform, setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
 import { setupReader } from './reader.js';
 import { offlineStatus } from './offline.js';
-import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, beforeSheet, depthOf, firstScreen, previous, putFirst, showsSettingsButton } from './screens.js';
+import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, beforeGoal, beforeSheet, depthOf, firstScreen, previous, putFirst, showsSettingsButton } from './screens.js';
 import { followBack } from './trail.js';
 import { keepAwake } from './awake.js';
 import { createSession } from './session.js';
-import { COPY_QUALITY, COPY_SIDE, OFFERED, bareJpeg, projectOf } from './project.js';
+import { COPY_QUALITY, COPY_SIDE, bareJpeg, lessonFrom, placeIn, projectOf } from './project.js';
 import { createStore } from './store.js';
 import { createKeeper, shownFor } from './keeper.js';
 
@@ -48,7 +48,7 @@ const st = {
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
   source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, tant que le projet est ouvert ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun } ; begun : sa leçon a commencé ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy } ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
@@ -64,6 +64,7 @@ const st = {
   privacyFrom: '',  // l'écran d'où la vie privée a été ouverte
   level: null,      // { age, exp, course, detail } : le niveau d'avant l'écran de niveau, pour y renoncer
   pencilsFrom: '',  // l'écran d'où le guide de crayons a été ouvert
+  told: false,      // le niveau a changé, mais pas la leçon commencée : un message le dit (NIV-12)
   offline: null,    // l'état des fichiers gardés, ou null s'il est inconnu
   noticed: false,   // le message hors connexion a déjà été montré
   known: false,     // le niveau a déjà été choisi
@@ -92,8 +93,8 @@ function show(id) {
   reader.stop();
   reader.sync();
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
-  $('b-settings').hidden = !showsSettingsButton(id);
   st.screen = id;
+  syncSettings();
   photoError('');
   setOpening(null); // changer d'écran abandonne la photo en cours d'ouverture
   syncUpdate();
@@ -101,6 +102,13 @@ function show(id) {
   trail.sync();
   awake.sync();
   session.sync();
+}
+
+/** Montre « Réglages » une seule fois : à l'accueil, dans l'en-tête si « Reprendre » prend sa place (SEN-06). */
+function syncSettings() {
+  const { resume } = shownFor(keeper.now());
+  $('b-settings').hidden = !showsSettingsButton(st.screen, resume);
+  $('b-home-settings').hidden = resume;
 }
 
 /** Affiche un écran à la demande de la personne : le focus va à son titre, que les lecteurs d'écran lisent (ACC-08). */
@@ -136,7 +144,7 @@ const openDialog = () => document.querySelector('dialog[open]');
 /** Où en est la personne, pour `previous()` et `depthOf()`. */
 const place = () => ({
   screen: st.screen, at: st.at, known: st.known, cropping: st.photo !== null, scored: Boolean(st.source?.score), hasImage: st.img !== null,
-  goal: !$('goal').hidden, from: st.from, privacyFrom: st.privacyFrom, pencilsFrom: st.pencilsFrom
+  goal: !$('goal').hidden, resumed: Boolean(st.img?.resumed), from: st.from, privacyFrom: st.privacyFrom, pencilsFrom: st.pencilsFrom
 });
 
 /** Le retour de l'appareil fait comme « Retour » à l'écran, ou ferme d'abord la fenêtre ouverte (UX-03). */
@@ -203,6 +211,13 @@ function endRest() {
   draw(); // l'écran a pu changer de taille
 }
 
+/** Ferme la leçon d'un projet gardé, sans remonter les sous-étapes une à une : sa place reste la même (UX-02). */
+function leaveLesson() {
+  dropImage();
+  closePhoto();
+  goHome();
+}
+
 function setupSession() {
   session = createSession(document, {
     shown: () => st.screen === 's-lecon',
@@ -213,6 +228,7 @@ function setupSession() {
   for (const b of document.querySelectorAll('[data-rest]')) b.addEventListener('click', startRest);
   $('b-rest-skip').addEventListener('click', skipRest);
   $('b-rest-end').addEventListener('click', endRest);
+  $('b-rest-home').addEventListener('click', leaveLesson);
   $('t-watch').addEventListener('click', session.toggle);
 }
 
@@ -229,6 +245,7 @@ function keepText({ busy, mine, problem }) {
   if (problem === 'newer') return text('projectNewer', age);
   if (problem === 'late') return text('keepLate', age);
   if (problem === 'gone') return text('keepGone', age);
+  if (problem === 'moved') return text('keepMoved', age);
   if (problem === 'blocked') return text('keepBlocked', age);
   return mine ? text('keepDone', age) : '';
 }
@@ -242,18 +259,34 @@ function storedText({ stored, problem }) {
   return stored === 'kept' ? text('projectOne', age) : text('projectNone', age);
 }
 
-/** Montre l'état du projet gardé partout où il se voit. Tant qu'il n'est pas proposé et que rien n'est gardé, rien n'apparaît. */
+/** Dit à l'accueil où en est le projet gardé, sans montrer sa photo (UX-02), ou pourquoi il ne s'ouvre pas (DON-02). */
+function homeText(now) {
+  const { age } = st, { project } = now, { resume, unreadable } = shownFor(now);
+  if (now.problem === 'open') return text('reopenFailed', age);
+  if (unreadable || now.problem === 'erase') return storedText(now);
+  if (!resume) return '';
+  const { lesson, at } = placeIn(project);
+  const { count: place, title } = stepTexts(lesson, at, guideAge(age, project.age, project.colored), project.tones);
+  return text('reopenAt', age, { place, title });
+}
+
+/** Montre l'état du projet gardé partout où il se voit. */
 function fillKept() {
   if (!keeper) return;
-  const now = keeper.now(), shown = shownFor({ offered: OFFERED, ...now });
+  const now = keeper.now(), shown = shownFor(now);
   const write = (el, s) => { if (el.textContent !== s) el.textContent = s; }; // lu seulement quand il change
   for (const b of document.querySelectorAll('[data-keep]')) { b.hidden = !shown.button; b.setAttribute('aria-disabled', String(now.busy)); }
   for (const el of document.querySelectorAll('[data-keep-now]')) write(el, keepText(now));
   $('rest-keep').hidden = shown.mine;
+  $('b-rest-home').hidden = !shown.mine;
   for (const el of document.querySelectorAll('[data-stored]')) el.hidden = !shown.stored;
-  $('privacy-project').hidden = !shown.told;
   write($('project-state'), storedText(now));
   $('end-project').hidden = !shown.mine;
+  $('b-reopen').hidden = !shown.resume;
+  $('b-home-erase').hidden = !shown.unreadable;
+  $('b-project').classList.toggle('ghost', shown.resume);
+  write($('home-project'), homeText(now));
+  syncSettings();
   $('project-safe').textContent = safe ? text('projectSafe', st.age) : text('projectUnsafe', st.age);
 }
 
@@ -264,9 +297,8 @@ async function checkKept() {
 }
 
 /** Les images à garder : celle de la leçon, telle quelle, pour retrouver les mêmes traits, et une copie plus grande pour les cases (DON-06). */
-async function pictureOf({ file, origin, rgba, w, h, cols, rows }) {
-  let copy = null;
-  if (file && origin) {
+async function pictureOf({ file, origin, copy = null, rgba, cols, rows }) {
+  if (!copy && file && origin) { // un projet repris a déjà sa copie
     try {
       const canvas = await cropPhoto(file, COPY_SIDE, inPhoto({ x: 0, y: 0, w: 1, h: 1 }, origin, cols / rows), origin.turns);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', COPY_QUALITY));
@@ -306,6 +338,30 @@ function focusHere() {
   document.querySelector(`#${st.screen} h2`).focus({ preventScroll: true });
 }
 
+/** Ouvre l'accueil, avec ce qui est gardé à cet instant. */
+function goHome() {
+  go('s-accueil');
+  keeper.look();
+}
+
+/** « Reprendre » : rouvre la leçon gardée au même endroit (PRJ-15). Les mêmes pixels redonnent les mêmes traits (ANA-04). */
+async function reopen() {
+  const kept = await keeper.open();
+  if (st.screen !== 's-accueil') return; // la personne est partie, ou un second appui l'a déjà ouvert
+  if (!kept) { if ($('b-reopen').hidden) focusHere(); return; } // l'accueil dit pourquoi
+  dropImage();
+  closePhoto();
+  const { img, ...place } = lessonFrom(kept.project, kept.images);
+  img.analysis = analysisOf(img);
+  Object.assign(st, place, { img });
+  $('t-detail').value = String(st.detail);
+  $('end-state').textContent = '';
+  tellLevel();
+  session.begin();
+  keeper.resume(kept.project);
+  analyse();
+}
+
 async function eraseProject() {
   const erased = await keeper.erase();
   $('end-state').textContent = erased ? text('projectNone', st.age) : text('eraseFailed', st.age);
@@ -319,6 +375,7 @@ function setupKept() {
   });
   for (const b of document.querySelectorAll('[data-keep]')) b.addEventListener('click', askKeep);
   for (const b of document.querySelectorAll('[data-erase]')) b.addEventListener('click', () => { $('d-erase').showModal(); trail.sync(); });
+  $('b-reopen').addEventListener('click', reopen);
   $('b-keep-yes').addEventListener('click', keepProject);
   $('b-erase-yes').addEventListener('click', eraseProject);
   document.addEventListener('visibilitychange', () => { if (document.hidden) keeper.flush(); });
@@ -336,10 +393,18 @@ function fillSettings() {
   for (const b of document.querySelectorAll('[data-auto]')) b.setAttribute('aria-pressed', String(st.read));
 }
 
-/** Garde le niveau. Si la grille, les tons ou le parcours changent, l'image de la leçon est à refaire. */
+/** Retient s'il faut dire que la leçon commencée garde sa grille, ses gris et ses étapes malgré un autre niveau (NIV-12). */
+function tellLevel() {
+  const { img, age, exp, course } = st;
+  st.told = Boolean(img?.begun) && (img.age !== age || img.exp !== exp || img.colored !== courseOf(age, course).short);
+}
+
+/** Garde le niveau. Une leçon commencée ne change pas (NIV-12) ; avant, l'image est à refaire si la grille, les tons ou le parcours changent. */
 function keepLevel() {
   saveProfile();
   fillTexts();
+  tellLevel();
+  if (st.img?.begun) return;
   const { short, tones } = courseOf(st.age, st.course), { img } = st, grid = img && gridFor(img, AGES[st.age], img.score?.level, img.sheet);
   if (img && (img.cols !== grid.cols || img.rows !== grid.rows || img.levels !== tones || img.colored !== short)) dropImage();
 }
@@ -528,7 +593,7 @@ function newProject() {
 }
 
 function leavePhoto() {
-  go('s-accueil');
+  goHome();
 }
 
 /** Les pixels du milieu d'une image opaque, au rapport `ratio` (largeur sur hauteur), lus sans la dessiner de nouveau (PERF-05). */
@@ -715,10 +780,10 @@ async function rateImage(source) {
   go('s-resultat');
 }
 
-/** Analyse l'image préparée pour la feuille, puis ouvre le rendu final. */
+/** Analyse l'image préparée pour la feuille, puis ouvre le rendu final ; un projet repris rouvre sa leçon. */
 async function analyse() {
   const { img } = st;
-  resetDetail();
+  if (!img.begun) resetDetail();
   showProgress(0);
   go('s-analyse');
   try {
@@ -731,6 +796,7 @@ async function analyse() {
   await paintGoal();
   await nextTask();
   if (st.img !== img) return; // annulée entre-temps
+  if (img.resumed) { openLesson(); return; }
   go('s-modele');
   draw();
 }
@@ -749,11 +815,12 @@ function showProgress(part) {
   if ($('progress-now').textContent !== now) $('progress-now').textContent = now;
 }
 
-/** Arrête l'analyse et revient à l'écran d'où elle est partie : la feuille, le recadrage, cadre compris, ou le choix de photo (ANA-03). */
+/** Arrête l'analyse et revient à l'écran d'où elle est partie : l'accueil pour un projet repris, la feuille, le recadrage, cadre compris, ou le choix de photo (ANA-03). */
 function leaveAnalysis() {
-  const next = beforeAnalysis(st.photo !== null, st.img !== null);
+  const next = beforeAnalysis(st.photo !== null, st.img !== null, st.img?.resumed);
   dropImage();
   go(next);
+  if (next === 's-accueil') keeper.look();
   if (next === 's-feuille') { fillSheet(); return; }
   dropSource();
   if (next === 's-cadre') cropper.resize();
@@ -776,7 +843,7 @@ function skipAnalysis() {
   const { img } = st;
   img.analysis.close();
   img.analysis = analysisOf(img, { spawn: null });
-  startLesson();
+  if (img.begun) openLesson(); else startLesson(); // un projet repris garde sa place
   img.analysis.view('target').then(() => { if (st.img === img) return paintGoal(); }).catch(() => { });
 }
 
@@ -873,7 +940,9 @@ async function paintGoal() {
 }
 
 function leaveGoal() {
-  go('s-feuille');
+  const next = beforeGoal(st.img.resumed);
+  if (next === 's-accueil') { dropImage(); goHome(); return; } // la place est déjà gardée
+  go(next);
   fillSheet();
 }
 
@@ -906,7 +975,7 @@ function arrangeLesson(wide) {
 /** Commence la leçon, ou la rouvre si la personne n'a fait que revenir au rendu final (UX-03). */
 function startLesson() {
   if (st.screen === 's-modele' && st.img.begun) { openLesson(); return; }
-  st.img.begun = true;
+  if (!st.img.begun) Object.assign(st.img, { begun: true, age: st.age, exp: st.exp });
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
   closeCell();
@@ -928,6 +997,7 @@ function openLesson() {
 
 /** La sous-étape d'avant ; à la première, le rendu final, ou la feuille s'il n'est pas prêt. La photo reste ouverte. */
 function leaveStep() {
+  st.told = false;
   if (st.at > 0) { st.at--; renderStep(); return; }
   if ($('goal').hidden) { leaveGoal(); return; }
   go('s-modele');
@@ -943,7 +1013,8 @@ function renderStep() {
   $('dots').innerHTML = [...new Set(st.lesson.map(s => s.step))].map((s, i) =>
     `<li ${s === step ? 'class="now" aria-current="step"' : i + 1 < n ? 'class="done"' : ''}><span>${i + 1}</span><b>${stepNames[s]}</b></li>`).join('');
   $('st-dur').textContent = durationText(st.age);
-  $('st-paper').textContent = paperText(st.img, st.age);
+  $('st-level').hidden = !st.told;
+  $('st-paper').textContent = paperText(st.img, lessonAge());
   $('st-paper').hidden = st.at > 0;
   $('t-detail-w').hidden = !['contours', 'traits', 'encrage', 'petits', 'dessin'].includes(id);
   $('t-map').hidden = !hasMap(now());
@@ -962,10 +1033,13 @@ function renderStep() {
   if (st.read) reader.start(); // dans le même geste : certains navigateurs l'exigent
 }
 
+/** L'âge auquel parlent les consignes de cette leçon (NIV-12). */
+const lessonAge = () => guideAge(st.age, st.img.age, st.img.colored);
+
 /** Affiche ce qui dépend du nombre de tons : position, textes, exemple, échelle de gris, choix et image. */
 function showTones() {
   reader.stop(); // les textes changent
-  const { tones } = st.img, { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, st.age, tones, st.one);
+  const { tones } = st.img, age = lessonAge(), { title, count: place, act, why, stuck, check, terms } = stepTexts(st.lesson, st.at, age, tones, st.one);
   const items = list => list.map(t => Object.assign(document.createElement('li'), { textContent: t }));
   $('b-stop').hidden = !now().canStop || st.at === st.lesson.length - 1;
   $('st-count').textContent = place;
@@ -982,7 +1056,7 @@ function showTones() {
   $('st-terms').hidden = !terms.length;
   $('st-ex').innerHTML = example(now(), tones);
   const greys = toneGreys(tones);
-  $('scale-list').innerHTML = scaleTexts(st.age, tones).map((name, k) =>
+  $('scale-list').innerHTML = scaleTexts(age, tones).map((name, k) =>
     `<li>${swatch(greys[k])}<span>${name}</span></li>`).join('');
   for (const b of document.querySelectorAll('[data-tones]')) b.setAttribute('aria-pressed', String(Number(b.dataset.tones) === tones));
   drawSoon();
@@ -1116,7 +1190,7 @@ function showCells() {
   const on = inCells(), { img: { cols, rows } } = st;
   $('t-cells').setAttribute('aria-pressed', String(on));
   $('t-grid').hidden = on; // le bord de la case est toujours là
-  if (on !== $('cell-view').hidden) { if (on) fillCell(); return; }
+  if (on !== $('cell-view').hidden && (!on || st.near)) { if (on) fillCell(); return; } // sans case : la leçon vient d'être reprise
   $('page-view').hidden = on;
   $('cell-view').hidden = !on;
   if (!on) { closeCell(); setLook(WHOLE); return; }
@@ -1356,7 +1430,7 @@ function boot() {
   st.known = loadProfile();
   document.documentElement.dataset.age = st.age;
   choices($('c-age'), ageTexts, 'age', fillTexts); // le ton change dès que l'âge est choisi (NIV-04)
-  choices($('c-exp'), expTexts, 'exp', resetDetail);
+  choices($('c-exp'), expTexts, 'exp', () => { if (!st.img?.begun) resetDetail(); }); // une leçon commencée garde ses traits (NIV-12)
   choices($('c-kind'), kindTexts, 'kind');
   choices($('c-course'), courseTexts, 'course', fillSettings);
   reader = setupReader(locale);
@@ -1410,6 +1484,7 @@ function boot() {
 
   $('b-prev').addEventListener('click', () => { if (st.at === 0) otherPhoto(); else leaveStep(); });
   $('b-next').addEventListener('click', () => {
+    st.told = false;
     if (st.at < st.lesson.length - 1) { st.at++; renderStep(); } else go('s-fin');
   });
   $('b-stop').addEventListener('click', () => go('s-fin'));
@@ -1422,6 +1497,7 @@ function boot() {
   setupAwake();
   setupSession();
   show(firstScreen(st.known));
+  keeper.look(); // l'accueil propose « Reprendre » (UX-02, UX-08)
   setupInstall(() => st.age, trail.sync);
   setupUpdate();
   setupOffline();

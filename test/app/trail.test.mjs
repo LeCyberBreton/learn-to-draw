@@ -26,6 +26,13 @@ test('pendant la leçon, le retour suit les sous-étapes, puis le rendu final, s
   assert.equal(previous({ ...photo, goal: false, screen: 's-lecon' }).screen, 's-feuille', 'le rendu final n’a pas pu être calculé');
 });
 
+test('un projet repris ramène à l’accueil : il n’a plus ni feuille ni cadre à choisir (UX-03, DON-06)', () => {
+  const kept = { known: true, hasImage: true, goal: true, resumed: true };
+  assert.deepEqual(way({ ...kept, screen: 's-lecon', at: 1 }), ['s-lecon0', 's-modele', 's-accueil']);
+  assert.deepEqual(way({ ...kept, goal: false, screen: 's-lecon', at: 0 }), ['s-accueil']);
+  for (const screen of ['s-analyse', 's-echec']) assert.deepEqual(way({ ...kept, screen, at: 3 }), ['s-accueil']);
+});
+
 test('le retour annule l’analyse et revient là d’où elle est partie (UX-03, ANA-03)', () => {
   for (const screen of ['s-analyse', 's-echec']) {
     assert.deepEqual(way({ ...photo, scored: false, hasImage: false, screen }), START);
@@ -49,7 +56,7 @@ test('les réglages, la vie privée et les crayons ramènent d’où ils viennen
   assert.equal(previous({ ...lesson, screen: 's-crayons', pencilsFrom: 's-lecon' }).screen, 's-lecon');
   assert.equal(previous({ ...lesson, screen: 's-vieprivee', privacyFrom: 's-reglages' }).screen, 's-reglages');
   assert.equal(previous({ ...lesson, screen: 's-profil' }).screen, 's-reglages');
-  assert.equal(previous({ ...lesson, hasImage: false, screen: 's-reglages' }).screen, 's-photo');
+  assert.equal(previous({ ...lesson, from: 's-modele', hasImage: false, screen: 's-reglages' }).screen, 's-feuille');
 });
 
 test('le retour quitte l’application depuis l’accueil, et depuis le niveau au premier lancement (UX-03)', () => {
