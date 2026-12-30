@@ -17,7 +17,7 @@ cette note, puis passe `npm run check`.
 | Lot | Sujet | Exigences | État |
 | --- | ----- | --------- | ---- |
 | 1 | Spécifier le jalon | FON-001, FON-009, FON-010, TAC-001 | En relecture |
-| 2 | Ne plus quitter par erreur | UX-03 | À faire |
+| 2 | Ne plus quitter par erreur | UX-03 | En relecture |
 | 3 | Garder l'écran allumé | PRJ-16 | À faire |
 | 4 | Pauses et chronomètre | MIN-02 à MIN-06, SEN-02 | À faire |
 | 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | À faire |
@@ -44,7 +44,7 @@ et l'écran « Vie privée » (PRV-05). Elle n'est pas publiée sans le lot 6 : 
 Avant la 0.3.0, sans photo ni nom dans cette note :
 
 1. Sur Android puis sur iPhone, dans le navigateur et depuis l'icône : le retour du système ne ferme
-   pas la leçon (UX-03), et l'écran reste allumé pendant dix minutes (PRJ-16).
+   pas la leçon (UX-03), même avec plusieurs retours de suite sans toucher la page, et l'écran reste allumé pendant dix minutes (PRJ-16).
 2. Garder un projet, fermer l'application, couper le réseau, reprendre : même place, mêmes traits,
    mêmes cases faites (PRJ-15). Ouvrir une case avec de petits détails (DON-06).
 3. Effacer le projet, puis vérifier que l'accueil ne propose plus rien (SUI-08).
@@ -71,8 +71,8 @@ Aucun essai n'est fait. Points à vérifier en route :
 
 - Le maintien de l'écran allumé a eu un défaut dans les applications installées sur iPhone, noté corrigé
   depuis : à essayer sur un vrai appareil (lot 3).
-- Un navigateur peut ignorer le retour préparé par une page que la personne n'a pas encore touchée :
-  à essayer dès le lot 2.
+- Un navigateur peut ignorer le retour préparé par une page que la personne n'a pas encore touchée. Le lot 2
+  n'ajoute donc rien à l'historique pendant un retour ; à confirmer sur de vrais appareils.
 - Un navigateur peut effacer les données d'un site peu utilisé, même après DON-04 (lot 5).
 - Une nouvelle version de l'application peut changer un peu les traits d'un projet repris : la grille, les
   zones et les cases faites ne changent pas (lot 6).

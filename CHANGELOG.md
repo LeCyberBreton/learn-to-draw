@@ -6,6 +6,11 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+### Ajouté
+
+- Le bouton ou le geste « retour » de l'appareil revient à l'écran d'avant, au lieu de quitter l'application. Pendant la leçon, il
+  revient à la sous-étape précédente, puis au dessin à atteindre, sans fermer la photo ; une fenêtre ouverte se ferme d'abord (UX-03).
+
 ## [0.1.34] - 2026-12-30
 
 ### Modifié

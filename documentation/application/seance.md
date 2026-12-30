@@ -32,7 +32,7 @@ chiffre se règle par la mesure ou par un essai. Les durées sont des valeurs in
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| UX-03 | Le retour du système ramène un écran en arrière. | Le bouton ou le geste « retour » de l'appareil fait la même chose que « Retour » à l'écran. S'il y a une fenêtre ouverte, il la ferme d'abord. Pendant la leçon, il revient à la sous-étape précédente ; à la première, au rendu final, sans fermer la photo. Pendant l'analyse, il l'annule (ANA-03). À l'accueil, il quitte l'application comme d'habitude. | Prévu 0.3 |
+| UX-03 | Le retour du système ramène un écran en arrière. | Le bouton ou le geste « retour » de l'appareil fait la même chose que « Retour » à l'écran. S'il y a une fenêtre ouverte, il la ferme d'abord. Pendant la leçon, il revient à la sous-étape précédente ; à la première, au rendu final, sans fermer la photo. De là, « Commencer » rouvre la même leçon. Pendant l'analyse, il l'annule (ANA-03). Depuis le résultat, il revient au recadrage, avec le même cadre. Depuis le choix du niveau ouvert par les réglages, il renonce au changement. À l'accueil, il quitte l'application comme d'habitude. | Prévu 0.3 |
 
 ## Garder l'écran allumé (PRJ)
 

@@ -24,8 +24,9 @@ export function platform(ua) {
 /**
  * Prépare le bouton « Installer ».
  * @param {() => string} getAge l'âge choisi, pour le ton des étapes
+ * @param {() => void} onOpen appelée quand la fenêtre des étapes s'ouvre
  */
-export function setupInstall(getAge) {
+export function setupInstall(getAge, onOpen) {
   const btn = document.getElementById('b-install');
   const dlg = document.getElementById('d-install');
   const sync = () => { btn.hidden = running(); };
@@ -40,6 +41,7 @@ export function setupInstall(getAge) {
     }
     document.getElementById('d-steps').innerHTML = installSteps(platform(navigator.userAgent), getAge()).map(s => `<li>${s}</li>`).join('');
     dlg.showModal();
+    onOpen();
   });
   sync();
 }
