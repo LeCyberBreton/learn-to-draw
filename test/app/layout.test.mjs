@@ -17,7 +17,7 @@ function media(query) {
 
 test('chaque écran qui montre l’image a un titre, une image et une suite, et eux seuls (UX-09)', () => {
   const split = screens.filter(([, , names]) => names.split(' ').includes('split')).map(([, id]) => id);
-  assert.deepEqual(split, ['s-cadre', 's-feuille', 's-modele', 's-lecon']);
+  assert.deepEqual(split, ['s-cadre', 's-feuille', 's-modele', 's-zones', 's-lecon']);
   for (const [html, id] of screens) {
     const parts = [...html.matchAll(/^ {6}<\w+(?: class="([^"]*)")?/gm)].map(m => m[1] ?? '');
     if (!split.includes(id)) { assert.ok(!html.includes('<canvas'), id); continue; }

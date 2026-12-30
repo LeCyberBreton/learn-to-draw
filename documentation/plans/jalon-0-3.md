@@ -23,7 +23,7 @@ cette note, puis passe `npm run check`.
 | 5 | Garder un projet | SUI-02, SUI-08, DON-01, DON-02, DON-04, DON-06 à DON-08 | En relecture |
 | 6 | Reprendre un projet | PRJ-15, UX-02, UX-08, NIV-12 | En relecture |
 | 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | En relecture |
-| 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | À faire |
+| 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | En relecture |
 | 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | À faire |
 | 10 | Durée par zone | MIN-01, CPX-04 | À faire |
 | 11 | Miroir | IMG-07 | À faire |
@@ -39,8 +39,10 @@ Le lot 5 commence à enregistrer : la même pull request change PHO-04, ANA-01, 
 et l'écran « Vie privée » (PRV-05). Rien ne s'en voit avant le lot 6, qui ajoute « Reprendre » à l'accueil :
 les deux sont à fusionner l'un après l'autre.
 
-Le lot 7 ne change rien à l'écran, donc pas les notes de version. Le lot 8 appelle `zoneCount()` avec `zones` de `AGES`, ou 0 pour le parcours
-court, puis `zoneSteps()` avec `inTurns()`.
+Les lots 7 et 8 ne changent rien à l'écran, donc pas les notes de version. L'écran « Zones » est fait mais caché : le lot 9 met `OFFERED`
+(`zoneplan.js`) à `true`, retire ses conditions et écrit les notes de version des trois lots. Il trouve les zones dans `st.img.zones`, si
+`st.img.zoned` est vrai, avec leur `state` : `todo`, `now` ou `done`. Ces états sont déjà gardés avec le projet et montrés dans la liste.
+Le lot 9 décide aussi quoi faire quand la personne accepte ou refuse les zones au milieu de la leçon.
 
 ## Essais à faire à la main
 
@@ -73,6 +75,7 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 9. Changer de niveau garde aussi le détail des traits d'une leçon commencée (NIV-12).
 10. À l'accueil, « Réglages » passe dans l'en-tête quand « Reprendre » est là, pour rester à quatre boutons (SEN-06).
 11. Les zones se calculent sur la clarté, la couleur, la texture et la place des cases, sans chercher d'objet (PRI-02).
+12. Un appui sur une zone voisine y met la case choisie ; ensuite, plus aucune case n'est choisie, pour en prendre une autre sans la ramener par erreur (PRJ-08).
 
 ## Problèmes rencontrés
 

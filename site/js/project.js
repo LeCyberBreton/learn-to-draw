@@ -8,12 +8,15 @@ import { cellName } from './cells.js';
 import { LEVELS } from './complexity.js';
 import { SHEETS } from './grid.js';
 import { AGES, EXPS, TONE_COUNTS, hasShortTexts, lessonOf } from './levels.js';
+import { readZones } from './zoneplan.js';
 
 /** Le numéro du format. Il augmente quand un champ change ; `UPGRADES` dit alors comment lire l'ancien (DON-02). */
-export const FORMAT = 1;
+export const FORMAT = 2;
 
 /** Pour chaque ancien format, la fonction qui en fait le suivant. */
-const UPGRADES = {};
+const UPGRADES = {
+  1: old => ({ ...old, format: 2, zones: null }) // les zones (PRJ-08)
+};
 
 /**
  * La copie de la photo : son plus grand côté, en pixels, et sa qualité JPEG. Assez pour que la case agrandie garde ses petits
@@ -32,11 +35,12 @@ const MOST_CELLS = 100, MOST_PIXELS = 1600 * 1600;
  * @returns {object} sans fonction ni image
  */
 export function projectOf({ img, lesson, at, detail, cells, cell, done }) {
-  const { age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score } = img;
+  const { age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, zones = null, zoned = false } = img;
   return {
     format: FORMAT, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones,
     score: score ? { score: score.score, level: score.level, measures: { ...score.measures } } : null,
     step: lesson[at].id, detail, cells, cell: cell && { c: cell.c, r: cell.r },
+    zones: zoned && zones ? zones.map(({ cells: names, name, state }) => ({ cells: [...names], name, state })) : null,
     done: Object.fromEntries(Object.entries(done).filter(([, names]) => names.size).map(([id, names]) => [id, [...names]]))
   };
 }
@@ -48,7 +52,7 @@ const isObject = v => typeof v === 'object' && v !== null;
 /** Recopie un projet champ par champ ; une valeur inattendue est une erreur. */
 function checked(p) {
   const need = ok => { if (!ok) throw new Error('project'); };
-  const { id, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, step, detail, cells, cell, done } = p;
+  const { id, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, step, detail, cells, cell, done, zones } = p;
   need(typeof id === 'string' && /^[0-9a-f]{32}$/.test(id));
   need(Object.hasOwn(AGES, age) && Object.hasOwn(EXPS, exp) && Object.hasOwn(SHEETS, sheet));
   need(isCount(cols, MOST_CELLS) && isCount(rows, MOST_CELLS) && Number.isFinite(size) && size > 0);
@@ -67,6 +71,7 @@ function checked(p) {
     id, format: FORMAT, age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones,
     score: score && { score: score.score, level: score.level, measures: { ...score.measures } },
     step, detail, cells, cell: cell && { c: cell.c, r: cell.r },
+    zones: zones === null || colored ? null : readZones(zones, { cols, rows }) ?? [], // abîmées, elles sont à proposer de nouveau
     done: Object.fromEntries(Object.entries(done).map(([key, list]) => [key, [...new Set(list)]]))
   };
 }
@@ -117,11 +122,11 @@ export function placeIn({ colored, tones, drawing, step }) {
  *   done: Record<string, Set<string>> }}
  */
 export function lessonFrom(project, { rgba, copy }) {
-  const { age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, detail, cells, cell, done } = project;
+  const { age, exp, sheet, cols, rows, size, width, height, w, h, levels, colored, drawing, tones, score, detail, cells, cell, done, zones } = project;
   const side = copy && jpegSize(copy); // une copie illisible ne sert pas : les cases viennent alors de l'image de la leçon
   return {
     img: {
-      age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, rgba, copy,
+      age, exp, sheet, cols, rows, cell: size, width, height, w, h, levels, colored, drawing, tones, score, rgba, copy, zones, zoned: zones !== null,
       mm: w / (cols * size * 10), begun: true, resumed: true,
       // La copie montre toute la page : une case s'y relit comme dans la photo d'origine (ETA-16).
       file: side && new Blob([copy], { type: 'image/jpeg' }), origin: side && { frame: { x: 0, y: 0, ...side }, size: side, turns: 0 }

@@ -134,6 +134,22 @@ progress::-moz-progress-bar { background: var(--accent); }
 .zoom .cell { margin: 0; }
 /* Une case agrandie : un doigt qui va de côté change de case, de haut en bas il fait défiler la page (ETA-12). */
 .one { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Les zones : un appui choisit une case ; la liste dit le reste en texte (PRJ-08, ACC-09). Les flèches sont juste sous l'image : le texte
+   change de hauteur, et elles ne bougent pas sous le doigt. */
+.tap { touch-action: manipulation; cursor: pointer; }
+.zones { display: grid; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.zones li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; padding: .5rem .8rem; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); }
+.zones div { flex: 1 1 7rem; min-width: 0; }
+.zones p { margin: 0; font-size: var(--small); }
+.zones .state { display: flex; align-items: center; gap: .3rem; color: var(--mute); }
+.zones [data-state="now"] .state { color: var(--accent-d); font-weight: 600; }
+.zones [data-state="done"] .state { color: var(--ink); font-weight: 600; }
+.num { flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--ink); color: var(--accent-ink); font-weight: 700; }
+#zone-moves:empty { display: none; }
+#zone-list-name { margin-top: 1.2rem; }
+#b-zones-keep { flex-basis: 100%; }
+.field { display: grid; gap: .3rem; margin-top: 1rem; }
+.field input { width: 100%; min-height: var(--tap); padding: .3rem .8rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; }
 .cell-now { margin: .4rem 0; font-weight: 600; }
 .chip[aria-disabled="true"] { opacity: .45; cursor: default; }
 #cell-view .note { margin: .5rem 0 0; }
@@ -258,7 +274,7 @@ dialog li { margin-bottom: .4rem; }
     grid-area: 2 / 1 / 4 / 2; position: sticky; top: var(--head);
     max-height: calc(100dvh - var(--head)); overflow-y: auto; scrollbar-gutter: stable; padding: 0 .4rem .5rem; margin: 0 -.4rem;
   }
-  .split #sheet-cv, .split #goal-cv, .split #cv, .split #cell-cv {
+  .split #sheet-cv, .split #goal-cv, .split #cv, .split #cell-cv, .split #zones-cv {
     width: auto; max-width: 100%; max-height: max(12rem, calc(100dvh - var(--head) - var(--under))); margin: auto;
   }
   .split .pane .view { margin-top: .4rem; }

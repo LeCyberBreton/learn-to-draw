@@ -25,7 +25,7 @@ export const afterLevel = known => known ? 's-reglages' : 's-accueil';
  * @param {boolean} hasImage l'image de la leçon est encore là
  * @returns {string}
  */
-export const afterSettings = (from, hasImage) => from === 's-modele' && !hasImage ? 's-feuille' : from;
+export const afterSettings = (from, hasImage) => ['s-modele', 's-zones'].includes(from) && !hasImage ? 's-feuille' : from;
 
 /**
  * L'écran où ramène l'arrêt de l'analyse : la feuille si elle est choisie, sinon le recadrage, ou le choix de photo pour l'image
@@ -62,16 +62,16 @@ export const beforeGoal = resumed => resumed ? 's-accueil' : 's-feuille';
 
 /**
  * Ce que montre le retour de l'appareil (UX-03) : l'écran d'avant, ou la sous-étape d'avant.
- * @typedef {{ screen: string, at?: number, known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean, resumed?: boolean,
+ * @typedef {{ screen: string, at?: number, known?: boolean, cropping?: boolean, scored?: boolean, hasImage?: boolean, goal?: boolean, resumed?: boolean, begun?: boolean,
  *   from?: string, privacyFrom?: string, pencilsFrom?: string }} Place
  *   `at` : le rang de la sous-étape ; `cropping` : la photo à recadrer est ouverte ; `scored` : son score est connu ; `hasImage` : l'image
- *   de la leçon est prête ; `goal` : le rendu final est peint ; `resumed` : la leçon est un projet repris, sans photo à recadrer ; `from`, `privacyFrom`, `pencilsFrom` : d'où s'ouvrent les réglages, la
+ *   de la leçon est prête ; `goal` : le rendu final est peint ; `resumed` : la leçon est un projet repris, sans photo à recadrer ; `begun` : la leçon a commencé ; `from`, `privacyFrom`, `pencilsFrom` : d'où s'ouvrent les réglages, la
  *   vie privée et le guide de crayons
  * @param {Place} place
  * @returns {Place | null} `null` : le retour quitte l'application
  */
 export function previous(place) {
-  const { screen, at = 0, known, cropping, scored, hasImage, goal, resumed } = place, to = id => ({ ...place, screen: id });
+  const { screen, at = 0, known, cropping, scored, hasImage, goal, resumed, begun } = place, to = id => ({ ...place, screen: id });
   switch (screen) {
     case 's-profil': return known ? to('s-reglages') : null;
     case 's-reglages': return to(afterSettings(place.from, hasImage));
@@ -84,6 +84,7 @@ export function previous(place) {
     case 's-analyse': case 's-echec': return to(beforeAnalysis(cropping, hasImage, resumed));
     case 's-feuille': return to(beforeSheet(scored, cropping));
     case 's-modele': return to(beforeGoal(resumed));
+    case 's-zones': return to(begun ? 's-lecon' : 's-modele');
     case 's-lecon': return at > 0 ? { ...place, at: at - 1 } : to(goal ? 's-modele' : beforeGoal(resumed));
     case 's-pause': case 's-fin': return to('s-lecon');
     default: return null;

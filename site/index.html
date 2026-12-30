@@ -39,6 +39,8 @@
     <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6a8 8 0 0 1 0 12"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-todo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
     <symbol id="i-keep" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5l-6 5z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   </svg>
@@ -180,6 +182,7 @@
       <p data-t="privacyPhoto"></p>
       <h3 data-t="projectTitle"></h3>
       <p data-t="privacyProject"></p>
+      <p id="privacy-zones" data-t="privacyZones" hidden></p>
       <p id="project-state" role="status"></p>
       <button class="btn" data-stored data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       <h3 data-t="privacyNetTitle"></h3>
@@ -363,7 +366,41 @@
       </div>
     </section>
 
-    <!-- 13. Leçon -->
+    <!-- 13. Zones d'une image chargée : le code remplit la liste et les zones voisines de la case choisie -->
+    <section id="s-zones" class="screen split" hidden>
+      <div class="head">
+        <h2 tabindex="-1" data-t="zonesTitle"></h2>
+        <p data-t="zonesText"></p>
+      </div>
+      <div class="pane">
+        <figure class="view tap" id="zones-box" tabindex="0" role="group" data-t-label="zonesKeys">
+          <canvas id="zones-cv" role="img" data-t-label="zonesLabel"></canvas>
+        </figure>
+      </div>
+      <div>
+        <div class="tools" role="group" data-t-label="zoneTools">
+          <button class="chip" data-pick="-1 0" data-t-label="cellLeft"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+          <button class="chip" data-pick="0 -1" data-t-label="cellUp"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+          <button class="chip" data-pick="0 1" data-t-label="cellDown"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="chip" data-pick="1 0" data-t-label="cellRight"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+        <p class="paper" id="zone-now" role="status"></p>
+        <div class="tools" id="zone-moves" role="group" data-t-label="zoneMoves"></div>
+        <div class="tools" role="group" data-t-label="zoneChanges">
+          <button class="chip" id="b-zone-undo"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="zoneUndo"></span></button>
+          <button class="chip" id="b-zone-restore"><svg class="ico" aria-hidden="true"><use href="#i-reload"/></svg><span data-t="zoneRestore"></span></button>
+        </div>
+        <h3 id="zone-list-name" data-t="zoneList"></h3>
+        <ol class="zones" id="zone-list" role="list" aria-labelledby="zone-list-name"></ol>
+      </div>
+      <div class="nav">
+        <button class="btn ghost" id="b-zones-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+        <button class="btn ghost" id="b-zones-none"><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg><span data-t="zonesNone"></span></button>
+        <button class="btn" id="b-zones-keep"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="zonesKeep"></span></button>
+      </div>
+    </section>
+
+    <!-- 14. Leçon -->
     <section id="s-lecon" class="screen split" hidden>
       <div class="head">
         <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
@@ -430,6 +467,7 @@
           </div>
           <div class="tools">
             <button class="chip" id="t-cells" aria-pressed="false" data-t="cellsButton"></button>
+            <button class="chip" id="b-zones" data-t="zonesButton" hidden></button>
             <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
             <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
             <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>
@@ -507,7 +545,7 @@
       </div>
     </section>
 
-    <!-- 14. Pause -->
+    <!-- 15. Pause -->
     <section id="s-pause" class="screen" hidden>
       <h2 tabindex="-1" data-t="restTitle"></h2>
       <p data-t="restText"></p>
@@ -521,7 +559,7 @@
       <button class="btn big ghost" id="b-rest-home" hidden><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="restHome"></span></button>
     </section>
 
-    <!-- 15. Fin -->
+    <!-- 16. Fin -->
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>
@@ -559,10 +597,25 @@
     <h2 id="keep-title" tabindex="-1" autofocus data-t="keepTitle"></h2>
     <p id="keep-over" data-t="keepOver" hidden></p>
     <p data-t="keepText"></p>
+    <p id="keep-zones" data-t="keepZones" hidden></p>
     <p data-t="keepShared"></p>
     <form class="nav" method="dialog">
       <button class="btn ghost"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="cancel"></span></button>
       <button class="btn" id="b-keep-yes"><svg class="ico" aria-hidden="true"><use href="#i-keep"/></svg><span data-t="keepYes"></span></button>
+    </form>
+  </dialog>
+
+  <!-- Nommer une zone (ZON-08) : un nom proposé, ou écrit -->
+  <dialog id="d-zone" aria-labelledby="zone-name-title">
+    <h2 id="zone-name-title"></h2>
+    <p data-t="zoneNameText"></p>
+    <div class="tools" id="zone-names" role="group" data-t-label="zoneNameList"></div>
+    <form method="dialog" id="zone-form">
+      <label class="field"><span data-t="zoneNameLabel"></span><input type="text" id="zone-name" maxlength="30" autocomplete="off" enterkeyhint="done"></label>
+      <div class="nav">
+        <button class="btn ghost" id="b-zone-cancel" type="button"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="cancel"></span></button>
+        <button class="btn"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="zoneNameDone"></span></button>
+      </div>
     </form>
   </dialog>
 
