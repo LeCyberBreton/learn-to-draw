@@ -203,16 +203,23 @@ export const blur = (src, w, h, r) => finish(blurSteps(src, w, h, r));
 
 /** `blur()` par morceaux. */
 export function* blurSteps(src, w, h, r) {
+  const room = scratch(src.length), a = yield* softenSteps(src.slice(), w, h, r, room);
+  room.clear();
+  return a;
+}
+
+/** Le même flou, dans le tableau reçu ; `room` : de `scratch()`. */
+export function* softenSteps(a, w, h, r, room) {
   r = Math.max(0, Math.round(r));
-  if (!r) return src.slice();
-  const a = src.slice(), b = new Float32Array(src.length);
+  if (!r) return a;
+  const b = room.take();
   for (let pass = 0; pass < 3; pass++) {
     boxLine(a, b, w, h, r, 1, w);  // horizontal
     yield (2 * pass + 1) / 6;
     boxLine(b, a, h, w, r, w, 1);  // vertical
     yield (2 * pass + 2) / 6;
   }
-  free(b);
+  room.give(b);
   return a;
 }
 

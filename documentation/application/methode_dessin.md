@@ -44,7 +44,7 @@ coince et comment vérifier. Les textes conviennent de 7 à 80 ans.
 | ---- | -------- | --------------------- | ---- |
 | IMG-11 | Montrer le dessin à atteindre. | Un rendu au crayon, nuancé et proche de la photo, s'affiche avant la première étape, puis à côté de chaque sous-étape ; sur un petit écran, un bouton l'agrandit. Il est calculé sur l'appareil, sans IA. Pour les enfants, il est en couleurs, comme leur dernière étape. | Fait 0.1.19 |
 | IMG-12 | Le présenter comme un modèle. | Le texte dit que c'est un modèle à viser, pas le résultat promis, au ton de l'âge. | Fait 0.1.19 |
-| IMG-13 | Finir en ajoutant du crayon. | Avec « Photo », les gris des étapes 3 et 4 sont un peu plus clairs que le rendu final. Après 5a, au plus 5 % de la page reste à éclaircir à la gomme ; un test le mesure sur le banc d'images, sauf S02 et S04, aux textures plus fines que la plus petite tache à tracer (ANA-11). Un écart de clarté de moins de 5 sur 100 ne compte pas : il se voit à peine. La mesure se fait avec 3, 4 et 5 tons. | Fait 0.1.19 |
+| IMG-13 | Finir en ajoutant du crayon. | Avec « Photo », les gris des étapes 3 et 4 sont un peu plus clairs que le rendu final. Après l'étape 4, au plus 5 % de la page reste à éclaircir à la gomme ; à 5e, l'image en demande au plus 5 %, les écarts de 9 sur 100 et plus. Un test mesure les deux sur le banc d'images, sauf S02 et S04, aux textures plus fines que la plus petite tache à tracer (ANA-11). Un écart de clarté de moins de 5 sur 100 ne compte pas : il se voit à peine. La mesure se fait avec 3, 4 et 5 tons. | Fait 0.1.34 |
 | IMG-14 | Montrer un rendu faisable. | Avec « Photo », le rendu final n'a aucun détail plus fin qu'un trait de crayon, environ 0,7 mm sur la feuille choisie : un point devient une tache de cette largeur, et un test le mesure. | Fait 0.1.19 |
 
 ## Étapes et sous-étapes (ETA)
@@ -64,11 +64,12 @@ tons, elles comptent quinze sous-étapes pour une photo et douze pour un dessin 
 | 3d. Gris foncé | Repasse à l'intérieur de la carte des ombres | Les éléments voisins se détachent. |
 | 3e. Noirs | Appuie dans les creux les plus sombres | Le noir reste rare. |
 | 4. Affiner | Découpe les ombres, ouvre les lumières à la gomme, ajoute les petits traits | De loin, le dessin ressemble au modèle. |
-| 5a. Textures | Suggère feuilles, herbe ou poils par de petits traits | La texture suit la forme, sans tout copier. |
-| 5b. Fondre (photo) | Efface la marche entre deux gris d'une même forme, sans franchir son bord | On ne voit plus où un gris s'arrête. |
-| 5c. Modeler (photo) | Fonce les grandes zones de la carte d'aide, en couches légères | De loin, le côté clair et le côté sombre se voient. |
-| 5d. Préciser (photo) | Ajoute les petites ombres, une case à la fois | La case ressemble au modèle, yeux plissés. |
-| 5e. Accents (photo) | Pose quelques noirs, ravive quelques blancs, affine le sujet | Le regard va d'abord vers le sujet. |
+| 5a. Fondre (photo) | Efface la marche entre deux gris d'une même forme, sans franchir son bord | On ne voit plus où un gris s'arrête. |
+| 5b. Modeler (photo) | Fonce les grandes zones de la carte d'aide, en couches légères | De loin, le côté clair et le côté sombre se voient. |
+| 5c. Petites ombres (photo) | Pose les taches violettes de 2 mm et plus, à la mine arrondie | Yeux plissés, chaque forme se reconnaît. |
+| 5d. Petits traits (photo) | Ajoute les traits violets plus fins, à la mine taillée, une case à la fois | Les petits traits suivent la forme. |
+| 5e. Lumières et accents (photo) | Ouvre les lumières orange à la gomme, puis pose les derniers noirs | Le regard va d'abord vers le sujet. |
+| 5a. Textures (dessin) | Suggère feuilles, herbe ou poils par de petits traits | La texture suit la forme, sans tout copier. |
 | 5b. Nuances (dessin) | Adoucit les passages entre les tons | Le dessin se compare au rendu final. |
 
 L'étape 3 a la carte des ombres, puis une sous-étape par ton, sauf le blanc du papier : cinq
@@ -79,8 +80,9 @@ Avec « Dessin » (PRJ-19), l'étape 2 suit l'encrage principal, puis les limite
 et l'étape 4 ajoute les petits traits d'encrage (ANA-19). L'étape 5 garde
 deux sous-étapes.
 
-Avec « Photo », l'étape 5 va des textures au rendu final en quatre paliers, car un seul demanderait
-trop de changements d'un coup. Dans un feuillage, les derniers détails se suggèrent : personne ne
+Avec « Photo », l'étape 5 va des tons au rendu final en cinq paliers, du plus grand au plus petit.
+Chacun demande un seul geste, avec un seul outil, sauf le dernier : la gomme, puis le crayon. Ce qui est
+posé à un palier ne disparaît pas au suivant. Dans un feuillage, les derniers détails se suggèrent : personne ne
 doit recopier chaque feuille.
 
 Les enfants gardent trois étapes, avec moins de sous-étapes : les grandes formes (la grille, les
@@ -89,12 +91,12 @@ sous-étapes en tout.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge, le type d'image et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin. | Fait 0.1.20, dessin 0.1.21 |
+| ETA-07 | Construire le dessin par couches (révise ETA-01). | L'ordre et le nombre d'étapes et de sous-étapes suivent l'âge, le type d'image et le nombre de tons, comme ci-dessus ; chaque sous-étape s'ajoute au même dessin ; de 5b à 5d, un test vérifie que rien de posé ne disparaît. | Fait 0.1.20, dessin 0.1.21, étape 5 d'une photo 0.1.34 |
 | ETA-08 | Détailler chaque sous-étape (révise ETA-02). | Chacune a son image, ses explications (ETA-17) et un contrôle, aux quatre tons. Le contrôle est un conseil : il ne bloque pas la suite. | Fait 0.1.20 |
 | ETA-09 | Montrer ce qui est nouveau. | Aux étapes de tracé, les traits à ajouter ressortent des traits déjà posés par leur couleur et leur épaisseur : violets et épais, contre gris et fins. Les repères, qui ne restent pas, sont bleus (ANA-22). | Fait 0.1.20 |
 | ETA-10 | Situer la personne. | « Étape 3 sur 5, sous-étape 2 sur 5 » est affiché et annoncé (ACC-08). La durée conseillée selon l'âge vaut pour une sous-étape. | Fait 0.1.20 |
 | ETA-11 | Pouvoir s'arrêter. | Dès la fin de l'étape 3, où le dessin se tient seul, puis après chaque sous-étape, « Terminer ici » mène à l'écran de fin, avec un encouragement. | Fait 0.1.20 |
-| ETA-19 | Accompagner les derniers paliers d'une photo. | Avant 5b, un exercice facultatif propose un petit dégradé dans la marge. Pendant 5c, une carte d'aide montre en bleu où foncer et en orange où éclaircir à la gomme ; un motif et une légende doublent les couleurs. Pour 5d, le mode case par case (ETA-12) s'ouvre d'office. | Fait 0.1.20 |
+| ETA-19 | Accompagner les derniers paliers d'une photo. | Avant 5a, un exercice facultatif propose un petit dégradé dans la marge. À partir de 5b, une carte d'aide montre ce que le palier ajoute : à 5b, en bleu où foncer et en orange où éclaircir à la gomme, par grandes zones ; de 5c à 5e, en violet où foncer et, à 5e, en orange les lumières à ouvrir, sur le dessin d'avant en pâle. Un motif et une légende doublent les couleurs. « Carte d'aide » la cache pour voir le résultat. Pour 5d, le mode case par case (ETA-12) s'ouvre d'office. | Fait 0.1.34 |
 | ETA-18 | Laisser un senior choisir le parcours court. | Un senior peut suivre les trois étapes des enfants, avec des textes écrits pour lui, qui le vouvoient. Le choix se fait sur l'écran de niveau et dans les réglages. Ce parcours a trois tons, et son rendu final est en couleurs. | Fait 0.1.20 |
 
 L'affichage d'office de la grille (NIV-05) est : à toutes les étapes pour « Jamais ou

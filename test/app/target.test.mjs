@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysis, prepareGreys } from '../../site/js/analysis.js';
-import { lightness } from '../../site/js/image.js';
+import { laidScale, lightness } from '../../site/js/image.js';
+import { HELP, added, detailGreys } from '../../site/js/layers.js';
 import { AGES, COURSES, TONE_COUNTS, courseOf, lessonOf } from '../../site/js/levels.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { pick } from '../../site/js/texts.js';
@@ -60,13 +61,24 @@ test('pour les enfants, le rendu est en couleurs, comme leur dernière étape (I
   }
 });
 
-test('après les textures (5a), au plus 5 % de la page reste à éclaircir (IMG-13)', () => {
+test('avant l’étape 5, au plus 5 % de la page reste à éclaircir (IMG-13)', () => {
   // À éclaircir : un écart de clarté de 5 au moins, sur 100. En dessous, il se voit à peine.
   for (const name of DRAWN.filter(n => !TOO_FINE.includes(n))) {
     const analysis = createAnalysis(BENCH[name]()), light = Array.from(analysis.target(), lightness);
     for (const count of TONE_COUNTS) {
-      const { texture } = analysis.layers(count);
-      const share = 100 * light.filter((v, i) => v >= lightness(texture[i]) + 5).length / light.length;
+      const tones = analysis.tones(count), laid = laidScale(count);
+      const share = 100 * light.filter((v, i) => v >= laid[tones[i]] + 5).length / light.length;
+      assert.ok(share <= 5, `${name}, ${count} tons : ${share.toFixed(1)} %`);
+    }
+  }
+});
+
+test('aux accents (5e), au plus 5 % de la page se rouvre à la gomme (IMG-13)', () => {
+  for (const name of DRAWN.filter(n => !TOO_FINE.includes(n))) {
+    const analysis = createAnalysis(BENCH[name]()), target = analysis.target();
+    for (const count of TONE_COUNTS) {
+      const marks = added(detailGreys(analysis.layers(count).patches, target), target);
+      const share = 100 * marks.filter(mark => mark === HELP.lighten).length / marks.length;
       assert.ok(share <= 5, `${name}, ${count} tons : ${share.toFixed(1)} %`);
     }
   }

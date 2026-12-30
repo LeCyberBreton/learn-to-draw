@@ -177,7 +177,7 @@ export function* enlargeSteps(zones, page, area, w, h) {
 
 /** Les vues de `VIEWS` que la case agrandie recalcule, à demander à sa propre analyse. Les autres viennent de la page. */
 export const closeViews = ({ id }, needs) => needs.filter(name => ['lines', 'target'].includes(name) ||
-  (name === 'layers' && ['affiner', 'petits', 'textures', 'fondre', 'modeler', 'preciser'].includes(id)));
+  (name === 'layers' && ['affiner', 'petits', 'textures', 'fondre', 'modeler', 'taches', 'details', 'accents'].includes(id)));
 
 /**
  * Réunit les vues d'une case, pour `paintSteps()` : celles de sa propre analyse, et celles de la page, agrandies.

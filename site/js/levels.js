@@ -45,7 +45,7 @@ const long = (tones, drawing) => ({
   traits: [drawing ? 'encrage' : 'traits'],
   ombres: ['carte', ...{ 3: ['clair', 'fonce'], 4: ['clair', 'fonce', 'noir'], 5: ['clair', 'moyen', 'fonce', 'noir'] }[tones]],
   affiner: [drawing ? 'petits' : 'affiner'],
-  nuancer: drawing ? ['textures', 'nuances'] : ['textures', 'fondre', 'modeler', 'preciser', 'accents']
+  nuancer: drawing ? ['textures', 'nuances'] : ['fondre', 'modeler', 'taches', 'details', 'accents']
 });
 
 /**
@@ -67,7 +67,10 @@ export function lessonOf(short, tones, drawing = false) {
 }
 
 /** Les sous-étapes qui s'ouvrent case par case (ETA-12) : l'étape 2, et 5d. Ailleurs, un bouton le propose. */
-export const opensCells = ({ id }) => ['traits', 'encrage', 'dessin', 'preciser'].includes(id);
+export const opensCells = ({ id }) => ['traits', 'encrage', 'dessin', 'details'].includes(id);
+
+/** Les sous-étapes dont l'image montre en couleur ce qu'il faut ajouter : un bouton le cache (ETA-19). */
+export const hasMap = ({ id }) => ['modeler', 'taches', 'details', 'accents'].includes(id);
 
 /** L'étape où les tons servent, avec l'échelle de gris (NIV-07) : les ombres, ou les grandes formes du parcours court. */
 export const usesTones = ({ id, tone }) => tone > 0 || ['affiner', 'petits', 'tour'].includes(id);

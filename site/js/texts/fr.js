@@ -334,6 +334,8 @@ export const FR = {
     mapButton: 'Carte d’aide',
     mapDarken: 'Rayures bleues : foncer',
     mapLighten: 'Points orange : éclaircir à la gomme',
+    mapAdd: 'Violet : foncer',
+    mapReopen: 'Rayures orange : éclaircir à la gomme',
     stepTerm: '{name} : {meaning}',
     duration: { t: '⏱ Environ {minutes}', adulte: '⏱ Environ {minutes}, pauses comprises', senior: 'À votre rythme, sans chronomètre' },
     paperLandscape: {
@@ -751,16 +753,6 @@ export const FR = {
       ],
       check: 'De loin, le dessin ressemble-t-il au modèle ?'
     },
-    textures: {
-      title: 'Les textures',
-      act: { t: 'Suggère les feuilles, l’herbe ou les poils par de petits traits.', v: 'Suggérez les feuilles, l’herbe ou les poils par de petits traits.' },
-      why: 'Quelques traits suffisent : l’œil imagine le reste.',
-      stuck: [
-        { t: 'Tu copies chaque feuille ? Fais-en quelques-unes au bord des ombres, et laisse le reste.', v: 'Vous copiez chaque feuille ? Faites-en quelques-unes au bord des ombres, et laissez le reste.' },
-        { t: 'Presque rien ne change sur l’image ? Ton sujet est lisse : passe à la suite.', v: 'Presque rien ne change sur l’image ? Votre sujet est lisse : passez à la suite.' }
-      ],
-      check: 'Les petits traits suivent-ils la forme ?'
-    },
     fondre: {
       title: 'Fondre les gris',
       act: { t: 'Adoucis la marche entre deux gris d’une même forme, sans franchir son bord.', v: 'Adoucissez la marche entre deux gris d’une même forme, sans franchir son bord.' },
@@ -784,26 +776,42 @@ export const FR = {
       ],
       check: 'De loin, voit-on le côté clair et le côté sombre ?'
     },
-    preciser: {
-      title: 'Préciser',
-      act: { t: 'Ajoute les petites ombres d’une seule case, puis passe à la suivante.', v: 'Ajoutez les petites ombres d’une seule case, puis passez à la suivante.' },
-      why: 'Une case à la fois, même une image chargée reste simple.',
+    taches: {
+      title: 'Les petites ombres',
+      act: { t: 'Pose les petites ombres violettes avec une mine arrondie, sans appuyer.', v: 'Posez les petites ombres violettes avec une mine arrondie, sans appuyer.' },
+      why: 'Ces taches donnent leur forme aux yeux, aux plis et aux feuilles, avant les traits fins.',
       stuck: [
+        { t: 'Il y a trop de taches ? Pose les plus grandes, près de ton sujet, et laisse les autres.', v: 'Il y a trop de taches ? Posez les plus grandes, près du sujet, et laissez les autres.' },
+        { t: 'Tu veux voir le résultat à obtenir ? Touche « Carte d’aide » pour cacher le violet.', v: 'Vous voulez voir le résultat à obtenir ? Touchez « Carte d’aide » pour cacher le violet.' }
+      ],
+      check: 'Yeux plissés, chaque forme se reconnaît-elle ?'
+    },
+    details: {
+      title: 'Les petits traits',
+      act: { t: 'Taille ton crayon, puis ajoute les petits traits violets, une case à la fois.', v: 'Taillez votre crayon, puis ajoutez les petits traits violets, une case à la fois.' },
+      why: 'Quelques traits fins suffisent : l’œil imagine le reste.',
+      stuck: [
+        { t: 'Tu copies chaque poil ou chaque feuille ? Fais les plus longs, et laisse le reste.', v: 'Vous copiez chaque poil ou chaque feuille ? Faites les plus longs, et laissez le reste.' },
+        { t: 'Rien n’est violet dans la case ? Elle est déjà finie : passe à la suivante.', v: 'Rien n’est violet dans la case ? Elle est déjà finie : passez à la suivante.' },
         { t: 'Tu te perds dans l’image ? Touche « Case par case », sous l’image, et cache le reste de ton dessin.', v: 'Vous vous perdez dans l’image ? Touchez « Case par case », sous l’image, et cachez le reste du dessin.' }
       ],
-      check: 'Yeux plissés, la case ressemble-t-elle au modèle ?'
+      check: 'Les petits traits suivent-ils la forme ?'
     },
     accents: {
-      title: 'Les accents',
-      act: { t: 'Pose quelques noirs, ravive quelques blancs à la gomme, puis affine ton sujet.', v: 'Posez quelques noirs, ravivez quelques blancs à la gomme, puis affinez le sujet.' },
+      title: 'Les lumières et les accents',
+      act: {
+        t: 'Ouvre les lumières orange avec un coin de gomme, puis appuie sur les derniers noirs, en violet.',
+        v: 'Ouvrez les lumières orange avec un coin de gomme, puis appuyez sur les derniers noirs, en violet.'
+      },
       why: 'Le regard va là où le clair touche le foncé.',
       stuck: [
+        { t: 'Il y a trop de lumières ? Choisis les plus claires, sur ton sujet : elles suffisent.', v: 'Il y a trop de lumières ? Choisissez les plus claires, sur le sujet : elles suffisent.' },
         { t: 'Tu ne sais pas quand t’arrêter ? Recule de trois pas : si rien ne te gêne, c’est fini.', v: 'Vous ne savez pas quand vous arrêter ? Reculez de trois pas : si rien ne vous gêne, c’est fini.' }
       ],
       check: 'Le regard va-t-il d’abord vers le sujet ?'
     },
 
-    // Parcours long, pour un dessin : à la place des traits importants, d'« Affiner » et des quatre derniers paliers
+    // Parcours long, pour un dessin : à la place des traits importants, d'« Affiner » et des cinq derniers paliers
     encrage: {
       title: 'Les lignes d’encre',
       act: {
@@ -829,6 +837,16 @@ export const FR = {
         { t: 'Rien n’est violet ? L’image n’a pas de petits traits : reprends seulement le bord des ombres.', v: 'Rien n’est violet ? L’image n’a pas de petits traits : reprenez seulement le bord des ombres.' }
       ],
       check: 'De loin, le dessin ressemble-t-il au modèle ?'
+    },
+    textures: {
+      title: 'Les textures',
+      act: { t: 'Suggère les feuilles, l’herbe ou les poils par de petits traits.', v: 'Suggérez les feuilles, l’herbe ou les poils par de petits traits.' },
+      why: 'Quelques traits suffisent : l’œil imagine le reste.',
+      stuck: [
+        { t: 'Tu copies chaque feuille ? Fais-en quelques-unes au bord des ombres, et laisse le reste.', v: 'Vous copiez chaque feuille ? Faites-en quelques-unes au bord des ombres, et laissez le reste.' },
+        { t: 'Presque rien ne change sur l’image ? Ton sujet est lisse : passe à la suite.', v: 'Presque rien ne change sur l’image ? Votre sujet est lisse : passez à la suite.' }
+      ],
+      check: 'Les petits traits suivent-ils la forme ?'
     },
     nuances: {
       title: 'Les nuances',
@@ -933,7 +951,8 @@ export const FR = {
     textures: { label: 'Des touffes de petits traits qui suivent une colline' },
     fondre: { label: 'Deux gris séparés par une marche, puis les mêmes gris fondus' },
     modeler: { label: 'Une boule avec des rayures bleues où foncer et des points orange où éclaircir' },
-    preciser: { label: 'Une grille dont une seule case est détaillée' },
+    taches: { label: 'Un visage simple, avec de petites ombres violettes sur les yeux, le nez et la bouche' },
+    details: { label: 'Une grille dont une seule case reçoit de petits traits violets' },
     couleurs: { label: 'Des taches de couleur et un crayon' }
   },
 

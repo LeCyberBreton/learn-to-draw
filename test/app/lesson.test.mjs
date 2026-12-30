@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { example } from '../../site/js/examples.js';
-import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, lessonOf, usesTones } from '../../site/js/levels.js';
+import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, hasMap, lessonOf, usesTones } from '../../site/js/levels.js';
 import { darkTone } from '../../site/js/layers.js';
 import { scaleTexts, stepTexts } from '../../site/js/texts.js';
 import { FR } from '../../site/js/texts/fr.js';
@@ -21,7 +21,7 @@ const PATHS = Object.keys(AGES).flatMap(age => COURSES.flatMap(course => {
 
 test('une photo en cinq tons a cinq étapes et quinze sous-étapes, dans l’ordre (ETA-07)', () => {
   assert.deepEqual(ids(false, 5), ['grille', 'reperes', 'contours', 'traits', 'carte', 'clair', 'moyen', 'fonce', 'noir',
-    'affiner', 'textures', 'fondre', 'modeler', 'preciser', 'accents']);
+    'affiner', 'fondre', 'modeler', 'taches', 'details', 'accents']);
   // Les ombres : la carte, puis une sous-étape par ton, sauf le blanc du papier.
   for (const count of TONE_COUNTS) {
     const shades = lessonOf(false, count).filter(s => s.step === 'ombres');
@@ -139,11 +139,16 @@ test('l’échelle de gris est là où les tons se posent (NIV-07)', () => {
 
 test('les derniers paliers ont un exercice et une carte d’aide, avec motifs et légende (ETA-19)', () => {
   assert.match(body('renderStep'), /\$\('warm'\)\.hidden = id !== 'fondre'/);
-  assert.match(body('renderStep'), /\$\('t-map'\)\.hidden = id !== 'modeler'/);
-  assert.match(body('draw'), /\$\('legend'\)\.hidden = now\(\)\.id !== 'modeler' \|\| !st\.map/);
+  assert.match(body('renderStep'), /\$\('t-map'\)\.hidden = !hasMap\(now\(\)\)/);
+  assert.match(body('draw'), /\$\('legend'\)\.hidden = !hasMap\(now\(\)\) \|\| !st\.map/);
+  // Chaque image colorée a sa légende, et aucune autre.
+  const legend = [...page.match(/id="legend"[\s\S]*?<\/ul>/)[0].matchAll(/data-on="([^"]+)"[\s\S]*?data-t="(\w+)"/g)].map(m => [m[1].split(' '), m[2]]);
+  const keys = id => legend.filter(([on]) => on.includes(id)).map(([, key]) => key);
+  for (const drawing of [false, true]) for (const sub of lessonOf(false, 5, drawing)) assert.equal(keys(sub.id).length > 0, hasMap(sub), sub.id);
+  assert.deepEqual(['modeler', 'taches', 'details', 'accents'].map(keys), [['mapDarken', 'mapLighten'], ['mapAdd'], ['mapAdd'], ['mapAdd', 'mapReopen']]);
   // Les couleurs du dessin sont celles de la légende.
   const css = read('site/css/app.css');
-  for (const [name, variable] of [['DARKEN', '--cool'], ['LIGHTEN', '--warm']]) {
+  for (const [name, variable] of [['DARKEN', '--cool'], ['LIGHTEN', '--warm'], ['NEW', '--new']]) {
     const [r, g, b] = read('site/js/paint.js').match(new RegExp(`${name} = \\[(\\d+), (\\d+), (\\d+)\\]`)).slice(1).map(Number);
     assert.ok(css.includes(`${variable}: #${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`), name);
   }

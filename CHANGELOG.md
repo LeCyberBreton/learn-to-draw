@@ -6,6 +6,16 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 ## [Non publié]
 
+## [0.1.34] - 2026-12-30
+
+### Modifié
+
+- La fin de la leçon d'une photo avance un geste à la fois : fondre les gris, modeler, poser les petites ombres, ajouter les petits
+  traits, puis ouvrir les lumières et poser les accents. Avant, presque tous les détails venaient d'un coup à « Préciser », et les petits
+  traits des textures disparaissaient à la sous-étape suivante (ETA-07, IMG-13).
+- « Carte d'aide » montre maintenant quoi ajouter jusqu'à la fin : en violet où foncer, en orange où éclaircir à la gomme. On la cache
+  pour voir le résultat (ETA-19).
+
 ## [0.1.33] - 2026-12-29
 
 ### Modifié

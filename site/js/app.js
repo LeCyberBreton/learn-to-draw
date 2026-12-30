@@ -3,7 +3,7 @@
 /**
  * @file L'appli : niveau, accueil, réglages, vie privée, crayons, choix de la photo, recadrage, score, résultat, feuille, analyse, rendu final, étapes guidées. Tout se passe sur l'appareil.
  */
-import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
+import { AGES, COURSES, EXPS, KINDS, PENCILS, TONE_COUNTS, courseOf, hasMap, hasOnePencil, lessonOf, offersReading, opensCells, pencilsOf, usesPencils, usesTones } from './levels.js';
 import { locale, text, count, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, durationText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames } from './texts.js';
 import { USUAL, gridFor } from './grid.js';
 import { adviceFor } from './complexity.js';
@@ -650,7 +650,7 @@ function renderStep() {
   $('st-paper').textContent = paperText(st.img, st.age);
   $('st-paper').hidden = st.at > 0;
   $('t-detail-w').hidden = !['contours', 'traits', 'encrage', 'petits', 'dessin'].includes(id);
-  $('t-map').hidden = id !== 'modeler';
+  $('t-map').hidden = !hasMap(now());
   $('warm').hidden = id !== 'fondre';
   $('warm').open = false;
   $('scale').hidden = !usesTones(now());
@@ -726,7 +726,8 @@ function draw() {
     paintView();
     paintCell();
     for (const [b, on] of [['t-grid', st.grid], ['t-flip', st.flip], ['t-orig', st.orig], ['t-map', st.map]]) $(b).setAttribute('aria-pressed', String(on));
-    $('legend').hidden = now().id !== 'modeler' || !st.map || st.orig;
+    $('legend').hidden = !hasMap(now()) || !st.map || st.orig;
+    for (const li of $('legend').children) li.hidden = !li.dataset.on.split(' ').includes(now().id);
   }
   for (const id of ['cv', 'cell-cv', 'goal-small', 'goal-big']) $(id).classList.toggle('flip', st.flip);
   showLook();

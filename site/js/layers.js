@@ -4,7 +4,7 @@
  * @file Les couches de gris de la leçon, de la première ombre au rendu final (ETA-07) : chaque sous-étape repart de la précédente.
  * Un calcul classique, sans IA : fonctions pures, sans hasard, par morceaux comme dans `image.js`. Une vue est un gris par pixel.
  */
-import { finish, greyOf, laidScale, lightness, mergeSpeckSteps, part, scratch, settleSteps } from './image.js';
+import { finish, greyOf, laidScale, lightness, mergeSpeckSteps, part, scratch, settleSteps, softenSteps } from './image.js';
 import { TUNING } from './tuning.js';
 
 /** La clarté de chaque gris, et le gris de chaque clarté, au dixième. */
@@ -55,58 +55,68 @@ export function* coarseSteps(tones, w, h, count, mm, { layers: set } = TUNING, r
   return yield* part(mergeSpeckSteps(wide, w, h, count, set.patch * mm), 0.8, 0.2);
 }
 
+/** Le rayon du flou, en pixels, qui change un point en une tache de cette largeur à mi-hauteur : trois passages de `softenSteps()`. */
+const softRadius = size => (Math.sqrt(size * size / (2 * Math.log(2)) + 1) - 1) / 2;
+
 /**
- * Les paliers de l'étape 5, avant le rendu final : les textures (5a), les gris fondus (5b), puis les grandes ombres modelées (5c).
+ * Les paliers de l'étape 5, avant le rendu final. Pour une photo : les gris fondus (5a), les grandes ombres modelées (5b), puis les
+ * petites ombres (5c) ; chacun repart du précédent et n'en efface rien. Pour un dessin : les textures (5a) seulement.
  * @param {Uint8Array} tones le ton de chaque pixel, à la fin de l'étape 4
  * @param {Uint8Array} target le rendu final
  * @param {number} count le nombre de tons
  * @param {number} mm un millimètre de la feuille, en pixels
- * @param {boolean} [drawing] un dessin passe des textures au rendu final : les deux autres paliers ne sont pas calculés
- * @returns {Generator<number, { texture: Uint8Array, blend?: Uint8Array, model?: Uint8Array }>}
+ * @param {boolean} [drawing] un dessin passe des textures au rendu final
+ * @returns {Generator<number, { texture: Uint8Array } | { blend: Uint8Array, model: Uint8Array, patches: Uint8Array }>}
  */
 export function* finishSteps(tones, target, w, h, count, mm, drawing = false, { layers: set, target: { grain } } = TUNING, room = scratch(tones.length)) {
-  const laid = laidScale(count), deep = set.deep * (laid[1] - laid[2]), n = tones.length;
-  const work = room.take();
-  for (let i = 0; i < n; i++) work[i] = LIGHT[target[i]];
-  yield* part(spreadSteps(work, target, w, h, set.near * mm, 0, 0), 0, 0.3);
-  const texture = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    const wanted = LIGHT[target[i]], now = laid[tones[i]];
-    // Un petit trait là où le modèle est plus foncé que son voisinage et que le gris posé : jamais plus foncé que lui (IMG-13).
-    work[i] = wanted < work[i] - grain - 1 && wanted < now ? Math.max(wanted, now - deep) : now;
-    texture[i] = grey(work[i]);
+  const laid = laidScale(count), n = tones.length, work = room.take();
+  if (drawing) {
+    const deep = set.deep * (laid[1] - laid[2]), texture = new Uint8Array(n);
+    for (let i = 0; i < n; i++) work[i] = LIGHT[target[i]];
+    yield* part(spreadSteps(work, target, w, h, set.near * mm, 0, 0), 0, 0.9);
+    for (let i = 0; i < n; i++) {
+      const wanted = LIGHT[target[i]], now = laid[tones[i]];
+      // Un petit trait là où le modèle est plus foncé que son voisinage et que le gris posé : jamais plus foncé que lui.
+      texture[i] = grey(wanted < work[i] - grain - 1 && wanted < now ? Math.max(wanted, now - deep) : now);
+    }
+    room.give(work);
+    yield 1;
+    return { texture };
   }
-  if (drawing) { room.give(work); yield 1; return { texture }; }
-  const blend = new Uint8Array(n), model = new Uint8Array(n);
-  yield* part(spreadSteps(work, target, w, h, set.blend * mm, set.hold, set.grain), 0.35, 0.25);
+  for (let i = 0; i < n; i++) work[i] = laid[tones[i]];
+  yield* part(spreadSteps(work, target, w, h, set.blend * mm, set.hold, set.grain), 0, 0.35);
+  const blend = new Uint8Array(n);
   for (let i = 0; i < n; i++) { blend[i] = grey(work[i]); work[i] = LIGHT[target[i]] - work[i]; }
-  yield* part(spreadSteps(work, target, w, h, set.model * mm, set.hold, set.grain), 0.65, 0.3);
-  for (let i = 0; i < n; i++) model[i] = grey(LIGHT[blend[i]] + work[i] * (work[i] < 0 ? set.light : 1));
+  yield* part(spreadSteps(work, target, w, h, set.model * mm, set.hold, set.grain), 0.35, 0.35);
+  const model = new Uint8Array(n), patches = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { model[i] = grey(LIGHT[blend[i]] + work[i] * (work[i] < 0 ? set.light : 1)); work[i] = LIGHT[target[i]]; }
+  yield* part(softenSteps(work, w, h, softRadius(set.blunt * mm), room), 0.7, 0.3);
+  // Jamais plus clair que ce qui est posé, ni bien plus foncé que le modèle : le flou déborde au bord d'une forme claire.
+  for (let i = 0; i < n; i++) patches[i] = Math.min(model[i], grey(Math.max(work[i], LIGHT[target[i]] - set.over)));
   room.give(work);
+  room.clear(1); // la suite n'en prend qu'un
   yield 1;
-  return { texture, blend, model };
+  return { blend, model, patches };
 }
 
 /**
- * Le palier 5d : le modèle, sans ses noirs les plus forts ni ses petits blancs, gardés pour les accents (5e).
- * @param {Uint8Array} model les ombres modelées (5c)
+ * Le palier 5d : les petits traits s'ajoutent aux petites ombres. Les noirs les plus forts et les lumières attendent les accents (5e).
+ * @param {Uint8Array} patches les petites ombres (5c)
  * @param {Uint8Array} target le rendu final
  * @returns {Uint8Array}
  */
-export function preciseGreys(model, target, { layers: set, tones: { darkest } } = TUNING) {
-  return target.map((v, i) => {
-    const now = LIGHT[model[i]]; // ce qui est déjà plus foncé le reste : un crayon n'éclaircit pas
-    return grey(Math.max(Math.min(darkest + set.accent, now), Math.min(LIGHT[v], now + set.accent)));
-  });
+export function detailGreys(patches, target, { layers: set, tones: { darkest } } = TUNING) {
+  const least = grey(darkest + set.accent);
+  return target.map((v, i) => Math.min(patches[i], Math.max(least, v))); // ce qui est déjà plus foncé le reste
 }
 
 /** Ce que dit la carte d'aide à chaque endroit (ETA-19). */
 export const HELP = { none: 0, darken: 1, lighten: 2 };
 
 /**
- * La carte d'aide de la sous-étape 5c : où foncer, et où éclaircir à la gomme, par grandes zones.
- * @param {Uint8Array} from les gris fondus (5b)
- * @param {Uint8Array} to les ombres modelées (5c)
+ * La carte d'aide de la sous-étape 5b : où foncer, et où éclaircir à la gomme, par grandes zones.
+ * @param {Uint8Array} from les gris fondus (5a)
+ * @param {Uint8Array} to les ombres modelées (5b)
  * @param {number} mm un millimètre de la feuille, en pixels
  * @returns {Uint8Array} une valeur de `HELP` par pixel
  */
@@ -123,6 +133,17 @@ export function* helpMapSteps(from, to, w, h, mm, { layers: { visible, patch } }
   yield;
   return yield* mergeSpeckSteps(help, w, h, 3, patch * mm, 1 << 15);
 }
+
+/**
+ * Où un palier change, point par point : pour les ajouts trop petits pour la carte de 5b.
+ * @param {ArrayLike<number>} from le gris d'avant
+ * @param {ArrayLike<number>} to le gris d'après
+ * @returns {Uint8Array} une valeur de `HELP` par pixel
+ */
+export const added = (from, to, { layers: set } = TUNING) => Uint8Array.from(from, (v, i) => {
+  const gap = LIGHT[to[i]] - LIGHT[v];
+  return gap <= -set.added ? HELP.darken : gap >= set.reopen ? HELP.lighten : HELP.none;
+});
 
 /**
  * Élargit ce qui est marqué dans une vue, de `r` pixels de chaque côté.

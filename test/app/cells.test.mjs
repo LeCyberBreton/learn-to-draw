@@ -110,7 +110,7 @@ test('les points de passage suivent les traits de la sous-étape (ETA-13)', () =
   const ranks = (id, drawing) => Object.keys(LINE).filter(k => tracedRanks({ id }, drawing)(LINE[k]));
   assert.ok(!ranks('contours', false).includes('straight') && ranks('traits', false).includes('straight'));
   assert.ok(!ranks('encrage', true).includes('small') && ranks('petits', true).includes('small'));
-  for (const id of ['grille', 'clair', 'preciser', 'accents']) assert.equal(tracedRanks({ id }, false), null, id);
+  for (const id of ['grille', 'clair', 'details', 'accents']) assert.equal(tracedRanks({ id }, false), null, id);
 });
 
 // ---------- La case analysée de nouveau ----------
@@ -246,7 +246,7 @@ test('à l’envers, la droite de l’écran est la gauche de l’image (IMG-04)
 
 test('le mode s’ouvre à l’étape 2 et à 5d, et reste un choix (ETA-12)', () => {
   const opened = (short, drawing) => lessonOf(short, short ? 3 : 5, drawing).filter(opensCells).map(s => s.id);
-  assert.deepEqual([opened(false, false), opened(false, true), opened(true, false)], [['traits', 'preciser'], ['encrage'], ['dessin']]);
+  assert.deepEqual([opened(false, false), opened(false, true), opened(true, false)], [['traits', 'details'], ['encrage'], ['dessin']]);
   const app = read('site/js/app.js'), page = read('site/index.html');
   assert.match(app, /const inCells = \(\) => st\.cells \?\? opensCells\(now\(\)\)/);
   assert.match(app, /\$\('t-cells'\)\.addEventListener/);

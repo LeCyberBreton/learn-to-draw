@@ -147,6 +147,9 @@ CPX-06 est reporté avec le lot 22.
   et S04 (14 %).
 - Après le lot F, le site pèse 117 Ko compressé, pour une limite de 300 Ko (NF-02), et 313 Ko brut. OFF-06 (lot 24) limitera
   aussi le poids brut, gardé dans le cache.
+- Un essai en ligne de la 0.1.33 a montré une fin de leçon « magique » : tous les détails venaient d'un coup à « Préciser », et les
+  textures de 5a disparaissaient à 5b. La 0.1.34 sépare petites ombres, petits traits et lumières, et colore chaque ajout. Sur quatre images
+  d'essai, hors du dépôt, 5e demande d'éclaircir 2 à 6 % de la page. Un essai sur papier reste à faire.
 - L'enveloppe d'une image chargée (feuillage, foule) reste difficile à lire : recadrer aide (CPX-03).
 - Les gestes, l'ordre des paliers et les durées par sous-étape viennent des specs : un essai sur papier reste à faire.
 - La disposition en deux colonnes n'a été essayée que dans Chromium, à la taille d'une tablette : le défilement au doigt, à côté de l'image et
