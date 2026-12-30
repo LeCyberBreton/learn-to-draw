@@ -257,7 +257,7 @@ test('les cases faites et la photo restent en mémoire vive, le temps de la leç
   const app = read('site/js/app.js'), body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
   assert.doesNotMatch(body('saveProfile'), /done|cell/);
   assert.match(body('startLesson'), /st\.done = \{\}/);
-  assert.match(body('fillCell'), /cellNow[\s\S]*done\.size/);
+  assert.match(body('fillCell'), /done\.size[\s\S]*cellNow/);
   for (const name of ['dropImage', 'startLesson', 'openCell']) assert.match(body(name), /closeCell\(\)/, name);
   assert.match(body('closeCell'), /analysis\?\.close\(\)[\s\S]*sheets\.cell\.width = 0/);
 });

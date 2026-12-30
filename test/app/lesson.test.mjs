@@ -122,7 +122,7 @@ test('on peut s’arrêter dès la fin de l’étape 3, puis après chaque sous-
     assert.ok(lesson.slice(from).every(s => s.canStop));
   }
   assert.ok(lessonOf(true, 3).every(s => !s.canStop), 'le parcours court finit avec son étape 3');
-  assert.match(app, /\$\('b-stop'\)\.addEventListener\('click', \(\) => go\('s-fin'\)\)/);
+  assert.match(app, /\$\('b-stop'\)\.addEventListener\('click', \(\) => \{[^}]*go\('s-fin'\);\s*\}\)/);
 });
 
 test('la grille d’office suit l’expérience, étape par étape (NIV-05)', () => {

@@ -43,7 +43,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/cells.js`             | Le mode case par case : place d'une case, traits et taches de la page, points de passage : fonctions pures, testées sans navigateur. |
 | `site/js/zones.js`             | Les zones d'une image chargée, faites de cases entières : fonctions pures, testées sans navigateur. |
 | `site/js/zoneplan.js`          | Les zones telles que la personne les veut : déplacer une case, nommer, relire ; fonctions pures, testées sans navigateur. |
-| `site/js/zoneviewer.js`        | Les zones sur l'image : bords, numéros, case choisie, gestes et clavier. |
+| `site/js/zoneway.js`           | Le chemin de la leçon par zone : suite, retour, choix d'une zone, cadrage ; fonctions pures, testées sans navigateur. |
+| `site/js/zoneviewer.js`        | Les zones sur l'image : bords, numéros, case choisie, gestes et clavier ; le voile autour de la zone en cours. |
 | `site/js/cellviewer.js`        | La case agrandie à l'écran : voisines en pâle, points de passage, sous-grille et gestes.   |
 | `site/js/voice.js`             | La voix de l'appareil : son choix, les phrases et leur lecture, sans la page ; testé sans navigateur. |
 | `site/js/reader.js`            | La lecture à voix haute à l'écran : boutons, textes à lire, phrase surlignée.            |
@@ -109,6 +110,8 @@ l'historique ne garde qu'un rang, jamais la photo ni le niveau.
 - **Pourquoi une page par écran** : Chrome [saute les pages ajoutées sans geste](https://chromium.googlesource.com/chromium/src/+/main/docs/history_manipulation_intervention.md).
   Une seule page, remise après chaque retour, laisserait donc deux retours de suite fermer l'application. Rien n'est ajouté pendant un retour.
 - **Fenêtre ouverte** : elle compte pour une page. Si le navigateur la ferme lui-même, l'événement `close` remet l'historique au bon rang.
+- **Longue leçon** : un navigateur garde environ 50 pages, et une leçon par zone peut compter plus de sous-étapes. `MOST_PAGES` limite les pages ;
+  le retour avance toujours d'un pas, et le geste suivant dans la page rend les retours utilisés.
 - **Rechargement** : l'ancien rang est encore dans l'historique ; l'application revient à sa première page.
 - **Depuis la première sous-étape** : `st.source`, `st.photo` et `st.img` restent ouverts. « Commencer » rouvre alors la même leçon,
   avec ses cases faites ; changer de feuille en commence une autre.
@@ -143,7 +146,7 @@ si la page se cache ou si la leçon se ferme (SUI-02). `createStore()` (`store.j
 
 | Magasin | Contenu | Écriture |
 | ------- | ------- | -------- |
-| `projet` | Format, niveau, feuille, grille, réglages, score, sous-étape, cases faites, zones (`projectOf()`) | À chaque changement |
+| `projet` | Format, niveau, feuille, grille, réglages, score, sous-étape, cases faites, zones et chemin suivi (`projectOf()`) | À chaque changement |
 | `images` | Les pixels de l'image de la leçon, et la copie JPEG | Une fois |
 
 - **Reprendre** : `reopen()` (`app.js`) lit le projet avec `keeper.open()`, refait l'état avec `lessonFrom()`, l'inverse de `projectOf()`, puis
@@ -390,13 +393,24 @@ Une case entière ne peut pas suivre un contour : un visage à cheval sur deux c
 
 ### L'écran « Zones » (`zoneplan.js`, `zoneviewer.js`)
 
-- **Caché** : tant que la leçon n'avance pas zone par zone (PRJ-10), `OFFERED` (`zoneplan.js`) vaut `false`. Aucune zone n'est alors calculée ni
-  gardée, et rien n'en paraît. Pour essayer l'écran sur le poste, mettre `true`, sans valider ce changement.
 - **Trois champs de `st.img`** : `proposed`, les zones calculées ; `zones`, celles de la personne ; `zoned`, vrai si elle les a acceptées. Refusées,
   elles restent en mémoire, pour changer d'avis pendant la leçon, mais ne sont pas gardées avec le projet.
 - **Changer** : `moveCell()` et `nameZone()` rendent de nouvelles zones ; `st.zoning.past` garde les précédentes pour « Annuler », le temps de la visite.
 - **Relire** : `readZones()` refuse des zones qui ne couvrent pas la grille. Le projet garde le reste, et de nouvelles zones sont proposées.
   Les zones proposées ne sont pas gardées : la même image les redonne (ZON-09).
+
+### La leçon par zone (`zoneway.js`)
+
+`lessonOf()` ne change pas : la leçon garde la liste des sous-étapes, et `st.at` son rang. `st.way` y ajoute les zones traversées, dont la dernière est
+celle en cours (PRJ-09). `spanOf()` dit quelles sous-étapes se font zone par zone : les étapes 2 à 4 du parcours long.
+
+- **Avancer et revenir** : `stepOn()` et `stepBack()` rendent l'endroit suivant ou précédent, que `moveTo()` (`app.js`) applique. `previous()`
+  (`screens.js`) appelle le même `stepBack()` : l'appareil et l'écran reviennent donc au même endroit (UX-03).
+- **Choisir** : `enterZone()` ouvre une zone là où elle a été laissée ; son champ `step` le retient tant qu'elle est « En cours ».
+- **Changer d'avis** : `joinZones()` accepte les zones en route. `followWay()` corrige `st.way` quand un déplacement change les numéros.
+- **Montrer** : `homeLook()` cadre la zone, et `drawAround()` estompe le reste par-dessus la grille et les repères. Rien n'est repeint (PERF-04).
+- **Tons** : `img.shaded` les fige à la première ombre d'une zone (NIV-13).
+- **Relire** : `isSpot()` refuse un endroit impossible ; les zones sont alors proposées de nouveau.
 
 ## La page de calibrage
 

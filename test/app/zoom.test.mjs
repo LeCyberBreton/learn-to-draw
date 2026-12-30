@@ -156,8 +156,8 @@ test('chaque image qui s’agrandit a ses boutons, et la leçon garde l’endroi
   }
   // Le nom de la case au centre, à côté de l'étape et du rendu final en grand.
   assert.equal(page.match(/class="note cell" role="status"/g).length, 2);
-  // Seuls une nouvelle image, le début d'une leçon et la fin du mode case par case (ETA-12) remontrent tout ; changer de sous-étape garde l'endroit.
-  assert.equal(app.match(/WHOLE\b/g).length, 6, 'l’import, l’état, une autre image, le début, la fin du mode case par case, l’écran de la feuille');
+  // Seuls une nouvelle image, le début d'une leçon et la fin du mode case par case (ETA-12) remontrent tout, ou la zone en cours (ZON-10) ; changer de sous-étape garde l'endroit.
+  assert.equal(app.match(/WHOLE\b/g).length, 7, 'l’import, l’état, une autre image, le début, ce qui se montre d’office, une leçon rouverte, l’écran de la feuille');
   assert.match(app, /'sheet-cv': scene\([^\n]*look: WHOLE/, 'la feuille, sans zoom, montre toujours tout');
   assert.doesNotMatch(body('renderStep') + body('showTones') + body('draw'), /setLook|st\.look =/);
   // La page défile sous un doigt tant que l'image est entière.

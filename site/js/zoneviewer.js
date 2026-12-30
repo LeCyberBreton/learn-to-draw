@@ -4,25 +4,40 @@
  * @file Les zones sur l'image (PRJ-07, ZON-07) : leurs bords, leurs numéros et la case choisie, au doigt ou au clavier. Ce que deviennent
  * les zones est dans `zoneplan.js`.
  */
-import { cellOf } from './cells.js';
+import { cellFrom, cellOf } from './cells.js';
 import { ARROWS, GUIDE, createViewer } from './viewer.js';
 import { WHOLE } from './zoom.js';
-import { outlineOf } from './zoneplan.js';
+import { borderOf, outlineOf } from './zoneplan.js';
 
 /** Les deux couleurs d'un bord et d'une pastille : l'une ou l'autre se voit sur toute image. */
 export const DARK = '#2A2522', LIGHT = '#FFFFFF';
 
 /** @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, zones: object[], cell: { c: number, r: number } | null }} ZoneScene `cell` : la case choisie */
 
+/** Trace des bords : un trait foncé sur un trait clair, visible sur toute image. */
+function drawEdges(ctx, { left, top, line }, edges, w, h) {
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (const [x0, y0, x1, y1] of edges) { ctx.moveTo(left + x0 * w, top + y0 * h); ctx.lineTo(left + x1 * w, top + y1 * h); }
+  for (const [color, width] of [[LIGHT, line * 6], [DARK, line * 3]]) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); }
+}
+
+/** Estompe tout sauf la zone en cours, et trace son bord (ZON-10). */
+export function drawAround(ctx, { left, top, scale, line }, { source, cols, rows }, zone) {
+  const w = source.width * scale / cols, h = source.height * scale / rows;
+  ctx.beginPath();
+  ctx.rect(left, top, cols * w, rows * h);
+  for (const { c, r } of zone.cells.map(cellFrom)) ctx.rect(left + c * w, top + r * h, w, h);
+  ctx.fillStyle = 'rgba(255, 255, 255, .65)'; // comme les voisines d'une case
+  ctx.fill('evenodd');
+  drawEdges(ctx, { left, top, line: line / 2 }, borderOf(zone, { cols, rows }), w, h);
+}
+
 /** Dessine les bords, la case choisie, puis les numéros. */
 function drawZones(ctx, { left, top, scale, line, letter }, { source, cols, rows, zones, cell }) {
   const w = source.width * scale / cols, h = source.height * scale / rows, { edges, marks } = outlineOf(zones, { cols, rows });
   const trace = (color, width) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); };
-  ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.beginPath();
-  for (const [x0, y0, x1, y1] of edges) { ctx.moveTo(left + x0 * w, top + y0 * h); ctx.lineTo(left + x1 * w, top + y1 * h); }
-  trace(LIGHT, line * 6);
-  trace(DARK, line * 3);
+  drawEdges(ctx, { left, top, line }, edges, w, h);
   if (cell) {
     const inset = line * 4;
     ctx.beginPath();

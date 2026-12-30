@@ -24,7 +24,7 @@ cette note, puis passe `npm run check`.
 | 6 | Reprendre un projet | PRJ-15, UX-02, UX-08, NIV-12 | En relecture |
 | 7 | Calculer les zones | ZON-01 à ZON-06, ZON-09 | En relecture |
 | 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | En relecture |
-| 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | À faire |
+| 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | En relecture |
 | 10 | Durée par zone | MIN-01, CPX-04 | À faire |
 | 11 | Miroir | IMG-07 | À faire |
 | 12 | Version 0.3.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
@@ -39,10 +39,9 @@ Le lot 5 commence à enregistrer : la même pull request change PHO-04, ANA-01, 
 et l'écran « Vie privée » (PRV-05). Rien ne s'en voit avant le lot 6, qui ajoute « Reprendre » à l'accueil :
 les deux sont à fusionner l'un après l'autre.
 
-Les lots 7 et 8 ne changent rien à l'écran, donc pas les notes de version. L'écran « Zones » est fait mais caché : le lot 9 met `OFFERED`
-(`zoneplan.js`) à `true`, retire ses conditions et écrit les notes de version des trois lots. Il trouve les zones dans `st.img.zones`, si
-`st.img.zoned` est vrai, avec leur `state` : `todo`, `now` ou `done`. Ces états sont déjà gardés avec le projet et montrés dans la liste.
-Le lot 9 décide aussi quoi faire quand la personne accepte ou refuse les zones au milieu de la leçon.
+Les lots 7 et 8 ne changent rien à l'écran : c'est le lot 9 qui montre l'écran « Zones ». Ses notes de version valent pour les trois lots, à fusionner
+l'un après l'autre. Le lot 10 trouve la zone en cours avec `zoneRank()` (`app.js`). Dans une zone, `renderStep()` cache la durée d'une sous-étape
+(`st-dur`) : elle vaut pour toute l'image, et la durée de la zone prendra sa place.
 
 ## Essais à faire à la main
 
@@ -76,6 +75,9 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 10. À l'accueil, « Réglages » passe dans l'en-tête quand « Reprendre » est là, pour rester à quatre boutons (SEN-06).
 11. Les zones se calculent sur la clarté, la couleur, la texture et la place des cases, sans chercher d'objet (PRI-02).
 12. Un appui sur une zone voisine y met la case choisie ; ensuite, plus aucune case n'est choisie, pour en prendre une autre sans la ramener par erreur (PRJ-08).
+13. Accepter les zones en cours de leçon ne fait rien refaire : chaque zone reprend à la sous-étape en cours. Les refuser continue sur toute l'image (PRJ-08).
+14. À l'étape 2, une zone s'ouvre case par case, comme toute l'image (ETA-12) : les petits éléments ne se voient que là (ETA-16).
+15. Le nombre de tons se fige à la première ombre d'une zone, et le reste même si l'on revient en arrière (NIV-13).
 
 ## Problèmes rencontrés
 

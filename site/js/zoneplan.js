@@ -4,10 +4,7 @@
  * @file Les zones telles que la personne les veut (PRJ-07, PRJ-08, ZON-08) : déplacer une case, nommer une zone, relire des zones gardées.
  * Fonctions pures, testées sans navigateur : chacune rend de nouvelles zones et ne change pas les anciennes. Le calcul est dans `zones.js`.
  */
-import { cellName, neighbour } from './cells.js';
-
-/** L'écran « Zones » reste caché tant que la leçon n'avance pas zone par zone (PRJ-10). */
-export const OFFERED = false;
+import { cellFrom, cellName, neighbour } from './cells.js';
 
 /** L'état d'une zone : à faire, en cours, faite (PRJ-09). */
 export const STATES = ['todo', 'now', 'done'];
@@ -15,7 +12,7 @@ export const STATES = ['todo', 'now', 'done'];
 /** Le nombre de caractères d'un nom, au plus. */
 export const NAME_MOST = 30;
 
-/** @typedef {{ cells: string[], name: string, state: string }} Zone `cells` : les noms de ses cases ; `name` : vide si la personne n'en a pas donné */
+/** @typedef {{ cells: string[], name: string, state: string, step: string }} Zone `cells` : les noms de ses cases ; `name` : vide si la personne n'en a pas donné ; `step` : la sous-étape d'une zone en cours, sinon vide */
 /** @typedef {{ cols: number, rows: number }} Grid */
 /** @typedef {{ c: number, r: number }} Cell */
 
@@ -27,7 +24,7 @@ const SIDES = [[0, -1], [-1, 0], [1, 0], [0, 1]];
  * @param {string[][]} proposed de `zonesOf()`
  * @returns {Zone[]}
  */
-export const planOf = proposed => proposed.map(cells => ({ cells: [...cells], name: '', state: 'todo' }));
+export const planOf = proposed => proposed.map(cells => ({ cells: [...cells], name: '', state: 'todo', step: '' }));
 
 /** Le rang de la zone d'une case. */
 export const zoneAt = (zones, cell) => zones.findIndex(({ cells }) => cells.includes(cellName(cell)));
@@ -99,12 +96,20 @@ export function readZones(saved, { cols, rows }) {
   const left = new Set(Array.from({ length: cols * rows }, (_, i) => cellName({ c: i % cols, r: Math.floor(i / cols) })));
   const zones = [];
   for (const zone of saved) {
-    const { cells, name, state } = zone ?? {};
+    const { cells, name, state, step } = zone ?? {};
     if (!Array.isArray(cells) || !cells.length || !cells.every(cell => left.delete(cell))) return null; // inconnue, ou déjà prise
-    if (typeof name !== 'string' || !STATES.includes(state)) return null;
-    zones.push({ cells: [...cells], name: cleanName(name), state });
+    if (typeof name !== 'string' || typeof step !== 'string' || !STATES.includes(state)) return null;
+    zones.push({ cells: [...cells], name: cleanName(name), state, step });
   }
   return left.size ? null : zones;
+}
+
+/** Les bords d'une seule zone, comme `outlineOf()`. */
+export function borderOf({ cells }, { cols, rows }) {
+  return cells.map(cellFrom).flatMap(({ c, r }) => SIDES.filter(([dx, dy]) => {
+    const next = neighbour({ c, r }, dx, dy, cols, rows);
+    return !next || !cells.includes(cellName(next));
+  }).map(([dx, dy]) => dx ? [c + (dx > 0), r, c + (dx > 0), r + 1] : [c, r + (dy > 0), c + 1, r + (dy > 0)]));
 }
 
 /**

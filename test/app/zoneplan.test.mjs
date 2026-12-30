@@ -1,10 +1,10 @@
-// L'écran « Zones » : déplacer une case, nommer une zone, lire les zones, et rien de visible avant la leçon par zone (PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12).
+// L'écran « Zones » : déplacer une case, nommer une zone, lire les zones (PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12).
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AGES } from '../../site/js/levels.js';
 import { either, text, zoneNames, zoneText } from '../../site/js/texts.js';
-import { NAME_MOST, OFFERED, STATES, cleanName, doorsOf, isSamePlan, isStarted, moveCell, nameZone, outlineOf, planOf, readZones, sortedCells, zoneAt } from '../../site/js/zoneplan.js';
+import { NAME_MOST, STATES, cleanName, doorsOf, isSamePlan, isStarted, moveCell, nameZone, outlineOf, planOf, readZones, sortedCells, zoneAt, borderOf } from '../../site/js/zoneplan.js';
 import { DARK, LIGHT, createZoneViewer } from '../../site/js/zoneviewer.js';
 import { read } from './site_files.mjs';
 
@@ -69,7 +69,7 @@ test('des zones gardées doivent couvrir exactement la grille (ZON-01)', () => {
   assert.equal(readZones(zones, { cols: 4, rows: 4 }), null, 'une ligne sans zone');
   assert.equal(readZones(zones, { cols: 4, rows: 2 }), null, 'une ligne de trop');
   assert.equal(readZones([...zones.slice(1), { ...zones[0], cells: ['A1', 'A1', 'B1', 'A2', 'B2'] }], GRID), null, 'une case deux fois');
-  for (const change of [{ cells: [] }, { cells: 'A1' }, { name: 3 }, { state: 'autre' }]) assert.equal(readZones([{ ...zones[0], ...change }, ...zones.slice(1)], GRID), null);
+  for (const change of [{ cells: [] }, { cells: 'A1' }, { name: 3 }, { state: 'autre' }, { step: undefined }]) assert.equal(readZones([{ ...zones[0], ...change }, ...zones.slice(1)], GRID), null);
   assert.equal(readZones([{ ...zones[0], name: 'x'.repeat(99) }, ...zones.slice(1)], GRID)[0].name.length, NAME_MOST);
 });
 
@@ -79,6 +79,7 @@ test('chaque bord sépare deux zones, et chaque morceau a son numéro (ZON-07)',
   assert.equal(edges.length, 2 * (4 + 3) + 2 + 4, 'le tour de l’image, puis les bords entre les zones');
   assert.ok(edges.map(key).includes('2,0,2,1') && !edges.map(key).includes('1,0,1,1'));
   assert.deepEqual(marks.map(m => m.zone), [0, 1, 2]);
+  assert.deepEqual(borderOf({ cells: ['A1', 'B1'] }, GRID).map(key).sort(), ['0,0,0,1', '0,0,1,0', '0,1,1,1', '1,0,2,0', '1,1,2,1', '2,0,2,1'], 'le tour d’une seule zone');
   const zones = moveCell(plan(), at('B2'), 2), split = moveCell(moveCell(zones, at('B1'), 1), at('B3'), 1); // A1 A2 d'un côté
   for (const list of [zones, split]) for (const { cell, zone } of outlineOf(list, GRID).marks) assert.equal(zoneAt(list, cell), zone);
   const two = planOf([['A1', 'C1'], ['B1']]);
@@ -138,11 +139,10 @@ test('chaque changement est dit, et l’état d’une zone a une icône et un mo
   assert.deepEqual(sortedCells({ cells: ['C2', 'B10', 'B3', 'B2'] }), ['B2', 'B3', 'B10', 'C2']);
 });
 
-test('tant que la leçon n’avance pas par zone, rien n’en paraît (PRJ-10)', () => {
-  assert.equal(OFFERED, false, 'le lot de la leçon par zone le change');
-  assert.match(body('proposeZones'), /count = OFFERED \? zoneCount\([^;]*: 0;\s*if \(!count /);
+test('l’écran vient avant la leçon, si l’image a des zones, et la vie privée en parle (PRJ-07, PRV-05)', () => {
+  assert.match(body('proposeZones'), /count = zoneCount\([^;]*;\s*if \(!count /);
   assert.match(app, /if \(st\.img\.zones && !st\.img\.begun\) openZones\(\); else startLesson\(\);/);
-  assert.match(app, /\$\('privacy-zones'\)\.hidden = !OFFERED;/);
   assert.match(app, /\$\('keep-zones'\)\.hidden = !st\.img\.zoned;/);
-  for (const id of ['s-zones', 'b-zones', 'keep-zones', 'privacy-zones']) assert.match(page, new RegExp(`id="${id}"[^>]* hidden>`), id);
+  assert.match(page, /id="privacy-zones" data-t="privacyZones">/);
+  for (const id of ['s-zones', 'b-zones', 'keep-zones']) assert.match(page, new RegExp(`id="${id}"[^>]* hidden>`), id);
 });

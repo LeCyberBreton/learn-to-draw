@@ -182,7 +182,7 @@
       <p data-t="privacyPhoto"></p>
       <h3 data-t="projectTitle"></h3>
       <p data-t="privacyProject"></p>
-      <p id="privacy-zones" data-t="privacyZones" hidden></p>
+      <p id="privacy-zones" data-t="privacyZones"></p>
       <p id="project-state" role="status"></p>
       <button class="btn" data-stored data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       <h3 data-t="privacyNetTitle"></h3>
@@ -404,8 +404,9 @@
     <section id="s-lecon" class="screen split" hidden>
       <div class="head">
         <ol class="dots" id="dots" data-t-label="stepsLabel"></ol>
-        <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <span id="st-name"></span></h2>
+        <h2 tabindex="-1" id="st-title"><small id="st-count"></small> <small id="st-zone" hidden></small> <span id="st-name"></span></h2>
         <p class="dur" id="st-dur"></p>
+        <p class="note" id="st-only" data-t="zoneOnly" data-read hidden></p>
         <p class="note" id="st-level" data-t="levelKept" hidden></p>
       </div>
       <div class="pane">
@@ -480,6 +481,7 @@
             <p class="note" id="tones-label" data-t="toneLabel"></p>
             <div class="tools" id="tones-list" role="group" aria-labelledby="tones-label"></div>
           </div>
+          <p class="note" id="tones-kept" data-t="tonesKept" hidden></p>
           <div class="tools" id="session" role="group" data-t-label="sessionTools">
             <button class="chip" data-rest><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><span data-t="restStart"></span></button>
             <button class="chip" id="t-watch" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-t="watchButton"></span></button>
@@ -492,6 +494,7 @@
         </div>
         <div id="lesson-say">
           <p class="paper" id="st-paper" data-read></p>
+          <p class="paper" id="st-together" data-t="zoneTogether" data-read hidden></p>
           <details class="card" id="warm">
             <summary data-t="warmTitle" data-read></summary>
             <p data-t="warmText" data-read></p>

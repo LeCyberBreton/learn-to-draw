@@ -26,9 +26,9 @@ export const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1]
 export const smoothingFor = scale => scale < 0.5 ? 'medium' : 'low';
 
 /**
- * @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, look: { zoom: number, x: number, y: number }, most: number, margin?: boolean,
+ * @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, look: { zoom: number, x: number, y: number }, home?: { zoom: number, x: number, y: number }, most: number, margin?: boolean,
  *   grid?: boolean, flip?: boolean, mark?: (ctx: CanvasRenderingContext2D, place: object) => void, spots?: { x: number, y: number, tone: number, room: number }[], over?: object | null }} Scene
- *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `mark` : un dessin de plus, sur la grille ; `over` : les repères
+ *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `mark` : un dessin de plus, sur la grille et les repères ; `home` : ce que remontre « Recentrer », l'image entière d'office ; `over` : les repères
  */
 
 /**
@@ -83,8 +83,8 @@ export function createViewer(canvas, getScene, control) {
     ctx.rect(m, m, w, h);
     if (look.zoom > 1) ctx.clip(); // image entière : les traits du bord gardent leur épaisseur
     if (scene.grid) drawLines(ctx, place, source, cols, rows);
-    scene.mark?.(ctx, place);
     if (over) drawGuides(ctx, place, over);
+    scene.mark?.(ctx, place);
     drawNumbers(ctx, place, spots);
     ctx.restore();
     if (scene.grid) drawNames(ctx, place, source, cols, rows);
@@ -252,12 +252,12 @@ function listen(canvas, getScene, getSize, { box, onLook }) {
 }
 
 /** Le regard après une touche ou un bouton : `+`, `-`, `0` ou une flèche ; rien pour une autre. */
-export function turnKey(key, { look, most, flip = false }) {
+export function turnKey(key, { look, home = WHOLE, most, flip = false }) {
   if (ARROWS[key]) {
     const [dx, dy] = ARROWS[key], way = flip ? -1 : 1; // à l'envers, la droite de l'écran est la gauche de l'image
     return step(look, way * dx, way * dy, most);
   }
   if (key === '+' || key === '=') return zoomBy(look, ZOOM_STEP, most);
   if (key === '-') return zoomBy(look, 1 / ZOOM_STEP, most);
-  return key === '0' ? WHOLE : null;
+  return key === '0' ? home : null;
 }
