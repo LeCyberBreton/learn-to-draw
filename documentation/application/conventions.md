@@ -24,13 +24,15 @@ utilise l'application, avec les codes d'exigence.
 
 Un jalon (0.2, par exemple) est livré par petites pull requests. Chaque fusion publie le site :
 rien d'inachevé n'est visible à l'écran. Une pull request qui change `site/` prend la version
-0.1.x suivante ; la dernière du jalon passe à 0.2.0.
+0.1.x suivante ; la dernière du jalon passe à 0.2.0. Le jalon 0.3 suit la même règle, de 0.2.1 à
+0.3.0 : une pull request préparée avant la 0.2.0 prend son numéro au moment de la fusion.
 
 ## Spécifications de l'application
 
 Tout changement de comportement met à jour [les spécifications](specifications.md) dans la même
 pull request : nouvelle exigence avec un nouveau code, ou critère modifié. Un code n'est
-jamais réutilisé. Le dépôt décrit ce qui est livré et le jalon en cours, pas le détail de la suite.
+jamais réutilisé. Le dépôt décrit ce qui est livré, le jalon en cours et celui dont le
+développement a commencé, pas le détail de la suite.
 
 Une pull request qui change l'affichage dit quelles largeurs et quels âges ont été vérifiés à la
 main (I18N-05, UX-09).

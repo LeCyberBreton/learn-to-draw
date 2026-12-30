@@ -8,6 +8,9 @@ La version 0.2, en préparation, est décrite dans trois fichiers :
 [Interface et qualité](interface.md).
 Ce qu'elle change dans les exigences ci-dessous est résumé au [§ 7](#7-feuille-de-route).
 
+La version 0.3, qui suivra, est décrite dans deux fichiers : [Séance de dessin](seance.md) et
+[Zones de dessin](zones.md). Rien n'en est encore livré.
+
 Chaque exigence a un code (`NIV-02`), un critère d'acceptation vérifiable et un état :
 **Fait** (dans la version indiquée) ou **Prévu** (avec la version visée quand elle est fixée).
 Un code n'est jamais réutilisé : une exigence abandonnée reste listée, marquée **Abandonnée**.
@@ -111,7 +114,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | IMG-04 | Image à l'envers.                            | Le bouton « À l'envers » tourne l'image et sa grille d'un demi-tour (exercice de Betty Edwards).                             | Fait 0.1.0 |
 | IMG-05 | Revoir la photo.                             | Le bouton « Photo » montre la photo d'origine à la place de la vue de l'étape, grille comprise.                              | Fait 0.1.0 |
 | IMG-06 | Traitement rapide sur l'appareil.            | Moins d'une seconde par vue sur un téléphone récent pour une image de travail de 1 200 pixels (ANA-01) ; chaque vue n'est calculée qu'une fois. | Fait 0.1.0 |
-| IMG-07 | Miroir.                                      | Un bouton retourne l'image gauche-droite.                                                                                   | Prévu      |
+| IMG-07 | Miroir.                                      | Un bouton retourne l'image gauche-droite, avec sa grille ([Séance de dessin](seance.md#miroir-img)).                        | Prévu 0.3  |
 | IMG-08 | Espaces négatifs.                            | Une vue inverse sujet et fond.                                                                                              | Prévu      |
 | IMG-09 | Mesure et aplomb.                            | Lignes verticales et horizontales déplaçables sur l'image, angle affiché (ados et plus).                                    | Prévu      |
 | IMG-10 | Comparer mon dessin.                         | Photo du dessin, recalage simple, superposition avec la référence et curseur d'opacité.                                     | Prévu      |
@@ -155,9 +158,10 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ------- | ------------------------------------------------------------------------------------------- |
 | 0.1     | Prototype : niveau, photo, grille, formes, contours, valeurs, étapes, hors ligne, installation. |
 | 0.2     | Recadrage manuel (PHO-06), analyse et score de complexité, réglages « Photo » et « Dessin », rendu final, étapes expliquées et case par case, zoom, lecture à voix haute, 3 à 5 tons de gris, guide de crayons, accueil et réglages, bandeau de mise à jour (HL-03). |
-| 0.3     | Miroir (IMG-07), comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08).          |
+| 0.3     | Retour du téléphone sans perdre la leçon, écran allumé, pauses et chronomètre, projet gardé et repris, zones faites de cases entières, durée par zone, miroir (IMG-07). |
 | 0.4     | Retrait progressif des aides (ETA-05), échauffements (ETA-06), galerie avant/après sur l'appareil. |
 | 1.0     | Tests sur téléphone avec chaque public, guide d'utilisation, version stable.                 |
+| Plus tard, sans version fixée | Comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08). |
 | Après 1.0 | Impression à l'échelle (GRI-05), si le besoin se confirme.                                |
 
 La version 0.2 est livrée par petites versions 0.1.x ; l'avancement est dans la
@@ -167,6 +171,21 @@ vraies jusqu'au lot concerné :
 | Exigence | Ce qui change en 0.2 |
 | -------- | -------------------- |
 | IMG-02 | Les contours suivent la couleur et la texture, sur deux niveaux, avec les bords droits (ANA-12, ANA-13, ANA-18), et les traits inutiles sont retirés (ANA-21). |
+
+La version 0.3 est livrée après la publication de la 0.2.0 ; l'avancement est dans
+[sa note de suivi](../plans/jalon-0-3.md). Elle modifiera ces exigences, qui restent vraies jusqu'au
+lot concerné :
+
+| Exigence | Ce qui change en 0.3 |
+| -------- | -------------------- |
+| PHO-04, ANA-01 | La photo disparaît toujours à la fermeture, sauf si la personne demande de garder son projet : une copie réduite de la partie recadrée reste alors sur l'appareil (SUI-02, DON-06). |
+| PRV-05 et le registre du § 8 | Ils ajoutent le projet gardé et le bouton pour l'effacer (SUI-08). |
+| NIV-03 | Changer de niveau pendant une leçon ne fait plus choisir la photo de nouveau (NIV-12). |
+| UX-01 | L'accueil propose aussi « Reprendre », s'il y a un projet gardé (UX-02). |
+| ETA-02, ETA-10 | La durée est annoncée par zone, quand il y a des zones (MIN-01). |
+| ETA-11 | Avec des zones, « Terminer ici » est proposé à la fin de chaque zone. |
+| ETA-15 | Les cases faites sont gardées avec le projet ; avec des zones, elles se comptent par zone (ZON-10). |
+| NIV-13 | Avec des zones, le nombre de tons ne change plus dès que les ombres sont commencées. |
 
 ## 8. Données personnelles
 
