@@ -26,7 +26,7 @@ cette note, puis passe `npm run check`.
 | 8 | Écran « Zones » | PRJ-07, PRJ-08, ZON-07, ZON-08, ACC-09, ACC-12 | En relecture |
 | 9 | Leçon par zone | PRJ-09, PRJ-10, UX-06, ZON-10 | En relecture |
 | 10 | Durée par zone | MIN-01, CPX-04 | En relecture |
-| 11 | Miroir | IMG-07 | À faire |
+| 11 | Miroir | IMG-07 | En relecture |
 | 12 | Version 0.3.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
 
 Les lots 2, 3, 4 et 11 sont indépendants. Les lots 5 et 6 se suivent, comme les lots 7 à 10. TST-04
@@ -56,6 +56,8 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
    durées annoncées sont réalistes (PRJ-10, MIN-01).
 6. Dessiner assez longtemps pour que la pause soit proposée : le message se voit sans gêner. Faire une
    pause, laisser l'écran s'éteindre, puis reprendre au même endroit (MIN-03, MIN-04).
+7. Avec « Miroir », comparer le modèle et son dessin vu dans un vrai miroir : on comprend à quoi il sert, sans dessiner dans ce
+   sens (IMG-07).
 
 ## Décisions
 
@@ -80,6 +82,7 @@ Avant la 0.3.0, sans photo ni nom dans cette note :
 16. Un score de 50 sur 100 laisse la durée telle quelle ; 0 la divise par deux, 100 la double (CPX-04). Les zones d'une image
     chargée durent donc souvent plus que les mêmes sous-étapes sur toute l'image. L'essai sur papier dira si c'est juste.
 17. La durée est celle de la zone entière, pas du temps qui reste : un compte à rebours presserait (MIN-01).
+18. Dans le miroir, les numéros des lignes restent à gauche : seules les colonnes changent de côté, et tout reste lisible (IMG-07).
 
 ## Problèmes rencontrés
 

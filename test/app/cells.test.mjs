@@ -244,6 +244,20 @@ test('à l’envers, la droite de l’écran est la gauche de l’image (IMG-04)
   assert.ok(moves.length === 3 && moves.every(([dx, dy]) => dx === -1 && Math.abs(dy) === 0), JSON.stringify(moves));
 });
 
+test('dans le miroir, la case garde son nom, et sa voisine de droite est celle d’avant (IMG-07)', t => {
+  const { calls, moves, slide, key } = show(t, { mirror: true, passes: [{ x: 0.4, y: 0.3 }] }), last = () => moves.splice(0).map(([dx, dy]) => [dx + 0, dy + 0]);
+  slide(500, 270); slide(510, 460); key('ArrowRight'); key('ArrowDown'); slide(400, 270, 300, 270);
+  assert.deepEqual(last(), [[-1, 0], [-1, 1], [-1, 0], [0, 1], [-1, 0]]);
+  assert.deepEqual(calls.filter(([name]) => name === 'fillText').map(([, s, x]) => [s, Math.round(x)]), [['C', 220], ['2', 10]]);
+  // Le point est sur le bord gauche de la case, donc à droite dans le miroir.
+  assert.equal(Math.round(calls.find(([name]) => name === 'arc')[1]), Math.round(220 + 200 / (1 + 2 * AROUND)));
+  const names = calls.map(([name]) => name), turned = names.indexOf('scale');
+  assert.deepEqual(names.slice(turned - 1, turned + 3), ['translate', 'scale', 'drawImage', 'restore']);
+  const both = show(t, { mirror: true, flip: true });
+  both.slide(500, 270); both.slide(320, 80); both.key('ArrowRight'); both.key('ArrowDown');
+  assert.deepEqual(both.moves.map(([dx, dy]) => [dx + 0, dy + 0]), [[1, 0], [0, 1], [1, 0], [0, -1]]);
+});
+
 test('le mode s’ouvre à l’étape 2 et à 5d, et reste un choix (ETA-12)', () => {
   const opened = (short, drawing) => lessonOf(short, short ? 3 : 5, drawing).filter(opensCells).map(s => s.id);
   assert.deepEqual([opened(false, false), opened(false, true), opened(true, false)], [['traits', 'details'], ['encrage'], ['dessin']]);

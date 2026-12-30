@@ -5,7 +5,7 @@
  * clavier). L'image est peinte une fois par `app.js`, puis seulement recopiée, plus ou moins grande : agrandir ne recalcule
  * rien (PERF-04). Les traits et les lettres gardent leur taille. Les calculs sont dans `zoom.js`.
  */
-import { WHOLE, ZOOM_STEP, hold, pointAt, seen, step, toggle, zoomBy } from './zoom.js';
+import { WHOLE, ZOOM_STEP, hold, onImage, pointAt, seen, step, toggle, zoomBy } from './zoom.js';
 
 /** La couleur de la grille. */
 export const GRID = '#AD5A4D';
@@ -27,8 +27,9 @@ export const smoothingFor = scale => scale < 0.5 ? 'medium' : 'low';
 
 /**
  * @typedef {{ source: HTMLCanvasElement, cols: number, rows: number, look: { zoom: number, x: number, y: number }, home?: { zoom: number, x: number, y: number }, most: number, margin?: boolean,
- *   grid?: boolean, flip?: boolean, mark?: (ctx: CanvasRenderingContext2D, place: object) => void, spots?: { x: number, y: number, tone: number, room: number }[], over?: object | null }} Scene
- *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `mark` : un dessin de plus, sur la grille et les repères ; `home` : ce que remontre « Recentrer », l'image entière d'office ; `over` : les repères
+ *   grid?: boolean, flip?: boolean, mirror?: boolean, mark?: (ctx: CanvasRenderingContext2D, place: object) => void, spots?: { x: number, y: number, tone: number, room: number }[], over?: object | null }} Scene
+ *   `source` : l'image peinte ; `margin` : une place pour les lettres de la grille ; `mark` : un dessin de plus, sur la grille et les repères ; `home` : ce que remontre « Recentrer », l'image entière d'office ; `over` : les repères ;
+ *   `flip` : la page tourne le canvas d'un demi-tour ; `mirror` : l'image est dessinée gauche-droite, mais les lettres restent lisibles (IMG-07)
  */
 
 /**
@@ -68,16 +69,20 @@ export function createViewer(canvas, getScene, control) {
     if (!size) fit(); // l'image n'était pas encore peinte à la dernière mesure
     const scene = size && getScene();
     if (!scene) return;
-    const { source, cols, rows, look, spots = [], over = null } = scene, { m, w, h, dots, wide } = size;
+    const { source, cols, rows, look, spots = [], over = null, mirror = false } = scene, { m, w, h, dots, wide } = size;
     const part = seen(look), scale = w * look.zoom / source.width; // en pixels CSS par pixel de l'image
-    const left = m - part.x * source.width * scale, top = m - part.y * source.height * scale;
+    const start = m - part.x * source.width * scale, left = mirror ? 2 * m + w - start : start, top = m - part.y * source.height * scale;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dots, 0, 0, dots, 0, 0);
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, wide, m + h + 1);
     ctx.imageSmoothingQuality = smoothingFor(scale * dots);
+    ctx.save();
+    if (mirror) turnOver(ctx, m, w);
     ctx.drawImage(source, part.x * source.width, part.y * source.height, part.w * source.width, part.h * source.height, m, m, w, h);
-    const place = { left, top, scale, m, w, h, line: Math.max(w / 350, 1.5), letter: m / 1.4 }; // au moins 1,5 px (GRI-04)
+    ctx.restore();
+    // `across` : l'échelle de gauche à droite, négative dans le miroir ; `left` est toujours le bord de la colonne A.
+    const place = { left, top, scale, across: mirror ? -scale : scale, m, w, h, line: Math.max(w / 350, 1.5), letter: m / 1.4 }; // au moins 1,5 px (GRI-04)
     ctx.save();
     ctx.beginPath();
     ctx.rect(m, m, w, h);
@@ -101,9 +106,15 @@ export function createViewer(canvas, getScene, control) {
   return { fit, draw, spot };
 }
 
+/** Retourne gauche-droite ce qui sera dessiné entre `m` et `m + w` (IMG-07). */
+export function turnOver(ctx, m, w) {
+  ctx.translate(2 * m + w, 0);
+  ctx.scale(-1, 1);
+}
+
 /** Les lignes de la grille ; un bord blanc sous le trait les garde visibles sur une image foncée (ACC-07). */
-function drawLines(ctx, { left, top, scale, line }, { width, height }, cols, rows) {
-  const w = width * scale, h = height * scale;
+function drawLines(ctx, { left, top, scale, across, line }, { width, height }, cols, rows) {
+  const w = width * across, h = height * scale;
   ctx.beginPath();
   for (let i = 0; i <= cols; i++) { ctx.moveTo(left + i * w / cols, top); ctx.lineTo(left + i * w / cols, top + h); }
   for (let j = 0; j <= rows; j++) { ctx.moveTo(left, top + j * h / rows); ctx.lineTo(left + w, top + j * h / rows); }
@@ -115,17 +126,17 @@ function drawLines(ctx, { left, top, scale, line }, { width, height }, cols, row
 }
 
 /** Les lettres des colonnes et les numéros des lignes, au milieu de la partie visible de chaque case : ils restent là quand on agrandit. */
-function drawNames(ctx, { left, top, scale, m, w, h, letter }, { width, height }, cols, rows) {
+function drawNames(ctx, { left, top, scale, across, m, w, h, letter }, { width, height }, cols, rows) {
   ctx.fillStyle = '#6B3A31';
   ctx.font = `600 ${letter}px system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const names = (count, start, cell, room, write) => {
     for (let i = 0; i < count; i++) {
-      const from = Math.max(m, start + i * cell), to = Math.min(m + room, start + (i + 1) * cell);
+      const a = start + i * cell, b = a + cell, from = Math.max(m, Math.min(a, b)), to = Math.min(m + room, Math.max(a, b));
       if (to - from > letter * 0.8) write(i, (from + to) / 2);
     }
   };
-  names(cols, left, width * scale / cols, w, (i, x) => ctx.fillText(String.fromCharCode(65 + i), x, m / 2));
+  names(cols, left, width * across / cols, w, (i, x) => ctx.fillText(String.fromCharCode(65 + i), x, m / 2));
   names(rows, top, height * scale / rows, h, (j, y) => ctx.fillText(String(j + 1), m / 2, y));
 }
 
@@ -133,12 +144,12 @@ function drawNames(ctx, { left, top, scale, m, w, h, letter }, { width, height }
  * Les repères de construction (ANA-22), d'une couleur à part : lignes de l'enveloppe et ses points, ou carte des ombres en pointillé.
  * @param {{ points: Float32Array, ends: Uint32Array, dots?: Float32Array, dashed?: boolean, numbered?: boolean }} over
  */
-export function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { points, ends, dots = [], dashed, numbered }) {
+export function drawGuides(ctx, { left, top, scale, across, m, w, line, letter }, { points, ends, dots = [], dashed, numbered }) {
   ctx.beginPath();
   for (let k = 0, i = 0; k < ends.length; i = ends[k++]) {
     let u = 0, v = 0;
     for (let p = i; p < ends[k]; p++) {
-      const x = left + points[2 * p] * scale, y = top + points[2 * p + 1] * scale;
+      const x = left + points[2 * p] * across, y = top + points[2 * p + 1] * scale;
       if (p > i && p < ends[k] - 1 && Math.abs(x - u) < 2 && Math.abs(y - v) < 2) continue; // trop près pour se voir, et long à dessiner
       ctx[p === i ? 'moveTo' : 'lineTo'](u = x, v = y);
     }
@@ -154,7 +165,7 @@ export function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { poin
   ctx.lineWidth = letter / 4;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let k = 0; k < dots.length; k += 2) {
-    const x = left + dots[k] * scale, y = top + dots[k + 1] * scale;
+    const x = left + dots[k] * across, y = top + dots[k + 1] * scale;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, 2 * Math.PI);
     ctx.strokeStyle = '#FFFFFF'; ctx.fillStyle = GUIDE;
@@ -168,7 +179,7 @@ export function drawGuides(ctx, { left, top, scale, m, w, line, letter }, { poin
 }
 
 /** Le numéro de son ton sur chaque tache assez grande à l'écran, à la taille des lettres de la grille (NIV-07). */
-export function drawNumbers(ctx, { left, top, scale, m, w, h, letter }, spots) {
+export function drawNumbers(ctx, { left, top, scale, across, m, w, h, letter }, spots) {
   ctx.font = `600 ${letter}px system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -177,7 +188,7 @@ export function drawNumbers(ctx, { left, top, scale, m, w, h, letter }, spots) {
   ctx.fillStyle = '#2A2522';
   for (const { x, y, tone, room } of spots) {
     if (room * scale < letter * 0.8) continue;
-    const u = left + x * scale, v = top + y * scale;
+    const u = left + x * across, v = top + y * scale;
     if (u < m || v < m || u > m + w || v > m + h) continue;
     ctx.strokeText(String(tone + 1), u, v);
     ctx.fillText(String(tone + 1), u, v);
@@ -190,11 +201,12 @@ function listen(canvas, getScene, getSize, { box, onLook }) {
   let gesture = null; // au début du geste : l'endroit de l'image tenu, et l'écart des doigts
   let tap = null;
 
-  /** Un endroit de l'écran, en parts du cadre de l'image ; une image à l'envers se lit dans l'autre sens. */
+  /** Un endroit de l'écran, en parts du cadre de l'image ; une image à l'envers ou dans le miroir se lit dans l'autre sens. */
   const place = ({ x, y }) => {
-    const { left, top, width, height } = canvas.getBoundingClientRect(), { wide, m, w, h } = getSize(), way = getScene().flip ? -1 : 1;
+    const { left, top, width, height } = canvas.getBoundingClientRect(), { wide, m, w, h } = getSize(), { flip, mirror } = getScene(), way = flip ? -1 : 1;
     // Depuis le milieu, qui ne bouge pas pendant que l'image se retourne.
-    return { x: (wide / 2 + way * (x - left - width / 2) - m) / w, y: ((m + h) / 2 + way * (y - top - height / 2) - m) / h };
+    const across = (wide / 2 + way * (x - left - width / 2) - m) / w;
+    return { x: mirror ? 1 - across : across, y: ((m + h) / 2 + way * (y - top - height / 2) - m) / h };
   };
   const pair = () => {
     const [a, b] = [...pointers.values()];
@@ -252,11 +264,8 @@ function listen(canvas, getScene, getSize, { box, onLook }) {
 }
 
 /** Le regard après une touche ou un bouton : `+`, `-`, `0` ou une flèche ; rien pour une autre. */
-export function turnKey(key, { look, home = WHOLE, most, flip = false }) {
-  if (ARROWS[key]) {
-    const [dx, dy] = ARROWS[key], way = flip ? -1 : 1; // à l'envers, la droite de l'écran est la gauche de l'image
-    return step(look, way * dx, way * dy, most);
-  }
+export function turnKey(key, { look, home = WHOLE, most, flip, mirror }) {
+  if (ARROWS[key]) return step(look, ...onImage(...ARROWS[key], { flip, mirror }), most);
   if (key === '+' || key === '=') return zoomBy(look, ZOOM_STEP, most);
   if (key === '-') return zoomBy(look, 1 / ZOOM_STEP, most);
   return key === '0' ? home : null;

@@ -222,7 +222,8 @@ les étapes et rend son explication à la première qui l'emploie, pour les adul
    Chaque vue est calculée une seule fois, tant que la photo ne change pas (IMG-06, ANA-17). Mesure sur ordinateur, avec Node, à 1 200 × 800 pixels : gris préparés
    et rendu final 310 ms, une seule fois, puis tons et couches 460 ms, formes 80 ms, contours 260 ms. Les repères prennent au plus 30 ms, et un autre détail des contours moins de 10 ms.
 5. `paintSteps()` (`paint.js`) peint la vue, et `viewer.js` la montre avec sa marge, sa grille et ses numéros
-   ([Le zoom de la leçon](#le-zoom-de-la-leçon)). « À l'envers » est une classe CSS qui tourne tout le canvas.
+   ([Le zoom de la leçon](#le-zoom-de-la-leçon)). « À l'envers » est une classe CSS qui tourne tout le canvas ; « Miroir » se
+   dessine, pour garder des lettres lisibles.
 
 ## Le cadre de recadrage
 
@@ -257,6 +258,11 @@ Le regard, `st.look`, vaut pour toutes les images : l'agrandissement et le point
 rendu final et sa version en grand montrent ainsi le même endroit (UX-13). Seuls une nouvelle image et le début d'une leçon le
 remettent à zéro. Les doigts, la souris, le clavier et les boutons passent par les fonctions de `zoom.js` (ACC-05). `turnKey()`
 sert aux touches comme aux boutons, recopiés sous chaque image depuis un `<template>`. À l'envers, elle inverse les flèches.
+
+Le miroir (IMG-07) ne change ni le regard, ni les cases, ni les zones : ils restent en parts de l'image, donc les noms aussi. Seul le dessin change.
+`turnOver()` (`viewer.js`) retourne la copie de l'image, et `across`, l'échelle de gauche à droite, devient négative pour la grille, les
+repères, les numéros et le voile d'une zone : un texte change de place sans se retourner. `onImage()` (`zoom.js`) traduit une flèche ou un
+glissement de l'écran, à l'envers et dans le miroir. `renderStep()` éteint le miroir, qui n'est pas gardé avec le projet.
 
 La CSS laisse le navigateur faire défiler la page sous un doigt tant que l'image est entière (`touch-action`). Deux doigts
 agrandissent toujours l'image, jamais la page.

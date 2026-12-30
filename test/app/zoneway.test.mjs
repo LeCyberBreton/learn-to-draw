@@ -146,6 +146,9 @@ test('le reste est estompé : chaque case de la zone est un trou dans le voile (
   const seen = [], ctx = new Proxy({}, { get: (_, key) => (...args) => { seen.push([key, ...args]); }, set: () => true });
   drawAround(ctx, { left: 10, top: 20, scale: 2, line: 2 }, { source: { width: 40, height: 30 }, cols: 4, rows: 3 }, { cells: ['A1', 'C2'] });
   assert.deepEqual(seen.slice(0, 5), [['beginPath'], ['rect', 10, 20, 80, 60], ['rect', 10, 20, 20, 20], ['rect', 50, 40, 20, 20], ['fill', 'evenodd']]);
+  seen.length = 0;
+  drawAround(ctx, { left: 90, top: 20, scale: 2, across: -2, line: 2 }, { source: { width: 40, height: 30 }, cols: 4, rows: 3 }, { cells: ['A1', 'C2'] });
+  assert.deepEqual(seen.slice(1, 4), [['rect', 90, 20, -80, 60], ['rect', 90, 20, -20, 20], ['rect', 50, 40, -20, 20]], 'dans le miroir, A1 est à droite (IMG-07)');
 });
 
 test('« Case suivante » et le compte restent dans la zone (ZON-10, ETA-15)', () => {

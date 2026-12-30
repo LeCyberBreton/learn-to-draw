@@ -89,7 +89,7 @@ Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| IMG-07 | Retourner le modèle gauche-droite. | « Miroir » retourne l'image de l'étape, le petit rendu final et la grille ; chaque case garde son nom, et les lettres restent lisibles. Il marche aussi case par case, avec « À l'envers » et avec le zoom. Tant qu'il est actif, un texte le rappelle et dit de ne pas dessiner dans ce sens : il sert à comparer avec le dessin vu dans un vrai miroir. Il s'éteint à la sous-étape suivante. | Prévu 0.3 |
+| IMG-07 | Retourner le modèle gauche-droite. | « Miroir » retourne l'image de l'étape, le petit rendu final et la grille ; chaque case garde son nom, et les lettres restent lisibles. Il marche aussi case par case, avec « À l'envers » et avec le zoom. Tant qu'il est actif, un texte sous l'image le rappelle et dit de ne pas dessiner dans ce sens : il sert à comparer avec le dessin vu dans un vrai miroir. Il s'éteint dès qu'on change de sous-étape ou de zone, et n'est pas gardé avec le projet. | Prévu 0.3 |
 
 ## Données personnelles
 

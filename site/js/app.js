@@ -18,7 +18,7 @@ import { free } from './image.js';
 import { inTurns, openAnalysis } from './runner.js';
 import { nextTask } from './pause.js';
 import { createViewer, turnKey } from './viewer.js';
-import { WHOLE, cellAt, keepIn, maxZoom } from './zoom.js';
+import { WHOLE, cellAt, keepIn, maxZoom, onImage } from './zoom.js';
 import { cropPhoto, cropPieces, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
@@ -56,7 +56,7 @@ const st = {
   img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned, shaded, tally } ; tally : ce que chaque case apporte à la durée d'une zone, de `tallySteps()` (CPX-04) ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; shaded : les ombres d'une zone sont commencées, le nombre de tons ne change plus ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
-  grid: true, flip: false, orig: false, map: true, detail: 3, // map : la carte d'aide est affichée (ETA-19)
+  grid: true, flip: false, mirror: false, orig: false, map: true, detail: 3, // mirror : le modèle est retourné gauche-droite, jusqu'à la sous-étape suivante (IMG-07) ; map : la carte d'aide est affichée (ETA-19)
   look: WHOLE,      // ce que le zoom montre, sur l'étape comme sur le rendu final (UX-13)
   cells: null,      // le mode case par case, choisi par la personne pour cette leçon ; `null` : d'office, selon la sous-étape (ETA-12)
   cell: null,       // { c, r } : la case ouverte
@@ -1277,7 +1277,7 @@ function renderStep() {
   const { id, n, step, tone } = now(), last = st.at === st.lesson.length - 1, { age, img } = st, { zones } = spot(), i = zoneRank();
   if (i >= 0 && (tone > 0 || step === 'affiner')) img.shaded = true;
   st.grid = n <= EXPS[st.exp].gridTo;
-  st.orig = false;
+  st.orig = st.mirror = false;
   st.map = true;
   $('dots').innerHTML = [...new Set(st.lesson.map(s => s.step))].map((s, i) =>
     `<li ${s === step ? 'class="now" aria-current="step"' : i + 1 < n ? 'class="done"' : ''}><span>${i + 1}</span><b>${stepNames[s]}</b></li>`).join('');
@@ -1383,11 +1383,13 @@ function draw() {
     showCells();
     paintView();
     paintCell();
-    for (const [b, on] of [['t-grid', st.grid], ['t-flip', st.flip], ['t-orig', st.orig], ['t-map', st.map]]) $(b).setAttribute('aria-pressed', String(on));
+    for (const [b, on] of [['t-grid', st.grid], ['t-flip', st.flip], ['t-mirror', st.mirror], ['t-orig', st.orig], ['t-map', st.map]]) $(b).setAttribute('aria-pressed', String(on));
     $('legend').hidden = !hasMap(now()) || !st.map || st.orig;
     for (const li of $('legend').children) li.hidden = !li.dataset.on.split(' ').includes(now().id);
   }
   for (const id of ['cv', 'cell-cv', 'goal-small', 'goal-big']) $(id).classList.toggle('flip', st.flip);
+  const note = st.mirror ? text('mirrorNote', st.age) : '';
+  for (const el of document.querySelectorAll('.mirror')) if (el.textContent !== note) el.textContent = note; // lu seulement quand il change
   showLook();
   for (const viewer of viewers) viewer.fit();
   redraw();
@@ -1513,10 +1515,10 @@ function fillCell() {
   $('cell-passes').hidden = !cellPasses().length;
 }
 
-/** La case où mène une flèche de l'écran ; à l'envers, elle va dans l'autre sens. */
+/** La case où mène une flèche de l'écran ; à l'envers ou dans le miroir, elle va dans l'autre sens. */
 function nextOnScreen(button) {
-  const [dx, dy] = button.dataset.move.split(' ').map(Number), way = st.flip ? -1 : 1;
-  return neighbour(st.cell, way * dx, way * dy, st.img.cols, st.img.rows);
+  const [dx, dy] = button.dataset.move.split(' ').map(Number);
+  return neighbour(st.cell, ...onImage(dx, dy, st), st.img.cols, st.img.rows);
 }
 
 /** Les points de passage de la case (ETA-13), cherchés sur la page : la case voisine a les mêmes. */
@@ -1607,11 +1609,11 @@ async function paintCell() {
 
 /** Ce que montre la case : sa propre image si elle est peinte pour cette sous-étape, sinon la page agrandie. */
 function cellScene() {
-  const { near, img, cell, flip, painted } = st;
+  const { near, img, cell, flip, mirror, painted } = st;
   if (!near || !img) return null;
   const { cols, rows } = img, own = near.painted?.id === (st.orig ? 'photo' : now().id);
   const { spots, over } = (own ? near.painted : painted) ?? {}, area = own ? near.area : { x: 0, y: 0, w: 1, h: 1 };
-  return { source: own ? sheets.cell : sheets.step, area, cell, cols, rows, flip, busy: near.busy, passes: cellPasses(), spots: own ? spots : [], over };
+  return { source: own ? sheets.cell : sheets.step, area, cell, cols, rows, flip, mirror, busy: near.busy, passes: cellPasses(), spots: own ? spots : [], over };
 }
 
 /** L'image de la case, créée au démarrage. */
@@ -1687,10 +1689,10 @@ function setupZoom() {
   const scene = (source, more) => () => st.img && { source, cols: st.img.cols, rows: st.img.rows, look: st.look, home: homeLook(), most: mostZoom(), ...more() };
   const views = {
     'sheet-cv': scene(sheets.step, () => ({ margin: true, grid: true, look: WHOLE })), // sans zoom : celui de la leçon attend le retour
-    cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, over: st.painted?.over, ...zoneMarks(st.painted?.spots) })),
+    cv: scene(sheets.step, () => ({ margin: true, grid: st.grid, flip: st.flip, mirror: st.mirror, over: st.painted?.over, ...zoneMarks(st.painted?.spots) })),
     'goal-cv': scene(sheets.goal, () => ({})),
-    'goal-small': scene(sheets.goal, () => ({ flip: st.flip })),
-    'goal-big': scene(sheets.goal, () => ({ margin: st.grid, grid: st.grid, flip: st.flip }))
+    'goal-small': scene(sheets.goal, () => ({ flip: st.flip, mirror: st.mirror })),
+    'goal-big': scene(sheets.goal, () => ({ margin: st.grid, grid: st.grid, flip: st.flip, mirror: st.mirror }))
   };
   for (const [id, view] of Object.entries(views)) {
     const box = $(id).closest('.lens');
@@ -1777,6 +1779,7 @@ function boot() {
 
   $('t-grid').addEventListener('click', () => { st.grid = !st.grid; draw(); });
   $('t-flip').addEventListener('click', () => { st.flip = !st.flip; draw(); });
+  $('t-mirror').addEventListener('click', () => { st.mirror = !st.mirror; draw(); });
   $('t-orig').addEventListener('click', () => { st.orig = !st.orig; draw(); });
   $('t-map').addEventListener('click', () => { st.map = !st.map; draw(); });
   $('b-tips').addEventListener('click', () => { showTips(true); $('st-stuck').focus(); });

@@ -23,8 +23,8 @@ function drawEdges(ctx, { left, top, line }, edges, w, h) {
 }
 
 /** Estompe tout sauf la zone en cours, et trace son bord (ZON-10). */
-export function drawAround(ctx, { left, top, scale, line }, { source, cols, rows }, zone) {
-  const w = source.width * scale / cols, h = source.height * scale / rows;
+export function drawAround(ctx, { left, top, scale, across = scale, line }, { source, cols, rows }, zone) {
+  const w = source.width * across / cols, h = source.height * scale / rows;
   ctx.beginPath();
   ctx.rect(left, top, cols * w, rows * h);
   for (const { c, r } of zone.cells.map(cellFrom)) ctx.rect(left + c * w, top + r * h, w, h);

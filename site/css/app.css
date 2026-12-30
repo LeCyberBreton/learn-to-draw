@@ -155,6 +155,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 #cell-view .note { margin: .5rem 0 0; }
 #cell-view .note:empty { display: none; }
 canvas.flip { transform: rotate(180deg); }
+.mirror { margin: .5rem 0; color: var(--ink); font-weight: 600; }
+.mirror:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { #cv, #cell-cv, #goal-small, #goal-big { transition: none; } }
 
 /* Le rendu final à côté de l'étape : dessous en petit sur un téléphone, en haut à droite sur un écran plus large (IMG-11). */
