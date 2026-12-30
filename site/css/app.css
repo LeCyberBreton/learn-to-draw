@@ -188,7 +188,7 @@ summary::before { content: "+"; flex: none; width: 1em; color: var(--accent-d); 
 .tips { margin: 0 0 .5rem; padding-left: 1.2rem; }
 .tips li { margin-bottom: .4rem; }
 .more .chip { margin-bottom: .5rem; }
-#warm, #voice-help { padding-block: .3rem; }
+#warm, #voice-help, #sleep-help { padding-block: .3rem; }
 /* La phrase lue : un fond et un trait dessous, pour ne pas dépendre de la couleur (VOI-04). */
 mark { background: var(--tint); color: inherit; text-decoration: underline 3px var(--accent); text-underline-offset: .2em; }
 #voice { margin-top: .8rem; }

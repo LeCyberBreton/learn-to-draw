@@ -38,7 +38,7 @@ chiffre se règle par la mesure ou par un essai. Les durées sont des valeurs in
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| PRJ-16 | Le téléphone ne se met pas en veille pendant qu'on dessine. | L'écran reste allumé tant qu'une sous-étape est affichée, et de nouveau quand on revient à l'application. La veille normale revient dès qu'on quitte la leçon, pendant une pause (MIN-04) et après une heure sans toucher l'écran. Si le navigateur ne sait pas le faire ou refuse, la leçon continue et un conseil dit comment allonger la mise en veille dans les réglages de l'appareil. | Prévu 0.3 |
+| PRJ-16 | Le téléphone ne se met pas en veille pendant qu'on dessine. | L'écran reste allumé tant qu'une sous-étape est affichée, et de nouveau quand on revient à l'application. La veille normale revient dès qu'on quitte la leçon, pendant une pause (MIN-04) et après une heure sans toucher l'écran. Si le navigateur ne sait pas le faire ou refuse, la leçon continue et un conseil dit comment allonger la mise en veille dans les réglages de l'appareil ; après un refus, l'application redemande au geste suivant, et le conseil disparaît si elle l'obtient. | Prévu 0.3 |
 
 ## Chronomètre et pauses (MIN, SEN)
 

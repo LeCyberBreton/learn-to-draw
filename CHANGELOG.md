@@ -10,6 +10,8 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 
 - Le bouton ou le geste « retour » de l'appareil revient à l'écran d'avant, au lieu de quitter l'application. Pendant la leçon, il
   revient à la sous-étape précédente, puis au dessin à atteindre, sans fermer la photo ; une fenêtre ouverte se ferme d'abord (UX-03).
+- L'écran reste allumé pendant la leçon. La veille normale revient hors de la leçon, ou après une heure sans toucher l'écran. Si le
+  navigateur ne le permet pas, un conseil dit comment allonger la mise en veille (PRJ-16).
 
 ## [0.1.34] - 2026-12-30
 
