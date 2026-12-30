@@ -29,6 +29,7 @@
     <symbol id="i-turnleft" viewBox="0 0 24 24"><path d="M20 11H10v9h10zM16 6h-5a6 6 0 0 0-6 6v2M2 11l3 3 3-3"/></symbol>
     <symbol id="i-turnright" viewBox="0 0 24 24"><path d="M4 11h10v9H4zM8 6h5a6 6 0 0 1 6 6v2M22 11l-3 3-3-3"/></symbol>
     <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
     <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -38,6 +39,7 @@
     <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6a8 8 0 0 1 0 12"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-keep" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5l-6 5z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   </svg>
 
@@ -147,6 +149,11 @@
         <p id="offline-now"></p>
         <p class="mute" id="offline-help" data-t="offlineHelp" hidden></p>
       </div>
+      <div class="card" data-stored hidden>
+        <h3 data-t="projectTitle"></h3>
+        <p id="project-safe"></p>
+        <p class="mute" data-t="projectRisk"></p>
+      </div>
       <div class="card">
         <h3 data-t="privacyTitle"></h3>
         <p data-t="privacyIntro"></p>
@@ -167,6 +174,13 @@
       <p data-t="privacyWhere"></p>
       <h3 data-t="privacyPhotoTitle"></h3>
       <p data-t="privacyPhoto"></p>
+      <!-- Le projet gardé : seulement s’il peut y en avoir un (SUI-02) -->
+      <div id="privacy-project" hidden>
+        <h3 data-t="projectTitle"></h3>
+        <p data-t="privacyProject"></p>
+        <p id="project-state" role="status"></p>
+        <button class="btn" data-stored data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
+      </div>
       <h3 data-t="privacyNetTitle"></h3>
       <p data-t="privacyNet"></p>
       <p data-t="privacyReports"></p>
@@ -431,6 +445,10 @@
             <button class="chip" id="t-watch" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-t="watchButton"></span></button>
             <p id="watch" role="timer" hidden></p>
           </div>
+          <div class="keep">
+            <button class="chip" data-keep hidden><svg class="ico" aria-hidden="true"><use href="#i-keep"/></svg><span data-t="keepButton"></span></button>
+            <p class="note" data-keep-now role="status"></p>
+          </div>
         </div>
         <div id="lesson-say">
           <p class="paper" id="st-paper" data-read></p>
@@ -491,7 +509,11 @@
     <section id="s-pause" class="screen" hidden>
       <h2 tabindex="-1" data-t="restTitle"></h2>
       <p data-t="restText"></p>
-      <p class="note" data-t="restKeep"></p>
+      <p class="note" id="rest-keep" data-t="restKeep"></p>
+      <div class="keep">
+        <button class="btn big ghost" data-keep hidden><svg class="ico" aria-hidden="true"><use href="#i-keep"/></svg><span data-t="keepButton"></span></button>
+        <p class="note" data-keep-now role="status"></p>
+      </div>
       <button class="btn big" id="b-rest-end"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-t="restEnd"></span></button>
     </section>
 
@@ -499,6 +521,11 @@
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>
+      <div class="card" id="end-project" hidden>
+        <p data-t="endProject"></p>
+        <button class="chip" data-erase><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
+      </div>
+      <p class="note" id="end-state" role="status"></p>
       <div class="nav">
         <button class="btn ghost" id="b-again"><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg><span data-t="reviewSteps"></span></button>
         <button class="btn" id="b-new"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="newPhoto"></span></button>
@@ -521,6 +548,27 @@
       <canvas id="goal-big" role="img" data-t-label="goalLabel"></canvas>
     </div>
     <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
+  </dialog>
+
+  <!-- Garder le projet : ce qui est enregistré, où, et comment l'effacer (SUI-02) -->
+  <dialog id="d-keep" aria-labelledby="keep-title">
+    <h2 id="keep-title" tabindex="-1" autofocus data-t="keepTitle"></h2>
+    <p id="keep-over" data-t="keepOver" hidden></p>
+    <p data-t="keepText"></p>
+    <p data-t="keepShared"></p>
+    <form class="nav" method="dialog">
+      <button class="btn ghost"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="cancel"></span></button>
+      <button class="btn" id="b-keep-yes"><svg class="ico" aria-hidden="true"><use href="#i-keep"/></svg><span data-t="keepYes"></span></button>
+    </form>
+  </dialog>
+
+  <dialog id="d-erase" aria-labelledby="erase-title">
+    <h2 id="erase-title" data-t="eraseTitle"></h2>
+    <p data-t="eraseText"></p>
+    <form class="nav" method="dialog">
+      <button class="btn ghost" autofocus><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="cancel"></span></button>
+      <button class="btn" id="b-erase-yes"><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="eraseYes"></span></button>
+    </form>
   </dialog>
 
   <dialog id="d-install" aria-labelledby="d-title">

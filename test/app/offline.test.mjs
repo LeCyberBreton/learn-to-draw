@@ -125,13 +125,18 @@ test('la vie privée s’ouvre depuis le niveau et les réglages, et dit quoi, o
   assert.equal(canOffer('s-vieprivee'), false, 'une photo peut être ouverte');
 });
 
-test('la seule donnée enregistrée est celle que l’écran annonce : le niveau et les réglages d’affichage, de lecture et de crayons (PRV-05)', () => {
+test('les seules données enregistrées sont celles que l’écran annonce : le niveau, les réglages, et le projet gardé à la demande (PRV-05, SUI-02)', () => {
   const scripts = files(site).filter(f => f.endsWith('.js')).map(f => read(`site/${nameFrom(site, f)}`)).join('\n');
   assert.deepEqual(scripts.match(/\.setItem\([^,]+/g), ['.setItem(PROFILE_KEY']);
   assert.match(app, /setItem\(PROFILE_KEY, JSON\.stringify\(\{ age: st\.age, exp: st\.exp, course: st\.course, all: st\.all, read: st\.read, one: st\.one \}\)\)/);
   for (const age of ['ado', 'adulte', 'senior']) assert.match(text('privacyKept', age), /réglages d’affichage, de lecture et de crayons/, age);
   assert.match(text('privacyKept', 'enfant'), /tes réglages/);
-  assert.doesNotMatch(scripts, /\b(?:sessionStorage|indexedDB|document\.cookie|showSaveFilePicker)\b/);
+  assert.doesNotMatch(scripts, /\b(?:sessionStorage|document\.cookie|showSaveFilePicker)\b/);
+  // La base de données n'est ouverte que par store.js, et n'est écrite qu'après « Garder ».
+  assert.equal(scripts.match(/\bindexedDB\b/g).length, read('site/js/store.js').match(/\bindexedDB\b/g).length);
+  assert.equal(app.match(/keeper\.keep\(/g).length, 1);
+  assert.match(app, /\$\('b-keep-yes'\)\.addEventListener\('click', keepProject\)/);
+  for (const age of Object.keys(AGES)) assert.match(text('privacyProject', age), /« Reprendre plus tard »/, age);
 });
 
 /** Ce qui mène hors de l'application : un lien, une fenêtre ou un changement d'adresse. */

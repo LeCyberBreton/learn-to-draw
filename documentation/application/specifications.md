@@ -79,7 +79,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | PHO-01 | Choisir une photo de l'appareil ou en prendre une.                    | Le bouton ouvre le sélecteur d'images du système (galerie ou appareil photo) ; JPEG, PNG et WebP sont lus, jusqu'à 24 mégapixels au moins (PRJ-01), l'orientation de la photo est respectée. La personne dit d'abord si c'est une photo ou un dessin (PRJ-19). | Fait 0.1.0 |
 | PHO-02 | Essayer sans photo.                                                   | « Essayer avec l'image d'exemple » ouvre la leçon sur une image dessinée par le code, sans réseau.      | Fait 0.1.0 |
 | PHO-03 | Cases carrées.                                                        | La partie gardée (PHO-06) est ajustée au centre pour que les cases de la grille soient carrées, sur la feuille choisie (PRJ-06).          | Fait 0.1.0 |
-| PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image ; elle n'est pas enregistrée et disparaît à la fermeture.     | Fait 0.1.0 |
+| PHO-04 | La photo reste sur l'appareil.                                        | Aucune requête réseau ne contient l'image. Elle n'est pas enregistrée et disparaît à la fermeture, sauf si la personne demande de garder son projet : une copie réduite de la partie dessinée reste alors sur l'appareil, jusqu'à son effacement ([SUI-02](seance.md#garder-un-projet-sui-don), Prévu 0.3). | Fait 0.1.0 |
 | PHO-05 | Une image illisible est signalée.                                     | Un message dit ce qui s'est passé, pourquoi, et propose une autre photo, au ton de l'âge (UX-05) ; l'application reste utilisable.                           | Fait 0.1.0 |
 | PHO-06 | Recadrer soi-même le sujet.                                           | Un cadre déplaçable choisit la partie gardée avant la leçon (CAD-01, CAD-02), avec un rapport au choix et des quarts de tour (CAD-03, CAD-04). Le résultat de l'analyse permet d'y revenir (CAD-06). | Fait 0.1.11 |
 
@@ -178,8 +178,6 @@ lot concerné :
 
 | Exigence | Ce qui change en 0.3 |
 | -------- | -------------------- |
-| PHO-04, ANA-01 | La photo disparaît toujours à la fermeture, sauf si la personne demande de garder son projet : une copie réduite de la partie recadrée reste alors sur l'appareil (SUI-02, DON-06). |
-| PRV-05 et le registre du § 8 | Ils ajoutent le projet gardé et le bouton pour l'effacer (SUI-08). |
 | NIV-03 | Changer de niveau pendant une leçon ne fait plus choisir la photo de nouveau (NIV-12). |
 | UX-01 | L'accueil propose aussi « Reprendre », s'il y a un projet gardé (UX-02). |
 | ETA-02, ETA-10 | La durée est annoncée par zone, quand il y a des zones (MIN-01). |
@@ -194,11 +192,15 @@ traitements (FON-009, RGPD-010) :
 
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
-| Photo choisie par la personne | Construire la leçon | Aucune collecte : la photo ne quitte pas l'appareil | Le temps de la leçon, jamais enregistrée (PHO-04) | Mémoire du navigateur |
+| Photo choisie par la personne | Construire la leçon | Aucune collecte : la photo ne quitte pas l'appareil | Le temps de la leçon ; enregistrée seulement à la demande, voir la ligne suivante (PHO-04) | Mémoire du navigateur |
+| Projet gardé, images : la partie dessinée de la photo, telle que la leçon l'utilise, et une copie JPEG de 3 200 pixels au plus | Reprendre la leçon (SUI-02, DON-06) | Aucune collecte : elles ne quittent pas l'appareil | Seulement à la demande ; jusqu'à l'effacement ou au remplacement du projet, ou à l'effacement des données du site | Base de données du navigateur |
+| Projet gardé, place : âge et expérience au départ, feuille, grille, réglages de la leçon, score, sous-étape, cases faites, et un numéro tiré au hasard | Reprendre au même endroit (PRJ-15), ne pas confondre deux onglets (SUI-02) | Aucune collecte : elle ne quitte pas l'appareil | Comme les images du projet | Base de données du navigateur |
 | Tranche d'âge, expérience, parcours, choix « Tout afficher », « Lire chaque étape » et « J'ai un seul crayon » | Adapter la leçon (NIV-03, NIV-14, ETA-17, ETA-18, VOI-05) | Aucune collecte : le choix ne quitte pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 | Temps passé sur la leçon | Chronomètre et pauses (MIN-02, MIN-03) | Aucune collecte : il ne quitte pas l'appareil | Le temps de la leçon, jamais enregistré | Mémoire du navigateur |
 | Adresse IP | Livrer les pages du site | Intérêt légitime : faire fonctionner et protéger le site | Aucune par le projet ; durée fixée par l'hébergeur | Cloudflare, hébergeur (États-Unis, réseau mondial) |
 | Rapport d'erreur réseau : adresse du fichier demandé, type d'erreur, navigateur, adresse IP de l'envoi | Signaler à l'hébergeur un chargement raté | Intérêt légitime de l'hébergeur : surveiller son réseau | Aucune par le projet ; Cloudflare indique ne pas garder l'adresse IP et en tirer le pays, la zone et le fournisseur d'accès ; durée du reste non trouvée | Cloudflare, hébergeur (États-Unis, réseau mondial) |
+
+Le projet gardé n'est pas encore proposé : tant que la reprise (UX-02) n'est pas livrée, l'application n'enregistre aucune image.
 
 Les rapports d'erreur réseau (*Network Error Logging*) sont demandés par Cloudflare, pas par le projet :
 voir [Publication](publication.md#en-têtes-et-redirections).

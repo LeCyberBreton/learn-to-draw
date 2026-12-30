@@ -28,6 +28,9 @@ import { afterLevel, afterSettings, beforeAnalysis, beforeCrop, beforeSheet, dep
 import { followBack } from './trail.js';
 import { keepAwake } from './awake.js';
 import { createSession } from './session.js';
+import { COPY_QUALITY, COPY_SIDE, OFFERED, bareJpeg, projectOf } from './project.js';
+import { createStore } from './store.js';
+import { createKeeper, shownFor } from './keeper.js';
 
 const $ = id => document.getElementById(id);
 const PROFILE_KEY = 'dessin-profil';
@@ -81,6 +84,9 @@ let awake;
 /** Le chronomètre et les pauses, suivis dès le démarrage. */
 let session;
 
+/** Le projet gardé sur l'appareil, suivi dès le démarrage. */
+let keeper;
+
 /** Affiche un seul écran. */
 function show(id) {
   reader.stop();
@@ -119,6 +125,7 @@ function fillTexts() {
   $('privacy-erase').textContent = text('privacyErase', st.age, { site: location.host });
   fillSleep();
   fillOffline();
+  fillKept();
 }
 
 // ---------- Retour ----------
@@ -184,7 +191,7 @@ function skipRest() {
   noticeOffline(); // il attendait peut-être
 }
 
-/** Ouvre l'écran de pause ; tout reste en mémoire, rien n'est enregistré (MIN-04). */
+/** Ouvre l'écran de pause ; tout reste en mémoire, et la pause n'enregistre rien d'elle-même (MIN-04). */
 function startRest() {
   session.rest();
   go('s-pause');
@@ -207,6 +214,114 @@ function setupSession() {
   $('b-rest-skip').addEventListener('click', skipRest);
   $('b-rest-end').addEventListener('click', endRest);
   $('t-watch').addEventListener('click', session.toggle);
+}
+
+// ---------- Projet gardé ----------
+
+/** La réponse du navigateur à la demande de garder les données (DON-04) ; `null` : inconnue. */
+let safe = null;
+
+/** Dit dans la leçon et sur l'écran de pause où en est l'enregistrement. */
+function keepText({ busy, mine, problem }) {
+  const { age } = st;
+  if (busy) return text('keepBusy', age);
+  if (problem === 'full') return text('keepFull', age);
+  if (problem === 'newer') return text('projectNewer', age);
+  if (problem === 'late') return text('keepLate', age);
+  if (problem === 'gone') return text('keepGone', age);
+  if (problem === 'blocked') return text('keepBlocked', age);
+  return mine ? text('keepDone', age) : '';
+}
+
+/** Dit dans la vie privée ce qui est gardé. */
+function storedText({ stored, problem }) {
+  const { age } = st;
+  if (problem === 'erase') return text('eraseFailed', age);
+  if (stored === 'broken') return text('projectBroken', age);
+  if (stored === 'newer') return text('projectNewer', age);
+  return stored === 'kept' ? text('projectOne', age) : text('projectNone', age);
+}
+
+/** Montre l'état du projet gardé partout où il se voit. Tant qu'il n'est pas proposé et que rien n'est gardé, rien n'apparaît. */
+function fillKept() {
+  if (!keeper) return;
+  const now = keeper.now(), shown = shownFor({ offered: OFFERED, ...now });
+  const write = (el, s) => { if (el.textContent !== s) el.textContent = s; }; // lu seulement quand il change
+  for (const b of document.querySelectorAll('[data-keep]')) { b.hidden = !shown.button; b.setAttribute('aria-disabled', String(now.busy)); }
+  for (const el of document.querySelectorAll('[data-keep-now]')) write(el, keepText(now));
+  $('rest-keep').hidden = shown.mine;
+  for (const el of document.querySelectorAll('[data-stored]')) el.hidden = !shown.stored;
+  $('privacy-project').hidden = !shown.told;
+  write($('project-state'), storedText(now));
+  $('end-project').hidden = !shown.mine;
+  $('project-safe').textContent = safe ? text('projectSafe', st.age) : text('projectUnsafe', st.age);
+}
+
+/** Relit ce qui est gardé, et si le navigateur a promis de le garder. */
+async function checkKept() {
+  safe = await navigator.storage?.persisted?.().catch(() => null) ?? null;
+  await keeper.look();
+}
+
+/** Les images à garder : celle de la leçon, telle quelle, pour retrouver les mêmes traits, et une copie plus grande pour les cases (DON-06). */
+async function pictureOf({ file, origin, rgba, w, h, cols, rows }) {
+  let copy = null;
+  if (file && origin) {
+    try {
+      const canvas = await cropPhoto(file, COPY_SIDE, inPhoto({ x: 0, y: 0, w: 1, h: 1 }, origin, cols / rows), origin.turns);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', COPY_QUALITY));
+      copy = bareJpeg(new Uint8Array(await blob.arrayBuffer()));
+      canvas.width = 0;
+    } catch (e) { /* fichier illisible ou mémoire pleine : les cases viendront de l'image de la leçon */ }
+  }
+  return { rgba, copy };
+}
+
+/** Le projet que la fenêtre propose de remplacer. */
+let over = null;
+
+/** « Reprendre plus tard » : dit ce qui sera gardé, et demande avant de remplacer un autre projet (SUI-02). */
+async function askKeep() {
+  const { screen } = st;
+  if (keeper.now().busy) return;
+  await keeper.look();
+  if (st.screen !== screen || openDialog()) return; // la personne est partie entre-temps
+  over = keeper.now().other;
+  $('keep-over').hidden = over === null;
+  $('d-keep').showModal(); trail.sync();
+}
+
+/** Garde le projet, puis demande au navigateur de ne pas l'effacer de lui-même (DON-04). */
+async function keepProject() {
+  const { screen } = st, state = await keeper.keep(over);
+  if (state === 'other') { if (st.screen === screen) askKeep(); return; } // gardé entre-temps par un autre onglet
+  if (state !== 'kept') return;
+  if (st.screen === screen && !openDialog() && document.activeElement === document.body) focusHere(); // le bouton a disparu
+  safe = await navigator.storage?.persist?.().catch(() => null) ?? null;
+  fillKept();
+}
+
+/** Le clavier repart du titre de l'écran, sans faire défiler la page. */
+function focusHere() {
+  document.querySelector(`#${st.screen} h2`).focus({ preventScroll: true });
+}
+
+async function eraseProject() {
+  const erased = await keeper.erase();
+  $('end-state').textContent = erased ? text('projectNone', st.age) : text('eraseFailed', st.age);
+  if (erased) focusHere(); // le bouton a disparu
+}
+
+function setupKept() {
+  keeper = createKeeper({
+    store: createStore(), picture: pictureOf, onChange: fillKept,
+    lesson: () => st.img?.begun ? { owner: st.img, project: projectOf(st) } : null
+  });
+  for (const b of document.querySelectorAll('[data-keep]')) b.addEventListener('click', askKeep);
+  for (const b of document.querySelectorAll('[data-erase]')) b.addEventListener('click', () => { $('d-erase').showModal(); trail.sync(); });
+  $('b-keep-yes').addEventListener('click', keepProject);
+  $('b-erase-yes').addEventListener('click', eraseProject);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keeper.flush(); });
 }
 
 // ---------- Réglages ----------
@@ -244,6 +359,7 @@ function openSettings() {
   st.from = st.screen;
   go('s-reglages');
   checkOffline();
+  checkKept();
 }
 
 /** Revient là où la personne était, à la même étape si une leçon est ouverte. */
@@ -263,6 +379,7 @@ function closeSettings() {
 function openPrivacy() {
   st.privacyFrom = st.screen;
   go('s-vieprivee');
+  checkKept();
 }
 
 function closePrivacy() {
@@ -440,6 +557,7 @@ function prepare() {
 
 /** Oublie l'image de la leçon et arrête son analyse. */
 function dropImage() {
+  keeper.flush(); // la place d'un projet gardé, avant de l'oublier
   closeCell();
   st.img?.analysis.close();
   st.img = null;
@@ -797,6 +915,8 @@ function startLesson() {
   setLook(WHOLE);
   resetDetail();
   session.begin();
+  keeper.look();
+  $('end-state').textContent = '';
   openLesson();
 }
 
@@ -838,6 +958,7 @@ function renderStep() {
   showTones();
   focusTitle();
   trail.sync();
+  keeper.track();
   if (st.read) reader.start(); // dans le même geste : certains navigateurs l'exigent
 }
 
@@ -882,6 +1003,7 @@ function countTones(count) {
   st.at = st.lesson.findIndex(s => s.step === step && s.sub === Math.min(sub, s.of));
   if (st.screen === 's-lecon') showTones();
   trail.sync(); // le rang a pu changer
+  keeper.track();
 }
 
 /** Change le nombre de tons du projet (NIV-13). Si le calcul échoue, l'ancien nombre revient avec son image. */
@@ -900,6 +1022,7 @@ async function setTones(count) {
 /** Met à jour les images affichées : celle de l'étape est peinte si elle change, puis chacune prend sa place à l'écran. */
 function draw() {
   if (st.screen === 's-lecon') {
+    keeper.track(); // le détail ou la case ont pu changer
     showCells();
     paintView();
     paintCell();
@@ -1005,6 +1128,7 @@ function showCells() {
 function goToCell(cell) {
   const { cols, rows } = st.img;
   st.cell = cell;
+  keeper.track();
   setLook(keepIn({ zoom: mostZoom(), x: (cell.c + 0.5) / cols, y: (cell.r + 0.5) / rows }, mostZoom()));
   openCell();
   fillCell(); // l'image suit le regard, avec les autres
@@ -1137,6 +1261,7 @@ function setupCells() {
   $('t-done').addEventListener('click', () => {
     const done = doneCells(), name = cellName(st.cell);
     if (!done.delete(name)) done.add(name);
+    keeper.track();
     fillCell();
   });
 }
@@ -1235,6 +1360,7 @@ function boot() {
   choices($('c-kind'), kindTexts, 'kind');
   choices($('c-course'), courseTexts, 'course', fillSettings);
   reader = setupReader(locale);
+  setupKept();
   setupSettings();
   setupPencils();
   setupZoom();

@@ -51,7 +51,7 @@ initiales, regroupées selon ANA-08.
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels, ou 1 600 si le petit côté de l'écran fait au moins 600 px (tablette, ordinateur). Une petite image n'est pas agrandie. L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture (PHO-04). | Fait 0.1.10 |
+| ANA-01 | Travailler sur une image réduite. | Le plus grand côté fait au plus 1 200 pixels, ou 1 600 si le petit côté de l'écran fait au moins 600 px (tablette, ordinateur). Une petite image n'est pas agrandie. L'image d'origine reste en mémoire vive tant que le projet est ouvert, pour CAD-06 et ETA-16. Elle n'est jamais enregistrée, et elle est libérée à l'import suivant ou à la fermeture ; un projet gardé à la demande n'en a qu'une copie réduite, limitée à la partie dessinée (PHO-04). | Fait 0.1.10 |
 | ANA-02 | Garder l'interface disponible. | Le calcul se fait hors du fil principal ; défilement et boutons répondent pendant toute l'analyse. | Fait 0.1.15 |
 | ANA-03 | Montrer l'avancement et pouvoir annuler. | Une barre avance au moins à chaque étape du calcul et ne recule pas ; les lecteurs d'écran l'annoncent (ACC-08) ; « Annuler » arrête en moins de 500 ms et revient à l'écran précédent, avec le même cadre ou la même feuille. | Fait 0.1.15 |
 | ANA-04 | Donner toujours le même résultat. | Deux analyses de la même image avec les mêmes réglages sont identiques ; aucun tirage aléatoire. | Fait 0.1.14 |
@@ -171,7 +171,7 @@ La version 0.2 n'envoie rien. Elle complète
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
 | Photo d'origine, et sa copie en morceaux compressés si elle est grande | Revenir au recadrage (CAD-06), analyser une case agrandie (ETA-16) | Aucune collecte : la photo ne quitte pas l'appareil | Tant que le projet est ouvert, jamais enregistrée (ANA-01) | Mémoire du navigateur |
-| Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert, jamais enregistrés | Mémoire du navigateur |
+| Image de travail, score, tons, traits, rendu final et cases faites | Construire la leçon | Aucune collecte : ils ne quittent pas l'appareil | Tant que le projet est ouvert ; l'image de travail, le score et les cases faites sont enregistrés seulement avec un projet gardé à la demande (SUI-02) | Mémoire du navigateur |
 | Choix « J'ai un seul crayon » et lecture automatique | Adapter les consignes (NIV-14, VOI-05) | Aucune collecte : ces choix ne quittent pas l'appareil | Jusqu'à l'effacement des données du site | Stockage local du navigateur |
 | Photos et avis de la page de calibrage | Régler le score (ANA-08) | Aucune collecte : ils ne quittent pas le poste | Jusqu'à la fermeture de la page ; le tableau exporté, sans image ni nom de fichier, reste où la personne l'enregistre | Mémoire du navigateur |
 | Texte des consignes lues | Lire à voix haute (VOI-01) | Aucune collecte : la voix est locale (VOI-02) | Le temps de la lecture | Synthèse vocale de l'appareil |

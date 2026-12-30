@@ -71,7 +71,7 @@ test('chaque écran a son retour, le même que son bouton « Retour »', () => {
 test('une fenêtre ouverte se ferme d’abord (UX-03)', () => {
   assert.match(body('goBack'), /if \(dialog\) \{ dialog\.close\(\); return; \}/);
   assert.match(body('setupBack'), /depthOf\(place\(\)\) \+ \(openDialog\(\) \? 1 : 0\)[\s\S]*addEventListener\('close', trail\.sync\)/);
-  assert.equal((app + read('site/js/install.js')).match(/\.showModal\(\);\s*(?:draw\(\); trail\.sync|onOpen)\(\)/g).length, page.match(/<dialog/g).length);
+  assert.equal((app + read('site/js/install.js')).match(/\.showModal\(\);\s*(?:(?:draw\(\); )?trail\.sync|onOpen)\(\)/g).length, page.match(/<dialog/g).length);
 });
 
 /** Un historique de navigateur : les traversées arrivent plus tard, comme dans la réalité. */

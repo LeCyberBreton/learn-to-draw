@@ -63,16 +63,17 @@ autre application, ni l'écran éteint.
 ## Garder un projet (SUI, DON)
 
 L'application garde **un seul projet**, sur l'appareil, et seulement si la personne le demande.
-Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04).
+Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04). « Reprendre plus tard »
+reste caché tant que l'accueil ne propose pas « Reprendre » (UX-02).
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| SUI-02 | « Reprendre plus tard ». | Ce bouton est dans la leçon et sur l'écran de pause. La première fois, une phrase dit que la photo sera gardée sur l'appareil et comment l'effacer. Une fois le projet gardé, la place, les cases faites et les zones se mettent à jour toutes seules, sans nouvelle photo. Si un autre projet est déjà gardé, l'application demande avant de le remplacer. | Prévu 0.3 |
-| SUI-08 | Effacer le projet. | « Effacer le projet gardé » est dans « Vie privée » et sur l'écran de fin. Une confirmation précède, avec « Annuler » par défaut. Le projet et sa photo disparaissent aussitôt de l'appareil, sans corbeille ; un test vérifie qu'il n'en reste rien. | Prévu 0.3 |
+| SUI-02 | « Reprendre plus tard ». | Ce bouton est dans la leçon et sur l'écran de pause. Avant d'enregistrer, une fenêtre dit que la photo sera gardée sur l'appareil, sans mot de passe, et comment l'effacer ; « Annuler » n'enregistre rien. Une fois le projet gardé, la place, les cases faites et les zones se mettent à jour toutes seules, sans nouvelle photo. Si un autre projet est déjà gardé, l'application demande avant de le remplacer. | Prévu 0.3 |
+| SUI-08 | Effacer le projet. | « Effacer le projet gardé » est dans « Vie privée », et sur l'écran de fin si le dessin terminé est le projet gardé. Une confirmation précède, avec « Annuler » par défaut. Le projet et sa photo disparaissent aussitôt de l'appareil, sans corbeille ; un test vérifie qu'il n'en reste rien. | Prévu 0.3 |
 | DON-01 | Garder sans bibliothèque (NF-01). | Le projet est dans la base de données du navigateur (IndexedDB), jamais envoyé (PRV-01). | Prévu 0.3 |
 | DON-02 | Numéroter le format. | Le projet porte un numéro de format. Une nouvelle version lit un projet de l'ancienne ; un test le vérifie. Un projet illisible ou d'un format plus récent est signalé, avec le choix de l'effacer, et l'application reste utilisable. | Prévu 0.3 |
 | DON-04 | Demander au navigateur de garder les données. | La demande suit le premier enregistrement. Les réglages en disent le résultat, et rappellent qu'un navigateur peut quand même effacer les données d'un site peu utilisé. | Prévu 0.3 |
-| DON-06 | Garder une copie réduite. | Seule la partie recadrée est gardée, pas la photo d'origine. Sa taille est choisie par la mesure, pour que la case agrandie (ETA-16) garde les petits éléments après une reprise ; la pull request compare avant et après sur le banc d'images. | À confirmer 0.3 |
+| DON-06 | Garder une copie réduite. | Seule la partie dessinée est gardée, pas la photo d'origine : l'image de la leçon telle quelle, pour retrouver les mêmes traits (PRJ-15), et une copie de 3 200 pixels au plus, en JPEG de qualité 85 %, pour les cases. Cette taille est choisie par la mesure, pour que la case agrandie (ETA-16) garde les petits éléments après une reprise ; la pull request compare avant et après sur le banc d'images. | À confirmer 0.3 |
 | DON-07 | Écrire tout ou rien. | Un enregistrement interrompu, ou refusé par manque de place, laisse intact le projet gardé avant ; un message le dit et la leçon continue. Un test simule les deux cas. | Prévu 0.3 |
 | DON-08 | Retirer ce qui est inutile. | La copie n'a ni position, ni appareil, ni date de prise de vue, et le nom du fichier n'est pas gardé ; un test lit les octets de la copie. | Prévu 0.3 |
 
@@ -93,16 +94,13 @@ Sans cette demande, rien ne change : la photo disparaît à la fermeture (PHO-04
 
 ## Données personnelles
 
-Rien n'est envoyé. Ces lignes entreront dans
-[le registre des traitements](specifications.md#8-données-personnelles), et dans l'écran « Vie
-privée » (PRV-05), avec la livraison qui commence à garder chaque donnée :
+Rien n'est envoyé. Le projet gardé et le temps passé sont dans
+[le registre des traitements](specifications.md#8-données-personnelles). Les zones y entreront, comme
+dans l'écran « Vie privée » (PRV-05), avec la livraison qui commence à les garder :
 
 | Donnée | Finalité | Base légale | Conservation | Lieu |
 | ------ | -------- | ----------- | ------------ | ---- |
-| Copie réduite de la partie recadrée de la photo | Reprendre la leçon (SUI-02) | Aucune collecte : elle ne quitte pas l'appareil | Seulement à la demande ; jusqu'à l'effacement ou au remplacement du projet, ou à l'effacement des données du site | Base de données du navigateur |
-| Projet : âge et expérience au départ, feuille, grille, réglages de la leçon, place, cases faites | Reprendre au même endroit (PRJ-15) | Aucune collecte : il ne quitte pas l'appareil | Comme la copie de la photo | Base de données du navigateur |
-| Zones : cases, noms choisis, états | Reprendre au même endroit (PRJ-15, [PRJ-08](zones.md#choisir-et-modifier-les-zones-prj-zon-acc)) | Aucune collecte : elles ne quittent pas l'appareil | Comme la copie de la photo | Base de données du navigateur |
-| Temps passé sur la leçon | Chronomètre et pauses (MIN-02, MIN-03) | Aucune collecte : il ne quitte pas l'appareil | Le temps de la leçon, jamais enregistré | Mémoire du navigateur |
+| Zones : cases, noms choisis, états | Reprendre au même endroit (PRJ-15, [PRJ-08](zones.md#choisir-et-modifier-les-zones-prj-zon-acc)) | Aucune collecte : elles ne quittent pas l'appareil | Comme le projet gardé | Base de données du navigateur |
 
 ## Cas d'abus
 

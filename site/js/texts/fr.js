@@ -147,6 +147,91 @@ export const FR = {
     },
     restEnd: 'Reprendre',
 
+    // Garder un projet
+    cancel: 'Annuler',
+    keepButton: 'Reprendre plus tard',
+    keepTitle: { t: 'Garder ton projet ?', v: 'Garder votre projet ?' },
+    keepText: {
+      enfant: 'L’appli garde ta photo et ta place sur cet appareil. Pour effacer : Réglages, puis « Vie privée ».',
+      t: 'La partie de la photo que tu dessines et ta place dans la leçon seront enregistrées sur cet appareil. Rien n’est envoyé. Tu peux tout effacer quand tu veux : Réglages, puis « Vie privée ».',
+      v: 'La partie de la photo que vous dessinez et votre place dans la leçon seront enregistrées sur cet appareil. Rien n’est envoyé. Vous pouvez tout effacer quand vous voulez : Réglages, puis « Vie privée ».'
+    },
+    keepShared: {
+      enfant: 'Une autre personne sur cet appareil pourra voir ta photo.',
+      t: 'Il n’y a pas de mot de passe : une personne qui utilise le même navigateur pourra ouvrir ton projet.',
+      v: 'Il n’y a pas de mot de passe : une personne qui utilise le même navigateur pourra ouvrir votre projet.'
+    },
+    keepOver: {
+      enfant: 'Attention, un autre projet est déjà gardé. Il sera effacé.',
+      t: 'Un autre projet est déjà gardé. Celui-ci le remplacera, et l’autre sera effacé.',
+      v: 'Un autre projet est déjà gardé. Celui-ci le remplacera, et l’autre sera effacé.'
+    },
+    keepYes: 'Garder',
+    keepBusy: 'Enregistrement…',
+    keepDone: {
+      enfant: 'Projet gardé ! Ta place se met à jour toute seule.',
+      t: 'Projet gardé sur cet appareil. Ta place se met à jour toute seule.',
+      v: 'Projet gardé sur cet appareil. Votre place se met à jour toute seule.'
+    },
+    keepFull: {
+      enfant: 'Il n’y a plus assez de place sur l’appareil. Ta leçon continue, mais elle n’est pas gardée.',
+      t: 'Le projet n’est pas gardé : il manque de la place sur cet appareil. Libère de la place, puis réessaie. Ta leçon continue.',
+      v: 'Le projet n’est pas gardé : il manque de la place sur cet appareil. Libérez de la place, puis réessayez. Votre leçon continue.'
+    },
+    keepBlocked: {
+      enfant: 'Ton projet n’a pas pu être gardé. Ta leçon continue.',
+      t: 'Le projet n’est pas gardé : le navigateur a refusé, par exemple en navigation privée. Ta leçon continue.',
+      v: 'Le projet n’est pas gardé : le navigateur a refusé, par exemple en navigation privée. Votre leçon continue.'
+    },
+    keepLate: {
+      enfant: 'Ta place n’a pas pu être gardée. Continue, l’appli va réessayer.',
+      t: 'Ta place n’a pas pu être mise à jour. L’application réessaie à ton prochain geste.',
+      v: 'Votre place n’a pas pu être mise à jour. L’application réessaie à votre prochain geste.'
+    },
+    keepGone: {
+      enfant: 'Ton projet n’est plus gardé. Il a été effacé ou remplacé ailleurs.',
+      t: 'Ton projet n’est plus gardé : il a été effacé ou remplacé dans une autre fenêtre.',
+      v: 'Votre projet n’est plus gardé : il a été effacé ou remplacé dans une autre fenêtre.'
+    },
+    projectTitle: 'Projet gardé',
+    projectNone: 'Aucun projet gardé.',
+    projectOne: { t: 'Un projet est gardé, avec ta photo.', v: 'Un projet est gardé, avec votre photo.' },
+    projectBroken: {
+      enfant: 'Le projet gardé est abîmé. Tu peux l’effacer.',
+      t: 'Le projet gardé est illisible. Tu peux l’effacer.',
+      v: 'Le projet gardé est illisible. Vous pouvez l’effacer.'
+    },
+    projectNewer: {
+      enfant: 'Le projet gardé vient d’une appli plus récente. Ferme l’appli, puis rouvre-la avec Internet.',
+      t: 'Le projet gardé vient d’une version plus récente de l’application. Ferme-la, puis rouvre-la avec une connexion, ou efface le projet.',
+      v: 'Le projet gardé vient d’une version plus récente de l’application. Fermez-la, puis rouvrez-la avec une connexion, ou effacez le projet.'
+    },
+    projectSafe: 'Le navigateur a promis de garder ces données.',
+    projectUnsafe: 'Le navigateur ne promet pas de garder ces données.',
+    projectRisk: {
+      enfant: 'Si tu ne viens pas pendant longtemps, le projet peut disparaître.',
+      t: 'Un navigateur peut quand même effacer les données d’un site peu utilisé.',
+      v: 'Un navigateur peut quand même effacer les données d’un site peu utilisé.'
+    },
+    projectErase: 'Effacer le projet gardé',
+    eraseTitle: 'Effacer le projet gardé ?',
+    eraseText: {
+      enfant: 'Ta place et la photo gardée seront effacées. On ne peut pas revenir en arrière.',
+      t: 'La photo gardée et ta place dans la leçon disparaissent tout de suite de cet appareil. On ne peut pas revenir en arrière. L’original reste dans ta galerie.',
+      v: 'La photo gardée et votre place dans la leçon disparaissent tout de suite de cet appareil. On ne peut pas revenir en arrière. L’original reste dans votre galerie.'
+    },
+    eraseYes: 'Effacer',
+    eraseFailed: {
+      enfant: 'Le projet n’a pas pu être effacé. Demande à un adulte.',
+      t: 'Le projet n’a pas pu être effacé. Réessaie, ou suis « Tout effacer », dans « Vie privée ».',
+      v: 'Le projet n’a pas pu être effacé. Réessayez, ou suivez « Tout effacer », dans « Vie privée ».'
+    },
+    endProject: {
+      enfant: 'Ton projet est encore gardé, avec ta photo.',
+      t: 'Ton projet est encore gardé sur cet appareil, avec ta photo.',
+      v: 'Votre projet est encore gardé sur cet appareil, avec votre photo.'
+    },
+
     // Hors connexion
     offlineTitle: 'Hors connexion',
     offlineYes: 'Prêt hors connexion : oui.',
@@ -181,6 +266,11 @@ export const FR = {
       enfant: 'L’appli ne garde pas tes photos. Quand tu la fermes, elle les oublie.',
       t: 'Elles ne sont ni envoyées ni enregistrées par l’application. Elle oublie la photo ouverte quand tu la fermes ; l’original reste dans ta galerie.',
       v: 'Elles ne sont ni envoyées ni enregistrées par l’application. Elle oublie la photo ouverte quand vous la fermez ; l’original reste dans votre galerie.'
+    },
+    privacyProject: {
+      enfant: 'Si tu choisis « Reprendre plus tard », l’appli garde ta photo ici. Rien ne part sur Internet.',
+      t: 'Une seule exception : si tu choisis « Reprendre plus tard », la partie de la photo que tu dessines et ta place dans la leçon restent sur cet appareil, jusqu’à ce que tu les effaces. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.',
+      v: 'Une seule exception : si vous choisissez « Reprendre plus tard », la partie de la photo que vous dessinez et votre place dans la leçon restent sur cet appareil, jusqu’à ce que vous les effaciez. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.'
     },
     privacyNetTitle: 'Ce qui passe par Internet',
     privacyNet: {
