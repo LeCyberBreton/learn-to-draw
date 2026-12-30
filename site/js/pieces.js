@@ -10,6 +10,11 @@ export const PIECE = 1024;
 /** La meilleure qualité, qui garde aussi la finesse des couleurs : l'analyse d'une case trouve les mêmes détails que dans le fichier (ETA-16). */
 const FORMAT = { type: 'image/jpeg', quality: 1 };
 
+/** Au-delà, une partie de la photo est réduite par bandes : réunie d'un coup, celle d'un projet à garder prendrait jusqu'à 96 Mo (PERF-06). */
+const WHOLE_PIXELS = 4e6;
+/** Les lignes ajoutées autour d'une bande, une fois réduites : le lissage y trouve les mêmes voisins, sans raccord visible. */
+const EDGE = 4;
+
 /** @typedef {{ x: number, y: number, w: number, h: number }} Box en pixels entiers de la photo */
 /** @typedef {{ w: number, h: number, pieces: { box: Box, bytes: ArrayBuffer }[] }} Pieces la taille de la photo, et ses morceaux */
 
@@ -74,4 +79,45 @@ export async function joinPieces({ w, h, pieces }, part) {
     piece.close();
   }
   return { canvas, part: { ...part, x: part.x - around.x, y: part.y - around.y } };
+}
+
+/**
+ * Les bandes d'une partie réduite à `h` lignes : chacune demande une rangée de morceaux environ.
+ * @param {{ x: number, y: number, w: number, h: number }} part en pixels de la photo
+ * @param {number} h
+ * @returns {{ y: number, h: number, from: number, rows: number, part: { x: number, y: number, w: number, h: number } }[]} `y` et `h` : les lignes à
+ *   garder, sans trou ni recouvrement ; `from` et `rows` : les lignes à dessiner, un peu plus larges ; `part` : ce qu'elles montrent de la photo
+ */
+export function stripsOf(part, h) {
+  const k = part.h / h, each = part.w * part.h > WHOLE_PIXELS ? Math.max(1, Math.floor(PIECE / k)) : h, out = [];
+  for (let y = 0; y < h; y += each) {
+    const end = Math.min(h, y + each), from = Math.max(0, y - EDGE), rows = Math.min(h, end + EDGE) - from;
+    out.push({ y, h: end - y, from, rows, part: { x: part.x, y: part.y + from * k, w: part.w, h: rows * k } });
+  }
+  return out;
+}
+
+/**
+ * Une grande partie de la photo, réduite sans jamais être réunie en entier.
+ * @param {Pieces} photo de `touching()`
+ * @param {{ x: number, y: number, w: number, h: number }} part en pixels de la photo
+ * @param {number} w
+ * @param {number} h
+ * @returns {Promise<OffscreenCanvas>}
+ */
+export async function shrinkPieces(photo, part, w, h) {
+  const out = new OffscreenCanvas(w, h), ctx = out.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  for (const strip of stripsOf(part, h)) {
+    const { canvas, part: { x, y, w: wide, h: tall } } = await joinPieces(touching(photo, strip.part), strip.part);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, strip.y, w, strip.h);
+    ctx.clip();
+    ctx.drawImage(canvas, x, y, wide, tall, 0, strip.from, w, strip.rows);
+    ctx.restore();
+    ctx.getImageData(0, 0, 1, 1); // le dessin est fait : la bande peut être libérée
+    canvas.width = 0;
+  }
+  return out;
 }

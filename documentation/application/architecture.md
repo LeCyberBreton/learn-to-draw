@@ -161,6 +161,8 @@ si la page se cache ou si la leçon se ferme (SUI-02). `createStore()` (`store.j
   dans `UPGRADES` pour lire l'ancien (DON-02).
 - **Pixels tels quels** : un JPEG changerait un peu les traits. Ils prennent 4 à 10 Mo selon l'écran, et l'analyse, toujours la même
   (ANA-04), n'est pas gardée.
+- **Copie d'une grande photo** : `pictureOf()` (`app.js`) la tire des morceaux compressés. `shrinkPieces()` (`pieces.js`) les réduit par bandes, sans
+  réunir la photo, et chaque bande déborde un peu sur ses voisines pour éviter un raccord (PERF-06). Sans morceaux, `cropPhoto()` relit le fichier.
 - **Notes de la photo** : la copie est redessinée, puis `bareJpeg()` en retire tout segment de notes : Exif, XMP, IPTC, commentaires (DON-08).
 
 Taille de la copie (DON-06), mesurée dans Chromium sur l'affiche du banc (S05) à 4 000 × 3 000 pixels, avec du grain. Les traits de 12 cases,
