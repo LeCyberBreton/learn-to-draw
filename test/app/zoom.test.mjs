@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createViewer, smoothingFor, turnKey } from '../../site/js/viewer.js';
-import { TAP_ZOOM, WHOLE, ZOOM_STEP, cellAt, hold, keepIn, maxZoom, pointAt, seen, step, toggle, zoomBy } from '../../site/js/zoom.js';
+import { TAP_ZOOM, WHOLE, ZOOM_STEP, cellAt, hold, keepIn, maxZoom, onImage, pointAt, seen, step, toggle, zoomBy } from '../../site/js/zoom.js';
+import { text } from '../../site/js/texts.js';
 import { read } from './site_files.mjs';
 
 const near = (a, b, why) => { for (const k of Object.keys(b)) assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${why ?? ''} ${k} : ${a[k]} au lieu de ${b[k]}`); };
@@ -116,6 +117,52 @@ test('à l’envers, les gestes suivent ce qu’on voit (IMG-04)', t => {
   scene.look = { zoom: 2, x: 0.5, y: 0.5 };
   point('pointerdown', 300, 200); point('pointermove', 220, 200);
   near(scene.look, { zoom: 2, x: 0.4, y: 0.5 });
+});
+
+test('dans le miroir, les gestes suivent ce qu’on voit, à l’envers aussi (IMG-07)', t => {
+  assert.deepEqual([{}, { mirror: true }, { flip: true }, { flip: true, mirror: true }].map(view => onImage(1, 1, view)), [[1, 1], [-1, 1], [-1, -1], [1, -1]]);
+  const start = { zoom: 2, x: 0.5, y: 0.5 }, { scene, point, key, tap } = open(t, { mirror: true, look: start });
+  key('ArrowRight');
+  assert.ok(scene.look.x < 0.5, 'la droite de l’écran est la gauche de l’image');
+  scene.look = start;
+  point('pointerdown', 300, 200); point('pointermove', 220, 230); point('pointerup', 220, 230);
+  near(scene.look, { zoom: 2, x: 0.4, y: 0.5 - 30 / 640 });
+  Object.assign(scene, { flip: true, look: start });
+  point('pointerdown', 300, 200); point('pointermove', 220, 230); point('pointerup', 220, 230);
+  near(scene.look, { zoom: 2, x: 0.6, y: 0.5 + 30 / 640 }, 'avec « À l’envers »');
+  Object.assign(scene, { flip: false, look: WHOLE });
+  tap(420, 230); tap(420, 230); // aux trois quarts de l'écran : le premier quart de l'image
+  near(pointAt(scene.look, { x: 0.25, y: 0.5 }), { x: 0.25, y: 0.5 });
+});
+
+test('dans le miroir, chaque case garde son nom, et les lettres restent lisibles (IMG-07, GRI-01)', t => {
+  const spots = [{ x: 100, y: 400, tone: 1, room: 200 }], over = { points: [100, 400, 300, 400], ends: [2], dots: [100, 400] };
+  const { scene, viewer, calls } = open(t, { mirror: true, spots, over }), written = () => calls.filter(([name]) => name === 'fillText');
+  viewer.draw();
+  assert.deepEqual(written().slice(1, 6).map(([, s, x]) => [s, Math.round(x)]), [['A', 380], ['B', 300], ['C', 220], ['D', 140], ['E', 60]]);
+  assert.deepEqual(written().slice(6).map(([, s]) => s), ['1', '2', '3', '4'], 'les lignes ne changent pas');
+  assert.equal(Math.round(written()[0][2]), 380, 'le numéro d’un ton suit sa tache');
+  assert.equal(Math.round(calls.find(([name]) => name === 'arc')[1]), 380, 'un repère aussi');
+  // Seule l'image est retournée par le canvas : un texte écrit entre ces deux appels serait illisible.
+  const names = calls.map(([name]) => name), turned = names.indexOf('scale');
+  assert.deepEqual(names.slice(turned - 1, turned + 3), ['translate', 'scale', 'drawImage', 'restore']);
+  assert.equal(names.lastIndexOf('scale'), turned);
+  calls.length = 0;
+  scene.look = { zoom: 4, x: 0.125, y: 0.5 };
+  viewer.draw();
+  assert.deepEqual(written().slice(1).map(([, s]) => s).filter(s => /[A-E]/.test(s)), ['A', 'B'], 'agrandi : la même partie de l’image');
+  assert.deepEqual(calls.find(([name]) => name === 'drawImage').slice(2, 6).map(Math.round), [0, 300, 250, 200]);
+});
+
+test('le miroir se rappelle par un texte, et s’éteint à la sous-étape suivante (IMG-07)', () => {
+  const page = read('site/index.html'), app = read('site/js/app.js'), body = name => app.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
+  assert.match(page, /id="t-mirror" aria-pressed="false" data-t="mirrorButton"/);
+  assert.match(page, /id="d-goal"[\s\S]*?class="note mirror"[\s\S]*?<\/dialog>/, 'le rendu final en grand le dit aussi');
+  assert.match(body('renderStep'), /st\.orig = st\.mirror = false/);
+  assert.match(body('draw'), /st\.mirror \? text\('mirrorNote', st\.age\) : ''/);
+  for (const age of ['enfant', 'ado', 'adulte', 'senior']) assert.match(text('mirrorNote', age), /ne dessinez? pas dans ce sens[\s\S]*vrai miroir/i, age);
+  for (const id of ['cv', 'goal-small', 'goal-big']) assert.match(app, new RegExp(`'?${id}'?: scene\\([^\\n]*mirror: st\\.mirror`), id);
+  assert.match(body('cellScene'), /flip, mirror, busy/);
 });
 
 test('agrandir recopie l’image sans la recalculer, et garde les lettres des cases visibles (PERF-04, UX-13)', t => {

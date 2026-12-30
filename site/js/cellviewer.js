@@ -5,14 +5,15 @@
  * (ETA-14). On change de case au doigt ou avec les flèches du clavier. Les calculs sont dans `cells.js`.
  */
 import { AROUND } from './cells.js';
-import { ARROWS, GRID, GUIDE, drawGuides, drawNumbers, smoothingFor } from './viewer.js';
+import { ARROWS, GRID, GUIDE, drawGuides, drawNumbers, smoothingFor, turnOver } from './viewer.js';
+import { onImage } from './zoom.js';
 
 /** Un appui ne bouge pas de plus que cela, et un glissement change de case à partir de là, en pixels CSS. */
 const TAP_MOVE = 10, SWIPE = 40;
 
 /**
  * @typedef {{ source: HTMLCanvasElement, area: { x: number, y: number, w: number, h: number }, cell: { c: number, r: number }, cols: number, rows: number,
- *   flip?: boolean, busy?: boolean, passes?: { x: number, y: number }[], spots?: object[], over?: object | null }} CellScene
+ *   flip?: boolean, mirror?: boolean, busy?: boolean, passes?: { x: number, y: number }[], spots?: object[], over?: object | null }} CellScene
  *   `source` : une image peinte, et `area` : la partie de la page qu'elle montre
  */
 
@@ -41,9 +42,9 @@ export function createCellViewer(canvas, getScene, { box, onMove }) {
     if (!size) fit();
     const scene = size && getScene();
     if (!scene) return;
-    const { source, area, cell: { c, r }, cols, rows, busy = false, passes = [], spots = [], over = null } = scene, { wide, m, side, dots } = size;
+    const { source, area, cell: { c, r }, cols, rows, busy = false, passes = [], spots = [], over = null, mirror = false } = scene, { wide, m, side, dots } = size;
     const one = side / (1 + 2 * AROUND); // le côté de la case
-    const X = x => m + (x * cols - c + AROUND) * one, Y = y => m + (y * rows - r + AROUND) * one;
+    const across = x => m + (x * cols - c + AROUND) * one, X = x => mirror ? 2 * m + side - across(x) : across(x), Y = y => m + (y * rows - r + AROUND) * one;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dots, 0, 0, dots, 0, 0);
     ctx.fillStyle = '#fff';
@@ -57,11 +58,15 @@ export function createCellViewer(canvas, getScene, { box, onMove }) {
     const x1 = Math.min(area.x + area.w, (c + 1 + AROUND) / cols), y1 = Math.min(area.y + area.h, (r + 1 + AROUND) / rows);
     const kx = source.width / area.w, ky = source.height / area.h;
     ctx.imageSmoothingQuality = smoothingFor(cols * one / kx * dots);
-    ctx.drawImage(source, (x0 - area.x) * kx, (y0 - area.y) * ky, (x1 - x0) * kx, (y1 - y0) * ky, X(x0), Y(y0), X(x1) - X(x0), Y(y1) - Y(y0));
-    const line = Math.max(side / 350, 1.5), place = { left: X(area.x), top: Y(area.y), scale: cols * one / kx, m, w: side, h: side, line, letter: m / 1.4 };
+    ctx.save();
+    if (mirror) turnOver(ctx, m, side);
+    ctx.drawImage(source, (x0 - area.x) * kx, (y0 - area.y) * ky, (x1 - x0) * kx, (y1 - y0) * ky, across(x0), Y(y0), across(x1) - across(x0), Y(y1) - Y(y0));
+    ctx.restore();
+    const line = Math.max(side / 350, 1.5), scale = cols * one / kx;
+    const place = { left: X(area.x), top: Y(area.y), scale, across: mirror ? -scale : scale, m, w: side, h: side, line, letter: m / 1.4 };
     if (over) drawGuides(ctx, place, over);
     // Les voisines, en pâle.
-    const left = X(c / cols), top = Y(r / rows);
+    const left = across(c / cols), top = Y(r / rows); // la case est au milieu : le miroir la laisse là
     ctx.fillStyle = 'rgba(255, 255, 255, .65)';
     ctx.fillRect(m, m, side, top - m);
     ctx.fillRect(m, top + one, side, side);
@@ -96,8 +101,8 @@ export function createCellViewer(canvas, getScene, { box, onMove }) {
     ctx.fillText(String(r + 1), m / 2, top + one / 2);
   }
 
-  /** Change de case, dans le sens de l'écran : à l'envers, la droite de l'écran est la gauche de l'image. */
-  const move = (dx, dy) => { const way = getScene()?.flip ? -1 : 1; onMove(way * dx, way * dy); };
+  /** Change de case, dans le sens de l'écran. */
+  const move = (dx, dy) => onMove(...onImage(dx, dy, getScene() ?? {}));
   let from = null;
   box.addEventListener('pointerdown', e => { from = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null; });
   box.addEventListener('pointercancel', () => { from = null; }); // la page défile
@@ -108,9 +113,9 @@ export function createCellViewer(canvas, getScene, { box, onMove }) {
     if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(dy)) { move(-Math.sign(dx), 0); return; } // la case suit le doigt
     if (Math.hypot(dx, dy) > TAP_MOVE) return;
     // Un appui sur une voisine l'ouvre.
-    const { left, top, width } = canvas.getBoundingClientRect(), { wide, m, side } = size, way = getScene()?.flip ? -1 : 1;
+    const { left, top, width } = canvas.getBoundingClientRect(), { wide, m, side } = size, { flip, mirror } = getScene() ?? {}, way = flip ? -1 : 1;
     const at = (client, start) => (wide / 2 + way * (client - start - width / 2) - m) / side * (1 + 2 * AROUND) - AROUND;
-    const beside = v => v < 0 ? -1 : v > 1 ? 1 : 0, u = at(e.clientX, left), v = at(e.clientY, top);
+    const beside = v => v < 0 ? -1 : v > 1 ? 1 : 0, across = at(e.clientX, left), u = mirror ? 1 - across : across, v = at(e.clientY, top);
     if (beside(u) || beside(v)) onMove(beside(u), beside(v));
   });
   box.addEventListener('keydown', e => {

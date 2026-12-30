@@ -433,6 +433,8 @@
           <p class="note" id="cell-busy" data-t="cellBusy" data-read hidden></p>
           <p class="note" id="cell-state" role="status"></p>
         </div>
+        <!-- Le miroir est actif : sous l’image, case par case aussi (IMG-07) -->
+        <p class="note mirror" id="mirror-note" role="status" data-read></p>
       </div>
       <!-- Une pause proposée : en bas de l’écran tant que l’on regarde l’image, sinon à sa place, au-dessus de la consigne (MIN-03) -->
       <div class="rest" role="status">
@@ -471,6 +473,7 @@
             <button class="chip" id="b-zones" data-t="zonesButton" hidden></button>
             <button class="chip" id="t-grid" aria-pressed="true" data-t="gridButton"></button>
             <button class="chip" id="t-flip" aria-pressed="false" data-t="flipButton"></button>
+            <button class="chip" id="t-mirror" aria-pressed="false" data-t="mirrorButton"></button>
             <button class="chip" id="t-orig" aria-pressed="false" data-t="originalButton"></button>
             <button class="chip" id="t-map" aria-pressed="true" data-t="mapButton"></button>
             <label class="detail" id="t-detail-w"><span data-t="detailLabel"></span>
@@ -592,6 +595,7 @@
     <div class="lens" tabindex="0" role="group" data-t-label="zoomKeys">
       <canvas id="goal-big" role="img" data-t-label="goalLabel"></canvas>
     </div>
+    <p class="note mirror"></p>
     <div class="tools zoom" role="group" data-t-label="zoomTools"><p class="note cell" role="status"></p></div>
   </dialog>
 

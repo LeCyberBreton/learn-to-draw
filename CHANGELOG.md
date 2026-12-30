@@ -27,6 +27,9 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   faite, et « Terminer ici » vient à la fin de chacune (PRJ-09, PRJ-10, UX-06, ZON-10).
 - Chaque zone annonce son temps, comme « Environ 20 minutes », selon sa taille, sa difficulté et l'âge. Rien n'est annoncé aux seniors
   (MIN-01, CPX-04, SEN-02).
+- « Miroir » retourne le modèle gauche-droite, pour le comparer avec son dessin vu dans un vrai miroir. Chaque case garde son nom, même
+  agrandie, à l'envers, case par case ou dans une zone. Un texte rappelle de ne pas dessiner dans ce sens, et le miroir s'éteint à la
+  sous-étape suivante (IMG-07).
 
 ### Modifié
 

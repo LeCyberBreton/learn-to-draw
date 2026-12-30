@@ -588,6 +588,12 @@ export const FR = {
     viewLabel: { t: 'Ta photo, transformée pour cette étape', v: 'Votre photo, transformée pour cette étape' },
     gridButton: { enfant: 'Cases', t: 'Grille', v: 'Grille' },
     flipButton: 'À l’envers',
+    mirrorButton: 'Miroir',
+    mirrorNote: {
+      enfant: 'C’est un miroir : ne dessine pas dans ce sens ! Compare avec ton dessin vu dans un vrai miroir.',
+      t: 'Le modèle est retourné, comme dans un miroir. Ne dessine pas dans ce sens : regarde ton dessin dans un vrai miroir, puis compare.',
+      v: 'Le modèle est retourné, comme dans un miroir. Ne dessinez pas dans ce sens : regardez votre dessin dans un vrai miroir, puis comparez.'
+    },
     originalButton: 'Photo',
     detailLabel: 'Détails',
     scaleLabel: 'Les gris de l’image, du plus clair au plus foncé',

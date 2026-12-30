@@ -69,6 +69,16 @@ export const zoomBy = (look, factor, most) => keepIn({ ...look, zoom: look.zoom 
 /** Un appui sur une flèche : vers la droite, on voit ce qui est plus à droite. */
 export const step = (look, dx, dy, most) => keepIn({ ...look, x: look.x + dx * MOVE_STEP / look.zoom, y: look.y + dy * MOVE_STEP / look.zoom }, most);
 
+/**
+ * Le sens d'une flèche ou d'un geste sur l'image, à partir du sens à l'écran : à l'envers, la droite de l'écran est la gauche de
+ * l'image (IMG-04), et dans le miroir aussi (IMG-07) ; avec les deux, elle redevient la droite.
+ * @param {number} dx
+ * @param {number} dy
+ * @param {{ flip?: boolean, mirror?: boolean }} view
+ * @returns {[number, number]}
+ */
+export const onImage = (dx, dy, { flip = false, mirror = false }) => [flip === mirror ? dx : -dx, flip ? -dy : dy];
+
 /** Un double appui : agrandit à cet endroit, ou remontre toute l'image. */
 export const toggle = (look, at, most) => look.zoom > 1 ? WHOLE : hold(pointAt(look, at), at, TAP_ZOOM, most);
 
