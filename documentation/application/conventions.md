@@ -25,7 +25,8 @@ utilise l'application, avec les codes d'exigence.
 Un jalon (0.2, par exemple) est livré par petites pull requests. Chaque fusion publie le site :
 rien d'inachevé n'est visible à l'écran. Une pull request qui change `site/` prend la version
 0.1.x suivante ; la dernière du jalon passe à 0.2.0. Le jalon 0.3 suit la même règle, de 0.2.1 à
-0.3.0 : une pull request préparée avant la 0.2.0 prend son numéro au moment de la fusion.
+0.3.0 : une pull request préparée avant la 0.2.0 prend son numéro au moment de la fusion. Il en va de même
+pour le jalon 0.4, de 0.3.1 à 0.4.0.
 
 ## Spécifications de l'application
 
