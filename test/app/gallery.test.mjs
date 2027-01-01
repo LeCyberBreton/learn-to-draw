@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { FORMAT, createGallery, dayOf } from '../../site/js/gallery.js';
 import { createStore } from '../../site/js/store.js';
 import { fakeIndexedDB } from './idb.mjs';
+import { AGES } from '../../site/js/levels.js';
+import { dayText, text } from '../../site/js/texts.js';
 import { read } from './site_files.mjs';
 
 /** L'en-tête d'un JPEG de w × h : assez pour en lire la taille. */
@@ -96,6 +98,18 @@ test('le jour est celui de l’appareil', () => {
   assert.equal(dayOf(new Date(2026, 11, 31, 23, 59)), '2026-12-31');
 });
 
-test('rien ne s’affiche ni ne s’enregistre avant l’écran « Mes dessins »', () => {
-  assert.doesNotMatch(read('site/js/app.js'), /gallery/);
+test('rien n’est gardé sans choisir une photo, et l’accueil ne montre aucun dessin (SUI-01, SUI-04)', () => {
+  const album = read('site/js/album.js'), page = read('site/index.html'), home = page.match(/<section id="s-accueil"[\s\S]*?<\/section>/)[0];
+  assert.equal(album.match(/gallery\.add\(/g).length, 1);
+  assert.equal(album.match(/\badd\(/g).length, 3, 'la fonction, son appel par les deux boutons, et la base');
+  assert.match(home, /id="b-drawings"/);
+  assert.doesNotMatch(home, /<img|<canvas|album/);
+  assert.match(page, /<dialog id="d-drawing"[\s\S]*?<button class="btn ghost" autofocus>[\s\S]*?id="b-drawing-yes"/, '« Annuler » d’office (SUI-13)');
+});
+
+test('chaque texte dit que les dessins restent sur l’appareil, avant d’en ajouter un (SUI-04)', () => {
+  for (const age of Object.keys(AGES)) {
+    for (const key of ['albumOffer', 'drawingsText', 'privacyDrawings']) assert.match(text(key, age), /cet appareil|« Mes dessins »/, `${key}/${age}`);
+  }
+  assert.equal(dayText('2026-12-31'), '31 décembre 2026');
 });

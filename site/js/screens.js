@@ -78,7 +78,8 @@ export function previous(place) {
     case 's-reglages': return to(afterSettings(place.from, hasImage));
     case 's-vieprivee': return to(place.privacyFrom);
     case 's-crayons': return to(place.pencilsFrom);
-    case 's-photo': return to('s-accueil');
+    case 's-photo': case 's-dessins': return to('s-accueil');
+    case 's-dessin': return to('s-dessins');
     case 's-cadre': return to(beforeCrop(scored));
     // Le score est oublié : « Retour », depuis le recadrage, ramène alors au choix de photo, et pas de nouveau ici.
     case 's-resultat': return cropping ? { ...to('s-cadre'), scored: false } : to('s-photo');
@@ -105,12 +106,12 @@ export function depthOf(place) {
 
 /**
  * Vrai si l'en-tête montre « Réglages » : l'accueil a déjà son bouton, sauf s'il propose « Reprendre » (SEN-06) ; le niveau, la vie privée et le guide de crayons
- * s'ouvrent depuis les réglages. La pause a ses propres boutons. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
+ * s'ouvrent depuis les réglages. La pause a ses propres boutons. « Mes dessins » s'ouvre depuis l'accueil, qui a le sien. L'analyse dure quelques secondes : on attend, on annule ou on choisit la suite.
  * @param {string} screen l'identifiant de l'écran affiché
  * @param {boolean} [resume] l'accueil propose « Reprendre »
  * @returns {boolean}
  */
-export const showsSettingsButton = (screen, resume = false) => screen === 's-accueil' ? resume : ![ 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec', 's-pause'].includes(screen);
+export const showsSettingsButton = (screen, resume = false) => screen === 's-accueil' ? resume : ![ 's-reglages', 's-profil', 's-vieprivee', 's-crayons', 's-analyse', 's-echec', 's-pause', 's-dessins', 's-dessin'].includes(screen);
 
 /**
  * Met deux parties voisines dans cet ordre. Celle qui a le focus ne bouge pas : elle le perdrait, par exemple quand on tourne l'appareil (UX-09).

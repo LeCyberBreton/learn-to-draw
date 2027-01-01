@@ -35,6 +35,8 @@ import { keepAwake } from './awake.js';
 import { createSession } from './session.js';
 import { COPY_QUALITY, COPY_SIDE, bareJpeg, lessonFrom, placeIn, projectOf } from './project.js';
 import { createStore } from './store.js';
+import { createGallery } from './gallery.js';
+import { setupAlbum } from './album.js';
 import { createKeeper, shownFor } from './keeper.js';
 
 const $ = id => document.getElementById(id);
@@ -95,6 +97,9 @@ let session;
 
 /** Le projet gardé sur l'appareil, suivi dès le démarrage. */
 let keeper;
+
+/** Les dessins finis, gardés sur l'appareil, suivis dès le démarrage. */
+let album;
 
 /** Affiche un seul écran. */
 function show(id) {
@@ -163,7 +168,8 @@ function goBack() {
   const leave = {
     's-profil': cancelLevel, 's-reglages': closeSettings, 's-vieprivee': closePrivacy, 's-crayons': closePencils,
     's-photo': leavePhoto, 's-cadre': leaveCrop, 's-analyse': leaveAnalysis, 's-echec': leaveAnalysis, 's-resultat': leaveResult,
-    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-zones': leaveZones, 's-lecon': leaveStep, 's-pause': endRest, 's-fin': openLesson
+    's-feuille': leaveSheet, 's-modele': leaveGoal, 's-zones': leaveZones, 's-lecon': leaveStep, 's-pause': endRest, 's-fin': openLesson,
+    's-dessins': goHome, 's-dessin': album.openList
   }[st.screen];
   if (previous(place())) leave();
 }
@@ -338,12 +344,17 @@ async function askKeep() {
   $('d-keep').showModal(); trail.sync();
 }
 
-/** Garde le projet, puis demande au navigateur de ne pas l'effacer de lui-même (DON-04). */
+/** Garde le projet, puis demande au navigateur de ne pas l'effacer (DON-04). */
 async function keepProject() {
   const { screen } = st, state = await keeper.keep(over);
   if (state === 'other') { if (st.screen === screen) askKeep(); return; } // gardé entre-temps par un autre onglet
   if (state !== 'kept') return;
   if (st.screen === screen && !openDialog() && document.activeElement === document.body) focusHere(); // le bouton a disparu
+  askSafe();
+}
+
+/** Demande au navigateur de ne pas effacer de lui-même ce que la personne vient de garder (DON-04). */
+async function askSafe() {
   safe = await navigator.storage?.persist?.().catch(() => null) ?? null;
   fillKept();
 }
@@ -394,6 +405,18 @@ function setupKept() {
   $('b-keep-yes').addEventListener('click', keepProject);
   $('b-erase-yes').addEventListener('click', eraseProject);
   document.addEventListener('visibilitychange', () => { if (document.hidden) keeper.flush(); });
+}
+
+// ---------- Mes dessins ----------
+
+function setupDrawings() {
+  album = setupAlbum({
+    gallery: createGallery(), age: () => st.age, screen: () => st.screen, go,
+    model: () => sheets.goal.width ? sheets.goal : null, // vide si le rendu final n'a pas pu être peint
+    onOpen: () => trail.sync(),
+    onAdded: askSafe
+  });
+  $('b-drawings-back').addEventListener('click', goHome);
 }
 
 // ---------- Réglages ----------
@@ -1262,6 +1285,7 @@ function startLesson() {
   session.begin();
   keeper.look();
   $('end-state').textContent = '';
+  album.clear();
   openLesson();
 }
 
@@ -1775,6 +1799,7 @@ function boot() {
   choices($('c-course'), courseTexts, 'course', fillSettings);
   reader = setupReader(locale);
   setupKept();
+  setupDrawings();
   setupSettings();
   setupPencils();
   setupZoom();

@@ -239,9 +239,20 @@ html:has(#offline:not([hidden])) { scroll-padding-bottom: calc(var(--tap) + 6rem
 .rest .card { padding: .6rem 1rem; border: 2px solid var(--accent); }
 .rest p { margin: 0 0 .5rem; }
 html:has(#s-lecon:not([hidden]) #rest:not([hidden])) { scroll-padding-bottom: calc(2 * var(--tap) + 7rem); }
+/* Mes dessins : une vignette et sa date, puis le dessin à côté de son modèle (SUI-01, SUI-12). */
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9rem, 8.5em)), 1fr)); gap: .8rem; margin: 1rem 0; padding: 0; list-style: none; }
+.drawing {
+  display: grid; align-content: start; gap: .2rem; width: 100%; height: 100%; padding: .5rem; border: 2px solid var(--edge); border-radius: 14px;
+  background: var(--card); color: var(--ink); font: inherit; font-size: var(--small); text-align: left; cursor: pointer;
+}
+.drawing img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; margin-bottom: .8rem; }
+.pair .view { margin: 0; }
+.pair img { display: block; max-width: 100%; max-height: 75vh; margin: auto; }
+.pair figcaption { margin-top: .4rem; font-weight: 600; text-align: center; }
 #session { margin-top: .8rem; }
 .keep > * { margin: .6rem 0 0; }
-.keep .note:empty, #project-state:empty, #home-project:empty { display: none; }
+[data-album-now]:empty, .keep .note:empty, #project-state:empty, #home-project:empty { display: none; }
 #watch { margin: 0; color: var(--mute); font-size: var(--small); font-variant-numeric: tabular-nums; }
 .nav { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; margin-top: 1rem; }
 .nav .btn { flex: 1; min-width: min-content; padding-inline: .8rem; }

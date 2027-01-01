@@ -289,13 +289,18 @@ export const FR = {
     },
     privacyProject: {
       enfant: 'Si tu choisis « Reprendre plus tard », l’appli garde ta photo ici. Rien ne part sur Internet.',
-      t: 'Une seule exception : si tu choisis « Reprendre plus tard », la partie de la photo que tu dessines et ta place dans la leçon restent sur cet appareil, jusqu’à ce que tu les effaces. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.',
-      v: 'Une seule exception : si vous choisissez « Reprendre plus tard », la partie de la photo que vous dessinez et votre place dans la leçon restent sur cet appareil, jusqu’à ce que vous les effaciez. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.'
+      t: 'Une exception : si tu choisis « Reprendre plus tard », la partie de la photo que tu dessines et ta place dans la leçon restent sur cet appareil, jusqu’à ce que tu les effaces. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.',
+      v: 'Une exception : si vous choisissez « Reprendre plus tard », la partie de la photo que vous dessinez et votre place dans la leçon restent sur cet appareil, jusqu’à ce que vous les effaciez. Un seul projet est gardé, sans mot de passe. Il n’est jamais envoyé. « Tout effacer », plus bas, l’efface aussi.'
     },
     privacyZones: {
       enfant: 'L’appli garde aussi tes zones et leurs noms.',
       t: 'Le projet gardé contient aussi tes zones et les noms que tu leur donnes.',
       v: 'Le projet gardé contient aussi vos zones et les noms que vous leur donnez.'
+    },
+    privacyDrawings: {
+      enfant: 'L’appli garde les dessins que tu ajoutes dans « Mes dessins ». Tu peux les effacer un par un.',
+      t: 'Autre exception : la photo de ton dessin, si tu l’ajoutes dans « Mes dessins », avec sa date et son modèle. Elle reste sur cet appareil, sans mot de passe, jusqu’à ce que tu l’effaces.',
+      v: 'Autre exception : la photo de votre dessin, si vous l’ajoutez dans « Mes dessins », avec sa date et son modèle. Elle reste sur cet appareil, sans mot de passe, jusqu’à ce que vous l’effaciez.'
     },
     privacyNetTitle: 'Ce qui passe par Internet',
     privacyNet: {
@@ -634,6 +639,44 @@ export const FR = {
       v: 'C’est noté pour la prochaine leçon. Vous pouvez revenir en arrière dans les réglages, avec votre niveau.'
     },
     lessKept: { t: 'C’est noté : tes aides restent les mêmes.', v: 'C’est noté : vos aides restent les mêmes.' },
+    albumOffer: {
+      enfant: 'Prends ton dessin en photo pour le revoir plus tard. La photo reste sur cet appareil.',
+      t: 'Garde une photo de ton dessin, à côté du modèle. Elle reste sur cet appareil, sans mot de passe, et s’efface dans « Mes dessins », à l’accueil.',
+      v: 'Gardez une photo de votre dessin, à côté du modèle. Elle reste sur cet appareil, sans mot de passe, et s’efface dans « Mes dessins », à l’accueil.'
+    },
+    albumAdd: 'Ajouter mon dessin',
+    albumDone: { enfant: 'Ton dessin est gardé dans « Mes dessins » !', t: 'Ton dessin est gardé dans « Mes dessins », à l’accueil.', v: 'Votre dessin est gardé dans « Mes dessins », à l’accueil.' },
+    albumFull: {
+      enfant: 'Il n’y a plus de place pour ce dessin. Efface un ancien dessin, ou demande à un adulte.',
+      t: 'Il n’y a plus assez de place sur l’appareil : rien n’a été ajouté. Efface un ancien dessin, puis réessaie.',
+      v: 'Il n’y a plus assez de place sur l’appareil : rien n’a été ajouté. Effacez un ancien dessin, puis réessayez.'
+    },
+    albumBlocked: {
+      enfant: 'L’appli ne peut pas garder de dessin ici. Demande à un adulte.',
+      t: 'Le navigateur refuse l’accès aux dessins gardés, peut-être à cause de la navigation privée.',
+      v: 'Le navigateur refuse l’accès aux dessins gardés, peut-être à cause de la navigation privée.'
+    },
+    albumUnreadable: 'Ce dessin ne s’ouvre plus.',
+
+    // Mes dessins
+    drawingsTitle: 'Mes dessins',
+    drawingsText: {
+      enfant: 'Tes dessins restent sur cet appareil. Ceux qui l’utilisent peuvent les voir.',
+      t: 'Tes dessins restent sur cet appareil, sans mot de passe. Touche un dessin pour le revoir ou l’effacer.',
+      v: 'Vos dessins restent sur cet appareil, sans mot de passe. Touchez un dessin pour le revoir ou l’effacer.'
+    },
+    drawingsNone: { t: 'Aucun dessin pour l’instant. Prends-en un en photo pour commencer.', v: 'Aucun dessin pour l’instant. Prenez-en un en photo pour commencer.' },
+    drawingRank: 'Dessin {n}',
+    drawingMine: { t: 'Ton dessin', v: 'Votre dessin' },
+    drawingModel: 'Le modèle',
+    drawingErase: 'Effacer ce dessin',
+    drawingEraseTitle: 'Effacer ce dessin ?',
+    drawingEraseText: {
+      enfant: 'Le dessin du {day} va disparaître. Tu ne pourras pas le retrouver ici.',
+      t: 'Le dessin du {day} et son modèle disparaîtront de cet appareil. Tu ne pourras pas revenir en arrière.',
+      v: 'Le dessin du {day} et son modèle disparaîtront de cet appareil. Vous ne pourrez pas revenir en arrière.'
+    },
+    drawingErased: 'Le dessin est effacé.',
     reviewSteps: 'Revoir les étapes',
     newPhoto: 'Nouvelle photo',
 

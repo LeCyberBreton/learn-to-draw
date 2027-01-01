@@ -33,6 +33,8 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 - Un échauffement facultatif, des lignes puis des ovales, se déplie sous le dessin à atteindre, avant la première étape (ETA-06).
 - Après trois leçons terminées, l'écran de fin propose d'essayer avec moins d'aides. Rien ne change sans un appui, et la grille reste à
   un bouton. Le nombre de leçons terminées reste sur l'appareil (ETA-05, ETA-20).
+- « Mes dessins », à l'accueil, garde les photos de ses dessins finis, avec leur date. Un dessin ajouté à la fin d'une leçon se revoit à
+  côté de son modèle. Tout reste sur l'appareil, sans mot de passe, et chaque dessin s'efface un par un (SUI-01, SUI-04, SUI-12, SUI-13).
 
 ### Modifié
 
