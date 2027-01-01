@@ -21,7 +21,7 @@ class Missing extends Error { }
 export const dayOf = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 
 /** Vrai pour un jour qui existe, écrit comme par `dayOf()`. */
-const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+export const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const isJpeg = bytes => bytes instanceof Uint8Array && jpegSize(bytes) !== null;
 
 /** Recopie une fiche champ par champ, ou rien si elle est abîmée ou d'une version plus récente. */
@@ -37,7 +37,7 @@ function readImages(saved) {
 }
 
 /**
- * @typedef {{ n: number, day: string, thumb: Uint8Array }} Card `n` : son numéro, qui suit l'ordre des ajouts ; `thumb` : la vignette
+ * @typedef {{ n: number, day: string, thumb: Uint8Array }} Card `n` : son numéro, qui suit l'ordre des ajouts sur cet appareil ; `thumb` : la vignette
  * @typedef {'done' | 'full' | 'blocked'} State `full` : la place manque ; `blocked` : le navigateur refuse
  */
 
@@ -83,11 +83,11 @@ export function createGallery(factory = () => globalThis.indexedDB) {
   const ask = (request, then) => { request.onsuccess = () => then(request.result); };
 
   return {
-    /** Les dessins gardés, du plus récent au plus ancien ; un dessin illisible est ignoré. @returns {Promise<{ state: State, cards: Card[] }>} */
+    /** Les dessins gardés, du jour le plus récent au plus ancien ; un dessin illisible est ignoré. @returns {Promise<{ state: State, cards: Card[] }>} */
     async list() {
       try {
         const all = await run('readonly', ({ cards }, answer) => ask(cards.getAll(), answer));
-        return { state: 'done', cards: all.map(readCard).filter(Boolean).sort((a, b) => b.n - a.n) };
+        return { state: 'done', cards: all.map(readCard).filter(Boolean).sort((a, b) => b.day.localeCompare(a.day) || b.n - a.n) };
       } catch (e) { return { state: e instanceof Missing ? 'done' : 'blocked', cards: [] }; }
     },
 

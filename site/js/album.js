@@ -2,9 +2,9 @@
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
  * @file « Mes dessins » à l'écran : ajouter la photo d'un dessin fini, revoir la liste, comparer un dessin à son modèle, l'effacer
- * (SUI-01, SUI-04, SUI-12, SUI-13), en garder une copie dans un fichier (EXP-01). Ce qui est gardé passe par `gallery.js`.
+ * (SUI-01, SUI-04, SUI-12, SUI-13), en garder une copie dans un fichier et la rouvrir (EXP-01, EXP-04). Ce qui est gardé passe par `gallery.js`.
  */
-import { backupName, backupOf } from './backup.js';
+import { BackupError, backupName, backupOf, restore } from './backup.js';
 import { QUALITY, SIDE, THUMB_SIDE, dayOf } from './gallery.js';
 import { drawPart, openPhoto, workSize } from './photo.js';
 import { bareJpeg } from './project.js';
@@ -25,6 +25,13 @@ async function picturesOf(file) {
   const [photo, thumb] = [await jpegOf(canvas), await jpegOf(small)];
   canvas.width = small.width = 0; // libère les images, dont seules les copies servent
   return { photo, thumb };
+}
+
+/** La vignette d'une photo déjà réduite, qui vient d'une copie. L'ouvrir vérifie aussi qu'elle s'affiche (EXP-08). */
+async function thumbOf(photo) {
+  const { canvas } = await openPhoto(new Blob([photo], { type: 'image/jpeg' }), THUMB_SIDE), thumb = await jpegOf(canvas);
+  canvas.width = 0;
+  return thumb;
 }
 
 /** Le temps laissé au navigateur pour enregistrer le fichier avant d'oublier son adresse. */
@@ -91,7 +98,7 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
     const { state, cards } = await gallery.list();
     release('list');
     $('drawing-list').replaceChildren(...cards.map((card, i) => row(card, cards.length - i)));
-    $('copy').hidden = !cards.length; // rien à copier
+    $('copy-save').hidden = !cards.length; // rien à copier
     $('drawings-none').hidden = cards.length > 0 || state !== 'done';
     if (state !== 'done') tell(text('albumBlocked', age()));
   }
@@ -145,11 +152,12 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
     }
   }
 
+  const say = message => { $('copy-now').textContent = message; };
+
   /** Met tous les dessins dans un fichier, et le donne à la personne. Rien n'est envoyé (EXP-06). */
   async function saveCopy() {
     if (busy) return;
     busy = true;
-    const say = message => { $('copy-now').textContent = message; };
     say(text('copyBusy', age()));
     try {
       const { cards } = await gallery.list(), { blob, count: kept, missed } = await backupOf(cards, gallery.load, text('copyReadme', age()));
@@ -159,6 +167,25 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
       say(given === 'left' ? '' : missed ? `${done} ${count('missed', missed)}` : done);
     } catch (e) {
       say(text('copyFailed', age())); // mémoire ou place insuffisante
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** Ajoute les dessins d'une copie à ceux de l'appareil (EXP-04). */
+  async function openCopy(file) {
+    if (!file || busy) return;
+    busy = true;
+    say(text('copyChecking', age()));
+    try {
+      const { state, added, already } = await restore(file, gallery, thumbOf);
+      if (added) onAdded();
+      if (added && screen() === 's-dessins') await fillList();
+      const drawings = count('drawings', added);
+      say(state === 'blocked' ? text('albumBlocked', age()) : state === 'full' ? (added ? text('copyFull', age(), { drawings }) : text('albumFull', age()))
+        : !added ? text('copyAlready', age()) : already ? `${text('copyAdded', age(), { drawings })} ${count('already', already)}` : text('copyAdded', age(), { drawings }));
+    } catch (e) {
+      say(e instanceof BackupError && e.reason === 'newer' ? text('copyNewer', age()) : text('copyBad', age()));
     } finally {
       busy = false;
     }
@@ -179,6 +206,7 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
     $('d-drawing').showModal();
     onOpen();
   });
+  $('f-copy').addEventListener('change', e => { openCopy(e.target.files[0]); e.target.value = ''; });
   $('b-copy').addEventListener('click', saveCopy);
   $('b-drawing-yes').addEventListener('click', erase);
   $('b-drawing-back').addEventListener('click', openList);

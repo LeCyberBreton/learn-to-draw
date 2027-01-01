@@ -623,9 +623,13 @@
       <!-- Une copie dans un fichier (EXP-01) ; le lien, caché, ne sert qu’à l’enregistrer et ne mène nulle part -->
       <details class="card" id="copy">
         <summary data-t="copyTitle"></summary>
-        <p data-t="copyText"></p>
+        <div id="copy-save">
+          <p data-t="copyText"></p>
+          <div class="tools"><button class="chip" id="b-copy"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg><span data-t="copySave"></span></button></div>
+        </div>
+        <p data-t="copyOpenText"></p>
         <div class="tools">
-          <button class="chip" id="b-copy"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg><span data-t="copySave"></span></button>
+          <label class="chip file"><input type="file" accept=".zip,application/zip" id="f-copy"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="copyOpen"></span></label>
         </div>
         <p class="note" id="copy-now" role="status"></p>
         <a id="copy-link" download hidden></a>

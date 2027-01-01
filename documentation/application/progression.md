@@ -48,7 +48,7 @@ en cours, qui reste unique ([SUI-02](seance.md#garder-un-projet-sui-don)).
 
 | Code | Exigence | Critère d'acceptation | État |
 | ---- | -------- | --------------------- | ---- |
-| SUI-01 | Revoir ses dessins. | « Mes dessins », à l'accueil, montre les dessins gardés, du plus récent au plus ancien, avec leur date. Sans dessin, l'écran dit comment en ajouter un. L'accueil n'en montre aucune image. | Prévu 0.4 |
+| SUI-01 | Revoir ses dessins. | « Mes dessins », à l'accueil, montre les dessins gardés, du jour le plus récent au plus ancien, avec leur date. Sans dessin, l'écran dit comment en ajouter un. L'accueil n'en montre aucune image. | Prévu 0.4 |
 | SUI-04 | Ajouter la photo de son dessin. | « Ajouter mon dessin » est sur l'écran de fin et dans « Mes dessins ». Il ouvre le sélecteur d'images du système. Le texte à côté dit, avant le geste, que la photo reste sur l'appareil, sans mot de passe, et où l'effacer. Une image illisible est signalée (PHO-05). | Prévu 0.4 |
 | SUI-12 | Comparer au modèle. | Un dessin ajouté à la fin d'une leçon garde aussi le dessin à atteindre. Sa fiche montre les deux, l'un à côté de l'autre, ou l'un sous l'autre sur un téléphone. Aucune note ni aucun écart n'est calculé. | Prévu 0.4 |
 | SUI-13 | Effacer un dessin. | « Effacer ce dessin » est dans sa fiche. Une confirmation donne sa date, avec « Annuler » par défaut. Le dessin et son modèle disparaissent aussitôt, sans corbeille. | Prévu 0.4 |
@@ -67,7 +67,7 @@ fichier, et la rouvrir ailleurs.
 | EXP-04 | Rouvrir une copie. | « Ouvrir une copie » lit un fichier d'EXP-01 et ajoute ses dessins, à leur date, sans toucher à ceux qui sont là. Un dessin déjà présent n'est pas ajouté deux fois. Un texte dit combien sont ajoutés. | Prévu 0.4 |
 | EXP-05 | Numéroter le format. | Le fichier porte un numéro de format, décrit dans l'[architecture](architecture.md#la-copie-des-dessins). Une copie d'un format plus récent est refusée avec un message. | Prévu 0.4 |
 | EXP-06 | Ne rien envoyer. | Le fichier est fait dans le navigateur, sans requête (PRV-01) ; c'est la personne qui choisit où il va. | Prévu 0.4 |
-| EXP-08 | Refuser un mauvais fichier. | Un fichier abîmé, tronqué ou étranger donne un message, et aucun dessin n'est ajouté ni changé. Des tests lisent de tels fichiers. | Prévu 0.4 |
+| EXP-08 | Refuser un mauvais fichier. | Un fichier abîmé, tronqué ou étranger donne un message, et aucun dessin n'est ajouté ni changé. Si la place manque en cours d'ajout, un texte dit combien de dessins sont ajoutés ; rouvrir la copie ajoute la suite. Des tests lisent de tels fichiers. | Prévu 0.4 |
 | EXP-09 | Prévenir. | Avant le bouton, un texte dit que le fichier contient les photos, sans mot de passe ; au niveau Enfant, il demande l'aide d'un adulte. | Prévu 0.4 |
 
 ## Données personnelles

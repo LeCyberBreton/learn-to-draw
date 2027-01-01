@@ -692,6 +692,30 @@ export const FR = {
       t: 'La copie n’a pas pu être faite, peut-être faute de place. Tes dessins sont toujours là.',
       v: 'La copie n’a pas pu être faite, peut-être faute de place. Vos dessins sont toujours là.'
     },
+    copyOpenText: {
+      enfant: 'Tu as déjà une copie ? Un adulte peut l’ouvrir ici.',
+      t: 'Tu as déjà une copie ? Ouvre-la : ses dessins s’ajoutent à ceux de cet appareil, sans rien remplacer.',
+      v: 'Vous avez déjà une copie ? Ouvrez-la : ses dessins s’ajoutent à ceux de cet appareil, sans rien remplacer.'
+    },
+    copyOpen: 'Ouvrir une copie',
+    copyChecking: 'Vérification du fichier…',
+    copyAdded: 'C’est fait : {drawings} en plus dans la liste.',
+    copyAlready: 'Tous les dessins de cette copie sont déjà là.',
+    copyFull: {
+      enfant: 'Il n’y a plus de place. L’appli a ajouté {drawings}, pas les autres.',
+      t: 'Il n’y a plus assez de place : la copie a ajouté {drawings}, pas les suivants. Libère de la place, puis ouvre-la de nouveau.',
+      v: 'Il n’y a plus assez de place : la copie a ajouté {drawings}, pas les suivants. Libérez de la place, puis ouvrez-la de nouveau.'
+    },
+    copyBad: {
+      enfant: 'Ce fichier ne s’ouvre pas. Rien n’a changé dans tes dessins.',
+      t: 'Ce fichier n’est pas une copie de dessins, ou il est abîmé. Rien n’a été ajouté. Choisis le fichier tel que l’appli l’a enregistré.',
+      v: 'Ce fichier n’est pas une copie de dessins, ou il est abîmé. Rien n’a été ajouté. Choisissez le fichier tel que l’appli l’a enregistré.'
+    },
+    copyNewer: {
+      enfant: 'Cette copie vient d’une appli plus récente. Il faut d’abord mettre l’appli à jour.',
+      t: 'Cette copie vient d’une version plus récente de l’appli. Mets l’appli à jour, puis réessaie. Rien n’a été ajouté.',
+      v: 'Cette copie vient d’une version plus récente de l’appli. Mettez l’appli à jour, puis réessayez. Rien n’a été ajouté.'
+    },
     copyReadme: {
       enfant: 'Ce fichier contient une copie de tes dessins. Ouvre le dossier « images » pour les voir.',
       t: 'Ce fichier est une copie des dessins gardés par l’application Apprendre à dessiner. Le dossier « images » contient les photos des dessins et leurs modèles, qui s’ouvrent comme toute image. Le fichier donnees.json donne la date de chaque dessin.',
@@ -902,6 +926,7 @@ export const FR = {
     tips: { one: 'Voir {n} autre conseil', other: 'Voir {n} autres conseils' },
     kept: { one: '{n} fichier gardé', other: '{n} fichiers gardés' },
     drawings: { one: '{n} dessin', other: '{n} dessins' },
+    already: { one: '{n} dessin était déjà là.', other: '{n} dessins étaient déjà là.' },
     missed: { one: '{n} dessin ne s’ouvre plus et n’y est pas.', other: '{n} dessins ne s’ouvrent plus et n’y sont pas.' }
   },
 
