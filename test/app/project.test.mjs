@@ -505,7 +505,10 @@ test('l’effacement est confirmé, avec « Annuler » d’office (SUI-08)', () 
 
 test('l’application demande au navigateur de garder les données après l’enregistrement seulement (DON-04)', () => {
   assert.equal(app.match(/\.persist\?\.\(/g).length, 1);
-  assert.match(app.match(/async function keepProject\([\s\S]*?\n}/)[0], /if \(state !== 'kept'\) return;[\s\S]*\.persist\?\.\(/);
+  assert.match(app.match(/async function keepProject\([\s\S]*?\n}/)[0], /if \(state !== 'kept'\) return;[\s\S]*askSafe\(\);/);
+  assert.match(app.match(/async function askSafe\([\s\S]*?\n}/)[0], /\.persist\?\.\(/);
+  assert.equal(app.match(/askSafe\b/g).length, 3, 'après un projet gardé, et après un dessin ajouté');
+  assert.match(read('site/js/album.js'), /if \(state !== 'done'\) return;[\s\S]*onAdded\(\);/);
   assert.match(screen('s-reglages'), /data-stored hidden>[\s\S]*id="project-safe"[\s\S]*data-t="projectRisk"/);
 });
 

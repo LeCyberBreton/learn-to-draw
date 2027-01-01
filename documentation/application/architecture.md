@@ -9,7 +9,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 
 | Chemin                         | Rôle                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `site/index.html`              | La page unique : seize écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, zones, leçon, pause, fin), les icônes des boutons, le rendu final en grand et les fenêtres : garder, nommer une zone, effacer, installer. |
+| `site/index.html`              | La page unique : dix-huit écrans (niveau, accueil, réglages, vie privée, crayons, photo, recadrage, analyse, analyse impossible, résultat, feuille, rendu final, zones, leçon, pause, fin, mes dessins, un dessin), les icônes des boutons, le rendu final en grand et les fenêtres : garder, nommer une zone, effacer le projet ou un dessin, installer. |
 | `site/css/app.css`             | Les styles. Les couleurs du thème « Clair ».                                                 |
 | `site/js/app.js`               | L'état, les écrans, et ce que chaque image doit montrer.                                 |
 | `site/js/screens.js`           | Le passage d'un écran à l'autre : fonctions pures, testées sans navigateur.              |
@@ -19,6 +19,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/project.js`           | Le projet gardé : contenu, vérification à la relecture, copie de la photo sans notes : fonctions pures, testées sans navigateur. |
 | `site/js/store.js`             | Le projet dans la base de données du navigateur : garder, mettre à jour, relire, effacer ; testé avec une fausse base. |
 | `site/js/gallery.js`           | Les dessins finis, dans leur propre base : lister, lire, ajouter, effacer ; testé avec une fausse base. |
+| `site/js/album.js`             | « Mes dessins » à l'écran : ajouter, lister, comparer au modèle, effacer. |
 | `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée, la rouvre et dit ce que les écrans montrent ; testé sans navigateur. |
 | `site/js/growth.js`            | Moins d'aides au fil des leçons : compte et proposition ; fonctions pures, testées sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
@@ -144,7 +145,9 @@ Le temps reste en mémoire vive (MIN-02).
 ### Les dessins gardés
 
 `createGallery()` (`gallery.js`) parle à une base à part, `dessins` : effacer le projet gardé supprime la base `dessin` entière et ne doit pas
-emporter la galerie (DON-09). Aucun écran ne s'en sert encore.
+emporter la galerie (DON-09).
+`setupAlbum()` (`album.js`) remplit les écrans. Le fichier choisi est réduit, puis oublié ; le modèle est une copie du dessin à atteindre
+déjà peint. Les images s'affichent par des adresses `blob:`, rendues dès qu'elles ne servent plus.
 
 | Magasin | Contenu | Lecture |
 | ------- | ------- | ------- |

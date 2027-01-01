@@ -19,7 +19,7 @@ note, puis passe `npm run check`.
 | 2 | Échauffement | ETA-06 | En relecture |
 | 3 | Moins d'aides au fil des leçons | ETA-05, ETA-20 | En relecture |
 | 4 | Garder un dessin, sans rien montrer | DON-09, DON-10 | En relecture |
-| 5 | Écran « Mes dessins » | SUI-01, SUI-04, SUI-12, SUI-13 | À faire |
+| 5 | Écran « Mes dessins » | SUI-01, SUI-04, SUI-12, SUI-13 | En relecture |
 | 6 | Exporter et importer | À écrire, selon la question ouverte | À décider |
 | 7 | Version 0.4.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
 

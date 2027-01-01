@@ -114,6 +114,8 @@
       <button class="chip" id="b-home-erase" data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       <button class="btn big" id="b-project"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="newProject"></span></button>
       <button class="btn big ghost" id="b-home-settings"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg><span data-t="settings"></span></button>
+      <!-- Sans image : l’accueil se voit par tous (SUI-01) -->
+      <button class="chip" id="b-drawings"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="drawingsTitle"></span></button>
     </section>
 
     <!-- 3. Réglages -->
@@ -183,6 +185,7 @@
       <h3 data-t="projectTitle"></h3>
       <p data-t="privacyProject"></p>
       <p id="privacy-zones" data-t="privacyZones"></p>
+      <p data-t="privacyDrawings"></p>
       <p id="project-state" role="status"></p>
       <button class="btn" data-stored data-erase hidden><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       <h3 data-t="privacyNetTitle"></h3>
@@ -592,9 +595,43 @@
         <button class="chip" data-erase><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>
       </div>
       <p class="note" id="end-state" role="status"></p>
+      <div class="card" id="end-drawing">
+        <p data-t="albumOffer"></p>
+        <label class="chip file">
+          <input type="file" accept="image/*" id="f-finished">
+          <svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="albumAdd"></span>
+        </label>
+        <p class="note" data-album-now role="status"></p>
+      </div>
       <div class="nav">
         <button class="btn ghost" id="b-again"><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg><span data-t="reviewSteps"></span></button>
         <button class="btn" id="b-new"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span data-t="newPhoto"></span></button>
+      </div>
+    </section>
+
+    <!-- 17. Mes dessins : le code remplit la liste -->
+    <section id="s-dessins" class="screen" hidden>
+      <h2 tabindex="-1" data-t="drawingsTitle"></h2>
+      <p data-t="drawingsText"></p>
+      <p id="drawings-none" data-t="drawingsNone" hidden></p>
+      <label class="btn big file">
+        <input type="file" accept="image/*" id="f-drawing">
+        <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="albumAdd"></span>
+      </label>
+      <p class="note" data-album-now role="status"></p>
+      <ul class="album" id="drawing-list" role="list" data-t-label="drawingsTitle"></ul>
+      <div class="nav">
+        <button class="btn ghost" id="b-drawings-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      </div>
+    </section>
+
+    <!-- 18. Un dessin, à côté de son modèle -->
+    <section id="s-dessin" class="screen" hidden>
+      <h2 tabindex="-1" id="drawing-day"></h2>
+      <div class="pair" id="drawing-views"></div>
+      <button class="chip" id="b-drawing-erase"><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="drawingErase"></span></button>
+      <div class="nav">
+        <button class="btn ghost" id="b-drawing-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
       </div>
     </section>
 
@@ -650,6 +687,15 @@
     <form class="nav" method="dialog">
       <button class="btn ghost" autofocus><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="cancel"></span></button>
       <button class="btn" id="b-erase-yes"><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="eraseYes"></span></button>
+    </form>
+  </dialog>
+
+  <dialog id="d-drawing" aria-labelledby="drawing-erase-title">
+    <h2 id="drawing-erase-title" data-t="drawingEraseTitle"></h2>
+    <p id="drawing-erase-text"></p>
+    <form class="nav" method="dialog">
+      <button class="btn ghost" autofocus><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="cancel"></span></button>
+      <button class="btn" id="b-drawing-yes"><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="eraseYes"></span></button>
     </form>
   </dialog>
 

@@ -166,6 +166,10 @@ export function createTexts(lang) {
   /** La même grille, décrite avant la leçon : rien n'est encore à tracer (PRJ-06). */
   const sheetText = (grid, age) => grid.cols > grid.rows ? text('sheetLandscape', age, gridValues(grid)) : text('sheetPortrait', age, gridValues(grid));
 
+  /** Un jour écrit 2026-12-31, en toutes lettres : le même dans tous les fuseaux. */
+  const days = new Intl.DateTimeFormat(lang.locale, { dateStyle: 'long', timeZone: 'UTC' });
+  const dayText = day => days.format(new Date(day));
+
   /** L'état hors connexion : oui, ou non avec le nombre de fichiers gardés, s'il est connu (OFF-02). */
   const offlineText = (status, age) => {
     if (!status) return text('offlineNone', age);
@@ -174,10 +178,10 @@ export function createTexts(lang) {
   };
 
   return {
-    locale: lang.locale, text, count, either, zoneText, zonePlace, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, zoneTimeText, zoneDurationText, watchText, paperText, sheetText, offlineText,
+    locale: lang.locale, text, count, either, zoneText, zonePlace, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, zoneTimeText, zoneDurationText, watchText, paperText, sheetText, dayText, offlineText,
     ageTexts: lang.ages, expTexts: lang.exps, courseTexts: lang.courses, kindTexts: lang.kinds, sheetTexts: lang.sheets, stepNames: lang.steps, exampleTexts: lang.examples, zoneNames: lang.zoneNames
   };
 }
 
 /** Les textes affichés. Le français est la seule langue pour l'instant (NF-03). */
-export const { locale, text, count, either, zoneText, zonePlace, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, zoneTimeText, zoneDurationText, watchText, paperText, sheetText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts, zoneNames } = createTexts(FR);
+export const { locale, text, count, either, zoneText, zonePlace, stepTexts, scaleTexts, shadeText, pencilText, complexityText, errorText, installSteps, durationText, zoneTimeText, zoneDurationText, watchText, paperText, sheetText, dayText, offlineText, ageTexts, expTexts, courseTexts, kindTexts, sheetTexts, stepNames, exampleTexts, zoneNames } = createTexts(FR);

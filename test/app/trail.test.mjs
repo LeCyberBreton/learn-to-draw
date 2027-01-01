@@ -32,6 +32,11 @@ test('les zones ramènent au rendu final, ou à la leçon si elle est commencée
   assert.match(body('leaveZones'), /go\(st\.img\.begun \? 's-lecon' : 's-modele'\)/);
 });
 
+test('un dessin gardé ramène à la liste, puis à l’accueil (UX-03, SUI-01)', () => {
+  assert.deepEqual(way({ known: true, screen: 's-dessin' }), ['s-dessins', 's-accueil']);
+  assert.match(body('goBack'), /'s-dessins': goHome, 's-dessin': album\.openList/);
+});
+
 test('un projet repris ramène à l’accueil : il n’a plus ni feuille ni cadre à choisir (UX-03, DON-06)', () => {
   const kept = { known: true, hasImage: true, goal: true, resumed: true };
   assert.deepEqual(way({ ...kept, screen: 's-lecon', at: 1 }), ['s-lecon0', 's-modele', 's-accueil']);
@@ -84,7 +89,7 @@ test('chaque écran a son retour, le même que son bouton « Retour »', () => {
 test('une fenêtre ouverte se ferme d’abord (UX-03)', () => {
   assert.match(body('goBack'), /if \(dialog\) \{ dialog\.close\(\); return; \}/);
   assert.match(body('setupBack'), /depthOf\(place\(\)\) \+ \(openDialog\(\) \? 1 : 0\)[\s\S]*addEventListener\('close', trail\.sync\)/);
-  assert.equal((app + read('site/js/install.js')).match(/\.showModal\(\);\s*(?:(?:draw\(\); )?trail\.sync|onOpen)\(\)/g).length, page.match(/<dialog/g).length);
+  assert.equal((app + read('site/js/install.js') + read('site/js/album.js')).match(/\.showModal\(\);\s*(?:(?:draw\(\); )?trail\.sync|onOpen)\(\)/g).length, page.match(/<dialog/g).length);
 });
 
 /** Un historique de navigateur : les traversées arrivent plus tard, comme dans la réalité. */
