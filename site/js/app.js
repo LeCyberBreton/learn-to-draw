@@ -22,7 +22,7 @@ import { WHOLE, cellAt, keepIn, maxZoom, onImage } from './zoom.js';
 import { cropPhoto, cropPieces, cropPreview, maxSide, openPhoto } from './photo.js';
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
-import { example } from './examples.js';
+import { example, warmup } from './examples.js';
 import { sampleCanvas } from './sample.js';
 import { platform, setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
@@ -961,6 +961,7 @@ function leaveGoal() {
 }
 
 function setupGoal() {
+  $('warmup-ex').innerHTML = warmup();
   $('b-goal-back').addEventListener('click', leaveGoal);
   $('b-goal-go').addEventListener('click', () => { if (st.img.zones && !st.img.begun) openZones(); else startLesson(); });
   $('b-goal-big').addEventListener('click', () => { $('d-goal').showModal(); draw(); trail.sync(); });
@@ -1243,6 +1244,7 @@ function arrangeLesson(wide) {
 function startLesson() {
   if (st.screen === 's-modele' && st.img.begun) { openLesson(); return; }
   if (!st.img.begun) Object.assign(st.img, { begun: true, age: st.age, exp: st.exp });
+  $('warmup').open = false; // replié pour la leçon suivante
   st.lesson = lessonOf(st.img.colored, st.img.tones, st.img.drawing);
   st.at = 0;
   st.way = [];

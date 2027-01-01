@@ -439,6 +439,13 @@ export const FR = {
       senior: 'C’est un modèle pour vous guider, pas le résultat promis. Votre dessin sera différent, et c’est très bien ainsi. Avancez à votre rythme.'
     },
     goalLabel: { t: 'Ta photo, comme dessinée au crayon : le modèle à viser', v: 'Votre photo, comme dessinée au crayon : le modèle à viser' },
+    warmupTitle: { t: 'Échauffement d’une minute', adulte: 'Échauffement d’une minute, facultatif', senior: 'Échauffement facultatif' },
+    warmupText: {
+      enfant: 'Sur une autre feuille, trace des lignes, puis des ovales. Fais d’abord le geste dans l’air !',
+      ado: 'Sur une feuille de brouillon, relie des points par des lignes, d’un seul geste. Puis enchaîne des ovales entre deux lignes. Bouge tout le bras, pas seulement le poignet.',
+      adulte: 'Sur une feuille de brouillon, reliez des points par des lignes, chacune d’un seul geste. Enchaînez ensuite des ovales entre deux lignes. Bougez tout le bras, pas seulement le poignet : vos premiers traits seront plus sûrs.',
+      senior: 'Sur une feuille de brouillon, tracez quelques lignes, puis quelques ovales. Bougez doucement tout le bras, et arrêtez-vous quand vous voulez. Ils n’ont pas besoin d’être réguliers.'
+    },
     goalStart: 'Commencer',
     goalEnlarge: 'Agrandir',
     goalClose: 'Fermer',
@@ -1187,6 +1194,7 @@ export const FR = {
 
   /** Les exemples dessinés : leur description pour les lecteurs d'écran, et les mots écrits dedans. */
   examples: {
+    echauffement: { label: 'Quatre lignes qui relient des points, puis quatre ovales entre deux lignes' },
     grille: { label: 'Une grille de 3 cases sur 3, avec lettres et numéros, et une forme placée dedans' },
     points: { label: 'Des points reliés par des lignes droites, sur une grille' },
     formes: { label: 'Une poire faite de deux ronds, dans un cadre en pointillés' },

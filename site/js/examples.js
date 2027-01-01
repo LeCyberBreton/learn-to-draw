@@ -77,6 +77,15 @@ const EXAMPLE = {
   cases: 'grille', points: 'points', tour: 'formes', dessin: 'traits', claires: 'couleurs', foncees: 'couleurs'
 };
 
+/** Le schéma de l'échauffement, décrit pour les lecteurs d'écran : des lignes d'un point à l'autre, puis des ovales entre deux lignes (ETA-06). */
+export const warmup = () => {
+  const rows = [16, 30, 44, 58];
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="${exampleTexts.echauffement.label}">` +
+    dots(rows.flatMap(y => [[14, y], [106, y]]), 2.5, BLUE) + `<path d="${rows.map(y => `M14 ${y}H106`).join('')}" ${PEN} stroke-width="2"/>` +
+    `<path d="M10 76H110M10 108H110" ${LIGHT}/>` +
+    [26, 49, 72, 95].map(x => `<ellipse cx="${x}" cy="92" rx="10" ry="16" transform="rotate(12 ${x} 92)" ${PEN} stroke-width="2"/>`).join('') + '</svg>';
+};
+
 /**
  * L'exemple d'une sous-étape, décrit pour les lecteurs d'écran.
  * @param {{ id: string, tone: number }} sub la sous-étape

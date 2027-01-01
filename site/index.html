@@ -353,7 +353,17 @@
       <div class="head">
         <h2 tabindex="-1" data-t="goalTitle"></h2>
       </div>
-      <p data-t="goalText"></p>
+      <div>
+        <p data-t="goalText"></p>
+        <!-- L’échauffement, facultatif et replié : « Commencer » n’attend rien (ETA-06) -->
+        <details class="card" id="warmup">
+          <summary data-t="warmupTitle"></summary>
+          <div class="tip">
+            <div class="ex" id="warmup-ex"></div>
+            <p data-t="warmupText"></p>
+          </div>
+        </details>
+      </div>
       <div class="pane">
         <figure class="view lens" tabindex="0" role="group" data-t-label="zoomKeys">
           <canvas id="goal-cv" role="img" data-t-label="goalLabel"></canvas>
