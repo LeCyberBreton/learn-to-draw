@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
- * @file Un fichier .zip sans compression : les JPEG n'y gagneraient rien, et tout appareil sait l'ouvrir (EXP-01). Testé sans navigateur.
+ * @file Un fichier .zip sans compression : les JPEG n'y gagneraient rien, et tout appareil sait l'ouvrir (EXP-01, EXP-08). Testé sans navigateur.
  */
 
 /** La table du CRC-32, la somme de contrôle du format. */
@@ -54,6 +54,68 @@ export function createZip() {
     end() {
       const count = table.length / 2;
       return new Blob([...parts, ...table, header([4, END], [2, 0], [2, 0], [2, count], [2, count], [4, tableSize], [4, at], [2, 0])], { type: 'application/zip' });
+    }
+  };
+}
+
+/** Un fichier qui n'est pas un .zip fait comme ci-dessus, ou qui est abîmé. */
+export class ZipError extends Error { }
+
+/** Arrête la lecture au premier doute. */
+function check(ok) { if (!ok) throw new ZipError(); }
+
+/** Le plus long commentaire de fin du format, et le plus grand nombre de fichiers lus. */
+const COMMENT = 0xFFFF, MOST = 5000;
+/** Un fichier protégé par un mot de passe. */
+const LOCKED = 0x0001;
+
+/**
+ * Ouvre un .zip sans compression. Le fichier vient d'ailleurs : chaque taille et chaque place est vérifiée avant de s'en servir, et rien
+ * n'est lu sans qu'on le demande (EXP-08).
+ * @param {Blob} blob
+ * @returns {Promise<{ has: (name: string) => boolean, read: (name: string, most: number) => Promise<Uint8Array> }>} `most` : la plus grande
+ *   taille admise, en octets
+ * @throws {ZipError}
+ */
+export async function openZip(blob) {
+  const bytesAt = async (from, to) => new Uint8Array(await blob.slice(from, to).arrayBuffer());
+  const viewOf = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  // La fin du fichier dit où est la table.
+  const from = Math.max(0, blob.size - 22 - COMMENT), tail = viewOf(await bytesAt(from, blob.size));
+  let end = tail.byteLength - 22;
+  while (end >= 0 && !(tail.getUint32(end, true) === END && end + 22 + tail.getUint16(end + 20, true) === tail.byteLength)) end--;
+  check(end >= 0); // pas un .zip, ou sa fin manque
+  const count = tail.getUint16(end + 10, true), size = tail.getUint32(end + 12, true), start = tail.getUint32(end + 16, true);
+  check(count <= MOST && start + size <= from + end); // table hors du fichier
+
+  const table = await bytesAt(start, start + size), view = viewOf(table), entries = new Map();
+  let at = 0;
+  for (let i = 0; i < count; i++) {
+    check(at + 46 <= size && view.getUint32(at, true) === CENTRAL); // table abîmée
+    const length = view.getUint16(at + 28, true), next = at + 46 + length + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    check(next <= size); // table coupée
+    const name = new TextDecoder().decode(table.subarray(at + 46, at + 46 + length));
+    check(!entries.has(name)); // deux fichiers du même nom
+    entries.set(name, {
+      plain: view.getUint16(at + 10, true) === 0 && !(view.getUint16(at + 8, true) & LOCKED) && view.getUint32(at + 20, true) === view.getUint32(at + 24, true),
+      crc: view.getUint32(at + 16, true), size: view.getUint32(at + 24, true), at: view.getUint32(at + 42, true)
+    });
+    at = next;
+  }
+
+  return {
+    has: name => entries.has(name),
+    async read(name, most) {
+      const entry = entries.get(name);
+      check(entry?.plain && entry.size <= most && entry.at + 30 <= start); // fichier absent, compressé ou trop grand
+      const head = viewOf(await bytesAt(entry.at, entry.at + 30));
+      check(head.getUint32(0, true) === LOCAL); // en-tête abîmé
+      const first = entry.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+      check(first + entry.size <= start); // fichier coupé
+      const bytes = await bytesAt(first, first + entry.size);
+      check(crc32(bytes) === entry.crc); // contenu abîmé
+      return bytes;
     }
   };
 }

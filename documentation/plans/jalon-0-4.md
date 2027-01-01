@@ -21,7 +21,7 @@ note, puis passe `npm run check`.
 | 4 | Garder un dessin, sans rien montrer | DON-09, DON-10 | En relecture |
 | 5 | Écran « Mes dessins » | SUI-01, SUI-04, SUI-12, SUI-13 | En relecture |
 | 6 | Enregistrer une copie de ses dessins | EXP-01, EXP-02, EXP-05, EXP-06, EXP-09 | En relecture |
-| 7 | Rouvrir une copie | EXP-04, EXP-08 | À faire |
+| 7 | Rouvrir une copie | EXP-04, EXP-05, EXP-08 | En relecture |
 | 8 | Version 0.4.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
 
 Les lots 2 et 3 sont indépendants. Les lots 4 à 7 se suivent : rien ne se voit ni ne s'enregistre avant le lot 5.
@@ -38,6 +38,7 @@ Sans photo ni nom dans cette note :
 3. Sur un téléphone, photographier un dessin sur papier, l'ajouter, fermer l'application, le revoir
    sans réseau, puis l'effacer (SUI-01, SUI-04, SUI-13).
 4. Sur un téléphone Android puis un iPhone, enregistrer une copie, retrouver le fichier, puis le rouvrir sur un autre appareil (EXP-02, EXP-04).
+   Sur un Mac, vérifier que Safari garde le .zip entier.
 
 ## Décisions
 
