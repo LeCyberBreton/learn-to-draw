@@ -579,6 +579,14 @@
     <section id="s-fin" class="screen" hidden>
       <h2 tabindex="-1" data-t="endTitle"></h2>
       <p data-t="endText"></p>
+      <!-- Après plusieurs leçons : moins d’aides, seulement si la personne le veut (ETA-05) -->
+      <div class="card" id="end-less" hidden>
+        <p data-t="lessText"></p>
+        <div class="tools">
+          <button class="chip" id="b-less"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-t="lessYes"></span></button>
+          <button class="chip" id="b-same"><span data-t="lessNo"></span></button>
+        </div>
+      </div>
       <div class="card" id="end-project" hidden>
         <p data-t="endProject"></p>
         <button class="chip" data-erase><svg class="ico" aria-hidden="true"><use href="#i-erase"/></svg><span data-t="projectErase"></span></button>

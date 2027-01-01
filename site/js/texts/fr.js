@@ -271,9 +271,9 @@ export const FR = {
     privacyOpen: 'En savoir plus',
     privacyKeptTitle: 'Ce qui est gardé',
     privacyKept: {
-      enfant: 'L’appli retient ton âge et tes réglages. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
-      t: 'Deux choses : ton niveau (tranche d’âge et expérience) et tes réglages d’affichage, de lecture et de crayons, et les fichiers de l’application, pour marcher sans connexion.',
-      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours) et vos réglages d’affichage, de lecture et de crayons, et les fichiers de l’application, pour fonctionner sans connexion.'
+      enfant: 'L’appli retient ton âge, tes réglages et ton nombre de dessins. Elle garde aussi ses propres fichiers, pour marcher sans Internet.',
+      t: 'Deux choses : ton niveau (tranche d’âge et expérience), avec le nombre de leçons terminées et tes réglages d’affichage, de lecture et de crayons, et les fichiers de l’application, pour marcher sans connexion.',
+      v: 'Deux choses : votre niveau (tranche d’âge, expérience et parcours), avec le nombre de leçons terminées et vos réglages d’affichage, de lecture et de crayons, et les fichiers de l’application, pour fonctionner sans connexion.'
     },
     privacyWhereTitle: 'Où',
     privacyWhere: {
@@ -620,6 +620,20 @@ export const FR = {
       adulte: 'Posez le dessin à côté de la photo, prenez du recul, et notez une chose réussie et une chose à améliorer. Dix minutes régulières valent mieux qu’une longue séance de temps en temps.',
       senior: 'Prenez le temps de regarder votre dessin. Chaque dessin est un pas de plus : recommencez quand vous en avez envie.'
     },
+    lessText: {
+      enfant: 'Tu as déjà fini plusieurs dessins. Veux-tu essayer avec moins d’aides ?',
+      ado: 'Tu as terminé plusieurs leçons. Veux-tu essayer avec moins d’aides ? La grille s’affichera moins souvent toute seule, et les traits seront plus détaillés. Un bouton suffit pour remettre la grille.',
+      adulte: 'Vous avez terminé plusieurs leçons. Voulez-vous essayer avec moins d’aides ? La grille s’affichera moins souvent d’elle-même, et les traits seront plus détaillés. Un bouton suffit pour remettre la grille.',
+      senior: 'Vous avez terminé plusieurs leçons. Si vous le souhaitez, la prochaine aura moins d’aides : la grille s’affichera moins souvent d’elle-même, et les traits seront plus détaillés. Un bouton suffit pour remettre la grille.'
+    },
+    lessYes: 'Essayer avec moins d’aides',
+    lessNo: 'Garder mes aides',
+    lessDone: {
+      enfant: 'C’est noté ! Tu peux changer d’avis dans les réglages.',
+      t: 'C’est noté pour la prochaine leçon. Tu peux revenir en arrière dans les réglages, avec ton niveau.',
+      v: 'C’est noté pour la prochaine leçon. Vous pouvez revenir en arrière dans les réglages, avec votre niveau.'
+    },
+    lessKept: { t: 'C’est noté : tes aides restent les mêmes.', v: 'C’est noté : vos aides restent les mêmes.' },
     reviewSteps: 'Revoir les étapes',
     newPhoto: 'Nouvelle photo',
 
