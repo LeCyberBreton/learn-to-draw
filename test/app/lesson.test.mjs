@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { example } from '../../site/js/examples.js';
+import { example, warmup } from '../../site/js/examples.js';
 import { AGES, COURSES, EXPS, TONE_COUNTS, courseOf, hasMap, lessonOf, usesTones } from '../../site/js/levels.js';
 import { darkTone } from '../../site/js/layers.js';
-import { scaleTexts, stepTexts } from '../../site/js/texts.js';
+import { pick, scaleTexts, stepTexts } from '../../site/js/texts.js';
 import { FR } from '../../site/js/texts/fr.js';
 import { read } from './site_files.mjs';
 
@@ -123,6 +123,16 @@ test('on peut s’arrêter dès la fin de l’étape 3, puis après chaque sous-
   }
   assert.ok(lessonOf(true, 3).every(s => !s.canStop), 'le parcours court finit avec son étape 3');
   assert.match(app, /\$\('b-stop'\)\.addEventListener\('click', \(\) => \{[^}]*go\('s-fin'\);\s*\}\)/);
+});
+
+test('l’échauffement est replié avant la première étape, décrit, et sans durée pour les seniors (ETA-06, SEN-02)', () => {
+  const screen = page.match(/<section id="s-modele"[\s\S]*?<\/section>/)[0];
+  assert.match(screen, /data-t="goalText"[\s\S]*<details class="card" id="warmup">[\s\S]*data-t="warmupTitle"[\s\S]*id="warmup-ex"[\s\S]*data-t="warmupText"[\s\S]*id="b-goal-go"/);
+  assert.match(warmup(), /^<svg [^>]*aria-label="[^"]+">[^]+<\/svg>$/);
+  assert.doesNotMatch(warmup(), /undefined|NaN/);
+  assert.match(body('startLesson'), /\$\('warmup'\)\.open = false/);
+  for (const key of ['warmupTitle', 'warmupText']) assert.doesNotMatch(pick(FR.ui[key], 'senior'), /minute|seconde|chrono/i, key);
+  for (const age of Object.keys(AGES)) assert.match(pick(FR.ui.warmupText, age), /lignes[\s\S]*ovales/, age);
 });
 
 test('la grille d’office suit l’expérience, étape par étape (NIV-05)', () => {

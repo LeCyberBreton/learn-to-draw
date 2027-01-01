@@ -30,6 +30,7 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
 - « Miroir » retourne le modèle gauche-droite, pour le comparer avec son dessin vu dans un vrai miroir. Chaque case garde son nom, même
   agrandie, à l'envers, case par case ou dans une zone. Un texte rappelle de ne pas dessiner dans ce sens, et le miroir s'éteint à la
   sous-étape suivante (IMG-07).
+- Un échauffement facultatif, des lignes puis des ovales, se déplie sous le dessin à atteindre, avant la première étape (ETA-06).
 
 ### Modifié
 

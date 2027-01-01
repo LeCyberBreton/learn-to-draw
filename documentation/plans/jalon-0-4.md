@@ -16,7 +16,7 @@ note, puis passe `npm run check`.
 | Lot | Sujet | Exigences | État |
 | --- | ----- | --------- | ---- |
 | 1 | Spécifier le jalon | FON-001, FON-009, FON-010, TAC-001 | En relecture |
-| 2 | Échauffement | ETA-06 | À faire |
+| 2 | Échauffement | ETA-06 | En relecture |
 | 3 | Moins d'aides au fil des leçons | ETA-05, ETA-20 | À faire |
 | 4 | Garder un dessin, sans rien montrer | DON-09, DON-10 | À faire |
 | 5 | Écran « Mes dessins » | SUI-01, SUI-04, SUI-12, SUI-13 | À faire |

@@ -50,7 +50,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/reader.js`            | La lecture à voix haute à l'écran : boutons, textes à lire, phrase surlignée.            |
 | `site/js/crop.js`              | Le cadre de recadrage et la vue : fonctions pures, testées sans navigateur.              |
 | `site/js/cropper.js`           | Le cadre à l'écran : dessin et gestes.                                                   |
-| `site/js/examples.js`          | Les exemples dessinés de chaque sous-étape, en SVG dans le code.                         |
+| `site/js/examples.js`          | Les exemples dessinés de chaque sous-étape et le schéma de l'échauffement, en SVG dans le code. |
 | `site/js/sample.js`            | L'image d'exemple, dessinée sur un canvas.                                               |
 | `site/js/install.js`           | Le bouton « Installer ».                                                                 |
 | `site/js/update.js`            | L'enregistrement du service worker et l'annonce d'une nouvelle version.                  |
