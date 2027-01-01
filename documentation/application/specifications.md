@@ -11,6 +11,8 @@ Ce qu'elle change dans les exigences ci-dessous est résumé au [§ 7](#7-feuill
 La version 0.3, qui suivra, est décrite dans deux fichiers : [Séance de dessin](seance.md) et
 [Zones de dessin](zones.md). Rien n'en est encore livré.
 
+La version 0.4, dont le développement a commencé, est décrite dans [Progression](progression.md).
+
 Chaque exigence a un code (`NIV-02`), un critère d'acceptation vérifiable et un état :
 **Fait** (dans la version indiquée) ou **Prévu** (avec la version visée quand elle est fixée).
 Un code n'est jamais réutilisé : une exigence abandonnée reste listée, marquée **Abandonnée**.
@@ -101,8 +103,8 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | ETA-02 | Chaque étape explique.                                   | Chaque sous-étape a un titre, une durée conseillée, une consigne, un exemple dessiné, « Pourquoi ? », « Si ça coince » et un contrôle (ETA-08, ETA-17, ERR-01). | Fait 0.1.0 |
 | ETA-03 | Naviguer librement.                                      | « Étape suivante » et « Retour » passent d'une sous-étape à l'autre ; à la première, « Autre photo » ramène au choix de photo.                          | Fait 0.1.0 |
 | ETA-04 | Terminer sur un encouragement.                           | L'écran de fin, au ton de l'âge, propose de revoir les étapes ou de choisir une nouvelle photo.                           | Fait 0.1.0 |
-| ETA-05 | Retirer les aides progressivement.                       | Au fil des leçons terminées, la grille d'office et les astuces diminuent, sans jamais être inaccessibles.                 | Prévu      |
-| ETA-06 | Échauffement avant la leçon.                             | Un exercice facultatif d'une minute (lignes, ellipses) est proposé avant la première étape.                               | Prévu      |
+| ETA-05 | Retirer les aides progressivement.                       | Au fil des leçons terminées, l'application propose moins d'aides d'office, sans jamais les rendre inaccessibles ([Progression](progression.md#moins-daides-au-fil-des-leçons-eta)). | Prévu 0.4 |
+| ETA-06 | Échauffement avant la leçon.                             | Un exercice facultatif d'une minute (lignes, ovales) est proposé avant la première étape ([Progression](progression.md#échauffement-eta)). | Prévu 0.4 |
 
 ### 4.5 Traitement d'image (IMG)
 
@@ -159,7 +161,7 @@ Dans tous les cas, la personne peut afficher ou masquer la grille et régler le 
 | 0.1     | Prototype : niveau, photo, grille, formes, contours, valeurs, étapes, hors ligne, installation. |
 | 0.2     | Recadrage manuel (PHO-06), analyse et score de complexité, réglages « Photo » et « Dessin », rendu final, étapes expliquées et case par case, zoom, lecture à voix haute, 3 à 5 tons de gris, guide de crayons, accueil et réglages, bandeau de mise à jour (HL-03). |
 | 0.3     | Retour du téléphone sans perdre la leçon, écran allumé, pauses et chronomètre, projet gardé et repris, zones faites de cases entières, durée par zone, miroir (IMG-07). |
-| 0.4     | Retrait progressif des aides (ETA-05), échauffements (ETA-06), galerie avant/après sur l'appareil. |
+| 0.4     | Retrait progressif des aides (ETA-05), échauffement (ETA-06), dessins finis gardés sur l'appareil et comparés au modèle (SUI-01, SUI-12). |
 | 1.0     | Tests sur téléphone avec chaque public, guide d'utilisation, version stable.                 |
 | Plus tard, sans version fixée | Comparer mon dessin (IMG-10), mesure et aplomb (IMG-09), espaces négatifs (IMG-08). |
 | Après 1.0 | Impression à l'échelle (GRI-05), si le besoin se confirme.                                |
@@ -182,6 +184,8 @@ lot concerné :
 | ETA-11 | Avec des zones, « Terminer ici » est proposé à la fin de chaque zone. |
 | ETA-15 | Avec des zones, les cases faites se comptent par zone (ZON-10). |
 | NIV-13 | Avec des zones, le nombre de tons ne change plus dès que les ombres sont commencées. |
+
+La version 0.4 vient après la 0.3.0 ; l'avancement est dans [sa note de suivi](../plans/jalon-0-4.md).
 
 ## 8. Données personnelles
 
