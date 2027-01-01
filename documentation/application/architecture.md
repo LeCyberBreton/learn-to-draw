@@ -20,6 +20,8 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/store.js`             | Le projet dans la base de données du navigateur : garder, mettre à jour, relire, effacer ; testé avec une fausse base. |
 | `site/js/gallery.js`           | Les dessins finis, dans leur propre base : lister, lire, ajouter, effacer ; testé avec une fausse base. |
 | `site/js/album.js`             | « Mes dessins » à l'écran : ajouter, lister, comparer au modèle, effacer. |
+| `site/js/backup.js`            | La copie de tous les dessins : contenu du fichier ; testé sans navigateur. |
+| `site/js/zip.js`               | Le format .zip, sans compression ; testé sans navigateur. |
 | `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée, la rouvre et dit ce que les écrans montrent ; testé sans navigateur. |
 | `site/js/growth.js`            | Moins d'aides au fil des leçons : compte et proposition ; fonctions pures, testées sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
@@ -155,6 +157,19 @@ déjà peint. Les images s'affichent par des adresses `blob:`, rendues dès qu'e
 | `images` | La photo du dessin et le dessin à atteindre, en JPEG de 1 600 pixels au plus | Une à la fois |
 
 La clé est un numéro qui monte à chaque ajout : il donne l'ordre des dessins d'un même jour, sans garder l'heure (DON-10).
+
+### La copie des dessins
+
+`backupOf()` (`backup.js`) fait un .zip sans compression : les JPEG n'y gagneraient rien, et le code reste court, sans bibliothèque (NF-01).
+
+| Fichier | Contenu |
+| ------- | ------- |
+| `donnees.json` | `app`, `format` (1) et `drawings`, dans l'ordre des ajouts : `day`, `photo` et `model`, qui est le chemin d'une image ou `null` |
+| `images/` | `1-dessin.jpg`, `1-modele.jpg`, `2-dessin.jpg`… les octets gardés, tels quels |
+| `LISEZMOI.txt` | Ce que contient le fichier |
+
+Les dates internes du .zip sont fixes : il ne dit pas l'heure de la copie. Chrome ne partage pas de .zip par le système : le fichier est alors
+téléchargé (EXP-02).
 
 ### Le projet gardé
 

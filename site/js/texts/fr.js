@@ -677,6 +677,26 @@ export const FR = {
       v: 'Le dessin du {day} et son modèle disparaîtront de cet appareil. Vous ne pourrez pas revenir en arrière.'
     },
     drawingErased: 'Le dessin est effacé.',
+    copyTitle: 'Copie de mes dessins',
+    copyText: {
+      enfant: 'Demande à un adulte. Il peut ranger une copie de tes dessins dans un fichier.',
+      t: 'Enregistre une copie de tous tes dessins dans un fichier, au cas où tu changes d’appareil. Il contient tes photos, sans mot de passe : range-le dans un endroit sûr.',
+      v: 'Enregistrez une copie de tous vos dessins dans un fichier, au cas où vous changez d’appareil. Il contient vos photos, sans mot de passe : rangez-le dans un endroit sûr.'
+    },
+    copySave: 'Enregistrer une copie',
+    copyBusy: 'Préparation du fichier…',
+    copyShared: { enfant: 'C’est prêt : {drawings} dans le fichier.', t: 'La copie contient {drawings}.', v: 'La copie contient {drawings}.' },
+    copySaved: { enfant: 'C’est prêt ! Le fichier est dans les téléchargements, avec {drawings}.', t: 'La copie contient {drawings}. Cherche-la dans tes téléchargements.', v: 'La copie contient {drawings}. Cherchez-la dans vos téléchargements.' },
+    copyFailed: {
+      enfant: 'La copie n’a pas marché. Tes dessins sont toujours là.',
+      t: 'La copie n’a pas pu être faite, peut-être faute de place. Tes dessins sont toujours là.',
+      v: 'La copie n’a pas pu être faite, peut-être faute de place. Vos dessins sont toujours là.'
+    },
+    copyReadme: {
+      enfant: 'Ce fichier contient une copie de tes dessins. Ouvre le dossier « images » pour les voir.',
+      t: 'Ce fichier est une copie des dessins gardés par l’application Apprendre à dessiner. Le dossier « images » contient les photos des dessins et leurs modèles, qui s’ouvrent comme toute image. Le fichier donnees.json donne la date de chaque dessin.',
+      v: 'Ce fichier est une copie des dessins gardés par l’application Apprendre à dessiner. Le dossier « images » contient les photos des dessins et leurs modèles, qui s’ouvrent comme toute image. Le fichier donnees.json donne la date de chaque dessin.'
+    },
     reviewSteps: 'Revoir les étapes',
     newPhoto: 'Nouvelle photo',
 
@@ -880,7 +900,9 @@ export const FR = {
     rows: { one: '{n} ligne', other: '{n} lignes' },
     cells: { one: '{n} case', other: '{n} cases' },
     tips: { one: 'Voir {n} autre conseil', other: 'Voir {n} autres conseils' },
-    kept: { one: '{n} fichier gardé', other: '{n} fichiers gardés' }
+    kept: { one: '{n} fichier gardé', other: '{n} fichiers gardés' },
+    drawings: { one: '{n} dessin', other: '{n} dessins' },
+    missed: { one: '{n} dessin ne s’ouvre plus et n’y est pas.', other: '{n} dessins ne s’ouvrent plus et n’y sont pas.' }
   },
 
   /** Les tranches d'âge. */

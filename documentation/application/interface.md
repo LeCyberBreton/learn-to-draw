@@ -43,7 +43,7 @@ Le parcours devient : accueil, import, recadrage, score, résultat, feuille, ana
 | ENF-02 | Une icône et un mot. | Chaque bouton principal a les deux, en-tête et fenêtre d'installation compris ; un test le vérifie. | Fait 0.1.8 |
 | ENF-03 | Encourager sans comparer. | Ni point, ni classement, ni comparaison entre personnes. | Fait 0.1.6 |
 | ENF-04 | Aider à choisir une image. | Un message encourage les enfants à prendre une image simple ; il rappelle que le choix revient à l'adulte qui accompagne. | Fait 0.1.27 |
-| ENF-05 | Aucun lien sortant. | Aucun lien ne mène hors de l'application, au niveau Enfant comme aux autres ; un test le vérifie. | Fait 0.1.9 |
+| ENF-05 | Aucun lien sortant. | Aucun lien ne mène hors de l'application, au niveau Enfant comme aux autres ; le seul lien, caché, enregistre la copie des dessins ([EXP-02](progression.md#copie-des-dessins-exp), Prévu 0.4) ; un test le vérifie. | Fait 0.1.9 |
 | NIV-09 | Vocabulaire adapté. | Chaque terme de dessin utilisé a une forme pour chacun des quatre âges. | Fait 0.1.6 |
 | SEN-01 | Grands textes pour les seniors. | 21 px et cibles de 58 px sur tous les écrans, sans texte plus petit ; dans les dessins, 21 px dès que la largeur le permet. Une taille de texte plus grande, réglée dans le navigateur, est respectée à tout âge. | Fait 0.1.7 |
 | SEN-03 | Expliquer les termes. | Pour les adultes et les seniors, un terme de dessin est expliqué en une phrase à sa première apparition dans un projet. Jusqu'aux projets enregistrés, un projet est une leçon : l'explication reste à l'étape où le terme apparaît d'abord. | Fait 0.1.6 |

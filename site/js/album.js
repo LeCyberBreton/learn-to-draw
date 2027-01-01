@@ -2,12 +2,13 @@
 // Apprendre à dessiner — Copyright (C) 2026 LeCyberBreton
 /**
  * @file « Mes dessins » à l'écran : ajouter la photo d'un dessin fini, revoir la liste, comparer un dessin à son modèle, l'effacer
- * (SUI-01, SUI-04, SUI-12, SUI-13). Ce qui est gardé passe par `gallery.js`.
+ * (SUI-01, SUI-04, SUI-12, SUI-13), en garder une copie dans un fichier (EXP-01). Ce qui est gardé passe par `gallery.js`.
  */
+import { backupName, backupOf } from './backup.js';
 import { QUALITY, SIDE, THUMB_SIDE, dayOf } from './gallery.js';
 import { drawPart, openPhoto, workSize } from './photo.js';
 import { bareJpeg } from './project.js';
-import { dayText, errorText, text } from './texts.js';
+import { count, dayText, errorText, text } from './texts.js';
 
 const $ = id => document.getElementById(id);
 
@@ -24,6 +25,27 @@ async function picturesOf(file) {
   const [photo, thumb] = [await jpegOf(canvas), await jpegOf(small)];
   canvas.width = small.width = 0; // libère les images, dont seules les copies servent
   return { photo, thumb };
+}
+
+/** Le temps laissé au navigateur pour enregistrer le fichier avant d'oublier son adresse. */
+const SAVE_MS = 60000;
+
+/**
+ * Donne un fichier à la personne : le partage du système si l'appareil le propose, sinon un téléchargement (EXP-02).
+ * @param {File} file
+ * @returns {Promise<'shared' | 'saved' | 'left'>} `left` : elle a renoncé
+ */
+async function giveFile(file) {
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (e) { if (e.name === 'AbortError') return 'left'; } // sinon, refusé : le téléchargement prend le relais
+  }
+  const url = URL.createObjectURL(file);
+  Object.assign($('copy-link'), { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), SAVE_MS);
+  return 'saved';
 }
 
 /**
@@ -69,6 +91,7 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
     const { state, cards } = await gallery.list();
     release('list');
     $('drawing-list').replaceChildren(...cards.map((card, i) => row(card, cards.length - i)));
+    $('copy').hidden = !cards.length; // rien à copier
     $('drawings-none').hidden = cards.length > 0 || state !== 'done';
     if (state !== 'done') tell(text('albumBlocked', age()));
   }
@@ -76,6 +99,7 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
   function openList() {
     shown = null;
     tell('');
+    $('copy-now').textContent = '';
     go('s-dessins');
     release('one');
     $('drawing-views').replaceChildren();
@@ -121,6 +145,25 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
     }
   }
 
+  /** Met tous les dessins dans un fichier, et le donne à la personne. Rien n'est envoyé (EXP-06). */
+  async function saveCopy() {
+    if (busy) return;
+    busy = true;
+    const say = message => { $('copy-now').textContent = message; };
+    say(text('copyBusy', age()));
+    try {
+      const { cards } = await gallery.list(), { blob, count: kept, missed } = await backupOf(cards, gallery.load, text('copyReadme', age()));
+      if (!kept) { say(text('copyFailed', age())); return; }
+      const given = await giveFile(new File([blob], backupName(dayOf(new Date())), { type: blob.type }));
+      const done = given === 'shared' ? text('copyShared', age(), { drawings: count('drawings', kept) }) : text('copySaved', age(), { drawings: count('drawings', kept) });
+      say(given === 'left' ? '' : missed ? `${done} ${count('missed', missed)}` : done);
+    } catch (e) {
+      say(text('copyFailed', age())); // mémoire ou place insuffisante
+    } finally {
+      busy = false;
+    }
+  }
+
   async function erase() {
     const { n } = shown, state = await gallery.remove(n);
     await openList();
@@ -136,6 +179,7 @@ export function setupAlbum({ gallery, age, screen, go, model, onOpen, onAdded })
     $('d-drawing').showModal();
     onOpen();
   });
+  $('b-copy').addEventListener('click', saveCopy);
   $('b-drawing-yes').addEventListener('click', erase);
   $('b-drawing-back').addEventListener('click', openList);
 

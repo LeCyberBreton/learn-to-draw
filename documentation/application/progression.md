@@ -55,6 +55,21 @@ en cours, qui reste unique ([SUI-02](seance.md#garder-un-projet-sui-don)).
 | DON-09 | Garder les dessins à part. | Les dessins sont dans leur propre base du navigateur : effacer le projet gardé ne les touche pas, et l'inverse non plus. Chaque dessin porte un numéro de format. Un ajout interrompu, ou refusé par manque de place, ne laisse rien à moitié écrit et un message le dit ; un dessin illisible est ignoré sans cacher les autres. Des tests simulent ces cas. | Prévu 0.4 |
 | DON-10 | Réduire ce qui est gardé. | La photo du dessin et le modèle sont en JPEG, 1 600 pixels de côté au plus, sans position, appareil ni date de prise de vue (DON-08) ; un test lit les octets. La date gardée est celle de l'ajout, au jour près. Ni l'âge, ni l'expérience, ni le nom du fichier ne sont gardés avec le dessin. | Prévu 0.4 |
 
+## Copie des dessins (EXP)
+
+Effacer les données du navigateur, ou changer d'appareil, ferait perdre les dessins. La personne peut donc en garder une copie dans un
+fichier, et la rouvrir ailleurs.
+
+| Code | Exigence | Critère d'acceptation | État |
+| ---- | -------- | --------------------- | ---- |
+| EXP-01 | Enregistrer une copie. | « Enregistrer une copie », dans « Mes dessins », met tous les dessins dans un fichier `apprendre-a-dessiner-AAAA-MM-JJ.zip`, avec leurs modèles, leurs dates et un mode d'emploi en français. Il s'ouvre sans l'application. Sans dessin, le bouton n'est pas montré ; un dessin illisible est signalé et laissé de côté. | Prévu 0.4 |
+| EXP-02 | Choisir où le ranger. | Le partage du système s'ouvre si l'appareil l'accepte pour ce fichier ; sinon, le fichier est téléchargé et un texte le dit. | Prévu 0.4 |
+| EXP-04 | Rouvrir une copie. | « Ouvrir une copie » lit un fichier d'EXP-01 et ajoute ses dessins, à leur date, sans toucher à ceux qui sont là. Un dessin déjà présent n'est pas ajouté deux fois. Un texte dit combien sont ajoutés. | Prévu 0.4 |
+| EXP-05 | Numéroter le format. | Le fichier porte un numéro de format, décrit dans l'[architecture](architecture.md#la-copie-des-dessins). Une copie d'un format plus récent est refusée avec un message. | Prévu 0.4 |
+| EXP-06 | Ne rien envoyer. | Le fichier est fait dans le navigateur, sans requête (PRV-01) ; c'est la personne qui choisit où il va. | Prévu 0.4 |
+| EXP-08 | Refuser un mauvais fichier. | Un fichier abîmé, tronqué ou étranger donne un message, et aucun dessin n'est ajouté ni changé. Des tests lisent de tels fichiers. | Prévu 0.4 |
+| EXP-09 | Prévenir. | Avant le bouton, un texte dit que le fichier contient les photos, sans mot de passe ; au niveau Enfant, il demande l'aide d'un adulte. | Prévu 0.4 |
+
 ## Données personnelles
 
 Rien n'est envoyé. La version 0.4 ajoute deux données au
@@ -77,15 +92,17 @@ Ces cas complètent [ceux de l'application](specifications.md#9-cas-dabus) :
   la page (DON-09).
 - SI la place manque ou si le navigateur bloque le stockage, ALORS LE système DOIT le dire et rester
   utilisable (DON-09).
+- SI une copie vient d'ailleurs ou a été modifiée, ALORS LE système DOIT la vérifier en entier avant d'ajouter quoi que ce soit, et n'en
+  insérer aucun texte dans la page (EXP-08).
 - SI le compte de leçons enregistré est illisible, ALORS LE système DOIT repartir de zéro.
 
 ## Hors périmètre
 
 - Mesurer les écarts entre le dessin et le modèle (IMG-10).
 - Garder plusieurs projets en cours, ou l'historique des séances.
+- Choisir les dessins à copier, ou rappeler de faire une copie.
 - Points, badges, séries ou classement.
 
 ## Questions ouvertes
 
-- Exporter et importer ses dessins : dans la 0.4 ou plus tard ? Sans export, effacer les données du
-  navigateur fait perdre la galerie.
+Aucune.
