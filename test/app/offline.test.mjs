@@ -133,8 +133,9 @@ test('les seules données enregistrées sont celles que l’écran annonce : le 
   assert.match(text('privacyKept', 'enfant'), /tes réglages/);
   for (const age of Object.keys(AGES)) assert.match(text('privacyKept', age), /nombre de (?:leçons terminées|dessins)/, age);
   assert.doesNotMatch(scripts, /\b(?:sessionStorage|document\.cookie|showSaveFilePicker)\b/);
-  // La base de données n'est ouverte que par store.js, et n'est écrite qu'après « Garder ».
-  assert.equal(scripts.match(/\bindexedDB\b/g).length, read('site/js/store.js').match(/\bindexedDB\b/g).length);
+  // Les bases de données ne sont ouvertes que par store.js, écrite qu'après « Garder », et par gallery.js.
+  const bases = ['store', 'gallery'].flatMap(f => read(`site/js/${f}.js`).match(/\bindexedDB\b/g));
+  assert.equal(scripts.match(/\bindexedDB\b/g).length, bases.length);
   assert.equal(app.match(/keeper\.keep\(/g).length, 1);
   assert.match(app, /\$\('b-keep-yes'\)\.addEventListener\('click', keepProject\)/);
   for (const age of Object.keys(AGES)) assert.match(text('privacyProject', age), /« Reprendre plus tard »/, age);

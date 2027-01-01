@@ -18,12 +18,12 @@ note, puis passe `npm run check`.
 | 1 | Spécifier le jalon | FON-001, FON-009, FON-010, TAC-001 | En relecture |
 | 2 | Échauffement | ETA-06 | En relecture |
 | 3 | Moins d'aides au fil des leçons | ETA-05, ETA-20 | En relecture |
-| 4 | Garder un dessin, sans rien montrer | DON-09, DON-10 | À faire |
+| 4 | Garder un dessin, sans rien montrer | DON-09, DON-10 | En relecture |
 | 5 | Écran « Mes dessins » | SUI-01, SUI-04, SUI-12, SUI-13 | À faire |
 | 6 | Exporter et importer | À écrire, selon la question ouverte | À décider |
 | 7 | Version 0.4.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
 
-Les lots 2 et 3 sont indépendants. Les lots 4 et 5 se suivent.
+Les lots 2 et 3 sont indépendants. Les lots 4 et 5 se suivent : rien ne se voit ni ne s'enregistre avant le lot 5.
 
 Ces pull requests sont empilées sur celles de la 0.3 et restent en brouillon jusqu'à la publication de
 la 0.3.0.
@@ -48,4 +48,5 @@ Sans photo ni nom dans cette note :
 
 ## Problèmes rencontrés
 
-Aucun pour l'instant.
+- `gallery.js` répète une vingtaine de lignes de `store.js` (ouvrir la base, une transaction). Les réunir changerait un fichier de la 0.3 encore
+  en relecture : à faire après sa fusion.

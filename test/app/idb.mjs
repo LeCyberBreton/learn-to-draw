@@ -1,9 +1,11 @@
-// Une fausse base IndexedDB, réduite à ce que store.js utilise : transactions, versions, pannes voulues.
+// Une fausse base IndexedDB, réduite à ce que store.js et gallery.js utilisent : transactions, versions, pannes voulues.
 // SPDX-License-Identifier: AGPL-3.0-only
 
 const fault = name => Object.assign(new Error(name), { name });
 /** Comme le navigateur : ce qui est gardé est une copie. */
 const copy = value => structuredClone(value);
+/** Les clés d'un magasin, dans l'ordre. */
+const keysOf = rows => [...rows.keys()].sort((a, b) => a - b);
 
 /**
  * @returns {object} `factory` remplace `indexedDB`. `bases` : nom → { version, stores }. `failAt` : le rang de l'écriture qui échoue, et
@@ -42,6 +44,9 @@ export function fakeIndexedDB() {
     tx.abort = () => end(fault('AbortError'));
     tx.objectStore = name => ({
       get: key => ask(() => copy(draft.get(name).get(key))),
+      getAll: () => ask(() => keysOf(draft.get(name)).map(key => copy(draft.get(name).get(key)))),
+      getAllKeys: () => ask(() => keysOf(draft.get(name))),
+      delete: key => ask(() => { draft.get(name).delete(key); }),
       clear: () => ask(() => { draft.get(name).clear(); }),
       put: (value, key) => {
         if (mode === 'readonly') throw fault('ReadOnlyError');

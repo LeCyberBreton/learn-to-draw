@@ -18,6 +18,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/session.js`           | Le temps de dessin : chronomètre et pauses proposées ; testé sans navigateur.            |
 | `site/js/project.js`           | Le projet gardé : contenu, vérification à la relecture, copie de la photo sans notes : fonctions pures, testées sans navigateur. |
 | `site/js/store.js`             | Le projet dans la base de données du navigateur : garder, mettre à jour, relire, effacer ; testé avec une fausse base. |
+| `site/js/gallery.js`           | Les dessins finis, dans leur propre base : lister, lire, ajouter, effacer ; testé avec une fausse base. |
 | `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée, la rouvre et dit ce que les écrans montrent ; testé sans navigateur. |
 | `site/js/growth.js`            | Moins d'aides au fil des leçons : compte et proposition ; fonctions pures, testées sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
@@ -139,6 +140,18 @@ Le temps reste en mémoire vive (MIN-02).
   connexion, qui l'attend aussi.
 - **Reprendre** : `endRest()` n'appelle pas `renderStep()`, qui remettrait la grille et la carte d'office. L'image, la case et le zoom
   sont restés dans `st` (MIN-04).
+
+### Les dessins gardés
+
+`createGallery()` (`gallery.js`) parle à une base à part, `dessins` : effacer le projet gardé supprime la base `dessin` entière et ne doit pas
+emporter la galerie (DON-09). Aucun écran ne s'en sert encore.
+
+| Magasin | Contenu | Lecture |
+| ------- | ------- | ------- |
+| `fiches` | Format, numéro, jour de l'ajout, vignette de 320 pixels | Toutes, pour la liste |
+| `images` | La photo du dessin et le dessin à atteindre, en JPEG de 1 600 pixels au plus | Une à la fois |
+
+La clé est un numéro qui monte à chaque ajout : il donne l'ordre des dessins d'un même jour, sans garder l'heure (DON-10).
 
 ### Le projet gardé
 
