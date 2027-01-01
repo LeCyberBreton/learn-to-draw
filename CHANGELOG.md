@@ -35,6 +35,7 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   un bouton. Le nombre de leçons terminées reste sur l'appareil (ETA-05, ETA-20).
 - « Mes dessins », à l'accueil, garde les photos de ses dessins finis, avec leur date. Un dessin ajouté à la fin d'une leçon se revoit à
   côté de son modèle. Tout reste sur l'appareil, sans mot de passe, et chaque dessin s'efface un par un (SUI-01, SUI-04, SUI-12, SUI-13).
+- « Copie de mes dessins » enregistre tous les dessins dans un fichier .zip, qui s'ouvre sur tout appareil. Rien n'est envoyé (EXP-01, EXP-02).
 
 ### Modifié
 

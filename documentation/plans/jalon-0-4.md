@@ -20,10 +20,11 @@ note, puis passe `npm run check`.
 | 3 | Moins d'aides au fil des leçons | ETA-05, ETA-20 | En relecture |
 | 4 | Garder un dessin, sans rien montrer | DON-09, DON-10 | En relecture |
 | 5 | Écran « Mes dessins » | SUI-01, SUI-04, SUI-12, SUI-13 | En relecture |
-| 6 | Exporter et importer | À écrire, selon la question ouverte | À décider |
-| 7 | Version 0.4.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
+| 6 | Enregistrer une copie de ses dessins | EXP-01, EXP-02, EXP-05, EXP-06, EXP-09 | En relecture |
+| 7 | Rouvrir une copie | EXP-04, EXP-08 | À faire |
+| 8 | Version 0.4.0 | ACC-14, ARC-02, essais ci-dessous | À faire |
 
-Les lots 2 et 3 sont indépendants. Les lots 4 et 5 se suivent : rien ne se voit ni ne s'enregistre avant le lot 5.
+Les lots 2 et 3 sont indépendants. Les lots 4 à 7 se suivent : rien ne se voit ni ne s'enregistre avant le lot 5.
 
 Ces pull requests sont empilées sur celles de la 0.3 et restent en brouillon jusqu'à la publication de
 la 0.3.0.
@@ -36,6 +37,7 @@ Sans photo ni nom dans cette note :
 2. Finir trois leçons : la proposition arrive au bon moment et se comprend (ETA-05).
 3. Sur un téléphone, photographier un dessin sur papier, l'ajouter, fermer l'application, le revoir
    sans réseau, puis l'effacer (SUI-01, SUI-04, SUI-13).
+4. Sur un téléphone Android puis un iPhone, enregistrer une copie, retrouver le fichier, puis le rouvrir sur un autre appareil (EXP-02, EXP-04).
 
 ## Décisions
 
@@ -45,6 +47,8 @@ Sans photo ni nom dans cette note :
 4. « Avant/après » compare le modèle et le dessin ; l'ordre des dates montre les progrès.
 5. Les dessins ont leur propre base : rien ne change dans celle du projet gardé.
 6. L'âge et l'expérience ne sont pas gardés avec un dessin : rien ne s'en sert.
+7. L'export et l'import sont dans la 0.4 : sans eux, changer d'appareil ferait perdre les dessins. La copie contient tous les dessins ;
+   en choisir quelques-uns attendra un besoin.
 
 ## Problèmes rencontrés
 

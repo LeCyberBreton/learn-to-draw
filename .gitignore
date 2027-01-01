@@ -12,6 +12,9 @@
 id_rsa*
 id_ed25519*
 
+# Copies of drawings made with the application (CONF-002)
+apprendre-a-dessiner-*.zip
+
 # Cloudflare Workers profile
 .wrangler/
 

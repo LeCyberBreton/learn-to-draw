@@ -148,8 +148,16 @@ test('aucun lien ne mène hors de l’application, à aucun âge (ENF-05)', () =
   for (const s of ['<a href="./">', "window.open('x')", "location.href = 'x'", 'location.assign(x)', "document.createElement('a')"]) assert.match(s, LEAVES);
   for (const f of files(site).filter(f => /\.(?:html|js)$/.test(f))) {
     const name = nameFrom(site, f);
-    if (name !== 'sw.js') assert.doesNotMatch(read(`site/${name}`), LEAVES, name);
+    // Un seul lien, caché et sans adresse dans la page : il enregistre la copie des dessins (EXP-02).
+    const shown = read(`site/${name}`).replace('<a id="copy-link" download hidden></a>', '');
+    if (name !== 'sw.js') assert.doesNotMatch(shown, LEAVES, name);
   }
+});
+
+test('le lien de la copie ne reçoit que l’adresse d’un fichier de l’appareil (ENF-05, EXP-06)', () => {
+  const album = read('site/js/album.js');
+  assert.equal(album.match(/copy-link/g).length, 1);
+  assert.match(album, /const url = URL\.createObjectURL\(file\);\s*Object\.assign\(\$\('copy-link'\), \{ href: url,/);
 });
 
 test('le message hors connexion laisse au moins 8 secondes (OFF-05, ACC-10)', () => {

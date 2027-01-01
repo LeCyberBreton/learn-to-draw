@@ -620,6 +620,16 @@
       </label>
       <p class="note" data-album-now role="status"></p>
       <ul class="album" id="drawing-list" role="list" data-t-label="drawingsTitle"></ul>
+      <!-- Une copie dans un fichier (EXP-01) ; le lien, caché, ne sert qu’à l’enregistrer et ne mène nulle part -->
+      <details class="card" id="copy">
+        <summary data-t="copyTitle"></summary>
+        <p data-t="copyText"></p>
+        <div class="tools">
+          <button class="chip" id="b-copy"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg><span data-t="copySave"></span></button>
+        </div>
+        <p class="note" id="copy-now" role="status"></p>
+        <a id="copy-link" download hidden></a>
+      </details>
       <div class="nav">
         <button class="btn ghost" id="b-drawings-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
       </div>
