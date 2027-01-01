@@ -31,6 +31,8 @@ Les codes entre parenthèses renvoient aux [spécifications](documentation/appli
   agrandie, à l'envers, case par case ou dans une zone. Un texte rappelle de ne pas dessiner dans ce sens, et le miroir s'éteint à la
   sous-étape suivante (IMG-07).
 - Un échauffement facultatif, des lignes puis des ovales, se déplie sous le dessin à atteindre, avant la première étape (ETA-06).
+- Après trois leçons terminées, l'écran de fin propose d'essayer avec moins d'aides. Rien ne change sans un appui, et la grille reste à
+  un bouton. Le nombre de leçons terminées reste sur l'appareil (ETA-05, ETA-20).
 
 ### Modifié
 

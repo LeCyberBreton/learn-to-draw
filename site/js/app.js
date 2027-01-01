@@ -23,6 +23,7 @@ import { cropPhoto, cropPieces, cropPreview, maxSide, openPhoto } from './photo.
 import { fullFrame, isFull, ratios, turnFrame, turnSize } from './crop.js';
 import { createCropper } from './cropper.js';
 import { example, warmup } from './examples.js';
+import { isCounted, nextExp, offersLess, readCount } from './growth.js';
 import { sampleCanvas } from './sample.js';
 import { platform, setupInstall } from './install.js';
 import { canOffer, watchUpdates } from './update.js';
@@ -49,11 +50,12 @@ const st = {
   all: false,       // toutes les explications sont ouvertes (ETA-17)
   read: false,      // chaque nouvelle sous-étape est lue à voix haute (VOI-05)
   one: false,       // la personne n'a qu'un crayon : les consignes parlent de pression et de couches (NIV-14)
+  lessons: 0,       // les leçons terminées avec cette expérience, depuis la dernière réponse (ETA-05)
   lesson: [],       // les sous-étapes de la leçon, de `lessonOf()`
   at: 0,            // le rang de la sous-étape en cours
   way: [],          // les zones traversées, la dernière est celle en cours (PRJ-09)
   source: null,     // { canvas, width, height, file, pieces, origin, drawing, analysis, score } : la partie gardée de la photo, avant l'ajustement à la grille, tant que le projet est ouvert ; width, height : ses dimensions d'origine ; score : de `complexityOf()`, dont la grille dépend (CPX-05)
-  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned, shaded, tally } ; tally : ce que chaque case apporte à la durée d'une zone, de `tallySteps()` (CPX-04) ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; shaded : les ombres d'une zone sont commencées, le nombre de tons ne change plus ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
+  img: null,        // { file, pieces, origin, rgba, w, h, width, height, score, sheet, cols, rows, cell, levels, colored, drawing, tones, mm, analysis, crossed, begun, age, exp, resumed, copy, proposed, zones, zoned, shaded, tally, counted } ; counted : la leçon est déjà comptée (ETA-20) ; tally : ce que chaque case apporte à la durée d'une zone, de `tallySteps()` (CPX-04) ; proposed : les zones calculées, de `zonesOf()` ; zones : les mêmes, telles que la personne les a changées, de `zoneplan.js` ; zoned : elle les a acceptées (PRJ-07) ; shaded : les ombres d'une zone sont commencées, le nombre de tons ne change plus ; begun : sa leçon a commencé ; age, exp : le niveau d'alors (NIV-12) ; resumed : un projet repris, sans feuille ni cadre à choisir ; copy : sa copie JPEG, déjà réduite ; drawing : un dessin et non une photo (PRJ-19) ; colored : parcours court, au rendu final en couleurs (IMG-11, ETA-18) ; levels : nombre de tons de l'âge ; tones : celui que la personne a choisi pour ce projet (NIV-13) ; sheet, cols, rows, cell : de `gridFor()` ; mm : pixels par millimètre de papier ; file : la photo d'origine, en mémoire vive seulement (ANA-01) ; pieces : la même en morceaux compressés, si elle est grande (`pieces.js`), sinon rien ; origin : { frame, size, turns }, la partie gardée dans cette photo, pour relire une case (ETA-16) ; analysis : de `openAnalysis` ; crossed : { view, id, lines }, les derniers points de passage trouvés (ETA-13)
   photo: null,      // { file, canvas, width, height, cut } : la photo à recadrer, gardée avec son cadre tant que le projet est ouvert (CAD-06, UX-03) ; canvas : son aperçu réduit ; cut : le découpage en morceaux, sans objet pour une petite photo
   opening: null,    // le fichier en cours d'ouverture
   grid: true, flip: false, mirror: false, orig: false, map: true, detail: 3, // mirror : le modèle est retourné gauche-droite, jusqu'à la sous-étape suivante (IMG-07) ; map : la carte d'aide est affichée (ETA-19)
@@ -140,6 +142,7 @@ function fillTexts() {
   fillSleep();
   fillOffline();
   fillKept();
+  fillLess();
 }
 
 // ---------- Retour ----------
@@ -551,6 +554,7 @@ function loadProfile() {
       st.all = p.all === true;
       st.read = p.read === true;
       st.one = p.one === true;
+      st.lessons = readCount(p.lessons);
       return true;
     }
   } catch (e) { /* profil illisible : on le redemande */ }
@@ -558,7 +562,7 @@ function loadProfile() {
 }
 
 function saveProfile() {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all, read: st.read, one: st.one })); } catch (e) { /* stockage plein ou bloqué */ }
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ age: st.age, exp: st.exp, course: st.course, all: st.all, read: st.read, one: st.one, lessons: st.lessons })); } catch (e) { /* stockage plein ou bloqué */ }
 }
 
 /** Coche un choix dans sa liste, sans autre effet. */
@@ -1639,6 +1643,33 @@ function setupCells() {
   });
 }
 
+// ---------- Moins d'aides ----------
+
+/** Montre la proposition de l'écran de fin, s'il y en a une. */
+function fillLess() {
+  $('end-less').hidden = !offersLess(st.exp, st.lessons);
+}
+
+/** Compte la leçon qui se termine (ETA-20). */
+function countLesson() {
+  if (!isCounted(st.img)) return;
+  st.img.counted = true;
+  st.lessons++;
+  saveProfile();
+  fillLess();
+}
+
+/** Passe à l'expérience choisie, ou garde la même : la question revient après d'autres leçons (ETA-05). */
+function answerLess(exp) {
+  const changed = exp !== st.exp;
+  st.exp = exp;
+  st.lessons = 0;
+  check('exp');
+  keepLevel();
+  $('end-state').textContent = changed ? text('lessDone', st.age) : text('lessKept', st.age);
+  focusHere(); // les boutons ont disparu
+}
+
 // ---------- Zoom ----------
 
 /** Les images peintes, à la taille de l'image de travail : l'étape et le rendu final. Le zoom ne fait que les recopier (PERF-04). */
@@ -1752,6 +1783,7 @@ function boot() {
 
   $('b-go').addEventListener('click', () => {
     if (!st.known && !offersReading(st.age)) st.read = false; // choisi pour un autre âge, puis caché
+    if (st.level && st.level.exp !== st.exp) st.lessons = 0; // le compte vaut pour une expérience (ETA-05)
     keepLevel();
     const next = afterLevel(st.known);
     st.known = true;
@@ -1797,14 +1829,19 @@ function boot() {
   $('b-next').addEventListener('click', () => {
     st.told = false;
     const next = stepOn(spot(), st.lesson);
-    if (next) { moveTo(next); renderStep(); } else go('s-fin');
+    if (next) { moveTo(next); renderStep(); return; }
+    countLesson();
+    go('s-fin');
   });
   $('b-stop').addEventListener('click', () => {
     moveTo(finishZone(spot(), st.lesson)); // la zone en cours est finie
     keeper.track();
+    countLesson();
     go('s-fin');
   });
   $('b-again').addEventListener('click', () => startLesson());
+  $('b-less').addEventListener('click', () => answerLess(nextExp(st.exp)));
+  $('b-same').addEventListener('click', () => answerLess(st.exp));
   $('b-new').addEventListener('click', newProject);
   // Tourner l'appareil ou zoomer change la taille de l'image : ses lettres ou son cadre sont redessinés.
   addEventListener('resize', () => { if (['s-feuille', 's-lecon', 's-modele', 's-zones'].includes(st.screen)) draw(); if (st.screen === 's-cadre') cropper.resize(); });

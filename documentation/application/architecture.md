@@ -19,6 +19,7 @@ Comment l'application est construite. Ce qu'elle doit faire est dans les
 | `site/js/project.js`           | Le projet gardé : contenu, vérification à la relecture, copie de la photo sans notes : fonctions pures, testées sans navigateur. |
 | `site/js/store.js`             | Le projet dans la base de données du navigateur : garder, mettre à jour, relire, effacer ; testé avec une fausse base. |
 | `site/js/keeper.js`            | « Reprendre plus tard » : suit la leçon gardée, la rouvre et dit ce que les écrans montrent ; testé sans navigateur. |
+| `site/js/growth.js`            | Moins d'aides au fil des leçons : compte et proposition ; fonctions pures, testées sans navigateur. |
 | `site/js/levels.js`            | Les réglages des âges et de l'expérience, les parcours et leurs sous-étapes, sans texte. |
 | `site/js/texts.js`             | Le choix du ton, les emplacements, les pluriels et les nombres.                          |
 | `site/js/texts/fr.js`          | Tous les textes en français, langue de référence (I18N-02).                              |
@@ -73,7 +74,7 @@ contrastées des seniors. `test/app/accessibility.test.mjs` calcule contrastes e
 variables : une couleur s'ajoute dans `:root`, puis dans la liste du test (ACC-06, ACC-07). Les textes
 sont uniques, ou déclinés par âge ou en deux tons (`t` pour tutoyer, `v` pour vouvoyer) ;
 `pick()` choisit.
-Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours, « Tout afficher », « Lire chaque étape » et « J'ai un seul crayon ». C'est la
+Le niveau est gardé dans `localStorage` (clé `dessin-profil`) : âge, expérience, parcours, « Tout afficher », « Lire chaque étape », « J'ai un seul crayon » et nombre de leçons terminées avec cette expérience (ETA-05). C'est la
 seule donnée gardée sans demande ; l'autre est [le projet](#le-projet-gardé).
 
 ## La leçon
